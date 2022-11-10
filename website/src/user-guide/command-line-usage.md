@@ -266,3 +266,18 @@ If your application uses a custom autoloader, you should set it up and register 
 Specifies the memory limit in the same format `php.ini` accepts.
 
 Example: `--memory-limit 1G`
+
+Debug the configuration
+-----------------------
+
+To get an idea which config PHPStan effectly uses, you can use the `dump-parameters` command.
+That way you get a dump of all settings, after config/include resolving has happened.
+
+
+```bash
+vendor/bin/phpstan dump-parameters [options]
+```
+
+### `--configuration|-c`
+
+Specifies the path to a [configuration file](/config-reference). Relative paths are resolved based on the current working directory.
