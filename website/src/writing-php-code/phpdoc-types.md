@@ -87,6 +87,11 @@ General arrays
 * `array<int, Type>`
 * `non-empty-array<Type>`
 * `non-empty-array<int, Type>`
+* `array<K of key-of<Config>, Config[K]>` (the key declares a template `K` that the value type can refer to)
+* `non-empty-array<K of 'a'|'b', list<K>>`
+* `class-string-map<T of Foo, T>` (keys are `class-string<T>`, the bound of `T` is optional and defaults to `object`)
+
+A template declared by the key stands for the specific key being accessed. With `array<K of 'a'|'b', array{a: int, b: string}[K]>`, `$config['a']` is `int` and `$config['b']` is `string`. With `class-string-map<T of Foo, T>`, `$map[Bar::class]` is `Bar`. Iterating over such an array or passing it to `array_*` functions sees the bound instead: `'a'|'b'` keys and `int|string` values. Plain `array<class-string<T>, T>` without `of` does not declare a new template.
 
 Lists
 -------------------------
@@ -430,6 +435,7 @@ Array shapes are sealed by default, meaning they do not allow extra keys. To mak
 * `array{foo: int, ...<string, int>}` (constrain the extra keys' key and value types)
 * `array{foo: int, ...<Bar>}` (a single type inside `...<>` is the value type, the key is implied to be `array-key`)
 * `list{int, string, ...<int>}` (lists only allow a single value type after the listed keys, the key is always `int`)
+* `array{a: int, ...<K of key-of<Config>, Config[K]>}` (the extra key declares a template `K` that the value type can refer to, [same as in general arrays](#general-arrays))
 
 Read more about unsealed array shapes in [a dedicated article](/blog/phpstan-2-2-unsealed-array-shapes-safer-array-keys).
 
