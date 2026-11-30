@@ -27,6 +27,8 @@ class Collection
 
 A generic callable type in a PHPDoc tag defines a template type parameter with the same name as an existing template on the enclosing function or class. In the example above, both the class and the `map` method define a template named `T`, which creates ambiguity about which `T` is being referred to inside the callable type.
 
+The same applies when the name collides with a template declared by an enclosing callable type, or by an enclosing array key such as `array<K of string, Closure<K>(K): void>`.
+
 ## How to fix it
 
 Rename the template type parameter in the callable to avoid shadowing:
