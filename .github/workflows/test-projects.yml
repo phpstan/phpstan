@@ -25,6 +25,7 @@ jobs:
     runs-on: "ubuntu-latest"
 
     strategy:
+      fail-fast: false
       matrix:
         repository:
           - "phpstan/lorem"
@@ -42,7 +43,8 @@ jobs:
 
       - uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
         with:
-          token: ${{ secrets.PHPSTAN_BOT_CONTENTS_TOKEN }}
+          # phpstan-bot has no access to phpstan-fixer-saas or to another organization's repositories
+          token: ${{ (matrix.repository == 'packagist/private-packagist' || matrix.repository == 'phpstan/phpstan-fixer-saas') && secrets.REPO_ACCESS_TOKEN || secrets.PHPSTAN_BOT_CONTENTS_TOKEN }}
           repository: "${{ matrix.repository }}"
           event-type: test_phpstan
           client-payload: '{"ref": "${{ github.ref_name }}"}'
