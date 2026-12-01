@@ -103,6 +103,12 @@ parameters:
 			path: flow-dist/Packages/Framework/Neos.Flow/Classes/Http/Cookie.php
 
 		-
+			message: '#^Strict comparison using \!\=\= between Neos\\Flow\\Package\\PackageInterface&Neos\\Flow\\Package\\PackageKeyAwareInterface and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: flow-dist/Packages/Framework/Neos.Flow/Classes/Http/Middleware/PoweredByMiddleware.php
+
+		-
 			message: '#^Call to function assert\(\) with true will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1

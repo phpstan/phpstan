@@ -13,6 +13,12 @@ parameters:
 			path: repo/mailpoet/lib/Newsletter/Statistics/NewsletterStatisticsRepository.php
 
 		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: repo/mailpoet/lib/NewsletterTemplates/ThumbnailSaver.php
+
+		-
 			message: '#^Call to function is_array\(\) with non\-empty\-array\<mixed, mixed\> will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1

@@ -25,6 +25,12 @@ parameters:
 			path: repo/plugins/API/RowEvolution.php
 
 		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: repo/plugins/Annotations/API.php
+
+		-
 			message: '#^Comparison operation "\>" between float\<2\.0, max\> and 1 is always true\.$#'
 			identifier: greater.alwaysTrue
 			count: 1

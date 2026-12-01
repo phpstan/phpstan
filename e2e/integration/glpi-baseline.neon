@@ -43,6 +43,12 @@ parameters:
 			path: repo/src/CommonITILActor.php
 
 		-
+			message: '#^Offset ''end''\|''notice''\|''periodicity''\|''periodicitynotice'' might not exist on array\{end\?\: non\-empty\-array\<non\-empty\-list\<string\>\>, notice\?\: non\-empty\-array\<non\-empty\-list\<string\>\>, periodicity\?\: non\-empty\-array\<non\-empty\-list\<string\>\>, periodicitynotice\?\: non\-empty\-array\<non\-empty\-list\<string\>\>\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: repo/src/Contract.php
+
+		-
 			message: '#^Offset ''periodicity''\|''periodicitynotice'' might not exist on non\-empty\-array\{periodicity\?\: non\-falsy\-string, periodicitynotice\?\: non\-falsy\-string\}\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
@@ -61,10 +67,22 @@ parameters:
 			path: repo/src/DbUtils.php
 
 		-
-			message: '#^Method Glpi\\Api\\HL\\OpenAPIGenerator\:\:getPathSchemas\(\) should return array\<string, array\<string, array\{tags\: array\<string\>, responses\: array\<int\|string, array\{description\: string\}\>, description\?\: string, parameters\: array\<array\{''\$ref''\: string\}\|array\{name\: string, in\: string, description\: string, required\: bool, schema\: mixed\}\>, requestBody\?\: array\{content\: array\{''application/json''\: array\{schema\: array\{type\: string, format\?\: string, pattern\?\: string, properties\?\: array\<string, array\{type\: string, format\?\: string\}\>\}\}\}\}\}\>\> but returns non\-empty\-array\<string, array\<string, array\{tags\: array\<string\>, responses\: array, description\?\: string, parameters\: non\-empty\-list\<array\{name\: string, in\: string, description\: string, required\?\: bool, schema\: mixed, ''\$ref''\?\: string, default\?\: false, examples\: array\{English_GB\: array\{value\: ''en_GB'', summary\: ''English \(United…''\}, French_FR\: array\{value\: ''fr_FR'', summary\: ''French \(France\)''\}, Portuguese_BR\: array\{value\: ''pt_BR'', summary\: ''Portuguese \(Brazil\)''\}\}\}\>, requestBody\?\: array\{content\: array\{''application/json''\: array\{schema\: array\{type\: string, format\?\: string, pattern\?\: string, properties\?\: array\<string, array\{type\: string, format\?\: string\}\>\}\}\}\}, security\: array\<array\<string, array\<string, mixed\>\>\>, x\-controller\: string\}\>\>\.$#'
+			message: '#^Method Glpi\\Api\\HL\\OpenAPIGenerator\:\:getPathSchemas\(\) should return array\<string, array\<string, array\{tags\: array\<string\>, responses\: array\<int\|string, array\{description\: string\}\>, description\?\: string, parameters\: array\<array\{''\$ref''\: string\}\|array\{name\: string, in\: string, description\: string, required\: bool, schema\: mixed\}\>, requestBody\?\: array\{content\: array\{''application/json''\: array\{schema\: array\{type\: string, format\?\: string, pattern\?\: string, properties\?\: array\<string, array\{type\: string, format\?\: string\}\>\}\}\}\}\}\>\> but returns non\-empty\-array\<string, array\<string, array\{tags\: array\<string\>, responses\: array, description\?\: string, parameters\: non\-empty\-list\<array\{''\$ref''\: string\}\|array\{name\: ''Accept\-Language'', in\: ''header'', description\: ''The language to use…'', schema\: array\{type\: ''string''\}, examples\: array\{English_GB\: array\{value\: ''en_GB'', summary\: ''English \(United…''\}, French_FR\: array\{value\: ''fr_FR'', summary\: ''French \(France\)''\}, Portuguese_BR\: array\{value\: ''pt_BR'', summary\: ''Portuguese \(Brazil\)''\}\}\}\|array\{name\: ''force'', in\: ''query'', description\: ''If "true", the item…'', default\: false, schema\: array\{type\: ''boolean''\}\}\|array\{name\: ''GLPI\-Entity'', in\: ''header'', description\: ''The ID of the…'', schema\: array\{type\: ''integer''\}\}\|array\{name\: ''GLPI\-Entity…'', in\: ''header'', description\: ''"true" if the…'', schema\: array\{type\: ''string'', enum\: array\{''true'', ''false''\}\}\}\|array\{name\: ''GLPI\-Profile'', in\: ''header'', description\: ''The ID of the…'', schema\: array\{type\: ''integer''\}\}\|array\{name\: string, description\: string, in\: string, required\: bool, schema\: mixed\}\>, requestBody\?\: array\{content\: array\{''application/json''\: array\{schema\: array\{type\: string, format\?\: string, pattern\?\: string, properties\?\: array\<string, array\{type\: string, format\?\: string\}\>\}\}\}\}, security\: array\<array\<string, array\<string, mixed\>\>\>, x\-controller\: string\}\>\>\.$#'
 			identifier: return.type
 			count: 1
 			path: repo/src/Glpi/Api/HL/OpenAPIGenerator.php
+
+		-
+			message: '#^Offset ''itemtype'' might not exist on array\{ids\: non\-empty\-list\<string\>\}\|array\{table\: string, itemtype\: class\-string\<CommonDBTM\>\|null, ids\: non\-empty\-list\<string\>\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: repo/src/Glpi/Api/HL/Search/RecordSet.php
+
+		-
+			message: '#^Offset ''table'' might not exist on array\{ids\: non\-empty\-list\<string\>\}\|array\{table\: string, itemtype\: class\-string\<CommonDBTM\>\|null, ids\: non\-empty\-list\<string\>\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: repo/src/Glpi/Api/HL/Search/RecordSet.php
 
 		-
 			message: '#^Right side of && is always true\.$#'
@@ -101,6 +119,42 @@ parameters:
 			identifier: notEqual.alwaysTrue
 			count: 2
 			path: repo/src/Glpi/Inventory/Asset/VirtualMachine.php
+
+		-
+			message: '#^Method Glpi\\Migration\\GenericobjectPluginMigration\:\:getCustomFieldSpecs\(\) should return array\{system_name\: string, label\: string, type\: class\-string\<Glpi\\Asset\\CustomFieldType\\AbstractType\>, itemtype\?\: class\-string\<CommonDBTM\>, options\?\: array\{min\?\: int, max\?\: int, step\?\: int\}\} but returns array\{system_name\: string, label\: string, type\: ''Glpi\\\\Asset\\\\CustomFieldType\\\\BooleanType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\DateTimeType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\DateType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\NumberType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\StringType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\TextType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\URLType'', translations\?\: array\{\}\}\|array\{system_name\: string, label\: string, type\: ''Glpi\\\\Asset\\\\CustomFieldType\\\\BooleanType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\DateTimeType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\DateType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\NumberType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\TextType'', options\?\: array\{step\: ''any''\}, translations\: array\{\}\}\|array\{system_name\: string, label\: string, type\: ''Glpi\\\\Asset\\\\CustomFieldType\\\\NumberType'', options\: array\{min\?\: int, max\?\: int, step\?\: int\}, translations\: array\{\}\}\|array\{system_name\: string, label\: string, type\: ''Glpi\\\\Asset\\\\CustomFieldType\\\\NumberType'', options\: array\{step\: ''any''\}\}\|array\{system_name\: string\|null, label\: string, type\: ''Glpi\\\\Asset\\\\CustomFieldType\\\\BooleanType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\DateTimeType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\DateType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\DropdownType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\NumberType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\TextType'', itemtype\: class\-string\<CommonDBTM\>, translations\?\: array\{\}\}\|array\{system_name\: string\|null, label\: string, type\: ''Glpi\\\\Asset\\\\CustomFieldType\\\\BooleanType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\DateTimeType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\DateType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\NumberType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\TextType'', itemtype\: class\-string\<CommonDBTM\>, options\?\: array\{step\: ''any''\}, translations\: array\{\}\}\|array\{system_name\: string\|null, label\: string, type\: ''Glpi\\\\Asset\\\\CustomFieldType\\\\NumberType'', itemtype\: class\-string\<CommonDBTM\>, options\: array\{min\?\: int, max\?\: int, step\?\: int\}, translations\: array\{\}\}\|array\{system_name\: string\|null, label\: string, type\: ''Glpi\\\\Asset\\\\CustomFieldType\\\\NumberType'', itemtype\: class\-string\<CommonDBTM\>, options\: array\{step\: ''any''\}\}\.$#'
+			identifier: return.type
+			count: 1
+			path: repo/src/Glpi/Migration/GenericobjectPluginMigration.php
+
+		-
+			message: '#^Cannot access offset ''id'' on non\-empty\-array\<non\-empty\-string, string\|null\>\|int\<1, max\>\|string\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: repo/src/Glpi/Search/Provider/SQLProvider.php
+
+		-
+			message: '#^Cannot access offset non\-empty\-string on non\-empty\-array\<non\-empty\-string, string\|null\>\|int\<1, max\>\|string\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 8
+			path: repo/src/Glpi/Search/Provider/SQLProvider.php
+
+		-
+			message: '#^Cannot assign offset ''count'' to array\<array\<string, string\|null\>\|int\<1, max\>\|string\>\|string\.$#'
+			identifier: offsetAssign.dimType
+			count: 1
+			path: repo/src/Glpi/Search/Provider/SQLProvider.php
+
+		-
+			message: '#^Cannot assign offset ''count'' to array\<array\<string, string\|null\>\|int\|string\>\|string\.$#'
+			identifier: offsetAssign.dimType
+			count: 1
+			path: repo/src/Glpi/Search/Provider/SQLProvider.php
+
+		-
+			message: '#^Cannot assign offset ''displayname'' to array\<array\<string, string\|null\>\|int\<1, max\>\|string\>\|string\.$#'
+			identifier: offsetAssign.dimType
+			count: 1
+			path: repo/src/Glpi/Search/Provider/SQLProvider.php
 
 		-
 			message: '#^Loose comparison using \!\= between float\|int\|numeric\-string and ''NULL'' will always evaluate to true\.$#'
@@ -151,6 +205,30 @@ parameters:
 			path: repo/src/NotificationTargetProjectTask.php
 
 		-
+			message: '#^Offset ''events'' might not exist on array\|string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: repo/src/NotificationTemplateTranslation.php
+
+		-
+			message: '#^Offset ''pendingreasons_id'' might not exist on array\{last_bump_date\?\: mixed, pendingreasons_id\?\: mixed, followup_frequency\?\: mixed, followups_before_resolution\?\: mixed\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: repo/src/PendingReason_Item.php
+
+		-
+			message: '#^Offset ''data'' might not exist on array\{data\: non\-empty\-list\<null\>\}\|array\{data\?\: non\-empty\-array\<int\<0, max\>, mixed\>, name\: mixed\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: repo/src/PrinterLog.php
+
+		-
+			message: '#^Method Rule\:\:getMenuContent\(\) should return array\<string, array\<string, array\<string, array\{search\: string, add\?\: string, template\?\: string\}\|array\{title\: string, page\: string, icon\?\: string, links\?\: array\{search\: string, add\?\: string, template\?\: string\}\}\|string\>\|string\>\|string\|true\>\|false but returns array\{rule\?\: array\{title\: string, page\: string, icon\: string, options\?\: non\-empty\-array\<string, array\{title\: string, page\: ''/front/transfer\.php'', links\: array\{add\: string, search\: ''/front/transfer\.php'', transfer_list\: ''/front/transfer…''\}\|array\{add\?\: string, search\: ''/front/transfer\.php''\}\}\|array\{title\: string, page\: string, links\?\: array\{add\: string\}\}\>\}, dictionnary\?\: array\{options\: non\-empty\-array\<non\-falsy\-string, array\{title\: string, page\: string, links\: array\{search\: string, add\?\: string\}\}\>\}\|array\{title\: string, shortcut\: '''', page\: ''/front/dictionnary…'', icon\: string, options\: non\-empty\-array\<non\-falsy\-string, array\{title\: string, page\: string, links\: array\{search\: string, add\?\: string\}\}\>\}, is_multi_entries\: true\}\.$#'
+			identifier: return.type
+			count: 1
+			path: repo/src/Rule.php
+
+		-
 			message: '#^Argument of an invalid type array\|null supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
 			count: 1
@@ -161,6 +239,12 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: repo/src/RuleImportAsset.php
+
+		-
+			message: '#^Cannot assign offset non\-falsy\-string to array\<string, mixed\>\|string\.$#'
+			identifier: offsetAssign.dimType
+			count: 1
+			path: repo/src/Stat.php
 
 		-
 			message: '#^Cannot access offset ''id'' on array\<string, mixed\>\|false\.$#'
@@ -289,12 +373,6 @@ parameters:
 			path: repo/src/Glpi/Kernel/Listener/RequestListener/PluginsRouterListener.php
 
 		-
-			message: '#^Method Glpi\\Migration\\GenericobjectPluginMigration\:\:getCustomFieldSpecs\(\) should return array\{system_name\: string, label\: string, type\: class\-string\<Glpi\\Asset\\CustomFieldType\\AbstractType\>, itemtype\?\: class\-string\<CommonDBTM\>, options\?\: array\{min\?\: int, max\?\: int, step\?\: int\}\} but returns array\{system_name\: string, label\: string, type\: ''Glpi\\\\Asset\\\\CustomFieldType\\\\BooleanType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\DateTimeType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\DateType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\NumberType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\StringType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\TextType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\URLType'', translations\?\: array\{\}\}\|array\{system_name\: string, label\: string, type\: ''Glpi\\\\Asset\\\\CustomFieldType\\\\BooleanType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\DateTimeType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\DateType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\NumberType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\TextType'', options\?\: array\{step\: ''any''\}, translations\: array\{\}\}\|array\{system_name\: string, label\: string, type\: ''Glpi\\\\Asset\\\\CustomFieldType\\\\NumberType'', options\: array\{min\?\: int, max\?\: int, step\?\: int\}, translations\: array\{\}\}\|array\{system_name\: string, label\: string, type\: ''Glpi\\\\Asset\\\\CustomFieldType\\\\NumberType'', options\: array\{step\: ''any''\}\}\|array\{system_name\: string\|null, label\: string, type\: ''Glpi\\\\Asset\\\\CustomFieldType\\\\BooleanType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\DateTimeType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\DateType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\DropdownType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\NumberType''\|''Glpi\\\\Asset\\\\CustomFieldType\\\\TextType'', itemtype\: class\-string\<CommonDBTM\>, translations\: array\{\}\}\|array\{system_name\: string\|null, label\: string, type\: ''Glpi\\\\Asset\\\\CustomFieldType\\\\DropdownType'', itemtype\: class\-string\<CommonDBTM\>\}\|array\{system_name\: string\|null, label\: string, type\: ''Glpi\\\\Asset\\\\CustomFieldType\\\\NumberType'', itemtype\: class\-string\<CommonDBTM\>, options\: array\{min\?\: int, max\?\: int, step\?\: int\}, translations\: array\{\}\}\.$#'
-			identifier: return.type
-			count: 1
-			path: repo/src/Glpi/Migration/GenericobjectPluginMigration.php
-
-		-
 			message: '#^Offset ''major'' might not exist on array\{\}\|array\{0\: non\-falsy\-string, major\: numeric\-string, 1\: numeric\-string, minor\: numeric\-string, 2\: numeric\-string, 3\?\: ''''\|non\-falsy\-string, bugfix\?\: ''''\|numeric\-string, 4\?\: ''''\|numeric\-string, \.\.\.\}\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
@@ -353,18 +431,6 @@ parameters:
 			identifier: assign.propertyType
 			count: 1
 			path: repo/src/NotificationTargetProjectTask.php
-
-		-
-			message: '#^Offset ''data'' might not exist on array\{data\?\: non\-empty\-array\<int\<0, max\>, mixed\>, name\?\: mixed\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: repo/src/PrinterLog.php
-
-		-
-			message: '#^Method Rule\:\:getMenuContent\(\) should return array\<string, array\<string, array\<string, array\{search\: string, add\?\: string, template\?\: string\}\|array\{title\: string, page\: string, icon\?\: string, links\?\: array\{search\: string, add\?\: string, template\?\: string\}\}\|string\>\|string\>\|string\|true\>\|false but returns array\{rule\?\: array\{title\: string, page\: string, icon\: string, options\?\: non\-empty\-array\<string, array\{title\: string, page\: string, links\?\: array\{add\: string\}\|array\{add\?\: string, search\: ''/front/transfer\.php'', transfer_list\?\: ''/front/transfer…''\}\}\>\}, dictionnary\?\: array\{options\: non\-empty\-array\<non\-falsy\-string, array\{title\: string, page\: string, links\: array\{search\: string, add\?\: string\}\}\>\}\|array\{title\: string, shortcut\: '''', page\: ''/front/dictionnary…'', icon\: string, options\: non\-empty\-array\<non\-falsy\-string, array\{title\: string, page\: string, links\: array\{search\: string, add\?\: string\}\}\>\}, is_multi_entries\: true\}\.$#'
-			identifier: return.type
-			count: 1
-			path: repo/src/Rule.php
 
 		-
 			message: '#^Offset ''engine'' might not exist on array\{\}\|array\{0\: non\-falsy\-string, engine\: non\-empty\-string, 1\: non\-empty\-string, 2\?\: ''''\|non\-falsy\-string, version\?\: string, 3\?\: string, 4\?\: ''''\|non\-falsy\-string, comment\?\: non\-falsy\-string, \.\.\.\}\.$#'

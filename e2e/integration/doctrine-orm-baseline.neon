@@ -5,6 +5,7 @@ parameters:
 			identifier: method.impossibleType
 			count: 1
 			path: repo/src/Internal/Hydration/AbstractHydrator.php
+
 		-
 			message: '''
 				#^Call to deprecated method getType\(\) of class Doctrine\\DBAL\\Types\\Type\:
@@ -23,6 +24,108 @@ parameters:
 			identifier: classConstant.deprecated
 			count: 1
 			path: repo/src/Mapping/DefaultTypedFieldMapper.php
+
+		-
+			message: '#^Access to an undefined property Doctrine\\ORM\\Mapping\\AssociationOverrides\|Doctrine\\ORM\\Mapping\\Driver\\RepeatableAttributeCollection\<Doctrine\\ORM\\Mapping\\AssociationOverrides\>\:\:\$overrides\.$#'
+			identifier: property.notFound
+			count: 1
+			path: repo/src/Mapping/Driver/AttributeDriver.php
+
+		-
+			message: '#^Access to an undefined property Doctrine\\ORM\\Mapping\\AttributeOverrides\|Doctrine\\ORM\\Mapping\\Driver\\RepeatableAttributeCollection\<Doctrine\\ORM\\Mapping\\AttributeOverrides\>\:\:\$overrides\.$#'
+			identifier: property.notFound
+			count: 1
+			path: repo/src/Mapping/Driver/AttributeDriver.php
+
+		-
+			message: '#^Access to an undefined property Doctrine\\ORM\\Mapping\\Cache\|Doctrine\\ORM\\Mapping\\Driver\\RepeatableAttributeCollection\<Doctrine\\ORM\\Mapping\\Cache\>\:\:\$region\.$#'
+			identifier: property.notFound
+			count: 1
+			path: repo/src/Mapping/Driver/AttributeDriver.php
+
+		-
+			message: '#^Access to an undefined property Doctrine\\ORM\\Mapping\\Cache\|Doctrine\\ORM\\Mapping\\Driver\\RepeatableAttributeCollection\<Doctrine\\ORM\\Mapping\\Cache\>\:\:\$usage\.$#'
+			identifier: property.notFound
+			count: 1
+			path: repo/src/Mapping/Driver/AttributeDriver.php
+
+		-
+			message: '#^Access to an undefined property Doctrine\\ORM\\Mapping\\ChangeTrackingPolicy\|Doctrine\\ORM\\Mapping\\Driver\\RepeatableAttributeCollection\<Doctrine\\ORM\\Mapping\\ChangeTrackingPolicy\>\:\:\$value\.$#'
+			identifier: property.notFound
+			count: 1
+			path: repo/src/Mapping/Driver/AttributeDriver.php
+
+		-
+			message: '#^Access to an undefined property Doctrine\\ORM\\Mapping\\DiscriminatorMap\|Doctrine\\ORM\\Mapping\\Driver\\RepeatableAttributeCollection\<Doctrine\\ORM\\Mapping\\DiscriminatorMap\>\:\:\$value\.$#'
+			identifier: property.notFound
+			count: 1
+			path: repo/src/Mapping/Driver/AttributeDriver.php
+
+		-
+			message: '#^Access to an undefined property Doctrine\\ORM\\Mapping\\Driver\\RepeatableAttributeCollection\<Doctrine\\ORM\\Mapping\\Entity\>\|Doctrine\\ORM\\Mapping\\Entity\:\:\$readOnly\.$#'
+			identifier: property.notFound
+			count: 1
+			path: repo/src/Mapping/Driver/AttributeDriver.php
+
+		-
+			message: '#^Access to an undefined property Doctrine\\ORM\\Mapping\\Driver\\RepeatableAttributeCollection\<Doctrine\\ORM\\Mapping\\Entity\>\|Doctrine\\ORM\\Mapping\\Entity\:\:\$repositoryClass\.$#'
+			identifier: property.notFound
+			count: 1
+			path: repo/src/Mapping/Driver/AttributeDriver.php
+
+		-
+			message: '#^Access to an undefined property Doctrine\\ORM\\Mapping\\Driver\\RepeatableAttributeCollection\<Doctrine\\ORM\\Mapping\\EntityListeners\>\|Doctrine\\ORM\\Mapping\\EntityListeners\:\:\$value\.$#'
+			identifier: property.notFound
+			count: 1
+			path: repo/src/Mapping/Driver/AttributeDriver.php
+
+		-
+			message: '#^Access to an undefined property Doctrine\\ORM\\Mapping\\Driver\\RepeatableAttributeCollection\<Doctrine\\ORM\\Mapping\\InheritanceType\>\|Doctrine\\ORM\\Mapping\\InheritanceType\:\:\$value\.$#'
+			identifier: property.notFound
+			count: 1
+			path: repo/src/Mapping/Driver/AttributeDriver.php
+
+		-
+			message: '#^Access to an undefined property Doctrine\\ORM\\Mapping\\Driver\\RepeatableAttributeCollection\<Doctrine\\ORM\\Mapping\\MappedSuperclass\>\|Doctrine\\ORM\\Mapping\\MappedSuperclass\:\:\$repositoryClass\.$#'
+			identifier: property.notFound
+			count: 1
+			path: repo/src/Mapping/Driver/AttributeDriver.php
+
+		-
+			message: '#^Access to an undefined property Doctrine\\ORM\\Mapping\\Driver\\RepeatableAttributeCollection\<Doctrine\\ORM\\Mapping\\Table\>\|Doctrine\\ORM\\Mapping\\Table\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: repo/src/Mapping/Driver/AttributeDriver.php
+
+		-
+			message: '#^Access to an undefined property Doctrine\\ORM\\Mapping\\Driver\\RepeatableAttributeCollection\<Doctrine\\ORM\\Mapping\\Table\>\|Doctrine\\ORM\\Mapping\\Table\:\:\$options\.$#'
+			identifier: property.notFound
+			count: 1
+			path: repo/src/Mapping/Driver/AttributeDriver.php
+
+		-
+			message: '#^Access to an undefined property Doctrine\\ORM\\Mapping\\Driver\\RepeatableAttributeCollection\<Doctrine\\ORM\\Mapping\\Table\>\|Doctrine\\ORM\\Mapping\\Table\:\:\$schema\.$#'
+			identifier: property.notFound
+			count: 1
+			path: repo/src/Mapping/Driver/AttributeDriver.php
+
+		-
+			message: '#^Argument of an invalid type Doctrine\\ORM\\Mapping\\Driver\\RepeatableAttributeCollection\<Doctrine\\ORM\\Mapping\\Index\>\|Doctrine\\ORM\\Mapping\\Index supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: repo/src/Mapping/Driver/AttributeDriver.php
+
+		-
+			message: '#^Argument of an invalid type Doctrine\\ORM\\Mapping\\Driver\\RepeatableAttributeCollection\<Doctrine\\ORM\\Mapping\\UniqueConstraint\>\|Doctrine\\ORM\\Mapping\\UniqueConstraint supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: repo/src/Mapping/Driver/AttributeDriver.php
+
+		-
+			message: '#^Parameter \#2 \$overrideMapping of method Doctrine\\ORM\\Mapping\\ClassMetadata\<T of object\>\:\:setAssociationOverride\(\) expects array\{joinColumns\?\: array, inversedBy\?\: string\|null, joinTable\?\: array, fetch\?\: string\|null, cascade\?\: array\<string\>\}, array\{joinColumns\?\: non\-empty\-list\<array\{name\: string\|null, unique\: bool, nullable\: bool, onDelete\: mixed, columnDefinition\: string\|null, referencedColumnName\: string, foreignKeyName\: string\|null, options\?\: array\<string, mixed\>\}\>, inverseJoinColumns\?\: non\-empty\-list\<array\{name\: string\|null, unique\: bool, nullable\: bool, onDelete\: mixed, columnDefinition\: string\|null, referencedColumnName\: string, foreignKeyName\: string\|null, options\?\: array\<string, mixed\>\}\>, inversedBy\?\: non\-falsy\-string, fetch\?\: 2\|3\|4\}\|array\{joinTable\: array\{name\: string\|null, schema\: string\|null, joinColumns\: list\<array\{name\: string\|null, unique\: bool, nullable\: bool, onDelete\: mixed, columnDefinition\: string\|null, referencedColumnName\: string, foreignKeyName\: string\|null, options\?\: array\<string, mixed\>\}\>, inverseJoinColumns\: list\<array\{name\: string\|null, unique\: bool, nullable\: bool, onDelete\: mixed, columnDefinition\: string\|null, referencedColumnName\: string, foreignKeyName\: string\|null, options\?\: array\<string, mixed\>\}\>\}, inversedBy\?\: non\-falsy\-string, fetch\?\: 2\|3\|4\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Mapping/Driver/AttributeDriver.php
 
 		-
 			message: '''

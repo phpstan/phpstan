@@ -1,2 +1,7 @@
 parameters:
-	ignoreErrors: []
+	ignoreErrors:
+		-
+			rawMessage: Using nullsafe method call on non-nullable type Carbon\CarbonImmutable. Use -> instead.
+			identifier: nullsafe.neverNull
+			count: 1
+			path: repo/app/Queries/ChangelogQuery.php

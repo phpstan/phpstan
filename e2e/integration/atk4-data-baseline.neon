@@ -1,6 +1,12 @@
 parameters:
 	ignoreErrors:
 		-
+			rawMessage: 'Strict comparison using !== between null and null will always evaluate to false.'
+			identifier: notIdentical.alwaysFalse
+			count: 1
+			path: repo/src/Persistence/Sql/Query.php
+
+		-
 			rawMessage: 'Parameter #1 $field of method Atk4\Data\Model::setOrder() expects array<int, array{0: string, 1?: ''asc''|''desc''}|string>|array<string, ''asc''|''desc''>|string, array{net: ''desc'', 0: ''vat''} given.'
 			identifier: argument.type
 			count: 1

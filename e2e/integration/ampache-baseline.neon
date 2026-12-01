@@ -7,10 +7,34 @@ parameters:
 			path: repo/src/Module/Api/Json8_Data.php
 
 		-
+			message: '#^Variable \$localplay in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: repo/src/Module/Api/OpenSubsonic/Handler/PlaybackStateHandler.php
+
+		-
+			message: '#^Variable \$localplay in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: repo/src/Module/Api/Subsonic/Handler/PlaybackStateHandler.php
+
+		-
 			message: '#^Strict comparison using \=\=\= between ''folder''\|''podcast_episode''\|''song''\|''video'' and null will always evaluate to false\.$#'
 			identifier: identical.alwaysFalse
 			count: 1
 			path: repo/src/Module/Api/Xml8_Data.php
+
+		-
+			message: '#^Instanceof between Ampache\\Repository\\Model\\Folder and Ampache\\Repository\\Model\\Folder will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: repo/src/Module/Application/Folder/ShowAction.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: repo/src/Module/Application/Folder/ShowAction.php
 
 		-
 			message: '#^Cannot call method send_command\(\) on AmpacheApi\\AmpacheApi\|null\.$#'

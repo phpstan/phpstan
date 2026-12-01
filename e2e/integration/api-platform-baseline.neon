@@ -1,6 +1,18 @@
 parameters:
 	ignoreErrors:
 		-
+			message: '#^Parameter \#1 \$className of static method Symfony\\Component\\TypeInfo\\Type\<mixed\>\:\:object\(\) expects class\-string\<mixed\>\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: repo/src/GraphQl/Tests/Type/FieldsBuilderTest.php
+
+		-
+			message: '#^Parameter \#1 \$className of static method Symfony\\Component\\TypeInfo\\Type\<mixed\>\:\:object\(\) expects class\-string\<mixed\>\|null, string given\.$#'
+			identifier: argument.type
+			count: 6
+			path: repo/src/GraphQl/Tests/Type/TypeConverterTest.php
+
+		-
 			message: '#^Instanceof between ApiPlatform\\Metadata\\GraphQl\\Subscription and ApiPlatform\\Metadata\\GraphQl\\Subscription will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
 			count: 1
