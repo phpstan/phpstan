@@ -23,7 +23,7 @@ jobs:
   test-projects:
     name: "Test projects"
     runs-on: "ubuntu-latest"
-    environment: ${{ (matrix.repository == 'packagist/private-packagist' || matrix.repository == 'phpstan/phpstan-fixer-saas') && 'test-projects' || '' }}
+    environment: ${{ matrix.repository == 'phpstan/phpstan-fixer-saas' && 'test-projects' || '' }}
 
     strategy:
       fail-fast: false
@@ -32,7 +32,6 @@ jobs:
           - "phpstan/lorem"
           - "phpstan/ipsum"
           - "phpstan/dolor"
-          - "packagist/private-packagist"
           - "phpstan/phpstan-fixer"
           - "phpstan/phpstan-fixer-saas"
 
@@ -44,9 +43,8 @@ jobs:
 
       - uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
         with:
-          # phpstan-bot has no access to phpstan-fixer-saas or to another organization's repositories,
-          # so those two use Ondřej's tokens from the test-projects environment
-          token: ${{ matrix.repository == 'packagist/private-packagist' && secrets.PACKAGIST_DISPATCH_TOKEN || matrix.repository == 'phpstan/phpstan-fixer-saas' && secrets.FIXER_SAAS_DISPATCH_TOKEN || secrets.PHPSTAN_BOT_CONTENTS_TOKEN }}
+          # phpstan-bot has no access to phpstan-fixer-saas, so it uses Ondřej's token from the test-projects environment
+          token: ${{ matrix.repository == 'phpstan/phpstan-fixer-saas' && secrets.FIXER_SAAS_DISPATCH_TOKEN || secrets.PHPSTAN_BOT_CONTENTS_TOKEN }}
           repository: "${{ matrix.repository }}"
           event-type: test_phpstan
           client-payload: '{"ref": "${{ github.ref_name }}"}'
