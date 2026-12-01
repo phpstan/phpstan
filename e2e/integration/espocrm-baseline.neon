@@ -203,3 +203,9 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: repo/application/Espo/ORM/Query/UpdateBuilder.php
+
+		-
+			message: '#^Variable \$timeRanges on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: repo/application/Espo/Tools/WorkingTime/Util/CalendarUtil.php

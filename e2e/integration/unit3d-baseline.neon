@@ -1,6 +1,12 @@
 parameters:
 	ignoreErrors:
 		-
+			message: '#^Method App\\Helpers\\MediaInfo\:\:parseProperty\(\) should return array\{codec\?\: string, format\?\: string, bit_rate\?\: string, channels\?\: string, title\?\: string, language\?\: string, format_profile\?\: string, stream_size\?\: string\}\|array\{codec\?\: string, format\?\: string, title\?\: string, language\?\: string, default\?\: string, forced\?\: string\}\|array\{file_name\?\: string, format\?\: string, duration\?\: string, file_size\?\: string, bit_rate\?\: string\}\|array\{format\?\: string, format_version\?\: string, codec\?\: string, width\?\: string, height\?\: string, stream_size\?\: string, writing_library\?\: string, framerate_mode\?\: string, \.\.\.\} but returns array\<literal\-string&non\-falsy\-string, float\|string\>\.$#'
+			identifier: return.type
+			count: 1
+			path: repo/app/Helpers/MediaInfo.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\:\:\$group\.$#'
 			identifier: property.notFound
 			count: 1

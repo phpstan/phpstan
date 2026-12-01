@@ -5,3 +5,9 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: repo/demos/_unit-test/grid-rowclick.php
+
+		-
+			rawMessage: 'Call to function is_array() with array<int|string, mixed> will always evaluate to true.'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: repo/src/View.php

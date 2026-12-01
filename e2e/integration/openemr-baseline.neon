@@ -367,6 +367,12 @@ parameters:
 			path: repo/interface/modules/zend_modules/module/Carecoordination/src/Carecoordination/Listener/CCDAEventsSubscriber.php
 
 		-
+			message: '#^Offset ''field_name_value_array'' might not exist on array\{approval_status\: 1, type\: 11, ip_address\: mixed, field_name_value_array\: non\-empty\-array\<non\-empty\-array\<int, array\<string, mixed\>\>\>, entry_identification_array\: non\-empty\-array\<non\-empty\-array\<int, int\>\>\}\|array\{approval_status\: 1, type\: 11, ip_address\: mixed, field_name_value_array\?\: non\-empty\-array\<non\-empty\-array\<int, array\<string, mixed\>\>\>, entry_identification_array\: non\-empty\-array\<non\-empty\-array\<int, int\>\>\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: repo/interface/modules/zend_modules/module/Ccr/src/Ccr/Controller/CcrController.php
+
+		-
 			message: '#^Loose comparison using \!\= between array and '''' will always evaluate to true\.$#'
 			identifier: notEqual.alwaysTrue
 			count: 1
@@ -565,57 +571,21 @@ parameters:
 			path: repo/library/edihistory/edih_csv_parse.php
 
 		-
+			message: '#^Offset ''Status'' might not exist on array\{Trace\?\: string, Status\?\: literal\-string\|non\-falsy\-string, InsBnft\?\: string, Payer\?\: string, PtName\?\: string, RspDate\?\: mixed, ReqDate\?\: mixed, BHT03\?\: string, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: repo/library/edihistory/edih_csv_parse.php
+
+		-
+			message: '#^Offset ''claim'' on array\{type\: string, claim\: array\<int\<0, max\>, array\{Trace\?\: string, Status\?\: literal\-string\|non\-falsy\-string, InsBnft\?\: string, Payer\?\: string, PtName\?\: string, RspDate\?\: mixed, ReqDate\?\: mixed, BHT03\?\: string, \.\.\.\}\>, file\: array\{\}\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: repo/library/edihistory/edih_csv_parse.php
+
+		-
 			message: '#^Result of \|\| is always false\.$#'
 			identifier: booleanOr.alwaysFalse
 			count: 2
-			path: repo/library/edihistory/edih_csv_parse.php
-
-		-
-			message: '#^Offset ''AccAmt'' might not exist on array\{Date\: mixed, FileName\: mixed, Control\: string, Claim_ct\?\: int\<0, max\>, x12Partner\?\: mixed, Accept\?\: mixed, Reject\?\: mixed, AccAmt\?\: mixed, \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: repo/library/edihistory/edih_csv_parse.php
-
-		-
-			message: '#^Offset ''Accept'' might not exist on array\{Date\: mixed, FileName\: mixed, Control\: string, Claim_ct\?\: int\<0, max\>, x12Partner\?\: mixed, Accept\?\: mixed, Reject\?\: mixed, AccAmt\?\: mixed, \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: repo/library/edihistory/edih_csv_parse.php
-
-		-
-			message: '#^Offset ''RejAmt'' might not exist on array\{Date\: mixed, FileName\: mixed, Control\: string, Claim_ct\?\: int\<0, max\>, x12Partner\?\: mixed, Accept\?\: mixed, Reject\?\: mixed, AccAmt\?\: mixed, \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: repo/library/edihistory/edih_csv_parse.php
-
-		-
-			message: '#^Offset ''Reject'' might not exist on array\{Date\: mixed, FileName\: mixed, Control\: string, Claim_ct\?\: int\<0, max\>, x12Partner\?\: mixed, Accept\?\: mixed, Reject\?\: mixed, AccAmt\?\: mixed, \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: repo/library/edihistory/edih_csv_parse.php
-
-		-
-			message: '#^Offset ''Status'' might not exist on non\-empty\-array\{Status\?\: string, PtName\?\: string, InsBnft\?\: string, Trace\?\: string, Payer\?\: string, RspDate\?\: mixed, ReqDate\?\: mixed, BHT03\?\: string, \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: repo/library/edihistory/edih_csv_parse.php
-
-		-
-			message: '#^Offset ''claim'' on array\{type\: string, claim\: array\<int\<0, max\>, non\-empty\-array\{Status\?\: string, PtName\?\: string, InsBnft\?\: string, Trace\?\: string, Payer\?\: string, RspDate\?\: mixed, ReqDate\?\: mixed, BHT03\?\: string, \.\.\.\}\>, file\: array\{\}\} in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.offset
-			count: 1
-			path: repo/library/edihistory/edih_csv_parse.php
-
-		-
-			message: '#^Offset ''Status'' might not exist on non\-empty\-array\{Status\?\: string, Payer\?\: string, InsBnft\?\: string, Trace\?\: string, PtName\?\: string, RspDate\?\: mixed, ReqDate\?\: mixed, BHT03\?\: string, \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: repo/library/edihistory/edih_csv_parse.php
-
-		-
-			message: '#^Offset ''claim'' on array\{type\: string, claim\: array\<int\<0, max\>, non\-empty\-array\{Status\?\: string, Payer\?\: string, InsBnft\?\: string, Trace\?\: string, PtName\?\: string, RspDate\?\: mixed, ReqDate\?\: mixed, BHT03\?\: string, \.\.\.\}\>, file\: array\{\}\} in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.offset
-			count: 1
 			path: repo/library/edihistory/edih_csv_parse.php
 
 		-
@@ -721,19 +691,19 @@ parameters:
 			path: repo/src/Billing/Claim.php
 
 		-
+			message: '#^Offset ''data'' might not exist on array\{\}\|array\{data\: non\-empty\-array, company\: array\|false, object\: InsuranceCompany\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: repo/src/Billing/Claim.php
+
+		-
 			message: '#^Offset ''message'' might not exist on array\{type\?\: string, benefit_type\?\: mixed, start_date\: string, end_date\: string, coverage_level\?\: mixed, coverage_type\?\: mixed, plan_type\?\: mixed, plan_description\?\: string, \.\.\.\}\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
 			path: repo/src/Billing/EDI270.php
 
 		-
-			message: '#^Offset ''count'' might not exist on array\{start\: mixed, count\?\: \(float\|int\)\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: repo/src/Billing/EdiHistory/X12File.php
-
-		-
-			message: '#^Offset ''start'' on array\{start\: \(float\|int\), count\?\: \(float\|int\)\} in isset\(\) always exists and is not nullable\.$#'
+			message: '#^Offset ''start'' on non\-empty\-array\<''count''\|''start'', mixed\> in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.offset
 			count: 6
 			path: repo/src/Billing/EdiHistory/X12File.php
@@ -1045,12 +1015,6 @@ parameters:
 			path: repo/interface/modules/zend_modules/module/Carecoordination/src/Carecoordination/Model/EncounterccdadispatchTable.php
 
 		-
-			message: '#^Offset ''field_name_value_array'' might not exist on array\{approval_status\: 1, type\: 11, ip_address\: mixed, field_name_value_array\: non\-empty\-array\<non\-empty\-array\<int, non\-empty\-array\<string, mixed\>\>\>, entry_identification_array\: non\-empty\-array\<non\-empty\-array\<int, int\>\>\}\|array\{approval_status\: 1, type\: 11, ip_address\: mixed, field_name_value_array\?\: non\-empty\-array\<non\-empty\-array\<int, array\<string, mixed\>\>\>, entry_identification_array\: non\-empty\-array\<non\-empty\-array\<int, int\>\>\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: repo/interface/modules/zend_modules/module/Ccr/src/Ccr/Controller/CcrController.php
-
-		-
 			message: '#^Offset ''documents'' might not exist on array\{documents\?\: non\-empty\-array\<mixed\>, misc_address_book\?\: non\-empty\-array\<mixed\>, procedure_type\?\: non\-empty\-array\<mixed\>, procedure_result\?\: non\-empty\-array\<mixed\>, immunizations\?\: non\-empty\-array\<mixed\>, prescriptions\?\: non\-empty\-array\<mixed\>, lists2\?\: non\-empty\-array\<mixed\>, lists1\?\: non\-empty\-array\<mixed\>, \.\.\.\}\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
@@ -1267,12 +1231,6 @@ parameters:
 			path: repo/library/edihistory/edih_835_html.php
 
 		-
-			message: '#^Offset ''claim'' on array\{type\: string, claim\: array\<int\<0, max\>, non\-empty\-array\<literal\-string&non\-falsy\-string, mixed\>\>, file\: array\{\}\} in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.offset
-			count: 1
-			path: repo/library/edihistory/edih_csv_parse.php
-
-		-
 			message: '#^Binary operation "\-" between non\-empty\-string and string results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -1289,12 +1247,6 @@ parameters:
 			identifier: assignOp.invalid
 			count: 1
 			path: repo/portal/lib/appsql.class.php
-
-		-
-			message: '#^Offset ''data'' might not exist on array\{\}\|array\{data\: non\-empty\-array, company\: array\|false, object\: InsuranceCompany\}\|array\{data\: non\-empty\-array, company\?\: array\|false\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: repo/src/Billing/Claim.php
 
 		-
 			message: '#^Binary operation "\.\=" between ''''\|non\-falsy\-string and mixed results in an error\.$#'
@@ -1511,18 +1463,6 @@ parameters:
 			identifier: offsetAccess.notFound
 			count: 1
 			path: repo/interface/reports/collections_report.php
-
-		-
-			message: '#^Offset ''Status'' might not exist on array\{InsBnft\?\: string, Status\?\: literal\-string\|non\-falsy\-string, Trace\?\: string, Payer\?\: string, PtName\?\: string, RspDate\?\: mixed, ReqDate\?\: mixed, BHT03\?\: string, \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: repo/library/edihistory/edih_csv_parse.php
-
-		-
-			message: '#^Offset ''claim'' on array\{type\: string, claim\: array\<int\<0, max\>, array\{InsBnft\?\: string, Status\?\: literal\-string\|non\-falsy\-string, Trace\?\: string, Payer\?\: string, PtName\?\: string, RspDate\?\: mixed, ReqDate\?\: mixed, BHT03\?\: string, \.\.\.\}\>, file\: array\{\}\} in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.offset
-			count: 1
-			path: repo/library/edihistory/edih_csv_parse.php
 
 		-
 			message: '#^Offset ''measure'' on array\{category\: array\{coding\: array\{array\{system\: mixed, code\: mixed, display\: mixed\}\}, text\: mixed\}, measure\: array\{coding\: array\{array\{system\: mixed, code\: mixed, display\: mixed\}\}, text\: mixed\}, target\: array\{coding\: array\{array\{system\: mixed, code\: mixed, display\: mixed\}\}, text\: mixed\}, description\: array\{coding\: array\{array\{system\: mixed, code\: mixed, display\: mixed\}\}, text\: mixed\}\|array\{text\: ''Has reliable…''\}\|array\{text\: ''No threat of…''\}\}\|array\{category\: array\{coding\: array\{array\{system\: mixed, code\: mixed, display\: mixed\}\}, text\: mixed\}, measure\: array\{coding\: array\{array\{system\: mixed, code\: mixed, display\: mixed\}\}, text\: mixed\}, target\: array\{text\: ''Never''\}, description\: array\{text\: ''Adequate social…''\}\}\|array\{category\: array\{coding\: array\{array\{system\: mixed, code\: mixed, display\: mixed\}\}, text\: mixed\}, measure\: array\{text\: ''Adequate digital…''\}, target\: array\{text\: ''Yes''\}, description\: array\{text\: ''Has adequate…''\}\}\|array\{category\: array\{coding\: array\{array\{system\: mixed, code\: mixed, display\: mixed\}\}, text\: mixed\}, measure\: array\{text\: ''Childcare needs…''\}, target\: array\{coding\: array\{array\{system\: mixed, code\: mixed, display\: mixed\}\}, text\: mixed\}, description\: array\{text\: ''Childcare needs…''\}\}\|array\{category\: array\{coding\: array\{array\{system\: mixed, code\: mixed, display\: mixed\}\}, text\: mixed\}, measure\: array\{text\: ''Financial strain…''\}, target\: array\{coding\: array\{array\{system\: mixed, code\: mixed, display\: mixed\}\}, text\: mixed\}, description\: array\{text\: ''Reduced financial…''\}\}\|array\{category\: array\{coding\: array\{array\{system\: mixed, code\: mixed, display\: mixed\}\}, text\: mixed\}, measure\: array\{text\: ''IPV screen''\}, target\: array\{coding\: array\{array\{system\: mixed, code\: mixed, display\: mixed\}\}, text\: mixed\}, description\: array\{text\: ''Safe interpersonal…''\}\} in empty\(\) always exists and is not falsy\.$#'

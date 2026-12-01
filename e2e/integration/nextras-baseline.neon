@@ -5,3 +5,33 @@ parameters:
 			identifier: offsetAccess.notFound
 			count: 1
 			path: repo/src/Collection/Helpers/ArrayCollectionHelper.php
+
+		-
+			rawMessage: Cannot access property $toAlias on Nextras\Orm\Collection\Functions\Result\DbalTableJoin|false.
+			identifier: property.nonObject
+			count: 1
+			path: repo/src/Collection/Helpers/DbalQueryBuilderHelper.php
+
+		-
+			rawMessage: Cannot access property $toArgs on Nextras\Orm\Collection\Functions\Result\DbalTableJoin|false.
+			identifier: property.nonObject
+			count: 1
+			path: repo/src/Collection/Helpers/DbalQueryBuilderHelper.php
+
+		-
+			rawMessage: Cannot access property $toExpression on Nextras\Orm\Collection\Functions\Result\DbalTableJoin|false.
+			identifier: property.nonObject
+			count: 1
+			path: repo/src/Collection/Helpers/DbalQueryBuilderHelper.php
+
+		-
+			rawMessage: Cannot access property $toPrimaryKey on Nextras\Orm\Collection\Functions\Result\DbalTableJoin|false.
+			identifier: property.nonObject
+			count: 1
+			path: repo/src/Collection/Helpers/DbalQueryBuilderHelper.php
+
+		-
+			rawMessage: 'Method Nextras\Orm\Collection\Helpers\DbalQueryBuilderHelper::mergeJoins() should return list<Nextras\Orm\Collection\Functions\Result\DbalTableJoin> but returns non-empty-list<Nextras\Orm\Collection\Functions\Result\DbalTableJoin|false>.'
+			identifier: return.type
+			count: 1
+			path: repo/src/Collection/Helpers/DbalQueryBuilderHelper.php
