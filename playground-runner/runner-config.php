@@ -46,6 +46,12 @@ function playground_neon(array $configFiles, array $event, array $options): stri
 		'reportUnsafeArrayStringKeyCasting' => $options['reportUnsafeArrayStringKeyCasting'] ?? null,
 	];
 
+	// Only when it differs from PHPStan's default, so the NEON - and the precompiled
+	// containers - of every other request stay the same.
+	if (($options['projectType'] ?? 'open') === 'closed') {
+		$parameters['projectType'] = 'closed';
+	}
+
 	$parameters['exceptions'] = [
 		'implicitThrows' => $options['implicitThrows'] ?? true,
 		'reportUncheckedExceptionDeadCatch' => $options['reportUncheckedExceptionDeadCatch'] ?? true,

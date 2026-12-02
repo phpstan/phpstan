@@ -26,6 +26,8 @@ const optionDefaults = {
 	inferPrivatePropertyTypeFromConstructor: true,
 	rememberPossiblyImpureFunctionValues: true,
 	checkBenevolentUnionTypes: false,
+	projectType: 'open',
+	// replaced by projectType, shown only while it is on (in older shared snippets)
 	checkTooWideTypesInProtectedAndPublicMethods: false,
 	implicitThrows: true,
 	missingCheckedExceptionInThrows: false,
@@ -94,7 +96,10 @@ export class PlaygroundViewModel extends ko.Component {
 	inferPrivatePropertyTypeFromConstructor: ko.Observable<boolean>;
 	rememberPossiblyImpureFunctionValues: ko.Observable<boolean>;
 	checkBenevolentUnionTypes: ko.Observable<boolean>;
+	projectType: ko.Observable<string>;
 	checkTooWideTypesInProtectedAndPublicMethods: ko.Observable<boolean>;
+	// Keeps the checkbox shown when it is turned off in the open options dialog.
+	showCheckTooWideTypes: ko.Observable<boolean>;
 	implicitThrows: ko.Observable<boolean>;
 	missingCheckedExceptionInThrows: ko.Observable<boolean>;
 	reportUncheckedExceptionDeadCatch: ko.Observable<boolean>;
@@ -175,7 +180,9 @@ export class PlaygroundViewModel extends ko.Component {
 		this.inferPrivatePropertyTypeFromConstructor = ko.observable<boolean>(optionDefaults.inferPrivatePropertyTypeFromConstructor);
 		this.rememberPossiblyImpureFunctionValues = ko.observable<boolean>(optionDefaults.rememberPossiblyImpureFunctionValues);
 		this.checkBenevolentUnionTypes = ko.observable<boolean>(optionDefaults.checkBenevolentUnionTypes);
+		this.projectType = ko.observable<string>(optionDefaults.projectType);
 		this.checkTooWideTypesInProtectedAndPublicMethods = ko.observable<boolean>(optionDefaults.checkTooWideTypesInProtectedAndPublicMethods);
+		this.showCheckTooWideTypes = ko.observable<boolean>(false);
 		this.implicitThrows = ko.observable<boolean>(optionDefaults.implicitThrows);
 		this.missingCheckedExceptionInThrows = ko.observable<boolean>(optionDefaults.missingCheckedExceptionInThrows);
 		this.reportUncheckedExceptionDeadCatch = ko.observable<boolean>(optionDefaults.reportUncheckedExceptionDeadCatch);
@@ -284,6 +291,7 @@ export class PlaygroundViewModel extends ko.Component {
 
 	openOptions(): void {
 		this.optionsSnapshot = this.allOptions.map((o) => o());
+		this.showCheckTooWideTypes(this.checkTooWideTypesInProtectedAndPublicMethods());
 		const dialog = document.getElementById('optionsDialog') as HTMLDialogElement;
 		dialog.showModal();
 	}
