@@ -48,7 +48,7 @@ final class ControllerActionReturnTypeIgnoreExtension implements IgnoreErrorExte
 			return false;
 		}
 
-		if (!$node->getMethodReflection()->isPublic()) {
+		if (!$methodReflection->isPublic()) {
 			return false;
 		}
 
@@ -56,6 +56,8 @@ final class ControllerActionReturnTypeIgnoreExtension implements IgnoreErrorExte
 	}
 }
 ```
+
+Prefer reading the context of the error from the `Scope`, like the example above does, over checking which node it was reported on. A rule can report an error on a different node in a new PHPStan version. For example, missing return types of methods with a body are now reported on `MethodReturnStatementsNode` instead of `InClassMethodNode`.
 
 The implementation needs to be registered in your [configuration file](/config-reference):
 
