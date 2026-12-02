@@ -5221,20 +5221,20 @@
         },
         "PHPStan\\Rules\\Classes\\LocalTypeAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L109",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L298"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L113",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L320"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L109",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L298"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L113",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L320"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitUseAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L109",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L298"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L113",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L320"
             ]
         },
         "PHPStan\\Rules\\Classes\\MethodTagRule": {
@@ -12465,17 +12465,17 @@
     "missingType.callable": {
         "PHPStan\\Rules\\Classes\\LocalTypeAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L260"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L282"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L260"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L282"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitUseAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L260"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L282"
             ]
         },
         "PHPStan\\Rules\\Classes\\MethodTagRule": {
@@ -12594,17 +12594,17 @@
     "missingType.generics": {
         "PHPStan\\Rules\\Classes\\LocalTypeAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L249"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L271"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L249"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L271"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitUseAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L249"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L271"
             ]
         },
         "PHPStan\\Rules\\Classes\\MethodTagRule": {
@@ -12731,17 +12731,17 @@
     "missingType.iterableValue": {
         "PHPStan\\Rules\\Classes\\LocalTypeAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L236"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L258"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L236"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L258"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitUseAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L236"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L258"
             ]
         },
         "PHPStan\\Rules\\Classes\\MethodTagRule": {
@@ -19438,17 +19438,17 @@
     "typeAlias.circular": {
         "PHPStan\\Rules\\Classes\\LocalTypeAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L389"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L411"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L389"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L411"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitUseAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L389"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L411"
             ]
         }
     },
@@ -19483,46 +19483,46 @@
     "typeAlias.duplicate": {
         "PHPStan\\Rules\\Classes\\LocalTypeAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L136",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L142",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L187",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L202",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L207"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L140",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L146",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L191",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L206",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L211"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L136",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L142",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L187",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L202",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L207"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L140",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L146",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L191",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L206",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L211"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitUseAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L136",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L142",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L187",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L202",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L207"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L140",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L146",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L191",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L206",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L211"
             ]
         }
     },
     "typeAlias.importedTemplateType": {
         "PHPStan\\Rules\\Classes\\LocalTypeAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L179"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L183"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L179"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L183"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitUseAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L179"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L183"
             ]
         }
     },
@@ -19557,88 +19557,105 @@
     "typeAlias.invalidName": {
         "PHPStan\\Rules\\Classes\\LocalTypeAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L148",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L213"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L152",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L217"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L148",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L213"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L152",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L217"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitUseAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L148",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L213"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L152",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L217"
             ]
         }
     },
     "typeAlias.invalidType": {
         "PHPStan\\Rules\\Classes\\LocalTypeAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L397"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L419"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L397"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L419"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitUseAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L397"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L419"
             ]
         }
     },
     "typeAlias.notFound": {
         "PHPStan\\Rules\\Classes\\LocalTypeAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L119"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L123"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L119"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L123"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitUseAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L119"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L123"
+            ]
+        }
+    },
+    "typeAlias.shadowTemplate": {
+        "PHPStan\\Rules\\Classes\\LocalTypeAliasesRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L237"
+            ]
+        },
+        "PHPStan\\Rules\\Classes\\LocalTypeTraitAliasesRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L237"
+            ]
+        },
+        "PHPStan\\Rules\\Classes\\LocalTypeTraitUseAliasesRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L237"
             ]
         }
     },
     "typeAlias.trait": {
         "PHPStan\\Rules\\Classes\\LocalTypeAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L307"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L329"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L307"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L329"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitUseAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L307"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L329"
             ]
         }
     },
     "typeAlias.unresolvableType": {
         "PHPStan\\Rules\\Classes\\LocalTypeAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L324"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L346"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L324"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L346"
             ]
         },
         "PHPStan\\Rules\\Classes\\LocalTypeTraitUseAliasesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L324"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Classes/LocalTypeAliasesCheck.php#L346"
             ]
         }
     },
