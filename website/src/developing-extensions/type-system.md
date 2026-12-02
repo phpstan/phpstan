@@ -175,6 +175,105 @@ $union = TypeCombinator::union($a, $b, $c);
 $intersection = TypeCombinator::intersect($a, $b, $c);
 ```
 
+Recursive types
+-----------------
+
+A recursive type contains itself. It describes nested data of any depth, like a tree or the result of `json_decode()`. Users write it as a [type alias that refers to itself](/writing-php-code/phpdoc-types#global-type-aliases):
+
+```php
+/**
+ * @phpstan-type Nested = array<string, string|Nested>
+ */
+```
+
+### The type and the reference
+
+A recursive type is made of two classes:
+
+* `PHPStan\Type\RecursiveType` is the type itself. It holds a body, like `array<string, string|Nested>`.
+* `PHPStan\Type\RecursiveTypeReference` stands in the body wherever the type contains itself (the inner `Nested`). When the `RecursiveType` is created, it binds the references in its body to itself, and a bound reference answers every question like the `RecursiveType` it refers to.
+
+The two parts of the `Type` interface treat them differently:
+
+* **Methods that answer questions about values** (`isArray()`, `getIterableValueType()`, `getOffsetValueType()`, `hasMethod()`, `isSuperTypeOf()`, `accepts()`…) are asked on the body *unfolded* one level: the body with the references replaced by the `RecursiveType` itself. So what you take out of a recursive type is the recursive type again, never a reference. For the type above, `getIterableValueType()` returns `array<string, Nested|string>|string`, where `array<string, Nested|string>` is the `RecursiveType`.
+* **Methods that walk the structure of a type** (`describe()`, `equals()`, `traverse()`, `generalize()`, `getReferencedClasses()`…) work on the body and stop at the references. That's why `describe()` finishes and prints `array<string, Nested|string>`, and why [`TypeTraverser::map()`](https://apiref.phpstan.org/__BRANCH__/PHPStan.Type.TypeTraverser.html) visits the `RecursiveType`, its body, and finally the `RecursiveTypeReference`, without going round in circles.
+
+Comparisons like `isSuperTypeOf()`, `accepts()` and `equals()` between two recursive types eventually come back to comparing the same pair of types one level deeper. At that point PHPStan assumes the answer is yes, because nothing compared so far says otherwise. This makes `Nested` a supertype of `array{a: array{b: string}}` and equal to another instance built the same way.
+
+A recursive type has infinitely many values, so `getFiniteTypes()` returns an empty array.
+
+### Creating a recursive type in an extension
+
+To return a recursive type from an extension, for example from a [dynamic return type extension](/developing-extensions/dynamic-return-type-extensions), use `RecursiveType::create()`. The callback receives the reference and returns the body:
+
+```php
+use PHPStan\Type\ArrayType;
+use PHPStan\Type\RecursiveType;
+use PHPStan\Type\StringType;
+use PHPStan\Type\Type;
+use PHPStan\Type\TypeCombinator;
+
+// array<string, string|array<string, string|...>>
+$type = RecursiveType::create(
+	static fn (Type $self): Type => new ArrayType(
+		new StringType(),
+		TypeCombinator::union(new StringType(), $self),
+	),
+);
+```
+
+Don't call the constructors of `RecursiveType` and `RecursiveTypeReference` directly; `create()` takes care of the ids that tell the references of nested recursive types apart.
+
+The reference has to be guarded: it must appear below an array, an iterable, a generic object, an array shape, or a callable. A body like `TypeCombinator::union($self, new IntegerType())` (`A = A|int`) doesn't describe any value, and `create()` throws `ShouldNotHappenException` for it. If the callback doesn't use the reference at all, `create()` returns the body as it is, not a `RecursiveType`.
+
+### What to be careful about
+
+**Walking nested values needs a guard.** Asking a recursive type for its nested values gives you the same type again, so a loop or a recursive function that descends until there's nothing left to descend into never stops. This loops forever:
+
+```php
+// collect the leaves of a nested array - DON'T do this
+$arrayType = new ArrayType(new MixedType(), new MixedType());
+while ($type->isArray()->yes()) {
+	$valueType = $type->getIterableValueType();
+	$leafTypes[] = TypeCombinator::remove($valueType, $arrayType);
+	// for a recursive type, $type is now the very same type again
+	$type = TypeCombinator::intersect($valueType, $arrayType);
+}
+```
+
+Remember the types you already visited and skip them when they come back. Compare them with `equals()`, because the type that comes back can be a new object that's equal to the one you saw:
+
+```php
+$arrayType = new ArrayType(new MixedType(), new MixedType());
+$leafTypes = [];
+$visited = [];
+$pending = [$type];
+while ($pending !== []) {
+	$type = array_pop($pending);
+	foreach ($visited as $visitedType) {
+		if ($visitedType->equals($type)) {
+			continue 2;
+		}
+	}
+	$visited[] = $type;
+
+	$valueType = $type->getIterableValueType();
+	$leafTypes[] = TypeCombinator::remove($valueType, $arrayType);
+	$nestedType = TypeCombinator::intersect($valueType, $arrayType);
+	if (!$nestedType instanceof NeverType) {
+		$pending[] = $nestedType;
+	}
+}
+```
+
+The same applies to everything that unfolds the type: `getOffsetValueType()` in a loop over keys, a recursive function computing the depth of nested arrays, or a `TypeTraverser::map()` callback that calls `$traverse()` on the result of `getIterableValueType()` instead of on the type it was given. A limit on the depth also works when the result doesn't have to be exact.
+
+**Prefer `TypeTraverser::map()` for transforming types.** It walks the structure, so it stops at the references, and when the callback changes the body, `RecursiveType` rebuilds itself around the new body. Mapping `string` to `int` in `Nested` gives a recursive type with `int` keys and values at every depth. Return the `RecursiveTypeReference` from the callback unchanged; replacing it removes the recursion.
+
+**Don't take a reference out of its type.** A reference found by walking the body still answers like its `RecursiveType`, but it's only meaningful inside it: placed somewhere else, it keeps referring to a type that isn't there. Use the `RecursiveType`, or the value returned by methods like `getIterableValueType()`, instead.
+
+**Don't count on `instanceof RecursiveType`.** A recursive type can be a member of a union or an intersection (`Nested&non-empty-array`) like any other type. Ask it questions through the `Type` methods as described in [Querying a specific type](#querying-a-specific-type).
+
 Considerations for custom types
 -----------------
 
