@@ -3,7 +3,7 @@
 	"name": "dominik/phpstan-zetacomponents",
 	"require": {
 		"zetacomponents/base": "^1.9",
-		"symfony/serializer": "^6.0"
+		"symfony/serializer": "^8.2"
 	},
 	"autoload": {
 		"psr-4": {
