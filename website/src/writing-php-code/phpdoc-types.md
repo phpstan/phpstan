@@ -440,6 +440,51 @@ class Order
 }
 ```
 
+<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.8</div>
+
+A local type alias can declare type parameters. Like [`@template`](/blog/generics-in-php-using-phpdocs) type parameters, they can have a bound and a default, and the default can refer to earlier parameters. Pass the type arguments in angle brackets where you use the type alias:
+
+```php
+/**
+ * @phpstan-type Pair<TFirst, TSecond = TFirst> array{TFirst, TSecond}
+ * @phpstan-type Tree<T> array{value: T, children: list<Tree<T>>}
+ * @phpstan-type IntBox<T of int> array{value: T}
+ */
+class Holder
+{
+	/**
+	 * @param Pair<int, string> $a
+	 * @param Pair<int> $b
+	 * @param Tree<string> $c
+	 * @param IntBox<positive-int> $d
+	 */
+	public function doFoo(array $a, array $b, array $c, array $d): void
+	{
+		// $a is array{int, string}
+		// $b is array{int, int}
+		// $c['children'][0]['value'] is string
+		// $d is array{value: positive-int}
+	}
+
+	/**
+	 * @template T
+	 * @param Pair<T> $pair
+	 * @return T
+	 */
+	public function first(array $pair)
+	{
+		return $pair[0];
+	}
+
+	public function doBar(): void
+	{
+		$first = $this->first([1, 2]); // 1|2
+	}
+}
+```
+
+Generic type aliases can be imported with `@phpstan-import-type` too. PHPStan reports the type as unresolvable when it gets the wrong number of type arguments, a type argument outside its parameter's bound, or no type arguments for a type alias whose parameters have no defaults.
+
 Array shapes
 -------------------------
 
