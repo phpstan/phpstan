@@ -125,7 +125,9 @@ return function ($event) use ($phpstanVersion) {
 		/** @var \PHPStan\Fixable\ErrorFixer $errorFixer */
 		$errorFixer = $container->getByType(\PHPStan\Fixable\ErrorFixer::class);
 
-		return [$analyserResultFinalizer->finalize($analyserResult, true, false), $errorFixer];
+		// The snippet is the whole project, not a part of a larger one: rules on CollectedDataNode,
+		// like the ones of the closed project type, report what they skip when only files are analysed.
+		return [$analyserResultFinalizer->finalize($analyserResult, false, false), $errorFixer];
 	};
 
 	[$analyserResult, $errorFixer] = $analyse();
