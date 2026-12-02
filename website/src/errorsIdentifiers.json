@@ -5436,8 +5436,8 @@
         },
         "PHPStan\\Rules\\Generics\\ClassTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L118",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L199"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L121",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L205"
             ]
         },
         "PHPStan\\Rules\\Generics\\EnumAncestorsRule": {
@@ -5447,8 +5447,8 @@
         },
         "PHPStan\\Rules\\Generics\\FunctionTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L118",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L199"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L121",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L205"
             ]
         },
         "PHPStan\\Rules\\Generics\\InterfaceAncestorsRule": {
@@ -5458,32 +5458,32 @@
         },
         "PHPStan\\Rules\\Generics\\InterfaceTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L118",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L199"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L121",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L205"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTagTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L118",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L199"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L121",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L205"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTagTemplateTypeTraitRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L118",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L199"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L121",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L205"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L118",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L199"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L121",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L205"
             ]
         },
         "PHPStan\\Rules\\Generics\\TraitTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L118",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L199"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L121",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L205"
             ]
         },
         "PHPStan\\Rules\\Generics\\UsedTraitsRule": {
@@ -5584,20 +5584,20 @@
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L118",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L199"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L121",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L205"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyHookPhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L118",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L199"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L121",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L205"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyPhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L118",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L199"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L121",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L205"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\InvalidPhpDocVarTagTypeRule": {
@@ -8632,37 +8632,37 @@
         },
         "PHPStan\\Rules\\Generics\\ClassTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L108"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\Generics\\FunctionTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L108"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\Generics\\InterfaceTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L108"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTagTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L108"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTagTemplateTypeTraitRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L108"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L108"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\Generics\\TraitTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L108"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatibleClassConstantPhpDocTypeRule": {
@@ -8672,18 +8672,18 @@
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L108"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyHookPhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L108"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyPhpDocTypeRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/CallableCircularTemplateCheck.php#L54",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L108"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\InvalidPhpDocVarTagTypeRule": {
@@ -8725,37 +8725,37 @@
         },
         "PHPStan\\Rules\\Generics\\ClassTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L108"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\Generics\\FunctionTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L108"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\Generics\\InterfaceTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L108"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTagTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L108"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTagTemplateTypeTraitRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L108"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L108"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\Generics\\TraitTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L108"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatibleClassConstantPhpDocTypeRule": {
@@ -8765,18 +8765,18 @@
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L108"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyHookPhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L108"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyPhpDocTypeRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/CallableCircularTemplateCheck.php#L54",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L108"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\InvalidPhpDocVarTagTypeRule": {
@@ -8844,104 +8844,104 @@
     "generics.existingClass": {
         "PHPStan\\Rules\\Generics\\ClassTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L87"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L90"
             ]
         },
         "PHPStan\\Rules\\Generics\\FunctionTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L87"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L90"
             ]
         },
         "PHPStan\\Rules\\Generics\\InterfaceTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L87"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L90"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTagTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L87"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L90"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTagTemplateTypeTraitRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L87"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L90"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L87"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L90"
             ]
         },
         "PHPStan\\Rules\\Generics\\TraitTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L87"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L90"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L87"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L90"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyHookPhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L87"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L90"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyPhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L87"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L90"
             ]
         }
     },
     "generics.existingTypeAlias": {
         "PHPStan\\Rules\\Generics\\ClassTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L93"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L96"
             ]
         },
         "PHPStan\\Rules\\Generics\\FunctionTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L93"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L96"
             ]
         },
         "PHPStan\\Rules\\Generics\\InterfaceTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L93"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L96"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTagTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L93"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L96"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTagTemplateTypeTraitRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L93"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L96"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L93"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L96"
             ]
         },
         "PHPStan\\Rules\\Generics\\TraitTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L93"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L96"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L93"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L96"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyHookPhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L93"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L96"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyPhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L93"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L96"
             ]
         }
     },
@@ -9693,156 +9693,156 @@
     "generics.notSupportedBound": {
         "PHPStan\\Rules\\Generics\\ClassTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L160"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L166"
             ]
         },
         "PHPStan\\Rules\\Generics\\FunctionTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L160"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L166"
             ]
         },
         "PHPStan\\Rules\\Generics\\InterfaceTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L160"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L166"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTagTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L160"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L166"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTagTemplateTypeTraitRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L160"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L166"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L160"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L166"
             ]
         },
         "PHPStan\\Rules\\Generics\\TraitTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L160"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L166"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L160"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L166"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyHookPhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L160"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L166"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyPhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L160"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L166"
             ]
         }
     },
     "generics.requiredTypeAfterOptional": {
         "PHPStan\\Rules\\Generics\\ClassTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L185"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L191"
             ]
         },
         "PHPStan\\Rules\\Generics\\FunctionTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L185"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L191"
             ]
         },
         "PHPStan\\Rules\\Generics\\InterfaceTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L185"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L191"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTagTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L185"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L191"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTagTemplateTypeTraitRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L185"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L191"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L185"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L191"
             ]
         },
         "PHPStan\\Rules\\Generics\\TraitTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L185"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L191"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L185"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L191"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyHookPhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L185"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L191"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyPhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L185"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L191"
             ]
         }
     },
     "generics.templateDefaultOutOfBounds": {
         "PHPStan\\Rules\\Generics\\ClassTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L236"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L242"
             ]
         },
         "PHPStan\\Rules\\Generics\\FunctionTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L236"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L242"
             ]
         },
         "PHPStan\\Rules\\Generics\\InterfaceTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L236"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L242"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTagTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L236"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L242"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTagTemplateTypeTraitRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L236"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L242"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L236"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L242"
             ]
         },
         "PHPStan\\Rules\\Generics\\TraitTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L236"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L242"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L236"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L242"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyHookPhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L236"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L242"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyPhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L236"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L242"
             ]
         }
     },
@@ -9871,62 +9871,62 @@
     "generics.traitBound": {
         "PHPStan\\Rules\\Generics\\ClassTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L129",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L210"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L132",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L216"
             ]
         },
         "PHPStan\\Rules\\Generics\\FunctionTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L129",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L210"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L132",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L216"
             ]
         },
         "PHPStan\\Rules\\Generics\\InterfaceTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L129",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L210"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L132",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L216"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTagTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L129",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L210"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L132",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L216"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTagTemplateTypeTraitRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L129",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L210"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L132",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L216"
             ]
         },
         "PHPStan\\Rules\\Generics\\MethodTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L129",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L210"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L132",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L216"
             ]
         },
         "PHPStan\\Rules\\Generics\\TraitTemplateTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L129",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L210"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L132",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L216"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L129",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L210"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L132",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L216"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyHookPhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L129",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L210"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L132",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L216"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyPhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L129",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L210"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L132",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/TemplateTypeCheck.php#L216"
             ]
         }
     },
