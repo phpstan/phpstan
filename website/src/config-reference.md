@@ -1183,6 +1183,51 @@ parameters:
 		preferSelf: true
 ```
 
+### `projectType`
+
+<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.8</div>
+
+**default**: `open`
+
+**allowed values**: `open`, `closed`
+
+Tells PHPStan whether code outside of the analysed paths can extend your classes. With the default `open`, PHPStan assumes classes outside the project can extend yours (for example, in a library). Protected and public methods that can be overridden keep their declared return and `@throws` types, unless you turn on [`checkTooWideReturnTypesInProtectedAndPublicMethods`](#checktoowidereturntypesinprotectedandpublicmethods) and similar options.
+
+Set it to `closed` for an application where every subclass is in the analysed paths. PHPStan then checks too-wide return, `@param-out`, and `@throws` types of overridable methods against all the methods that override them, whether or not the `checkTooWide*InProtectedAndPublicMethods` options are on. It only reports a type when neither the method nor anything overriding it uses that type. [`--fix`](/user-guide/command-line-usage#--fix%2C---fix-ignored) can also add missing return types to, and narrow the return types of, overridable methods in a way that keeps the overriding methods compatible.
+
+```php
+class ParentClass
+{
+	// Not reported in a closed project: ChildClass::doFoo() returns string
+	public function doFoo(): int|string
+	{
+		return 1;
+	}
+
+	// Method ParentClass::doBar() never returns string so it can be removed from the return type.
+	public function doBar(): int|string
+	{
+		return 1;
+	}
+}
+
+class ChildClass extends ParentClass
+{
+	// Method ChildClass::doFoo() never returns int so it can be removed from the return type.
+	public function doFoo(): int|string
+	{
+		return 'foo';
+	}
+}
+```
+
+```yaml
+parameters:
+	projectType: closed
+```
+
+PHPStan needs all the subclasses to make these decisions. So when you analyse only some files, it leaves out the errors and fixes that depend on the other classes.
+
 Environment variables
 -------------
 
