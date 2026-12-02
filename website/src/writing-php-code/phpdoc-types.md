@@ -364,6 +364,18 @@ function foo($arg)
 }
 ```
 
+<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.8</div>
+
+A type alias can refer to itself, which describes nested data of any depth. The reference has to be inside an array, an iterable, a generic object, an array shape, or a callable:
+
+```neon
+parameters:
+	typeAliases:
+		Json: 'scalar|null|array<Json>'
+```
+
+A type alias that refers to itself only through a union, like `IntOrSelf: 'int|IntOrSelf'`, is still rejected as a circular definition.
+
 Local type aliases
 -------------------------
 
@@ -379,6 +391,26 @@ class User
 	 * @var UserAddress
 	 */
 	private $address; // is of type array{street: string, city: string, zip: string}
+}
+```
+
+<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.8</div>
+
+Like global type aliases, a local type alias can refer to itself, directly or through other type aliases:
+
+```php
+/**
+ * @phpstan-type Selection array<string, true|Selection>
+ */
+class Query
+{
+	/**
+	 * @param Selection $fields
+	 */
+	public function select(array $fields): void
+	{
+		// $fields is e.g. ['id' => true, 'author' => ['name' => true]]
+	}
 }
 ```
 
