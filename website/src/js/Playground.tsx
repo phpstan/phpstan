@@ -264,16 +264,27 @@ function optionsDialog(vm: PlaygroundViewModel): JSX.Element {
 							{checkboxOption(vm, 'inferPrivatePropertyTypeFromConstructor', 'Infer private property type from constructor', 'inferprivatepropertytypefromconstructor')}
 							{checkboxOption(vm, 'rememberPossiblyImpureFunctionValues', 'Remember possibly impure function values', 'rememberpossiblyimpurefunctionvalues')}
 							{checkboxOption(vm, 'checkBenevolentUnionTypes', 'Check benevolent union types', 'checkbenevolentuniontypes')}
-							{checkboxOption(vm, 'checkTooWideTypesInProtectedAndPublicMethods', 'Check too wide types in non-private methods', 'checktoowidereturntypesinprotectedandpublicmethods')}
+							<div>
+								<div class="flex items-center gap-1.5 mb-1.5">
+									<span class="text-sm font-medium" ko-css={optionLabelCss(vm, 'projectType')}>Project type</span>
+									{configReferenceLink('projecttype')}
+								</div>
+								<div class="flex gap-4 ml-0.5">
+									{radioOption(vm, 'projectType', 'open', 'Open')}
+									{radioOption(vm, 'projectType', 'closed', 'Closed')}
+								</div>
+							</div>
+							{/* Replaced by the project type, shown only to those who have it on, e.g. from an older shared snippet. */}
+							{when(vm.showCheckTooWideTypes, () => checkboxOption(vm, 'checkTooWideTypesInProtectedAndPublicMethods', 'Check too wide types in non-private methods', 'checktoowidereturntypesinprotectedandpublicmethods'))}
 							<div>
 								<div class="flex items-center gap-1.5 mb-1.5">
 									<span class="text-sm font-medium" ko-css={optionLabelCss(vm, 'reportUnsafeArrayStringKeyCasting')}>Array String Keys</span>
 									<a href="/blog/why-array-string-keys-are-not-type-safe" target="_blank" class="text-gray-400 hover:text-gray-600" ko-click={followWithoutBubbling}>{externalLinkIcon('w-3.5 h-3.5')}</a>
 								</div>
 								<div class="flex gap-4 ml-0.5">
-									{radioOption(vm, 'null', 'Unsafe')}
-									{radioOption(vm, 'detect', 'Detect')}
-									{radioOption(vm, 'prevent', 'Prevent')}
+									{radioOption(vm, 'reportUnsafeArrayStringKeyCasting', 'null', 'Unsafe')}
+									{radioOption(vm, 'reportUnsafeArrayStringKeyCasting', 'detect', 'Detect')}
+									{radioOption(vm, 'reportUnsafeArrayStringKeyCasting', 'prevent', 'Prevent')}
 								</div>
 							</div>
 						</div>
@@ -318,10 +329,10 @@ function checkboxOption(vm: PlaygroundViewModel, option: OptionName, label: stri
 	);
 }
 
-function radioOption(vm: PlaygroundViewModel, value: string, label: string): JSX.Element {
+function radioOption(vm: PlaygroundViewModel, option: 'projectType' | 'reportUnsafeArrayStringKeyCasting', value: string, label: string): JSX.Element {
 	return (
 		<label class="flex items-center gap-1.5 cursor-pointer">
-			<input type="radio" name="reportUnsafeArrayStringKeyCasting" ko-checked={vm.reportUnsafeArrayStringKeyCasting} value={value} class="border-gray-300 dark:border-current" />
+			<input type="radio" name={option} ko-checked={vm[option]} value={value} class="border-gray-300 dark:border-current" />
 			<span>{label}</span>
 		</label>
 	);

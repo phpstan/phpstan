@@ -24,6 +24,7 @@ const optionsSchema = z.object({
 	inferPrivatePropertyTypeFromConstructor: z.boolean().optional(),
 	rememberPossiblyImpureFunctionValues: z.boolean().optional(),
 	checkBenevolentUnionTypes: z.boolean().optional(),
+	projectType: z.enum(['open', 'closed']).optional(),
 	checkTooWideTypesInProtectedAndPublicMethods: z.boolean().optional(),
 	implicitThrows: z.boolean().optional(),
 	reportUncheckedExceptionDeadCatch: z.boolean().optional(),
