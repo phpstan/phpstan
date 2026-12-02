@@ -7,6 +7,30 @@ parameters:
 			path: repo/demos/_unit-test/grid-rowclick.php
 
 		-
+			rawMessage: 'Parameter #2 $seed of method Atk4\Data\Model::addCalculatedField() expects array{expr: Closure<T of Atk4\Data\Model>(T): mixed, ...<mixed>}, array{type: ''atk4_money'', expr: Closure(Atk4\Ui\Demos\Country): int<500, 1500>} given.'
+			identifier: argument.type
+			count: 1
+			path: repo/demos/collection/card-deck.php
+
+		-
+			rawMessage: 'Parameter #2 $seed of method Atk4\Data\Model::addCalculatedField() expects array{expr: Closure<T of Atk4\Data\Model>(T): mixed, ...<mixed>}, array{expr: Closure(Atk4\Ui\Demos\MultilineItem): int, type: ''bigint''} given.'
+			identifier: argument.type
+			count: 1
+			path: repo/demos/init-db.php
+
+		-
+			rawMessage: 'Parameter #1 $fx of method Atk4\Ui\Panel\Right::onOpen() expects Closure<T of Atk4\Ui\Panel\LoadableContent>(T): void, Closure(Atk4\Ui\Panel\Content): void given.'
+			identifier: argument.type
+			count: 3
+			path: repo/demos/layout/layout-panel.php
+
+		-
+			rawMessage: 'Parameter #2 $seed of method Atk4\Data\Model::addUserAction() expects array<mixed>|(Closure<T of Atk4\Data\Model>(T, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed): mixed), Closure(Atk4\Ui\Demos\Country): non-falsy-string given.'
+			identifier: argument.type
+			count: 1
+			path: repo/demos/tutorial/actions.php
+
+		-
 			rawMessage: 'Call to function is_array() with array<int|string, mixed> will always evaluate to true.'
 			identifier: function.alreadyNarrowedType
 			count: 1

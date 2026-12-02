@@ -7,6 +7,18 @@ parameters:
 			path: repo/src/Persistence/Sql/Query.php
 
 		-
+			rawMessage: 'Parameter #2 $seed of method Atk4\Data\Model::addCalculatedField() expects array{expr: Closure<T of Atk4\Data\Model>(T): mixed, ...<mixed>}, array{expr: Closure(Atk4\Data\Tests\ContainsMany\Invoice): (0|float), type: ''float''} given.'
+			identifier: argument.type
+			count: 2
+			path: repo/tests/ContainsMany/Invoice.php
+
+		-
+			rawMessage: 'Parameter #2 $seed of method Atk4\Data\Model::addCalculatedField() expects array{expr: Closure<T of Atk4\Data\Model>(T): mixed, ...<mixed>}, array{expr: Closure(Atk4\Data\Tests\ContainsMany\Line): int, type: ''float''} given.'
+			identifier: argument.type
+			count: 1
+			path: repo/tests/ContainsMany/Line.php
+
+		-
 			rawMessage: 'Parameter #1 $field of method Atk4\Data\Model::setOrder() expects array<int, array{0: string, 1?: ''asc''|''desc''}|string>|array<string, ''asc''|''desc''>|string, array{net: ''desc'', 0: ''vat''} given.'
 			identifier: argument.type
 			count: 1
@@ -29,6 +41,12 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: repo/tests/RandomTest.php
+
+		-
+			rawMessage: 'Parameter #2 $seed of method Atk4\Data\Model::addUserAction() expects array<mixed>|(Closure<T of Atk4\Data\Model>(T, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed): mixed), Closure(Atk4\Data\Tests\UaClient): mixed given.'
+			identifier: argument.type
+			count: 1
+			path: repo/tests/UserActionTest.php
 
 		-
 			rawMessage: 'Parameter #1 $references of method Atk4\Data\Util\DeepCopy::with() expects array<int, string>|array<string, array<mixed>>, array<int|string, list<string>|string> given.'
