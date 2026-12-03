@@ -24,8 +24,6 @@ The `@throws` PHPDoc tag declares an exception type that is never actually throw
 
 Declaring unused throw types makes the `@throws` documentation inaccurate. Callers may add unnecessary catch blocks for exceptions that can never occur.
 
-For methods, this rule is controlled by the [`checkTooWideThrowTypesInProtectedAndPublicMethods`](/config-reference#checktoowidethrowtypesinprotectedandpublicmethods) configuration option.
-
 ## How to fix it
 
 Remove the unused exception type from the `@throws` tag:
@@ -52,3 +50,5 @@ If the function does not throw any exceptions at all, use `@throws void`:
  {
  }
 ```
+
+Public and protected methods and property hooks that can be overridden depend on the [`projectType`](/config-reference#projecttype) configuration parameter. With the default `open`, classes outside the analysed paths might override them and throw the other exception, so they are reported only when [`checkTooWideThrowTypesInProtectedAndPublicMethods`](/config-reference#checktoowidethrowtypesinprotectedandpublicmethods) is enabled, and for methods only when they override a parent method. With `closed`, PHPStan checks them against all the methods that override them, and reports an exception type only when neither the method nor anything overriding it throws it.

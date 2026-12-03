@@ -55,3 +55,5 @@ Or if the function should also produce `false` in some cases, add that code path
 +	$result = $input !== null;
  }
 ```
+
+Public and protected methods that can be overridden depend on the [`projectType`](/config-reference#projecttype) configuration parameter. With the default `open`, classes outside the analysed paths might override them and assign the other value to the parameter, so they are not reported unless [`checkTooWideParameterOutInProtectedAndPublicMethods`](/config-reference#checktoowideparameteroutinprotectedandpublicmethods) is enabled. With `closed`, PHPStan checks them against all the methods that override them, and reports `bool` only when neither the method nor anything overriding it assigns the other value to the parameter.
