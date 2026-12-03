@@ -34,3 +34,5 @@ Narrow the type to only include what is actually assigned:
 ```
 
 You can also narrow the parameter out type with a `@param-out` PHPDoc tag if you cannot change the native type.
+
+Public and protected methods that can be overridden depend on the [`projectType`](/config-reference#projecttype) configuration parameter. With the default `open`, classes outside the analysed paths might override them and assign the other type to the parameter, so they are not reported unless [`checkTooWideParameterOutInProtectedAndPublicMethods`](/config-reference#checktoowideparameteroutinprotectedandpublicmethods) is enabled. With `closed`, PHPStan checks them against all the methods that override them, and reports a type only when neither the method nor anything overriding it assigns that type to the parameter.
