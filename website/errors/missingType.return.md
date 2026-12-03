@@ -42,6 +42,6 @@ If native return types cannot be used (e.g. for backward compatibility), add a `
  }
 ```
 
-With [bleeding edge](/blog/what-is-bleeding-edge) enabled, running PHPStan with [`--fix`](/user-guide/command-line-usage#--fix%2C---fix-ignored) adds the return type inferred from the function body, as a native type and, when the native type is less precise, a `@return` PHPDoc tag. Methods that can be overridden are fixed only when [`projectType`](/config-reference#projecttype) is `closed`, so that the overriding methods stay compatible.
+With [bleeding edge](/blog/what-is-bleeding-edge) enabled, running PHPStan with [`--fix`](/user-guide/command-line-usage#--fix%2C---fix-ignored) adds the return type inferred from the function body, as a native type and, when the native type is less precise, a `@return` PHPDoc tag. Functions and methods that cannot be overridden (private, final, or in a final class) are always fixed. Public and protected methods that can be overridden depend on the [`projectType`](/config-reference#projecttype) configuration parameter: with the default `open`, classes outside the analysed paths might override them, so they are reported without a fix. With `closed`, PHPStan knows all the overriding methods and adds a return type that keeps them compatible.
 
 Learn more about return types in [PHPDoc Basics](/writing-php-code/phpdocs-basics) and [PHPDoc Types](/writing-php-code/phpdoc-types).
