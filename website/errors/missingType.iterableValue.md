@@ -77,6 +77,6 @@ For a more specific array shape, use array shape syntax:
  }
 ```
 
-With [bleeding edge](/blog/what-is-bleeding-edge) enabled, running PHPStan with [`--fix`](/user-guide/command-line-usage#--fix%2C---fix-ignored) fixes this error for return types by writing the value type inferred from the function body into the `@return` PHPDoc tag. Properties and parameters still have to be fixed manually.
+With [bleeding edge](/blog/what-is-bleeding-edge) enabled, running PHPStan with [`--fix`](/user-guide/command-line-usage#--fix%2C---fix-ignored) fixes this error for return types by writing the value type inferred from the function body into the `@return` PHPDoc tag. Properties and parameters still have to be fixed manually. Public and protected methods that can be overridden are fixed only when the [`projectType`](/config-reference#projecttype) configuration parameter is set to `closed`, because only then PHPStan knows all the overriding methods. With the default `open`, they are reported without a fix.
 
 In PHPStan 1.x this error was possible to ignore with configuration parameter `checkMissingIterableValueType: false` but in PHPStan 2.0 this parameter was removed in favor of ignoring by identifier. Learn more in the [upgrading guide](/blog/upgrading-from-phpstan-1-to-2#removed-option-checkmissingiterablevaluetype).

@@ -46,4 +46,6 @@ Narrow the return type by removing the type that is never returned:
 
 With [bleeding edge](/blog/what-is-bleeding-edge) enabled, running PHPStan with [`--fix`](/user-guide/command-line-usage#--fix%2C---fix-ignored) removes the types that are never returned from the native return type and from the `@return` PHPDoc tag.
 
-If the broader return type is intentional because the function may return the other type in the future or in subclass overrides, consider keeping the type and reviewing whether the implementation is complete.
+Public and protected methods that can be overridden depend on the [`projectType`](/config-reference#projecttype) configuration parameter. With the default `open`, classes outside the analysed paths might override them and return the other type, so they are not reported unless [`checkTooWideReturnTypesInProtectedAndPublicMethods`](/config-reference#checktoowidereturntypesinprotectedandpublicmethods) is enabled. With `closed`, PHPStan checks them against all the methods that override them, reports only the types that neither the method nor anything overriding it returns, and the fix keeps the overriding methods compatible.
+
+If the broader return type is intentional because the function may return the other type in the future, consider keeping the type and reviewing whether the implementation is complete.
