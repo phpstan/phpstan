@@ -19,7 +19,7 @@ class ResourceWrapper
 
 ## Why is it reported?
 
-The `@template` tag specifies a bound type that is not supported as a generic type constraint. PHPStan supports the following types as template bounds: `mixed`, `object`, class/interface types (including generic classes), `array`, `string`, `int`, `float`, `bool`, `null`, union types, intersection types, `iterable`, `key-of`, `object-shape`, and other template types.
+The `@template` tag specifies a bound type that is not supported as a generic type constraint. PHPStan supports the following types as template bounds: `mixed`, `object`, class/interface types (including generic classes), `array` (including array shapes), `string` (including constant strings), `int` (including constant integers and integer ranges like `int<0, 100>`), `float` (including constant floats and float ranges), `bool`, `null`, union types, intersection types, `iterable`, `key-of`, `object-shape`, and other template types.
 
 Types like `resource`, `callable`, `void`, and `never` are not supported as template bounds.
 
