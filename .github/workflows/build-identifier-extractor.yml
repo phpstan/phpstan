@@ -9,7 +9,7 @@ on:
       - '.github/workflows/build-identifier-extractor.yml'
   push:
     branches:
-      - "2.3.x"
+      - "2.4.x"
     paths:
       - 'identifier-extractor/**'
       - '.github/workflows/build-identifier-extractor.yml'

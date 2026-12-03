@@ -6,7 +6,7 @@ on:
   pull_request:
   push:
     branches:
-      - "2.3.x"
+      - "2.4.x"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
