@@ -2782,12 +2782,22 @@
     "assert.alreadyNarrowedType": {
         "PHPStan\\Rules\\PhpDoc\\FunctionAssertRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L134"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L137"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\MethodAssertRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L134"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L137"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L137"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L137"
             ]
         }
     },
@@ -2822,12 +2832,22 @@
     "assert.impossibleType": {
         "PHPStan\\Rules\\PhpDoc\\FunctionAssertRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L126"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L129"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\MethodAssertRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L126"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L129"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L129"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L129"
             ]
         }
     },
@@ -2859,39 +2879,105 @@
             ]
         }
     },
-    "assert.trait": {
+    "assert.nonBool": {
         "PHPStan\\Rules\\PhpDoc\\FunctionAssertRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L156"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L259"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\MethodAssertRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L156"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L259"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L259"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L259"
+            ]
+        }
+    },
+    "assert.property": {
+        "PHPStan\\Rules\\PhpDoc\\PropertyAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/PropertyAssertRule.php#L62"
+            ]
+        }
+    },
+    "assert.setHook": {
+        "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/PropertyHookAssertRule.php#L58"
+            ]
+        }
+    },
+    "assert.trait": {
+        "PHPStan\\Rules\\PhpDoc\\FunctionAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L159"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\MethodAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L159"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L159"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L159"
             ]
         }
     },
     "assert.unknownExpr": {
         "PHPStan\\Rules\\PhpDoc\\FunctionAssertRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L90"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L93"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\MethodAssertRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L90"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L93"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L93"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L93"
             ]
         }
     },
     "assert.unresolvableType": {
         "PHPStan\\Rules\\PhpDoc\\FunctionAssertRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L109"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L112"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\MethodAssertRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L109"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L112"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L112"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L112"
             ]
         }
     },
@@ -5013,6 +5099,16 @@
                 "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/ClassCaseSensitivityCheck.php#L63"
             ]
         },
+        "PHPStan\\Rules\\PhpDoc\\PropertyAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/ClassCaseSensitivityCheck.php#L63"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/ClassCaseSensitivityCheck.php#L63"
+            ]
+        },
         "PHPStan\\Rules\\PhpDoc\\RequireExtendsDefinitionClassRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/ClassCaseSensitivityCheck.php#L63"
@@ -5590,7 +5686,7 @@
         },
         "PHPStan\\Rules\\PhpDoc\\FunctionAssertRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L145"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L148"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePhpDocTypeRule": {
@@ -5618,7 +5714,17 @@
         },
         "PHPStan\\Rules\\PhpDoc\\MethodAssertRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L145"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L148"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L148"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L148"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\RequireExtendsDefinitionClassRule": {
@@ -6010,6 +6116,16 @@
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\MethodAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/ClassForbiddenNameCheck.php#L87"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/ClassForbiddenNameCheck.php#L87"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/ClassForbiddenNameCheck.php#L87"
             ]
@@ -7567,6 +7683,16 @@
                 "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/ClassCaseSensitivityCheck.php#L63"
             ]
         },
+        "PHPStan\\Rules\\PhpDoc\\PropertyAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/ClassCaseSensitivityCheck.php#L63"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/ClassCaseSensitivityCheck.php#L63"
+            ]
+        },
         "PHPStan\\Rules\\PhpDoc\\RequireExtendsDefinitionClassRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/ClassCaseSensitivityCheck.php#L63"
@@ -8444,6 +8570,16 @@
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/GenericObjectTypeCheck.php#L137"
             ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/GenericObjectTypeCheck.php#L137"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/GenericObjectTypeCheck.php#L137"
+            ]
         }
     },
     "generics.callSiteVarianceNotAllowed": {
@@ -8625,6 +8761,16 @@
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\MethodAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/GenericObjectTypeCheck.php#L124"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/GenericObjectTypeCheck.php#L124"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/GenericObjectTypeCheck.php#L124"
             ]
@@ -9209,6 +9355,16 @@
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/GenericObjectTypeCheck.php#L81"
             ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/GenericObjectTypeCheck.php#L81"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/GenericObjectTypeCheck.php#L81"
+            ]
         }
     },
     "generics.moreTypes": {
@@ -9368,6 +9524,16 @@
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\MethodAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/GenericObjectTypeCheck.php#L96"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/GenericObjectTypeCheck.php#L96"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/GenericObjectTypeCheck.php#L96"
             ]
@@ -9577,6 +9743,16 @@
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/GenericObjectTypeCheck.php#L57"
             ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/GenericObjectTypeCheck.php#L57"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/GenericObjectTypeCheck.php#L57"
+            ]
         }
     },
     "generics.notSubtype": {
@@ -9736,6 +9912,16 @@
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\MethodAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/GenericObjectTypeCheck.php#L182"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/GenericObjectTypeCheck.php#L182"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Generics/GenericObjectTypeCheck.php#L182"
             ]
@@ -11127,6 +11313,16 @@
                 "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/ClassCaseSensitivityCheck.php#L63"
             ]
         },
+        "PHPStan\\Rules\\PhpDoc\\PropertyAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/ClassCaseSensitivityCheck.php#L63"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/ClassCaseSensitivityCheck.php#L63"
+            ]
+        },
         "PHPStan\\Rules\\PhpDoc\\RequireExtendsDefinitionClassRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/ClassCaseSensitivityCheck.php#L63"
@@ -11607,6 +11803,26 @@
             ]
         }
     },
+    "method.childAssertType": {
+        "PHPStan\\Rules\\Methods\\MethodSignatureRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/OverridingAssertsCheck.php#L119",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/OverridingAssertsCheck.php#L133"
+            ]
+        },
+        "PHPStan\\Rules\\Methods\\OverridingMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/OverridingAssertsCheck.php#L119",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/OverridingAssertsCheck.php#L133"
+            ]
+        },
+        "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/OverridingAssertsCheck.php#L119",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/OverridingAssertsCheck.php#L133"
+            ]
+        }
+    },
     "method.childParameterType": {
         "PHPStan\\Rules\\Methods\\ConsistentConstructorRule": {
             "phpstan/phpstan-src": [
@@ -11618,7 +11834,7 @@
         },
         "PHPStan\\Rules\\Methods\\MethodSignatureRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/MethodSignatureRule.php#L181"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/MethodSignatureRule.php#L210"
             ]
         },
         "PHPStan\\Rules\\Methods\\OverridingMethodRule": {
@@ -11627,7 +11843,7 @@
                 "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L255",
                 "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L281",
                 "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L299",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/MethodSignatureRule.php#L181"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/MethodSignatureRule.php#L210"
             ]
         },
         "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
@@ -11642,12 +11858,12 @@
     "method.childReturnType": {
         "PHPStan\\Rules\\Methods\\MethodSignatureRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/MethodSignatureRule.php#L129"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/MethodSignatureRule.php#L158"
             ]
         },
         "PHPStan\\Rules\\Methods\\OverridingMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/MethodSignatureRule.php#L129",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/MethodSignatureRule.php#L158",
                 "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/OverridingMethodRule.php#L239",
                 "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/OverridingMethodRule.php#L252"
             ]
@@ -11722,36 +11938,36 @@
     "method.impure": {
         "PHPStan\\Rules\\Methods\\MethodSignatureRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/MethodSignatureRule.php#L86"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/MethodSignatureRule.php#L91"
             ]
         },
         "PHPStan\\Rules\\Methods\\OverridingMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/MethodSignatureRule.php#L86"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/MethodSignatureRule.php#L91"
             ]
         }
     },
     "method.impureOverridePureUnlessCallable": {
         "PHPStan\\Rules\\Methods\\MethodSignatureRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/MethodSignatureRule.php#L98"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/MethodSignatureRule.php#L103"
             ]
         },
         "PHPStan\\Rules\\Methods\\OverridingMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/MethodSignatureRule.php#L98"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/MethodSignatureRule.php#L103"
             ]
         }
     },
     "method.impureOverridePureUnlessParameterPassed": {
         "PHPStan\\Rules\\Methods\\MethodSignatureRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/MethodSignatureRule.php#L110"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/MethodSignatureRule.php#L115"
             ]
         },
         "PHPStan\\Rules\\Methods\\OverridingMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/MethodSignatureRule.php#L110"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Methods/MethodSignatureRule.php#L115"
             ]
         }
     },
@@ -12616,12 +12832,22 @@
         },
         "PHPStan\\Rules\\PhpDoc\\FunctionAssertRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L215"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L218"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\MethodAssertRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L215"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L218"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L218"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L218"
             ]
         },
         "PHPStan\\Rules\\Properties\\MissingPropertyTypehintRule": {
@@ -12770,7 +12996,7 @@
         },
         "PHPStan\\Rules\\PhpDoc\\FunctionAssertRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L205"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L208"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\InvalidPhpDocVarTagTypeRule": {
@@ -12780,7 +13006,17 @@
         },
         "PHPStan\\Rules\\PhpDoc\\MethodAssertRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L205"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L208"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L208"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L208"
             ]
         },
         "PHPStan\\Rules\\Properties\\MissingPropertyTypehintRule": {
@@ -12902,7 +13138,7 @@
         },
         "PHPStan\\Rules\\PhpDoc\\FunctionAssertRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L193"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L196"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\InvalidPhpDocVarTagTypeRule": {
@@ -12912,7 +13148,17 @@
         },
         "PHPStan\\Rules\\PhpDoc\\MethodAssertRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L193"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L196"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L196"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L196"
             ]
         },
         "PHPStan\\Rules\\Properties\\MissingPropertyTypehintRule": {
@@ -14241,7 +14487,7 @@
     "parameter.notFound": {
         "PHPStan\\Rules\\PhpDoc\\FunctionAssertRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L74"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L77"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\FunctionConditionalReturnTypeRule": {
@@ -14266,12 +14512,22 @@
         },
         "PHPStan\\Rules\\PhpDoc\\MethodAssertRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L74"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L77"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\MethodConditionalReturnTypeRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/ConditionalReturnTypeRuleHelper.php#L86"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L77"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/AssertRuleHelper.php#L77"
             ]
         }
     },
@@ -15908,7 +16164,7 @@
     "property.abstractOverridingNonAbstractHook": {
         "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L265"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L268"
             ]
         }
     },
@@ -15936,7 +16192,7 @@
     "property.backedGetHookByRef": {
         "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L152"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L155"
             ]
         }
     },
@@ -15944,6 +16200,26 @@
         "PHPStan\\Rules\\Properties\\InvalidCallablePropertyTypeRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/InvalidCallablePropertyTypeRule.php#L63"
+            ]
+        }
+    },
+    "property.childAssertType": {
+        "PHPStan\\Rules\\Methods\\MethodSignatureRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/OverridingAssertsCheck.php#L119",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/OverridingAssertsCheck.php#L133"
+            ]
+        },
+        "PHPStan\\Rules\\Methods\\OverridingMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/OverridingAssertsCheck.php#L119",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/OverridingAssertsCheck.php#L133"
+            ]
+        },
+        "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/OverridingAssertsCheck.php#L119",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/PhpDoc/OverridingAssertsCheck.php#L133"
             ]
         }
     },
@@ -16024,7 +16300,7 @@
     "property.extraNativeType": {
         "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L431"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L450"
             ]
         }
     },
@@ -16176,14 +16452,14 @@
     "property.missingNativeType": {
         "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L375"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L394"
             ]
         }
     },
     "property.missingOverride": {
         "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L126"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L129"
             ]
         }
     },
@@ -16232,10 +16508,10 @@
     "property.nativeType": {
         "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L397",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L408",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L419",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L458"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L416",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L427",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L438",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L477"
             ]
         }
     },
@@ -16319,7 +16595,7 @@
     "property.nonStatic": {
         "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L184"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L187"
             ]
         }
     },
@@ -16338,14 +16614,14 @@
     "property.notReadable": {
         "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L232"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L235"
             ]
         }
     },
     "property.notWritable": {
         "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L243"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L246"
             ]
         }
     },
@@ -16366,7 +16642,7 @@
     "property.override": {
         "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L91"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L94"
             ]
         }
     },
@@ -16380,14 +16656,14 @@
     "property.parentPropertyFinal": {
         "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L349"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L352"
             ]
         }
     },
     "property.parentPropertyFinalByPhpDoc": {
         "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L359"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L362"
             ]
         }
     },
@@ -16400,10 +16676,10 @@
         },
         "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L496",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L510",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L528",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L542"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L515",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L529",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L547",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L561"
             ]
         }
     },
@@ -16443,7 +16719,7 @@
     "property.readOnly": {
         "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L217"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L220"
             ]
         }
     },
@@ -16550,21 +16826,21 @@
     "property.readWrite": {
         "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L204"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L207"
             ]
         }
     },
     "property.setVisibility": {
         "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L338"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L341"
             ]
         }
     },
     "property.static": {
         "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L193"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L196"
             ]
         }
     },
@@ -16723,8 +16999,8 @@
     "property.visibility": {
         "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L307",
-                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L316"
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L310",
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/Properties/OverridingPropertyRule.php#L319"
             ]
         }
     },
@@ -19408,6 +19684,16 @@
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\MethodAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/ClassCaseSensitivityCheck.php#L63"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyAssertRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/ClassCaseSensitivityCheck.php#L63"
+            ]
+        },
+        "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.3.x/src/Rules/ClassCaseSensitivityCheck.php#L63"
             ]
