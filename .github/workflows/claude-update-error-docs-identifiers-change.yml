@@ -3,7 +3,7 @@ name: "Claude Update Error Docs" # zizmor: ignore[concurrency-limits] each run d
 on:
   push:
     branches:
-      - "2.3.x"
+      - "2.4.x"
     paths:
       - '.github/workflows/claude-update-error-docs-identifiers-change.yml'
       - 'website/src/errorsIdentifiers.json'

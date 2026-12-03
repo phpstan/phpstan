@@ -11,7 +11,7 @@ on:
       - '!website/infra/**'
   push:
     branches:
-      - "2.3.x"
+      - "2.4.x"
     paths:
       - '.github/workflows/website.yml'
       - 'website/**'
@@ -334,7 +334,7 @@ jobs:
       - build
       - visual-regression
       - functional-tests
-    if: "github.ref == 'refs/heads/2.3.x'"
+    if: "github.ref == 'refs/heads/2.4.x'"
     runs-on: "ubuntu-latest"
     concurrency: website # zizmor: ignore[concurrency-limits] deploys must not be cancelled midway
     permissions:
