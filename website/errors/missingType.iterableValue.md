@@ -2,6 +2,7 @@
 title: "missingType.iterableValue"
 shortDescription: "Iterable type is used without specifying its value type."
 ignorable: true
+autofixable: true
 ---
 
 ## Code example
@@ -75,5 +76,7 @@ For a more specific array shape, use array shape syntax:
  	return ['name' => 'app', 'age' => 1];
  }
 ```
+
+With [bleeding edge](/blog/what-is-bleeding-edge) enabled, running PHPStan with [`--fix`](/user-guide/command-line-usage#--fix%2C---fix-ignored) fixes this error for return types by writing the value type inferred from the function body into the `@return` PHPDoc tag. Properties and parameters still have to be fixed manually.
 
 In PHPStan 1.x this error was possible to ignore with configuration parameter `checkMissingIterableValueType: false` but in PHPStan 2.0 this parameter was removed in favor of ignoring by identifier. Learn more in the [upgrading guide](/blog/upgrading-from-phpstan-1-to-2#removed-option-checkmissingiterablevaluetype).

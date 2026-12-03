@@ -2,6 +2,7 @@
 title: "return.unusedType"
 shortDescription: "Declared return type contains a union member that is never returned."
 ignorable: true
+autofixable: true
 ---
 
 ## Code example
@@ -42,5 +43,7 @@ Narrow the return type by removing the type that is never returned:
  	return $i * -1;
  }
 ```
+
+With [bleeding edge](/blog/what-is-bleeding-edge) enabled, running PHPStan with [`--fix`](/user-guide/command-line-usage#--fix%2C---fix-ignored) removes the types that are never returned from the native return type and from the `@return` PHPDoc tag.
 
 If the broader return type is intentional because the function may return the other type in the future or in subclass overrides, consider keeping the type and reviewing whether the implementation is complete.

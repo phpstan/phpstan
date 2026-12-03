@@ -2,6 +2,7 @@
 title: "return.tooWideBool"
 shortDescription: "Function declares bool return type but only ever returns true or only false."
 ignorable: true
+autofixable: true
 ---
 
 ## Code example
@@ -51,5 +52,7 @@ On older PHP versions, the `true` standalone type is not available natively. Use
 ```
 
 Learn more: [PHPDoc Types](/writing-php-code/phpdoc-types)
+
+With [bleeding edge](/blog/what-is-bleeding-edge) enabled, running PHPStan with [`--fix`](/user-guide/command-line-usage#--fix%2C---fix-ignored) narrows `bool` to `true` or `false`, in the native return type where the PHP version allows it, and in the `@return` PHPDoc tag otherwise.
 
 If the function is a non-private method that overrides a parent method, the return type may need to stay as `bool` for compatibility. In that case, configure PHPStan to check protected and public methods using the [`checkTooWideReturnTypesInProtectedAndPublicMethods`](/config-reference#checktoowidereturntypesinprotectedandpublicmethods) option.
