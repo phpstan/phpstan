@@ -204,7 +204,7 @@ public function getName(): ?string
 
 ### Property hooks
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.8</div>
+<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.4.0</div>
 
 The same tags can also be written above a `get` [property hook](https://www.php.net/manual/en/language.oop5.property-hooks.php) (PHP 8.4+). They narrow types when the property is read, just like when a method is called. `$this` refers to the object the property is read from:
 
@@ -292,7 +292,7 @@ Use `=` when your method's `false` return value doesn't guarantee the negation o
 
 ### Several conditional assertions
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.8</div>
+<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.4.0</div>
 
 Several `@phpstan-assert-if-true` tags above one method say that **all** of them hold when it returns `true`. A `false` result then only says that **at least one** of them does not hold, so PHPStan does not negate each tag on its own:
 

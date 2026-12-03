@@ -2,7 +2,7 @@
 title: Dynamic Side Effects Extensions
 ---
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.8</div>
+<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.4.0</div>
 
 PHPStan knows the side effects of every function and method it calls: a function marked as [`@phpstan-pure` or `@phpstan-impure`](/writing-php-code/phpdocs-basics#impure-functions), a method returning `void`, or a built-in function like `printf()` which prints output. It uses them to:
 

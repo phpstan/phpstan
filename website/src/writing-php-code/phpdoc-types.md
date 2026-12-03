@@ -364,7 +364,7 @@ function foo($arg)
 }
 ```
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.8</div>
+<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.4.0</div>
 
 A type alias can refer to itself, which describes nested data of any depth. The reference has to be inside an array, an iterable, a generic object, an array shape, or a callable:
 
@@ -394,7 +394,7 @@ class User
 }
 ```
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.8</div>
+<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.4.0</div>
 
 Like global type aliases, a local type alias can refer to itself, directly or through other type aliases:
 
@@ -440,7 +440,7 @@ class Order
 }
 ```
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.8</div>
+<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.4.0</div>
 
 A local type alias can declare type parameters. Like [`@template`](/blog/generics-in-php-using-phpdocs) type parameters, they can have a bound and a default, and the default can refer to earlier parameters. Pass the type arguments in angle brackets where you use the type alias:
 
