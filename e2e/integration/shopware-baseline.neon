@@ -7,10 +7,28 @@ parameters:
 			path: repo/src/Core/Checkout/Customer/SalesChannel/AccountService.php
 
 		-
+			rawMessage: 'Parameter #2 $replace of function str_replace expects array<string>|string, null given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Core/Checkout/Customer/SalesChannel/ChangeEmailRoute.php
+
+		-
+			rawMessage: 'Parameter #2 $replace of function str_replace expects array<string>|string, null given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Core/Checkout/Customer/SalesChannel/ChangePasswordRoute.php
+
+		-
 			rawMessage: Negated boolean expression is always false.
 			identifier: booleanNot.alwaysFalse
 			count: 1
 			path: repo/src/Core/Content/Cms/DataResolver/Element/AbstractCmsElementResolver.php
+
+		-
+			rawMessage: 'Parameter #1 $url of static method Shopware\Core\Content\ImportExport\ImportExportException::failedParsingMediaUrl() expects string, string|null given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Core/Content/ImportExport/DataAbstractionLayer/Serializer/Entity/MediaSerializer.php
 
 		-
 			rawMessage: 'Parameter #3 $entity of method Shopware\Core\Content\ImportExport\DataAbstractionLayer\Serializer\Entity\AbstractEntitySerializer::serialize() expects array<string, mixed>|Shopware\Core\Framework\Struct\Struct|null, iterable<array<string, mixed>> given.'
@@ -19,10 +37,28 @@ parameters:
 			path: repo/src/Core/Content/ImportExport/Processing/Pipe/EntityPipe.php
 
 		-
+			rawMessage: Instanceof between Shopware\Core\Framework\DataAbstractionLayer\Field\Field and Shopware\Core\Framework\DataAbstractionLayer\Field\LockedField will always evaluate to false.
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: repo/src/Core/Content/MailTemplate/Service/MailDataSimulator.php
+
+		-
+			rawMessage: 'Switch condition type (true) does not match case condition $field instanceof \Shopware\Core\Framework\DataAbstractionLayer\Field\LockedField (false).'
+			identifier: switch.type
+			count: 1
+			path: repo/src/Core/Content/MailTemplate/Service/MailDataSimulator.php
+
+		-
 			rawMessage: 'Strict comparison using === between PhpParser\Node\Stmt\ClassMethod and null will always evaluate to false.'
 			identifier: identical.alwaysFalse
 			count: 1
 			path: repo/src/Core/DevOps/StaticAnalyze/PHPStan/Rules/Tests/NoCreateMockWithoutExpectationsRule.php
+
+		-
+			rawMessage: 'Parameter #2 $id of method Shopware\Core\Framework\Api\Response\ResponseFactoryInterface::createRedirectResponse() expects string, string|null given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Core/Framework/Api/Controller/ApiController.php
 
 		-
 			rawMessage: If condition is always true.
@@ -59,6 +95,36 @@ parameters:
 			path: repo/src/Core/Framework/Api/OAuth/JWTConfigurationFactory.php
 
 		-
+			rawMessage: Case $field instanceof \Shopware\Core\Framework\DataAbstractionLayer\Field\ReferenceVersionField in switch is a duplicate of case $field instanceof \Shopware\Core\Framework\DataAbstractionLayer\Field\VersionField on line 402.
+			identifier: switch.duplicateCase
+			count: 1
+			path: repo/src/Core/Framework/DataAbstractionLayer/Command/CreateHydratorCommand.php
+
+		-
+			rawMessage: Instanceof between Shopware\Core\Framework\DataAbstractionLayer\Field\Field and Shopware\Core\Framework\DataAbstractionLayer\Field\ReferenceVersionField will always evaluate to false.
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: repo/src/Core/Framework/DataAbstractionLayer/Command/CreateHydratorCommand.php
+
+		-
+			rawMessage: Instanceof between Shopware\Core\Framework\DataAbstractionLayer\Field\Field and Shopware\Core\Framework\DataAbstractionLayer\Field\VersionField will always evaluate to false.
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: repo/src/Core/Framework/DataAbstractionLayer/Command/CreateHydratorCommand.php
+
+		-
+			rawMessage: 'Switch condition type (true) does not match case condition $field instanceof \Shopware\Core\Framework\DataAbstractionLayer\Field\ReferenceVersionField (false).'
+			identifier: switch.type
+			count: 1
+			path: repo/src/Core/Framework/DataAbstractionLayer/Command/CreateHydratorCommand.php
+
+		-
+			rawMessage: 'Switch condition type (true) does not match case condition $field instanceof \Shopware\Core\Framework\DataAbstractionLayer\Field\VersionField (false).'
+			identifier: switch.type
+			count: 1
+			path: repo/src/Core/Framework/DataAbstractionLayer/Command/CreateHydratorCommand.php
+
+		-
 			rawMessage: Negated boolean expression is always true.
 			identifier: booleanNot.alwaysTrue
 			count: 1
@@ -69,6 +135,12 @@ parameters:
 			identifier: booleanAnd.rightAlwaysTrue
 			count: 1
 			path: repo/src/Core/Framework/DataAbstractionLayer/Dbal/FieldResolver/TranslationFieldResolver.php
+
+		-
+			rawMessage: 'Method Shopware\Core\Framework\DataAbstractionLayer\Dbal\JoinGroupBuilder::group() should return list<Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\Filter> but returns array<mixed>.'
+			identifier: return.type
+			count: 1
+			path: repo/src/Core/Framework/DataAbstractionLayer/Dbal/JoinGroupBuilder.php
 
 		-
 			rawMessage: 'Parameter #1 $min (0|1) of function random_int expects lower number than parameter #2 $max (int<0, 4>).'
@@ -117,6 +189,12 @@ parameters:
 			path: repo/src/Core/Framework/Sso/TokenService/IdTokenParser.php
 
 		-
+			rawMessage: 'Parameter #1 $element of method Shopware\Core\Framework\Struct\Collection<TElement,TKey of (int|string) = (int|string)>::add() expects TElement, Shopware\Core\Framework\Struct\AssignArrayInterface given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Core/Framework/Struct/Collection.php
+
+		-
 			rawMessage: '''
 				Call to deprecated method applyVariant() of class Ramsey\Uuid\BinaryUtils:
 				ramsey/uuid no longer uses this method, and it will be removed in a future major version.
@@ -135,10 +213,58 @@ parameters:
 			path: repo/src/Core/Framework/Uuid/Uuid.php
 
 		-
+			rawMessage: 'Parameter #2 $params of method Doctrine\DBAL\Connection::executeQuery() expects array<string, mixed>|list<mixed>, array<Symfony\Component\VarDumper\Cloner\Data>|bool|float|int|string|null given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Core/Profiling/Controller/ProfilerController.php
+
+		-
+			rawMessage: 'Parameter #3 $value of method Shopware\Core\System\SalesChannel\Api\StructEncoder::encodeExtensions() expects array<string, mixed>, stdClass given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Core/System/SalesChannel/Api/StructEncoder.php
+
+		-
+			rawMessage: 'Parameter #2 $parameters of method Shopware\Storefront\Controller\StorefrontController::redirectToRoute() expects array<string, mixed>, array<mixed>|bool|float|int given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Storefront/Controller/ContextController.php
+
+		-
+			rawMessage: 'Parameter #2 $parameters of method Symfony\Component\Routing\Generator\UrlGeneratorInterface::generate() expects array, array<mixed>|bool|float|int given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Storefront/Controller/ContextController.php
+
+		-
+			rawMessage: 'Parameter #2 $params of method Shopware\Storefront\Controller\ContextController::routeTargetExists() expects array<string, mixed>, array<mixed>|bool|float|int given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Storefront/Controller/ContextController.php
+
+		-
+			rawMessage: 'Parameter #1 $themeId of method Shopware\Storefront\Theme\ThemeRuntimeConfigService::refreshRuntimeConfig() expects string, string|false given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Storefront/Theme/ThemeLifecycleService.php
+
+		-
+			rawMessage: 'Parameter #2 $id of method Shopware\Storefront\Theme\ThemeLifecycleService::getParentThemes() expects string, string|false given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Storefront/Theme/ThemeLifecycleService.php
+
+		-
 			rawMessage: 'Offset int<0, 1> on array{''import'', ''export''} on left side of ?? always exists and is not nullable.'
 			identifier: nullCoalesce.offset
 			count: 1
 			path: repo/tests/integration/Core/Content/ImportExport/Repository/ImportExportLogRepositoryTest.php
+
+		-
+			rawMessage: 'Method Shopware\Tests\Integration\Core\Content\Media\DataAbstractionLayer\Indexing\MediaFolderIndexerTest::getData() should return array{list<array<string, list<array<string, list<array<string, list<array<string, string>>|string>>|string>>|string>>, list<string>} but returns array{list<array{children: array{*RECURSION*}}|array{id: non-empty-string, name: non-falsy-string, configurationId: non-empty-string, children?: array{*RECURSION*}}>, list<non-empty-string>}.'
+			identifier: return.type
+			count: 1
+			path: repo/tests/integration/Core/Content/Media/DataAbstractionLayer/Indexing/MediaFolderIndexerTest.php
 
 		-
 			rawMessage: Negated boolean expression is always true.
