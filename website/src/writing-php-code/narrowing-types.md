@@ -238,7 +238,7 @@ The tags belong above the `get` hook, not above the property itself. PHPStan rep
 Equality assertions
 -------------------
 
-`@phpstan-assert-if-true` narrows types in **both** the `true` and `false` branches by default. In the `false` branch, PHPStan assumes the *negation* of your assertion—if you assert `Admin`, it assumes `null` when false.
+`@phpstan-assert-if-true` narrows types in **both** the `true` and `false` branches by default. In the `false` branch, PHPStan assumes the *negation* of your assertion—if you assert `Admin`, it assumes `null` when false. `@phpstan-assert-if-false` works the same way the other way around: its negation applies in the `true` branch. When a method has more than one such tag, see [Several conditional assertions](#several-conditional-assertions).
 
 This breaks down when your method can return `false` for multiple reasons:
 ```php
@@ -289,6 +289,61 @@ if ($user->isAdmin()) {
 ```
 
 Use `=` when your method's `false` return value doesn't guarantee the negation of your assertion.
+
+### Several conditional assertions
+
+<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.8</div>
+
+Several `@phpstan-assert-if-true` tags above one method say that **all** of them hold when it returns `true`. A `false` result then only says that **at least one** of them does not hold, so PHPStan does not negate each tag on its own:
+
+* When the tags are about different expressions, the `false` branch is not narrowed at all.
+* When the tags are about the same expression, the `false` branch is narrowed by the negation of all of them together. For `@phpstan-assert-if-true int|string $v` and `@phpstan-assert-if-true int|float $v`, `$v` is `int` when the method returns `true`, and not `int` when it returns `false`.
+
+```php
+/**
+ * @phpstan-assert-if-true !null $this->name
+ * @phpstan-assert-if-true !null $this->email
+ */
+public function hasContact(): bool
+{
+    return $this->name !== null && $this->email !== null;
+}
+
+// ...
+
+if ($user->hasContact()) {
+    // $user->name and $user->email are narrowed to string
+} else {
+    // neither is narrowed, both stay string|null:
+    // a false result might mean only one of them is null
+}
+```
+
+The same goes for several `@phpstan-assert-if-false` tags in the `true` branch. Tags with the `=` operator are left out: they never narrow the other branch, and the remaining tags are negated without them.
+
+When the other result does say something about each expression, write it down with tags for that result:
+
+```php
+/**
+ * @phpstan-assert-if-true array{} $this->toArray()
+ * @phpstan-assert-if-true 0 $this->count()
+ * @phpstan-assert-if-false non-empty-list<Item> $this->toArray()
+ * @phpstan-assert-if-false int<1, max> $this->count()
+ */
+public function isEmpty(): bool
+{
+    return $this->items === [];
+}
+
+// ...
+
+if ($collection->isEmpty()) {
+    return;
+}
+
+// $collection->toArray() is non-empty-list<Item>
+// $collection->count() is int<1, max>
+```
 
 Type-specifying extensions
 ----------------------
