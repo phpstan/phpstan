@@ -19,6 +19,18 @@ parameters:
 			path: repo/typo3/sysext/core/Classes/DataHandling/DataHandler.php
 
 		-
+			rawMessage: Instanceof between TYPO3\CMS\Core\Database\Schema\Parser\AST\DataType\AbstractDataType and TYPO3\CMS\Core\Database\Schema\Parser\AST\DataType\LongTextDataType will always evaluate to false.
+			identifier: instanceof.alwaysFalse
+			count: 2
+			path: repo/typo3/sysext/core/Classes/Database/Schema/Parser/Parser.php
+
+		-
+			rawMessage: Instanceof between TYPO3\CMS\Core\Database\Schema\Parser\AST\DataType\AbstractDataType and TYPO3\CMS\Core\Database\Schema\Parser\AST\DataType\MediumTextDataType will always evaluate to false.
+			identifier: instanceof.alwaysFalse
+			count: 2
+			path: repo/typo3/sysext/core/Classes/Database/Schema/Parser/Parser.php
+
+		-
 			rawMessage: Instanceof between string and TYPO3\CMS\Core\Resource\FileInterface will always evaluate to false.
 			identifier: instanceof.alwaysFalse
 			count: 1

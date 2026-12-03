@@ -331,6 +331,12 @@ parameters:
 			path: repo/interface/language/lang_definition.php
 
 		-
+			message: '#^Parameter \#1 \$string of function mb_convert_encoding expects array\<\*RECURSION\*\|bool\|float\|int\|string\|null\>\|string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/interface/logview/logview.php
+
+		-
 			message: '#^Binary operation "\.\=" between mixed and numeric\-string results in an error\.$#'
 			identifier: assignOp.invalid
 			count: 2
@@ -433,6 +439,12 @@ parameters:
 			path: repo/interface/patient_file/transaction/add_transaction.php
 
 		-
+			message: '#^Parameter \#1 \$string of function mb_convert_encoding expects array\<\*RECURSION\*\|bool\|float\|int\|string\|null\>\|string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/interface/reports/audit_log_tamper_report.php
+
+		-
 			message: '#^Parameter \#6 \$payer_type of static method OpenEMR\\Billing\\SLEOB\:\:arPostAdjustment\(\) expects string, int\<0, max\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -505,6 +517,12 @@ parameters:
 			path: repo/library/MedEx/API.php
 
 		-
+			message: '#^Parameter \#1 \$string of function mb_convert_encoding expects array\<\*RECURSION\*\|bool\|float\|int\|string\|null\>\|string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/library/ajax/sql_server_status.php
+
+		-
 			message: '#^Loose comparison using \!\= between ADORecordSet and null will always evaluate to true\.$#'
 			identifier: notEqual.alwaysTrue
 			count: 1
@@ -527,6 +545,12 @@ parameters:
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: repo/library/classes/NumberToText.class.php
+
+		-
+			message: '#^Parameter \#1 \$string of function mb_convert_encoding expects array\<\*RECURSION\*\|bool\|float\|int\|string\|null\>\|string, mixed given\.$#'
+			identifier: argument.type
+			count: 6
+			path: repo/library/classes/fpdf/fpdf.php
 
 		-
 			message: '#^Cannot access offset \(float\<0\.0, max\>\|int\<0, max\>\) on mixed\.$#'

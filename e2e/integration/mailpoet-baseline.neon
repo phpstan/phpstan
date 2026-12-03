@@ -7,6 +7,12 @@ parameters:
 			path: repo/mailpoet/lib/Automation/Engine/Storage/AutomationStatisticsStorage.php
 
 		-
+			message: '#^Parameter \#2 \$array of function join expects array\<string\>, list\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/mailpoet/lib/Mailer/Methods/ErrorMappers/MailPoetMapper.php
+
+		-
 			message: '#^Strict comparison using \=\=\= between null and null will always evaluate to true\.$#'
 			identifier: identical.alwaysTrue
 			count: 4

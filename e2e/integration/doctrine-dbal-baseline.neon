@@ -1,6 +1,12 @@
 parameters:
 	ignoreErrors:
 		-
+			rawMessage: 'Parameter #2 $string of function pg_escape_bytea expects string, string|false given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Driver/PgSQL/Statement.php
+
+		-
 			rawMessage: 'Strict comparison using === between null and null will always evaluate to true.'
 			identifier: identical.alwaysTrue
 			count: 1
@@ -41,3 +47,33 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: repo/src/Schema/MySQLSchemaManager.php
+
+		-
+			rawMessage: 'Parameter #1 $json of function json_decode expects string, string|false given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Types/JsonObjectType.php
+
+		-
+			rawMessage: 'Parameter #1 $json of function json_decode expects string, string|false given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Types/JsonType.php
+
+		-
+			rawMessage: 'Parameter #1 $json of function json_decode expects string, string|false given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Types/JsonbObjectType.php
+
+		-
+			rawMessage: 'Parameter #1 $num of class BcMath\Number constructor expects int|numeric-string, ''-INF''|''INF''|''NAN''|numeric-string given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Types/NumberType.php
+
+		-
+			rawMessage: 'Parameter #2 $string of function explode expects string, string|false given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Types/SimpleArrayType.php
