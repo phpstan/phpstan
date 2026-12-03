@@ -1,2 +1,7 @@
 parameters:
-	ignoreErrors: []
+	ignoreErrors:
+		-
+			rawMessage: Offset 0 might not exist on list<PHPUnit\Metadata\Metadata>.
+			identifier: offsetAccess.notFound
+			count: 1
+			path: repo/src/Metadata/Api/HookMethods.php
