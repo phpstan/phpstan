@@ -202,6 +202,39 @@ public function getName(): ?string
 }
 ```
 
+### Property hooks
+
+<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.8</div>
+
+The same tags can also be written above a `get` [property hook](https://www.php.net/manual/en/language.oop5.property-hooks.php) (PHP 8.4+). They narrow types when the property is read, just like when a method is called. `$this` refers to the object the property is read from:
+
+```php
+class Article
+{
+    public ?string $sponsorName = null;
+
+    public ?string $sponsorUrl = null;
+
+    public bool $sponsored {
+        /**
+         * @phpstan-assert-if-true !null $this->sponsorName
+         * @phpstan-assert-if-true !null $this->sponsorUrl
+         */
+        get => $this->sponsorName !== null && $this->sponsorUrl !== null;
+    }
+}
+
+function doFoo(Article $article): void
+{
+    if ($article->sponsored) {
+        \PHPStan\dumpType($article->sponsorName); // string
+        \PHPStan\dumpType($article->sponsorUrl); // string
+    }
+}
+```
+
+The tags belong above the `get` hook, not above the property itself. PHPStan reports assert tags written above a property (`assert.property`) or above a `set` hook (`assert.setHook`). A `get` hook without its own tags inherits them from the `get` hook it overrides, including abstract `{ get; }` hooks declared in interfaces.
+
 Equality assertions
 -------------------
 
