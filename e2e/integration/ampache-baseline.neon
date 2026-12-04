@@ -49,6 +49,42 @@ parameters:
 			path: repo/src/Module/Catalog/Catalog_subsonic.php
 
 		-
+			message: '#^Offset ''Client'' might not exist on array\{Libraries\: Seafile\\Client\\Resource\\Library, Directories\: Seafile\\Client\\Resource\\Directory, Files\: Seafile\\Client\\Resource\\File, Client\: Seafile\\Client\\Http\\Client\}\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: repo/src/Module/Catalog/SeafileAdapter.php
+
+		-
+			message: '#^Offset ''Directories'' might not exist on array\{Libraries\: Seafile\\Client\\Resource\\Library, Directories\: Seafile\\Client\\Resource\\Directory, Files\: Seafile\\Client\\Resource\\File, Client\: Seafile\\Client\\Http\\Client\}\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: repo/src/Module/Catalog/SeafileAdapter.php
+
+		-
+			message: '#^Offset ''Files'' might not exist on array\{Libraries\: Seafile\\Client\\Resource\\Library, Directories\: Seafile\\Client\\Resource\\Directory, Files\: Seafile\\Client\\Resource\\File, Client\: Seafile\\Client\\Http\\Client\}\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: repo/src/Module/Catalog/SeafileAdapter.php
+
+		-
+			message: '#^Offset ''Libraries'' might not exist on array\{Libraries\: Seafile\\Client\\Resource\\Library, Directories\: Seafile\\Client\\Resource\\Directory, Files\: Seafile\\Client\\Resource\\File, Client\: Seafile\\Client\\Http\\Client\}\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: repo/src/Module/Catalog/SeafileAdapter.php
+
+		-
+			message: '#^Parameter \#1 \$libraryType of method Seafile\\Client\\Resource\\Directory\:\:getAll\(\) expects Seafile\\Client\\Type\\Library, Seafile\\Client\\Type\\Library\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Module/Catalog/SeafileAdapter.php
+
+		-
+			message: '#^Parameter \#1 \$libraryType of method Seafile\\Client\\Resource\\File\:\:getDownloadUrl\(\) expects Seafile\\Client\\Type\\Library, Seafile\\Client\\Type\\Library\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Module/Catalog/SeafileAdapter.php
+
+		-
 			message: '#^Negated boolean expression is always true\.$#'
 			identifier: booleanNot.alwaysTrue
 			count: 1

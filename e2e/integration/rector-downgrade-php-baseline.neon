@@ -1,6 +1,12 @@
 parameters:
 	ignoreErrors:
 		-
+			message: '#^Access to an undefined property PhpParser\\Node\\Expr\:\:\$expr\.$#'
+			identifier: property.notFound
+			count: 1
+			path: repo/rules/DowngradePhp74/Rector/ArrowFunction/ArrowFunctionToAnonymousFunctionRector.php
+
+		-
 			message: '#^Param and return share the same class\-type union "Arg\|Assign\|FuncCall\|Expression\|Return_"\. Add a @template generic to narrow the return type to the passed one\.$#'
 			identifier: rector.genericTemplateOverSameUnionType
 			count: 1
