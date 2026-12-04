@@ -3,6 +3,7 @@
 # This keeps the remaining packages of that configuration covered.
 includes:
 	- flow-legacy-baseline.neon
+	- editor-link-repo.php
 
 parameters:
 	level: 3
