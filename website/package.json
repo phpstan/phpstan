@@ -40,7 +40,7 @@
 		"@types/lodash": "^4.14.188",
 		"@types/prismjs": "^1.26.0",
 		"eslint": "^10.13.0",
-		"glob": "^13.0.0",
+		"glob": "^14.0.6",
 		"gray-matter": "npm:@11ty/gray-matter@^3.0.0",
 		"luxon": "^3.0.0",
 		"markdown-it": "^15.0.3",
