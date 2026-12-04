@@ -19,6 +19,12 @@ parameters:
 			path: repo/src/Core/Checkout/Customer/SalesChannel/ChangePasswordRoute.php
 
 		-
+			rawMessage: 'Parameter #4 $userId of method Shopware\Core\Checkout\Customer\ImitateCustomerTokenGenerator::validate() expects string, string|null given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Core/Checkout/Customer/SalesChannel/ImitateCustomerRoute.php
+
+		-
 			rawMessage: Negated boolean expression is always false.
 			identifier: booleanNot.alwaysFalse
 			count: 1
@@ -397,7 +403,7 @@ parameters:
 			path: repo/tests/integration/Core/Content/ImportExport/ImportExportTest.php
 
 		-
-			rawMessage: 'Method Shopware\Tests\Unit\Core\Test\Integration\EventDispatcher\EventHookDispatcherTestSubscriber::getSubscribedEvents() should return array<string, array{string, int}|list<array{0: string, 1?: int}>|string> but returns array<string, array{0: string, 1?: int}|list<array{0: string, 1?: int}>|string>.'
+			rawMessage: 'Method Shopware\Tests\Unit\Core\Test\Integration\EventDispatcher\EventHookDispatcherTestSubscriber::getSubscribedEvents() should return array<string, array{0: string, 1: int}|list<array{0: string, 1?: int}>|string> but returns array<string, array{0: string, 1?: int}|list<array{0: string, 1?: int}>|string>.'
 			identifier: return.type
 			count: 1
 			path: repo/tests/unit/Core/Test/Integration/EventDispatcher/EventHookDispatcherTest.php
