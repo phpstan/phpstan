@@ -17131,6 +17131,13 @@
             ]
         }
     },
+    "pureFunction.conflictingPurityTags": {
+        "PHPStan\\Rules\\Pure\\ConflictingPurityTagsRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/ConflictingPurityTagsRule.php#L86"
+            ]
+        }
+    },
     "pureFunction.nonOptionalParameterPassed": {
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
@@ -17213,6 +17220,13 @@
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L167"
+            ]
+        }
+    },
+    "pureMethod.conflictingPurityTags": {
+        "PHPStan\\Rules\\Pure\\ConflictingPurityTagsRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/ConflictingPurityTagsRule.php#L86"
             ]
         }
     },
