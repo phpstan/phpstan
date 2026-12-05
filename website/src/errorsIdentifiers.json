@@ -10396,427 +10396,552 @@
         }
     },
     "impure.betweenPhpTags": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "impure.die": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "impure.echo": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "impure.eval": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "impure.exit": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "impure.functionCall": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "impure.global": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "impure.include": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "impure.methodCall": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "impure.new": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "impure.print": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "impure.propertyAssign": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "impure.propertyAssignByRef": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "impure.propertyHookCall": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "impure.propertyUnset": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "impure.require": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "impure.shellExec": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "impure.static": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "impure.staticPropertyAccess": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "impure.superglobal": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "impure.yield": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "impure.yieldFrom": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "impureFunction.pure": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L214"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L193"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L214"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L193"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L214"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L193"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L214"
             ]
         }
     },
     "impureMethod.pure": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L214"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L193"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L214"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L193"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L214"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L193"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L214"
             ]
         }
     },
     "impurePropertyHook.pure": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L214"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L193"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L214"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L193"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L214"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L193"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L214"
             ]
         }
     },
@@ -15563,376 +15688,486 @@
         }
     },
     "possiblyImpure.betweenPhpTags": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "possiblyImpure.die": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "possiblyImpure.echo": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "possiblyImpure.eval": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "possiblyImpure.exit": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "possiblyImpure.functionCall": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "possiblyImpure.global": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "possiblyImpure.include": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "possiblyImpure.methodCall": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "possiblyImpure.new": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "possiblyImpure.print": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "possiblyImpure.propertyAssign": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "possiblyImpure.propertyAssignByRef": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "possiblyImpure.propertyHookCall": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "possiblyImpure.propertyUnset": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "possiblyImpure.require": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "possiblyImpure.shellExec": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "possiblyImpure.static": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "possiblyImpure.staticPropertyAccess": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "possiblyImpure.superglobal": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "possiblyImpure.yield": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
     "possiblyImpure.yieldFrom": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L271"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L311"
             ]
         }
     },
@@ -17139,87 +17374,112 @@
         }
     },
     "pureFunction.nonOptionalParameterPassed": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L114"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L124"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L114"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L124"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L114"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L124"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L114"
             ]
         }
     },
     "pureFunction.parameterByRef": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L144"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L154"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L144"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L154"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L144"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L154"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L144"
             ]
         }
     },
     "pureFunction.parameterPassedNotByRef": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L131"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L141"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L131"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L141"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L131"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L141"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L131"
             ]
         }
     },
     "pureFunction.redundantUnlessCallable": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L99"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L105"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L99"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L105"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L99"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L105"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L99"
             ]
         }
     },
     "pureFunction.void": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L157"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L167"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L157"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L167"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L157"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L167"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L157"
             ]
         }
     },
@@ -17231,172 +17491,222 @@
         }
     },
     "pureMethod.nonOptionalParameterPassed": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L114"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L124"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L114"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L124"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L114"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L124"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L114"
             ]
         }
     },
     "pureMethod.parameterByRef": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L144"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L154"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L144"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L154"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L144"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L154"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L144"
             ]
         }
     },
     "pureMethod.parameterPassedNotByRef": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L131"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L141"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L131"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L141"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L131"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L141"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L131"
             ]
         }
     },
     "pureMethod.redundantUnlessCallable": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L99"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L105"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L99"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L105"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L99"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L105"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L99"
             ]
         }
     },
     "pureMethod.void": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L157"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L167"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L157"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L167"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L157"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L167"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L157"
             ]
         }
     },
     "purePropertyHook.nonOptionalParameterPassed": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L114"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L124"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L114"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L124"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L114"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L124"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L114"
             ]
         }
     },
     "purePropertyHook.parameterByRef": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L144"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L154"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L144"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L154"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L144"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L154"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L144"
             ]
         }
     },
     "purePropertyHook.parameterPassedNotByRef": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L131"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L141"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L131"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L141"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L131"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L141"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L131"
             ]
         }
     },
     "purePropertyHook.redundantUnlessCallable": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L99"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L105"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L99"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L105"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L99"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L105"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L99"
             ]
         }
     },
     "purePropertyHook.void": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L157"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L167"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L157"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L167"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L157"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L167"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L157"
             ]
         }
     },
@@ -20451,19 +20761,24 @@
         }
     },
     "void.pure": {
+        "PHPStan\\Rules\\Pure\\PureAbstractMethodRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L256"
+            ]
+        },
         "PHPStan\\Rules\\Pure\\PureFunctionRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L235"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L256"
             ]
         },
         "PHPStan\\Rules\\Pure\\PureMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L235"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L256"
             ]
         },
         "PHPStan\\Rules\\Pure\\PurePropertyHookRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L235"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Pure/FunctionPurityCheck.php#L256"
             ]
         }
     },
