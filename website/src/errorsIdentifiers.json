@@ -15089,7 +15089,7 @@
     "phpstan.internal": {
         "PHPStan\\Analyser\\Analyser": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/Analyser.php#L119"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/Analyser.php#L120"
             ]
         },
         "PHPStan\\Analyser\\AnalyserResultFinalizer": {
