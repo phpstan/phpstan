@@ -9,6 +9,34 @@ const pages = [
 	{ name: 'sponsor', path: '/sponsor' },
 ];
 
+// The date of the newest article in the blog screenshots. Newer articles are
+// removed from the list before the screenshot, so publishing one doesn't need
+// new screenshots. Move it forward when updating them for another reason.
+const newestPostInScreenshots = '2026-11-20';
+
+async function removeNewerPosts(page: Page): Promise<void> {
+	await page.evaluate((newest) => {
+		const [year, month, day] = newest.split('-').map(Number);
+		const cutoff = new Date(year, month - 1, day);
+		// Each article is a title link followed by "November 20, 2026 · 2 min read".
+		const posts = [...document.querySelectorAll('span')]
+			.map((span) => ({ post: span.parentElement!, date: /^(\w+ \d{1,2}, \d{4}) · /.exec(span.textContent ?? '')?.[1] }))
+			.filter(({ date }) => date !== undefined);
+		if (posts.length === 0) {
+			throw new Error('No dated articles found on the page.');
+		}
+
+		// The first article in the list has no top margin, so it lends its classes to the new first one.
+		const firstClasses = posts[0].post.className;
+		const newer = posts.filter(({ date }) => new Date(date!) > cutoff);
+		newer.forEach(({ post }) => post.remove());
+		const kept = posts.find(({ post }) => post.isConnected);
+		if (kept !== undefined) {
+			kept.post.className = firstClasses;
+		}
+	}, newestPostInScreenshots);
+}
+
 async function setDarkMode(page: Page, enabled: boolean): Promise<void> {
 	await page.evaluate((dark) => {
 		if (dark) {
@@ -53,6 +81,9 @@ for (const pageInfo of pages) {
 		test('screenshot', async ({ page }, testInfo) => {
 			await page.goto(pageInfo.path);
 			await waitForPageReady(page);
+			if (pageInfo.name === 'blog') {
+				await removeNewerPosts(page);
+			}
 
 			const isDark = testInfo.project.name.includes('dark');
 			await setDarkMode(page, isDark);
