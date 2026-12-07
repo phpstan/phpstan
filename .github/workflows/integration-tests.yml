@@ -165,7 +165,7 @@ jobs:
             script: |
               git clone https://github.com/shipmonk-rnd/dead-code-detector.git e2e/integration/repo
               cd e2e/integration/repo
-              git checkout 79a0408978a321ce1a39ca61774aee0163eb469a
+              git checkout a01116beb8c22faae02fb446f8b4b772b83667ba
               composer install
               cp ../../../phpstan.phar vendor/phpstan/phpstan/phpstan.phar
               cp ../../../phpstan vendor/phpstan/phpstan/phpstan
@@ -517,7 +517,7 @@ jobs:
             baseline-file: shipmonk-rnd-baseline.neon
           - php-version: 8.4
             repo: shipmonk-rnd/dead-code-detector
-            ref: 79a0408978a321ce1a39ca61774aee0163eb469a
+            ref: a01116beb8c22faae02fb446f8b4b772b83667ba
             setup: |
               composer install
               cp ../../../phpstan.phar vendor/phpstan/phpstan/phpstan.phar
