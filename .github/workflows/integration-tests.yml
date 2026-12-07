@@ -75,7 +75,7 @@ jobs:
             script: |
               git clone https://github.com/rectorphp/rector-src.git e2e/integration/repo
               cd e2e/integration/repo
-              git checkout 9e6021d0168e79c71c16b6735a8dd4ef158a1c9f
+              git checkout 0c6eea4febe97dd61f01c2b6c3d036a748007174
               cp ../rector-composer.lock composer.lock
               composer install
               cp ../../../phpstan.phar vendor/phpstan/phpstan/phpstan.phar
@@ -103,7 +103,7 @@ jobs:
             script: |
               git clone https://github.com/symplify/phpstan-rules.git e2e/integration/repo
               cd e2e/integration/repo
-              git checkout c402ae581315a83139bfc53c40c00d51e821cb70
+              git checkout 0f1f05832193b824003ef241b406761ef35f3d85
               cp ../symplify-composer.lock composer.lock
               composer install
               cp ../../../phpstan.phar vendor/phpstan/phpstan/phpstan.phar
@@ -116,7 +116,7 @@ jobs:
             script: |
               git clone https://github.com/larastan/larastan.git e2e/integration/repo
               cd e2e/integration/repo
-              git checkout e8a6b580b7b52cb38a717f5da6b9f34bd9c610f1
+              git checkout 5030c3fdd8deb6f09788f4bbd02336d04f3c4d5c
               cp ../larastan-composer.lock composer.lock
               composer install
               cp ../../../phpstan.phar vendor/phpstan/phpstan/phpstan.phar
@@ -129,7 +129,7 @@ jobs:
             script: |
               git clone https://github.com/calebdw/phpstan-laravel.git e2e/integration/repo
               cd e2e/integration/repo
-              git checkout 8b55dd06ee36403fd8282157c8459f37d38ded6a
+              git checkout c7c27dcea66a2c1a303e29767900a9761bc05f31
               cp ../phpstan-laravel-composer.lock composer.lock
               composer install
               cp ../../../phpstan.phar vendor/phpstan/phpstan/phpstan.phar
@@ -294,12 +294,8 @@ jobs:
         include:
           - php-version: 8.4
             repo: rectorphp/rector-src
-            ref: 9e6021d0168e79c71c16b6735a8dd4ef158a1c9f
+            ref: 0c6eea4febe97dd61f01c2b6c3d036a748007174
             setup: |
-              # avoids non-ignorable unmatched ignores in Rector's phpstan.neon: since phpstan-src 2b60ab0d0 the
-              # array_reduce() accumulator in AddClosureParamTypeForArrayReduceRector is resolved, so argument.templateType
-              # is no longer reported and the remaining argument.type error is matched by the "list vs array" ignore
-              git apply ../rector-src.patch
               cp ../rector-composer.lock composer.lock
               composer install
             phpstan-command: ../../../phpstan.phar analyse -c ../rector.neon -vvv
@@ -383,7 +379,7 @@ jobs:
             baseline-file: slevomat-cs-tests-baseline.neon
           - php-version: 8.4
             repo: symplify/phpstan-rules
-            ref: c402ae581315a83139bfc53c40c00d51e821cb70
+            ref: 0f1f05832193b824003ef241b406761ef35f3d85
             setup: |
               cp ../symplify-composer.lock composer.lock
               composer install
@@ -391,7 +387,7 @@ jobs:
             baseline-file: symplify-baseline.neon
           - php-version: 8.4
             repo: larastan/larastan
-            ref: e8a6b580b7b52cb38a717f5da6b9f34bd9c610f1
+            ref: 5030c3fdd8deb6f09788f4bbd02336d04f3c4d5c
             setup: |
               cp ../larastan-composer.lock composer.lock
               composer install
@@ -403,7 +399,7 @@ jobs:
             baseline-file: larastan-baseline.neon
           - php-version: 8.5
             repo: calebdw/phpstan-laravel
-            ref: 8b55dd06ee36403fd8282157c8459f37d38ded6a
+            ref: c7c27dcea66a2c1a303e29767900a9761bc05f31
             setup: |
               cp ../phpstan-laravel-composer.lock composer.lock
               composer install
