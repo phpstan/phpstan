@@ -214,7 +214,7 @@ jobs:
             script: |
               git clone https://github.com/staabm/phpstan-dba.git e2e/integration/repo
               cd e2e/integration/repo
-              git checkout 594dc1fe9831ce551371ecdfc2acf1377abcc9b0
+              git checkout a28ab3592593f409c5a8ec30efb7b962a65a6ad3
               composer install
               cp ../../../phpstan.phar vendor/phpstan/phpstan/phpstan.phar
               cp ../../../phpstan vendor/phpstan/phpstan/phpstan
@@ -780,7 +780,7 @@ jobs:
             baseline-file: tempest-baseline.neon
           - php-version: 8.5
             repo: staabm/phpstan-dba
-            ref: 594dc1fe9831ce551371ecdfc2acf1377abcc9b0
+            ref: a28ab3592593f409c5a8ec30efb7b962a65a6ad3
             setup: |
               composer install
               composer require sqlftw/sqlftw
