@@ -6198,6 +6198,13 @@
             ]
         }
     },
+    "class.redeclaredBuiltin": {
+        "PHPStan\\Rules\\Names\\RedeclaredBuiltinRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Names/RedeclaredBuiltinRule.php#L111"
+            ]
+        }
+    },
     "class.serializable": {
         "PHPStan\\Rules\\Methods\\MissingMagicSerializationMethodsRule": {
             "phpstan/phpstan-src": [
@@ -7761,6 +7768,13 @@
             ]
         }
     },
+    "enum.redeclaredBuiltin": {
+        "PHPStan\\Rules\\Names\\RedeclaredBuiltinRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Names/RedeclaredBuiltinRule.php#L111"
+            ]
+        }
+    },
     "enum.serializable": {
         "PHPStan\\Rules\\Classes\\EnumSanityRule": {
             "phpstan/phpstan-src": [
@@ -8027,6 +8041,13 @@
         "PHPStan\\Rules\\Namespaces\\ExistingNamesInUseRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Namespaces/ExistingNamesInUseRule.php#L103"
+            ]
+        }
+    },
+    "function.redeclaredBuiltin": {
+        "PHPStan\\Rules\\Names\\RedeclaredBuiltinRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Names/RedeclaredBuiltinRule.php#L111"
             ]
         }
     },
@@ -11530,6 +11551,13 @@
         "PHPStan\\Rules\\Classes\\ExistingClassesInInterfaceExtendsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ExistingClassesInInterfaceExtendsRule.php#L61"
+            ]
+        }
+    },
+    "interface.redeclaredBuiltin": {
+        "PHPStan\\Rules\\Names\\RedeclaredBuiltinRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Names/RedeclaredBuiltinRule.php#L111"
             ]
         }
     },
@@ -20094,6 +20122,13 @@
         "PHPStan\\Rules\\Classes\\ExistingClassInTraitUseRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ExistingClassInTraitUseRule.php#L81"
+            ]
+        }
+    },
+    "trait.redeclaredBuiltin": {
+        "PHPStan\\Rules\\Names\\RedeclaredBuiltinRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Names/RedeclaredBuiltinRule.php#L111"
             ]
         }
     },
