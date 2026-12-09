@@ -17,6 +17,18 @@ parameters:
 			path: repo/src/Internal/Hydration/AbstractHydrator.php
 
 		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: repo/src/Internal/Hydration/ObjectHydrator.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: repo/src/Mapping/ClassMetadata.php
+
+		-
 			message: '''
 				#^Fetching deprecated class constant DATETIME_MUTABLE of class Doctrine\\DBAL\\Types\\Types\:
 				Use \{@see Types\:\:DATETIME_IMMUTABLE\} instead\.$#
