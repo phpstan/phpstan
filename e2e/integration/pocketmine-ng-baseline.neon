@@ -43,13 +43,13 @@ parameters:
 			path: repo/src/crash/CrashDump.php
 
 		-
-			message: '#^Offset 0\|1 might not exist on non\-empty\-array\{1\?\: \*NEVER\*, 0\?\: \*NEVER\*\}\.$#'
+			message: '#^Offset 0\|1 might not exist on non\-empty\-array\{1\?\: ''minecraft\:copper…''\|''minecraft\:exposed…''\|''minecraft\:oxidized…''\|''minecraft\:waxed…''\|''minecraft\:weathered…'', 0\?\: ''minecraft\:copper…''\|''minecraft\:exposed…''\|''minecraft\:oxidized…''\|''minecraft\:waxed…''\|''minecraft\:weathered…''\}\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
 			path: repo/src/data/bedrock/item/ItemSerializerDeserializerRegistrar.php
 
 		-
-			message: '#^Offset 0\|1\|2\|3 might not exist on non\-empty\-array\{0\?\: non\-empty\-array\{1\?\: \*NEVER\*, 0\?\: \*NEVER\*\}, 1\?\: non\-empty\-array\{1\?\: \*NEVER\*, 0\?\: \*NEVER\*\}, 2\?\: non\-empty\-array\{1\?\: \*NEVER\*, 0\?\: \*NEVER\*\}, 3\?\: non\-empty\-array\{1\?\: \*NEVER\*, 0\?\: \*NEVER\*\}\}\.$#'
+			message: '#^Offset 0\|1\|2\|3 might not exist on non\-empty\-array\{0\?\: non\-empty\-array\{1\?\: ''minecraft\:copper…''\|''minecraft\:exposed…''\|''minecraft\:oxidized…''\|''minecraft\:waxed…''\|''minecraft\:weathered…'', 0\?\: ''minecraft\:copper…''\|''minecraft\:exposed…''\|''minecraft\:oxidized…''\|''minecraft\:waxed…''\|''minecraft\:weathered…''\}, 1\?\: non\-empty\-array\{1\?\: ''minecraft\:copper…''\|''minecraft\:exposed…''\|''minecraft\:oxidized…''\|''minecraft\:waxed…''\|''minecraft\:weathered…'', 0\?\: ''minecraft\:copper…''\|''minecraft\:exposed…''\|''minecraft\:oxidized…''\|''minecraft\:waxed…''\|''minecraft\:weathered…''\}, 2\?\: non\-empty\-array\{1\?\: ''minecraft\:copper…''\|''minecraft\:exposed…''\|''minecraft\:oxidized…''\|''minecraft\:waxed…''\|''minecraft\:weathered…'', 0\?\: ''minecraft\:copper…''\|''minecraft\:exposed…''\|''minecraft\:oxidized…''\|''minecraft\:waxed…''\|''minecraft\:weathered…''\}, 3\?\: non\-empty\-array\{1\?\: ''minecraft\:copper…''\|''minecraft\:exposed…''\|''minecraft\:oxidized…''\|''minecraft\:waxed…''\|''minecraft\:weathered…'', 0\?\: ''minecraft\:copper…''\|''minecraft\:exposed…''\|''minecraft\:oxidized…''\|''minecraft\:waxed…''\|''minecraft\:weathered…''\}\}\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
 			path: repo/src/data/bedrock/item/ItemSerializerDeserializerRegistrar.php
@@ -119,6 +119,12 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: repo/src/player/Player.php
+
+		-
+			message: '#^Parameter \#1 \$value of method pocketmine\\promise\\PromiseResolver\<array\<TKey of \(int\|string\), TPromiseValue\>\>\:\:resolve\(\) expects array\<TKey of \(int\|string\), TPromiseValue\>, array\<int\|string, TPromiseValue\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/src/promise/Promise.php
 
 		-
 			message: '#^Parameter \#1 \$list of method pocketmine\\thread\\ThreadSafeClassLoader\:\:appendOrPrependLookupEntry\(\) expects pmmp\\thread\\ThreadSafeArray\<int, string\>, pmmp\\thread\\ThreadSafeArray\<\(int\|string\), mixed\> given\.$#'
@@ -233,15 +239,3 @@ parameters:
 			identifier: argument.invalidConstant
 			count: 1
 			path: repo/tools/generate-item-upgrade-schema.php
-
-		-
-			message: '#^Offset 0\|1 might not exist on non\-empty\-array\{1\?\: ''minecraft\:copper…''\|''minecraft\:exposed…''\|''minecraft\:oxidized…''\|''minecraft\:waxed…''\|''minecraft\:weathered…'', 0\?\: ''minecraft\:copper…''\|''minecraft\:exposed…''\|''minecraft\:oxidized…''\|''minecraft\:waxed…''\|''minecraft\:weathered…''\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: repo/src/data/bedrock/item/ItemSerializerDeserializerRegistrar.php
-
-		-
-			message: '#^Offset 0\|1\|2\|3 might not exist on non\-empty\-array\{0\?\: non\-empty\-array\{1\?\: ''minecraft\:copper…''\|''minecraft\:exposed…''\|''minecraft\:oxidized…''\|''minecraft\:waxed…''\|''minecraft\:weathered…'', 0\?\: ''minecraft\:copper…''\|''minecraft\:exposed…''\|''minecraft\:oxidized…''\|''minecraft\:waxed…''\|''minecraft\:weathered…''\}, 1\?\: non\-empty\-array\{1\?\: ''minecraft\:copper…''\|''minecraft\:exposed…''\|''minecraft\:oxidized…''\|''minecraft\:waxed…''\|''minecraft\:weathered…'', 0\?\: ''minecraft\:copper…''\|''minecraft\:exposed…''\|''minecraft\:oxidized…''\|''minecraft\:waxed…''\|''minecraft\:weathered…''\}, 2\?\: non\-empty\-array\{1\?\: ''minecraft\:copper…''\|''minecraft\:exposed…''\|''minecraft\:oxidized…''\|''minecraft\:waxed…''\|''minecraft\:weathered…'', 0\?\: ''minecraft\:copper…''\|''minecraft\:exposed…''\|''minecraft\:oxidized…''\|''minecraft\:waxed…''\|''minecraft\:weathered…''\}, 3\?\: non\-empty\-array\{1\?\: ''minecraft\:copper…''\|''minecraft\:exposed…''\|''minecraft\:oxidized…''\|''minecraft\:waxed…''\|''minecraft\:weathered…'', 0\?\: ''minecraft\:copper…''\|''minecraft\:exposed…''\|''minecraft\:oxidized…''\|''minecraft\:waxed…''\|''minecraft\:weathered…''\}\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: repo/src/data/bedrock/item/ItemSerializerDeserializerRegistrar.php
