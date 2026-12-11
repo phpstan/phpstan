@@ -3036,7 +3036,7 @@
     "assign.propertyType": {
         "PHPStan\\Rules\\Properties\\TypesAssignedToPropertiesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/TypesAssignedToPropertiesRule.php#L104"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/TypesAssignedToPropertiesRule.php#L112"
             ]
         }
     },
