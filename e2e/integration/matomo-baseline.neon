@@ -25,6 +25,12 @@ parameters:
 			path: repo/plugins/API/RowEvolution.php
 
 		-
+			message: '#^Parameter \#1 \$id of method Piwik\\DataTable\\Map\:\:deleteRow\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/plugins/Actions/API.php
+
+		-
 			message: '#^Right side of && is always true\.$#'
 			identifier: booleanAnd.rightAlwaysTrue
 			count: 1
@@ -35,6 +41,12 @@ parameters:
 			identifier: greater.alwaysTrue
 			count: 1
 			path: repo/plugins/PrivacyManager/Controller.php
+
+		-
+			message: '#^Parameter \#1 \$name of method Piwik\\DataTable\\Map\:\:getColumn\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/plugins/Referrers/API.php
 
 		-
 			message: '#^Strict comparison using \=\=\= between mixed and true will always evaluate to false\.$#'

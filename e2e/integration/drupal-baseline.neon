@@ -25,6 +25,18 @@ parameters:
 			path: repo/core/lib/Drupal/Core/Update/DatabaseUpdate.php
 
 		-
+			message: '#^Parameter \#3 \$context of method Psr\\Log\\LoggerInterface\:\:log\(\) expects array\<mixed\>, Prophecy\\Argument\\Token\\AnyValuesToken given\.$#'
+			identifier: argument.type
+			count: 2
+			path: repo/core/modules/system/tests/src/Kernel/System/CronQueueTest.php
+
+		-
+			message: '#^Parameter \#3 \$context of method Psr\\Log\\LoggerInterface\:\:log\(\) expects array\<mixed\>, Prophecy\\Argument\\Token\\CallbackToken given\.$#'
+			identifier: argument.type
+			count: 2
+			path: repo/core/modules/system/tests/src/Kernel/System/CronQueueTest.php
+
+		-
 			message: '#^Access to an undefined property Drupal\\Core\\Entity\\EntityInterface\:\:\$weight\.$#'
 			identifier: property.notFound
 			count: 1
@@ -47,3 +59,21 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: repo/core/modules/jsonapi/src/Context/FieldResolver.php
+
+		-
+			message: '#^Parameter \#1 \$password of method Drupal\\Core\\Password\\PhpassHashedPasswordBase\:\:check\(\) expects string, Drupal\\Core\\Field\\FieldItemListInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/core/modules/user/tests/src/Functional/UserLoginTest.php
+
+		-
+			message: '#^Method Drupal\\workspaces\\WorkspacesEntityRepository\:\:loadEntityByUuid\(\) invoked with 3 parameters, 2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: repo/core/tests/Drupal/KernelTests/Core/Entity/EntityUUIDTest.php
+
+		-
+			message: '#^Method Drupal\\Core\\Cache\\CacheBackendInterface\:\:set\(\) invoked with 0 parameters, 2\-4 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: repo/core/tests/Drupal/Tests/Core/Menu/LocalTaskManagerTest.php

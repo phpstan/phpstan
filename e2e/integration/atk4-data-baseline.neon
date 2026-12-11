@@ -43,6 +43,12 @@ parameters:
 			path: repo/tests/RandomTest.php
 
 		-
+			rawMessage: Access to an undefined static property Atk4\Data\Model::$logs.
+			identifier: staticProperty.notFound
+			count: 1
+			path: repo/tests/ReferenceTest.php
+
+		-
 			rawMessage: 'Parameter #2 $seed of method Atk4\Data\Model::addUserAction() expects array<mixed>|(Closure<T of Atk4\Data\Model>(T, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed): mixed), Closure(Atk4\Data\Tests\UaClient): mixed given.'
 			identifier: argument.type
 			count: 1

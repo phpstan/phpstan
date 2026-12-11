@@ -19,6 +19,24 @@ parameters:
 			path: repo/app/bundles/CampaignBundle/Executioner/KickoffExecutioner.php
 
 		-
+			message: '#^Parameter \#1 \$id of method MauticPlugin\\MauticFocusBundle\\Model\\FocusModel\:\:getEntity\(\) expects int\|null, array\<mixed\>\|string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/app/bundles/CoreBundle/Controller/AjaxController.php
+
+		-
+			message: '#^Parameter \#1 \$id of method MauticPlugin\\MauticSocialBundle\\Model\\TweetModel\:\:getEntity\(\) expects int\|null, array\<mixed\>\|string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/app/bundles/CoreBundle/Controller/AjaxController.php
+
+		-
+			message: '#^Parameter \#1 \$id of method Mautic\\LeadBundle\\Model\\TagModel\:\:getEntity\(\) expects int\|null, array\<mixed\>\|string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/app/bundles/CoreBundle/Controller/AjaxController.php
+
+		-
 			message: '#^Negated boolean expression is always true\.$#'
 			identifier: booleanNot.alwaysTrue
 			count: 2
@@ -35,6 +53,24 @@ parameters:
 			identifier: booleanAnd.rightAlwaysTrue
 			count: 2
 			path: repo/app/bundles/LeadBundle/Entity/Lead.php
+
+		-
+			message: '#^Parameter \#3 \$conditionType of method Doctrine\\ORM\\QueryBuilder\:\:join\(\) expects ''ON''\|''WITH''\|null, ''u'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/app/bundles/LeadBundle/Entity/LeadFieldRepository.php
+
+		-
+			message: '#^Parameter \#3 \$conditionType of method Doctrine\\ORM\\QueryBuilder\:\:leftJoin\(\) expects ''ON''\|''WITH''\|null, ''companies_lead'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/app/bundles/LeadBundle/Entity/LeadFieldRepository.php
+
+		-
+			message: '#^Parameter \#3 \$conditionType of method Doctrine\\ORM\\QueryBuilder\:\:leftJoin\(\) expects ''ON''\|''WITH''\|null, ''company'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/app/bundles/LeadBundle/Entity/LeadFieldRepository.php
 
 		-
 			message: '#^Call to an undefined method Mautic\\LeadBundle\\Segment\\Query\\Expression\\ExpressionBuilder\:\:endsWith\(\)\.$#'
