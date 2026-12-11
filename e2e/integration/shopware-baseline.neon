@@ -55,6 +55,12 @@ parameters:
 			path: repo/src/Core/Content/MailTemplate/Service/MailDataSimulator.php
 
 		-
+			rawMessage: Access to undefined constant Shopware\Core\Framework\Script\Execution\InterfaceHook::FUNCTIONS.
+			identifier: classConstant.notFound
+			count: 1
+			path: repo/src/Core/DevOps/Docs/Script/HooksReferenceGenerator.php
+
+		-
 			rawMessage: 'Strict comparison using === between PhpParser\Node\Stmt\ClassMethod and null will always evaluate to false.'
 			identifier: identical.alwaysFalse
 			count: 1
@@ -283,6 +289,12 @@ parameters:
 			identifier: staticMethod.alreadyNarrowedType
 			count: 1
 			path: repo/tests/integration/Core/Content/Product/SearchKeyword/ProductSearchTermInterpreterTest.php
+
+		-
+			rawMessage: 'Method RedisCluster::info() invoked with 0 parameters, at least 1 required.'
+			identifier: arguments.count
+			count: 1
+			path: repo/tests/integration/Core/Framework/Adapter/Redis/RedisContainerWiringTest.php
 
 		-
 			rawMessage: Negated boolean expression is always true.

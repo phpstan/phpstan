@@ -192,6 +192,12 @@ parameters:
 			path: repo/src/Symfony/Bridge/Doctrine/Form/Type/DoctrineType.php
 
 		-
+			message: '#^Method Symfony\\Component\\Uid\\Factory\\NameBasedUuidFactory\:\:create\(\) invoked with 0 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: repo/src/Symfony/Bridge/Doctrine/IdGenerator/UuidGenerator.php
+
+		-
 			message: '#^Method Symfony\\Component\\DependencyInjection\\Container\:\:load\(\) invoked with 2 parameters, 1 required\.$#'
 			identifier: arguments.count
 			count: 1
@@ -6130,13 +6136,61 @@ parameters:
 			path: repo/src/Symfony/Component/Lock/Store/RedisStore.php
 
 		-
-			message: '#^Parameter \#2 \$args of method Redis\:\:evalSha\(\) expects array, int given\.$#'
+			message: '#^Parameter \#2 \$args of method Redis\:\:evalsha\(\) expects array, int given\.$#'
 			identifier: argument.type
 			count: 1
 			path: repo/src/Symfony/Component/Lock/Store/RedisStore.php
 
 		-
-			message: '#^Parameter \#3 \$num_keys of method Redis\:\:evalSha\(\) expects int, string given\.$#'
+			message: '#^Parameter \#2 \$args of method RedisArray\:\:evalsha\(\) expects array, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Symfony/Component/Lock/Store/RedisStore.php
+
+		-
+			message: '#^Parameter \#2 \$args of method RedisCluster\:\:evalsha\(\) expects array, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Symfony/Component/Lock/Store/RedisStore.php
+
+		-
+			message: '#^Parameter \#2 \$args of method Relay\\Cluster\:\:evalsha\(\) expects array, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Symfony/Component/Lock/Store/RedisStore.php
+
+		-
+			message: '#^Parameter \#2 \$args of method Relay\\Relay\:\:evalsha\(\) expects array, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Symfony/Component/Lock/Store/RedisStore.php
+
+		-
+			message: '#^Parameter \#3 \$num_keys of method Redis\:\:evalsha\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Symfony/Component/Lock/Store/RedisStore.php
+
+		-
+			message: '#^Parameter \#3 \$num_keys of method RedisArray\:\:evalsha\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Symfony/Component/Lock/Store/RedisStore.php
+
+		-
+			message: '#^Parameter \#3 \$num_keys of method RedisCluster\:\:evalsha\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Symfony/Component/Lock/Store/RedisStore.php
+
+		-
+			message: '#^Parameter \#3 \$num_keys of method Relay\\Cluster\:\:evalsha\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Symfony/Component/Lock/Store/RedisStore.php
+
+		-
+			message: '#^Parameter \#3 \$num_keys of method Relay\\Relay\:\:evalsha\(\) expects int, string given\.$#'
 			identifier: argument.type
 			count: 1
 			path: repo/src/Symfony/Component/Lock/Store/RedisStore.php
@@ -6687,18 +6741,6 @@ parameters:
 			path: repo/src/Symfony/Component/Messenger/Bridge/Redis/Transport/Connection.php
 
 		-
-			message: '#^Dead catch \- RedisException is never thrown in the try block\.$#'
-			identifier: catch.neverThrown
-			count: 5
-			path: repo/src/Symfony/Component/Messenger/Bridge/Redis/Transport/Connection.php
-
-		-
-			message: '#^Dead catch \- Relay\\Exception is never thrown in the try block\.$#'
-			identifier: catch.neverThrown
-			count: 5
-			path: repo/src/Symfony/Component/Messenger/Bridge/Redis/Transport/Connection.php
-
-		-
 			message: '#^Parameter \#1 \$callback of function set_error_handler expects \(callable\(int, string, string, int\)\: bool\)\|null, Closure\(mixed, mixed\)\: void given\.$#'
 			identifier: argument.type
 			count: 1
@@ -6712,6 +6754,18 @@ parameters:
 
 		-
 			message: '#^Parameter \#4 \$id_or_consumer of method Redis\:\:xgroup\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Symfony/Component/Messenger/Bridge/Redis/Transport/Connection.php
+
+		-
+			message: '#^Parameter \#4 \$id_or_consumer of method RedisCluster\:\:xgroup\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Symfony/Component/Messenger/Bridge/Redis/Transport/Connection.php
+
+		-
+			message: '#^Parameter \#4 \$id_or_consumer of method Relay\\Relay\:\:xgroup\(\) expects string\|null, int given\.$#'
 			identifier: argument.type
 			count: 1
 			path: repo/src/Symfony/Component/Messenger/Bridge/Redis/Transport/Connection.php
@@ -8472,13 +8526,61 @@ parameters:
 			path: repo/src/Symfony/Component/Semaphore/Store/RedisStore.php
 
 		-
-			message: '#^Parameter \#2 \$args of method Redis\:\:evalSha\(\) expects array, int given\.$#'
+			message: '#^Parameter \#2 \$args of method Redis\:\:evalsha\(\) expects array, int given\.$#'
 			identifier: argument.type
 			count: 1
 			path: repo/src/Symfony/Component/Semaphore/Store/RedisStore.php
 
 		-
-			message: '#^Parameter \#3 \$num_keys of method Redis\:\:evalSha\(\) expects int, string given\.$#'
+			message: '#^Parameter \#2 \$args of method RedisArray\:\:evalsha\(\) expects array, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Symfony/Component/Semaphore/Store/RedisStore.php
+
+		-
+			message: '#^Parameter \#2 \$args of method RedisCluster\:\:evalsha\(\) expects array, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Symfony/Component/Semaphore/Store/RedisStore.php
+
+		-
+			message: '#^Parameter \#2 \$args of method Relay\\Cluster\:\:evalsha\(\) expects array, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Symfony/Component/Semaphore/Store/RedisStore.php
+
+		-
+			message: '#^Parameter \#2 \$args of method Relay\\Relay\:\:evalsha\(\) expects array, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Symfony/Component/Semaphore/Store/RedisStore.php
+
+		-
+			message: '#^Parameter \#3 \$num_keys of method Redis\:\:evalsha\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Symfony/Component/Semaphore/Store/RedisStore.php
+
+		-
+			message: '#^Parameter \#3 \$num_keys of method RedisArray\:\:evalsha\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Symfony/Component/Semaphore/Store/RedisStore.php
+
+		-
+			message: '#^Parameter \#3 \$num_keys of method RedisCluster\:\:evalsha\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Symfony/Component/Semaphore/Store/RedisStore.php
+
+		-
+			message: '#^Parameter \#3 \$num_keys of method Relay\\Cluster\:\:evalsha\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Symfony/Component/Semaphore/Store/RedisStore.php
+
+		-
+			message: '#^Parameter \#3 \$num_keys of method Relay\\Relay\:\:evalsha\(\) expects int, string given\.$#'
 			identifier: argument.type
 			count: 1
 			path: repo/src/Symfony/Component/Semaphore/Store/RedisStore.php

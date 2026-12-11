@@ -1,6 +1,18 @@
 parameters:
 	ignoreErrors:
 		-
+			message: '#^Parameter \#2 \$aclManager of method Espo\\Core\\Portal\\Acl\\AccessChecker\\AccessCheckerFactory\:\:create\(\) expects Espo\\Core\\Portal\\AclManager, \$this\(Espo\\Core\\AclManager\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/application/Espo/Core/AclManager.php
+
+		-
+			message: '#^Parameter \#2 \$aclManager of method Espo\\Core\\Portal\\Acl\\OwnershipChecker\\OwnershipCheckerFactory\:\:create\(\) expects Espo\\Core\\Portal\\AclManager, \$this\(Espo\\Core\\AclManager\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/application/Espo/Core/AclManager.php
+
+		-
 			message: '#^Strict comparison using \=\=\= between stdClass and null will always evaluate to false\.$#'
 			identifier: identical.alwaysFalse
 			count: 1
@@ -23,6 +35,18 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: repo/application/Espo/Core/Currency/Converter.php
+
+		-
+			message: '#^Access to an undefined static property Espo\\Core\\EntryPoint\\EntryPoint\:\:\$authRequired\.$#'
+			identifier: staticProperty.notFound
+			count: 1
+			path: repo/application/Espo/Core/EntryPoint/EntryPointManager.php
+
+		-
+			message: '#^Access to an undefined static property Espo\\Core\\EntryPoint\\EntryPoint\:\:\$noAuth\.$#'
+			identifier: staticProperty.notFound
+			count: 1
+			path: repo/application/Espo/Core/EntryPoint/EntryPointManager.php
 
 		-
 			message: '#^Negated boolean expression is always true\.$#'
@@ -106,6 +130,12 @@ parameters:
 			message: '#^Cannot access offset ''count'' on array\<string, mixed\>\|false\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
+			path: repo/application/Espo/Modules/Crm/Tools/Activities/Service.php
+
+		-
+			message: '#^Parameter \#1 \$orderBy of method Espo\\ORM\\Query\\UnionBuilder\:\:order\(\) expects array\<array\{0\: string, 1\?\: ''ASC''\|''DESC''\|bool\}\>\|string, non\-empty\-array\<Espo\\ORM\\Query\\Part\\Order\> given\.$#'
+			identifier: argument.type
+			count: 1
 			path: repo/application/Espo/Modules/Crm/Tools/Activities/Service.php
 
 		-

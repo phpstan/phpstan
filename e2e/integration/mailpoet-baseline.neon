@@ -35,3 +35,9 @@ parameters:
 			identifier: new.resultUnused
 			count: 1
 			path: repo/mailpoet/tests/unit/WooCommerce/CouponPreProcessorTest.php
+
+		-
+			message: '#^Access to an undefined static property WC_Booking_Data_Store\:\:\$testBookings\.$#'
+			identifier: staticProperty.notFound
+			count: 1
+			path: repo/mailpoet/tests/unit/WooCommerce/WooCommerceBookings/HelperTest.php

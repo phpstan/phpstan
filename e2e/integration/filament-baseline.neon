@@ -1,2 +1,19 @@
 parameters:
-	ignoreErrors: []
+	ignoreErrors:
+		-
+			message: '#^Method Znck\\Eloquent\\Relations\\BelongsToThrough\<Illuminate\\Database\\Eloquent\\Model,Illuminate\\Database\\Eloquent\\Model\>\:\:getLocalKeyName\(\) invoked with 0 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 2
+			path: repo/packages/forms/src/Components/ModalTableSelect.php
+
+		-
+			message: '#^Method Znck\\Eloquent\\Relations\\BelongsToThrough\<Illuminate\\Database\\Eloquent\\Model,Illuminate\\Database\\Eloquent\\Model\>\:\:getLocalKeyName\(\) invoked with 0 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 2
+			path: repo/packages/forms/src/Components/Select.php
+
+		-
+			message: '#^Method Znck\\Eloquent\\Relations\\BelongsToThrough\<Illuminate\\Database\\Eloquent\\Model,Illuminate\\Database\\Eloquent\\Model\>\:\:getLocalKeyName\(\) invoked with 0 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 2
+			path: repo/packages/forms/src/Components/TableSelect.php

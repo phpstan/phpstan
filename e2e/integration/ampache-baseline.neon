@@ -1,6 +1,12 @@
 parameters:
 	ignoreErrors:
 		-
+			message: '#^Method Ampache\\Repository\\Model\\Share\:\:update\(\) invoked with 1 parameter, 2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: repo/src/Module/Api/Edit/EditObjectAction.php
+
+		-
 			message: '#^Strict comparison using \=\=\= between ''folder''\|''podcast_episode''\|''song''\|''video'' and null will always evaluate to false\.$#'
 			identifier: identical.alwaysFalse
 			count: 1
@@ -143,3 +149,9 @@ parameters:
 			identifier: notIdentical.alwaysTrue
 			count: 1
 			path: repo/src/Module/Util/ZipHandler.php
+
+		-
+			message: '#^Parameter \#1 \$data of method Ampache\\Repository\\Model\\Artist\:\:update\(\) expects array\{name\?\: string, mbid\?\: string\|null, summary\?\: string\|null, placeformed\?\: string\|null, yearformed\?\: int\|null, user\?\: int\|null, enabled\?\: string, overwrite_childs\?\: string, \.\.\.\}, array\{name\: string, mbid\: string, category\: mixed, summary\: mixed, address\: string\|null, country\: mixed, email\: string\|null, website\: string\|null, \.\.\.\}\|array\{name\: string, mbid\: string, summary\: string\|null, placeformed\: mixed, yearformed\: int\<min, \-1\>\|int\<1, max\>\|non\-falsy\-string\|null\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Plugin/AmpacheMusicBrainz.php

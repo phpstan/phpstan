@@ -289,6 +289,12 @@ parameters:
 			path: repo/app/Helpers/Invoice/InvoiceSum.php
 
 		-
+			message: '#^Property App\\Models\\Credit\:\:\$total_taxes \(string\) does not accept float\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: repo/app/Helpers/Invoice/InvoiceSum.php
+
+		-
 			message: '#^Access to an undefined property App\\Helpers\\Invoice\\InvoiceSumInclusive\:\:\$peppol_enabled\.$#'
 			identifier: property.notFound
 			count: 1
@@ -297,6 +303,12 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$num of function round expects float\|int, string given\.$#'
 			identifier: argument.type
+			count: 1
+			path: repo/app/Helpers/Invoice/InvoiceSumInclusive.php
+
+		-
+			message: '#^Property App\\Models\\Credit\:\:\$total_taxes \(string\) does not accept float\.$#'
+			identifier: assign.propertyType
 			count: 1
 			path: repo/app/Helpers/Invoice/InvoiceSumInclusive.php
 
@@ -3431,13 +3443,25 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$can_sign\.$#'
 			identifier: property.notFound
-			count: 1
+			count: 2
+			path: repo/app/Services/PurchaseOrder/CreateInvitations.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$cc_only\.$#'
+			identifier: property.notFound
+			count: 2
 			path: repo/app/Services/PurchaseOrder/CreateInvitations.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 1
+			count: 3
+			path: repo/app/Services/PurchaseOrder/CreateInvitations.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$send_email\.$#'
+			identifier: property.notFound
+			count: 2
 			path: repo/app/Services/PurchaseOrder/CreateInvitations.php
 
 		-
