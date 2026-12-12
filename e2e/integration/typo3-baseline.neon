@@ -77,3 +77,15 @@ parameters:
 			identifier: booleanAnd.rightAlwaysTrue
 			count: 1
 			path: repo/typo3/sysext/frontend/Classes/Content/RecordCollector.php
+
+		-
+			rawMessage: 'Call to static method PHPUnit\Framework\Assert::assertSame() with ''strong'' and ''strong'' will always evaluate to true.'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: repo/typo3/sysext/install/Tests/Unit/ExtensionScanner/Result/ScanResultTest.php
+
+		-
+			rawMessage: 'Call to static method PHPUnit\Framework\Assert::assertSame() with ''weak'' and ''weak'' will always evaluate to true.'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: repo/typo3/sysext/install/Tests/Unit/ExtensionScanner/Result/ScanResultTest.php

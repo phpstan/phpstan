@@ -55,6 +55,12 @@ parameters:
 			path: repo/src/Core/Content/MailTemplate/Service/MailDataSimulator.php
 
 		-
+			rawMessage: 'Parameter #1 $rules of method Shopware\Core\Content\Product\SalesChannel\Price\ProductPriceCalculator::filterRulePrices() expects Shopware\Core\Framework\DataAbstractionLayer\EntityCollection<Shopware\Core\Content\Product\Aggregate\ProductPrice\ProductPriceEntity|Shopware\Core\Framework\DataAbstractionLayer\PartialEntity>, Shopware\Core\Framework\DataAbstractionLayer\EntityCollection<*> given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Core/Content/Product/SalesChannel/Price/ProductPriceCalculator.php
+
+		-
 			rawMessage: Access to undefined constant Shopware\Core\Framework\Script\Execution\InterfaceHook::FUNCTIONS.
 			identifier: classConstant.notFound
 			count: 1
@@ -141,6 +147,24 @@ parameters:
 			identifier: booleanNot.alwaysTrue
 			count: 1
 			path: repo/src/Core/Framework/DataAbstractionLayer/Dbal/EntityDefinitionQueryHelper.php
+
+		-
+			rawMessage: 'Parameter #1 $entities of method Shopware\Core\Framework\DataAbstractionLayer\EntityCollection<*>::fill() expects array, array<string, mixed> given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Core/Framework/DataAbstractionLayer/Dbal/EntityReader.php
+
+		-
+			rawMessage: 'Parameter #2 $value of class Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsAnyFilter constructor expects array<string, string>|list<bool|float|int|string|null>, array<int<0, max>, mixed> given.'
+			identifier: argument.type
+			count: 2
+			path: repo/src/Core/Framework/DataAbstractionLayer/Dbal/EntityReader.php
+
+		-
+			rawMessage: 'Parameter #4 $collection of method Shopware\Core\Framework\DataAbstractionLayer\Dbal\EntityReader::fetchAssociations() expects Shopware\Core\Framework\DataAbstractionLayer\EntityCollection<Shopware\Core\Framework\DataAbstractionLayer\Entity>, Shopware\Core\Framework\DataAbstractionLayer\EntityCollection<*> given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Core/Framework/DataAbstractionLayer/Dbal/EntityReader.php
 
 		-
 			rawMessage: Right side of && is always true.
@@ -237,6 +261,18 @@ parameters:
 			path: repo/src/Core/System/SalesChannel/Api/StructEncoder.php
 
 		-
+			rawMessage: 'Method Shopware\Core\Test\Stub\DataAbstractionLayer\StaticEntityRepository::search() should return Shopware\Core\Framework\DataAbstractionLayer\Search\EntitySearchResult<TEntityCollection of Shopware\Core\Framework\DataAbstractionLayer\EntityCollection> but returns (callable(Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria, Shopware\Core\Framework\Context): (array<mixed>|Shopware\Core\Framework\DataAbstractionLayer\Search\AggregationResult\AggregationResultCollection|Shopware\Core\Framework\DataAbstractionLayer\Search\EntitySearchResult<TEntityCollection>|Shopware\Core\Framework\DataAbstractionLayer\Search\IdSearchResult|TEntityCollection)&Shopware\Core\Framework\DataAbstractionLayer\Search\EntitySearchResult<*>)|(callable(Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria, Shopware\Core\Framework\Context, Shopware\Core\Test\Stub\DataAbstractionLayer\StaticEntityRepository<TEntityCollection>): (array<mixed>|Shopware\Core\Framework\DataAbstractionLayer\Search\AggregationResult\AggregationResultCollection|Shopware\Core\Framework\DataAbstractionLayer\Search\EntitySearchResult<TEntityCollection>|Shopware\Core\Framework\DataAbstractionLayer\Search\IdSearchResult|TEntityCollection)&Shopware\Core\Framework\DataAbstractionLayer\Search\EntitySearchResult<*>)|(Shopware\Core\Framework\DataAbstractionLayer\Search\EntitySearchResult<*>&TEntityCollection of Shopware\Core\Framework\DataAbstractionLayer\EntityCollection)|Shopware\Core\Framework\DataAbstractionLayer\Search\EntitySearchResult<TEntityCollection of Shopware\Core\Framework\DataAbstractionLayer\EntityCollection>.'
+			identifier: return.type
+			count: 1
+			path: repo/src/Core/Test/Stub/DataAbstractionLayer/StaticEntityRepository.php
+
+		-
+			rawMessage: 'Method Shopware\Core\Test\Stub\DataAbstractionLayer\StaticSalesChannelRepository::search() should return Shopware\Core\Framework\DataAbstractionLayer\Search\EntitySearchResult<TEntityCollection of Shopware\Core\Framework\DataAbstractionLayer\EntityCollection> but returns Shopware\Core\Framework\DataAbstractionLayer\Search\EntitySearchResult<*>.'
+			identifier: return.type
+			count: 1
+			path: repo/src/Core/Test/Stub/DataAbstractionLayer/StaticSalesChannelRepository.php
+
+		-
 			rawMessage: 'Parameter #2 $parameters of method Shopware\Storefront\Controller\StorefrontController::redirectToRoute() expects array<string, mixed>, array<mixed>|bool|float|int given.'
 			identifier: argument.type
 			count: 1
@@ -291,6 +327,12 @@ parameters:
 			path: repo/tests/integration/Core/Content/Product/SearchKeyword/ProductSearchTermInterpreterTest.php
 
 		-
+			rawMessage: 'Method Shopware\Tests\Integration\Core\Content\Product\Subscriber\ProductDescriptionTeaserSubscriberTest::productRepository() should return Shopware\Core\Framework\DataAbstractionLayer\EntityRepository<Shopware\Core\Content\Product\ProductCollection> but returns Shopware\Core\Framework\DataAbstractionLayer\EntityRepository<*>.'
+			identifier: return.type
+			count: 1
+			path: repo/tests/integration/Core/Content/Product/Subscriber/ProductDescriptionTeaserSubscriberTest.php
+
+		-
 			rawMessage: 'Method RedisCluster::info() invoked with 0 parameters, at least 1 required.'
 			identifier: arguments.count
 			count: 1
@@ -301,6 +343,12 @@ parameters:
 			identifier: booleanNot.alwaysTrue
 			count: 1
 			path: repo/tests/integration/Core/Framework/Migration/MigrationCommandTest.php
+
+		-
+			rawMessage: 'Method Shopware\Tests\Integration\Core\Framework\Store\Services\ExtensionLifecycleServiceTest::getThemeRepository() should return Shopware\Core\Framework\DataAbstractionLayer\EntityRepository<Shopware\Storefront\Theme\ThemeCollection> but returns Shopware\Core\Framework\DataAbstractionLayer\EntityRepository<*>.'
+			identifier: return.type
+			count: 1
+			path: repo/tests/integration/Core/Framework/Store/Services/ExtensionLifecycleServiceTest.php
 
 		-
 			rawMessage: 'Call to static method PHPUnit\Framework\Assert::assertGreaterThanOrEqual() with arguments 0, int<0, max> and ''Verified no…'' will always evaluate to true.'
@@ -383,12 +431,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: repo/src/Core/Content/Seo/SalesChannel/StoreApiSeoResolver.php
-
-		-
-			rawMessage: 'Parameter #2 $value of class Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsAnyFilter constructor expects array<string, string>|list<bool|float|int|string|null>, array<int<0, max>, mixed> given.'
-			identifier: argument.type
-			count: 2
-			path: repo/src/Core/Framework/DataAbstractionLayer/Dbal/EntityReader.php
 
 		-
 			rawMessage: 'Parameter #1 $items of static method Shopware\Elasticsearch\ElasticsearchException::indexingError() expects array{reason: string, index?: string, id?: string, type?: string}|list<array{reason: string, index?: string, id?: string, type?: string}>, array{non-falsy-string} given.'

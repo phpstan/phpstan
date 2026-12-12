@@ -1,6 +1,12 @@
 parameters:
 	ignoreErrors:
 		-
+			message: '#^Call to function method_exists\(\) with Doctrine\\ODM\\MongoDB\\Mapping\\ClassMetadata\<object\>\|Doctrine\\ORM\\Mapping\\ClassMetadata and ''isChangeTrackingDef…'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: repo/src/Doctrine/Orm/Tests/Fixtures/State/OperationResourceProcessor.php
+
+		-
 			message: '#^Parameter \#1 \$className of static method Symfony\\Component\\TypeInfo\\Type\<mixed\>\:\:object\(\) expects class\-string\<mixed\>\|null, string given\.$#'
 			identifier: argument.type
 			count: 2
@@ -23,3 +29,9 @@ parameters:
 			identifier: booleanOr.alwaysTrue
 			count: 1
 			path: repo/src/GraphQl/Type/TypeBuilder.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Doctrine\\ODM\\MongoDB\\Mapping\\ClassMetadata\<object\>\|Doctrine\\ORM\\Mapping\\ClassMetadata and ''isChangeTrackingDef…'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: repo/tests/Fixtures/TestBundle/State/OperationResourceProcessor.php
