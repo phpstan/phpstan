@@ -10368,7 +10368,7 @@
     "ignore.allLineErrors": {
         "PHPStan\\Analyser\\AnalyserResultFinalizer": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/AnalyserResultFinalizer.php#L525"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/AnalyserResultFinalizer.php#L504"
             ]
         },
         "PHPStan\\Analyser\\FileAnalyser": {
@@ -10410,14 +10410,14 @@
     "ignore.unmatchedIdentifier": {
         "PHPStan\\Analyser\\AnalyserResultFinalizer": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/AnalyserResultFinalizer.php#L619"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/AnalyserResultFinalizer.php#L598"
             ]
         }
     },
     "ignore.unmatchedLine": {
         "PHPStan\\Analyser\\AnalyserResultFinalizer": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/AnalyserResultFinalizer.php#L606"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/AnalyserResultFinalizer.php#L585"
             ]
         }
     },
@@ -15125,20 +15125,9 @@
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/Analyser.php#L120"
             ]
         },
-        "PHPStan\\Analyser\\AnalyserResultFinalizer": {
+        "PHPStan\\Analyser\\AnalysisExceptionErrorFactory": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/AnalyserResultFinalizer.php#L153"
-            ]
-        },
-        "PHPStan\\Analyser\\FileAnalyser": {
-            "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/FileAnalyser.php#L309"
-            ]
-        },
-        "PHPStan\\Analyser\\FileAnalyserCallback": {
-            "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/FileAnalyserCallback.php#L153",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/FileAnalyserCallback.php#L214"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/AnalysisExceptionErrorFactory.php#L26"
             ]
         },
         "PHPStan\\PhpDoc\\StubValidator": {
@@ -15165,38 +15154,24 @@
     "phpstan.path": {
         "PHPStan\\Analyser\\FileAnalyser": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/FileAnalyser.php#L332",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/FileAnalyser.php#L334"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/FileAnalyser.php#L313",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/FileAnalyser.php#L315"
             ]
         }
     },
     "phpstan.php": {
         "PHPStan\\Analyser\\FileAnalyser": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/FileAnalyser.php#L386",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/FileAnalyser.php#L396"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/FileAnalyser.php#L367",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/FileAnalyser.php#L377"
             ]
         }
     },
     "phpstan.reflection": {
-        "PHPStan\\Analyser\\AnalyserResultFinalizer": {
+        "PHPStan\\Analyser\\AnalysisExceptionErrorFactory": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/AnalyserResultFinalizer.php#L161",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/AnalyserResultFinalizer.php#L169"
-            ]
-        },
-        "PHPStan\\Analyser\\FileAnalyser": {
-            "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/FileAnalyser.php#L316",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/FileAnalyser.php#L323"
-            ]
-        },
-        "PHPStan\\Analyser\\FileAnalyserCallback": {
-            "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/FileAnalyserCallback.php#L161",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/FileAnalyserCallback.php#L169",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/FileAnalyserCallback.php#L222",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/FileAnalyserCallback.php#L230"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/AnalysisExceptionErrorFactory.php#L29",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/AnalysisExceptionErrorFactory.php#L32"
             ]
         }
     },
