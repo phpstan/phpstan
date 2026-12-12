@@ -5,3 +5,9 @@ parameters:
 			identifier: offsetAccess.notFound
 			count: 1
 			path: repo/src/Metadata/Api/HookMethods.php
+
+		-
+			rawMessage: 'Method PHPUnit\Runner\Filter\Factory::factory() should return FilterIterator<int, PHPUnit\Framework\Test, Iterator<int, PHPUnit\Framework\Test>> but returns FilterIterator<int, PHPUnit\Framework\Test, *>.'
+			identifier: return.type
+			count: 1
+			path: repo/src/Runner/Filter/Factory.php

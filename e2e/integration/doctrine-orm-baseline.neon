@@ -206,6 +206,12 @@ parameters:
 			path: repo/src/Query/ParameterTypeInferer.php
 
 		-
+			message: '#^Strict comparison using \=\=\= between 102 and 102 will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: repo/src/Query/Parser.php
+
+		-
 			message: '''
 				#^Call to deprecated method getType\(\) of class Doctrine\\DBAL\\Types\\Type\:
 				since doctrine/dbal 4\.6\. Resolve the type through the type provider of the

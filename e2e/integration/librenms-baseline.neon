@@ -1,2 +1,7 @@
 parameters:
-	ignoreErrors: []
+	ignoreErrors:
+		-
+			message: '#^Offset ''png''\|''svg'' on array\{png\: string\|false, svg\: ''\</svg\>''\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: repo/LibreNMS/Enum/ImageFormat.php

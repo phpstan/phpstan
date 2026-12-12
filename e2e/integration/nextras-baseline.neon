@@ -35,3 +35,69 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: repo/src/Collection/Helpers/DbalQueryBuilderHelper.php
+
+		-
+			rawMessage: 'Parameter #1 $entity of method Nextras\Orm\Entity\IEntityAwareProperty<*>::onEntityAttach() expects never, $this(Nextras\Orm\Entity\AbstractEntity) given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Entity/AbstractEntity.php
+
+		-
+			rawMessage: 'Parameter #1 $entity of method Nextras\Orm\Entity\IEntityAwareProperty<*>::onEntityRepositoryAttach() expects never, $this(Nextras\Orm\Entity\AbstractEntity) given.'
+			identifier: argument.type
+			count: 2
+			path: repo/src/Entity/AbstractEntity.php
+
+		-
+			rawMessage: 'Parameter #1 $entity of method Nextras\Orm\Entity\IEntityAwareProperty<*>::onEntityAttach() expects never, Nextras\Orm\Entity\IEntity given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Entity/Embeddable/Embeddable.php
+
+		-
+			rawMessage: 'Parameter #1 $entity of method Nextras\Orm\Relationships\HasMany<*>::trackEntity() expects never, E of Nextras\Orm\Entity\IEntity given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/Relationships/ManyHasMany.php
+
+		-
+			rawMessage: 'Static property Nextras\Orm\Repository\PersistenceHelper::$inputQueue (array<int, Nextras\Orm\Relationships\IRelationshipCollection<Nextras\Orm\Entity\IEntity>|Nextras\Orm\Relationships\IRelationshipContainer<Nextras\Orm\Entity\IEntity>>) does not accept non-empty-array<int, Nextras\Orm\Relationships\IRelationshipCollection<*>|Nextras\Orm\Relationships\IRelationshipContainer<*>>.'
+			identifier: assign.propertyType
+			count: 1
+			path: repo/src/Repository/PersistenceHelper.php
+
+		-
+			rawMessage: 'Static property Nextras\Orm\Repository\PersistenceHelper::$inputQueue (array<int, Nextras\Orm\Relationships\IRelationshipCollection<Nextras\Orm\Entity\IEntity>|Nextras\Orm\Relationships\IRelationshipContainer<Nextras\Orm\Entity\IEntity>>) does not accept non-empty-array<int, Nextras\Orm\Relationships\IRelationshipCollection<Nextras\Orm\Entity\IEntity>|Nextras\Orm\Relationships\IRelationshipContainer<*>>.'
+			identifier: assign.propertyType
+			count: 1
+			path: repo/src/Repository/PersistenceHelper.php
+
+		-
+			rawMessage: 'Static property Nextras\Orm\Repository\PersistenceHelper::$outputPersistQueue (array<int, Nextras\Orm\Entity\IEntity|Nextras\Orm\Relationships\IRelationshipCollection<Nextras\Orm\Entity\IEntity>|Nextras\Orm\Relationships\IRelationshipContainer<Nextras\Orm\Entity\IEntity>|true>) does not accept non-empty-array<int, Nextras\Orm\Entity\IEntity|Nextras\Orm\Relationships\IRelationshipCollection<*>|Nextras\Orm\Relationships\IRelationshipContainer<Nextras\Orm\Entity\IEntity>|true>.'
+			identifier: assign.propertyType
+			count: 1
+			path: repo/src/Repository/PersistenceHelper.php
+
+		-
+			rawMessage: 'Parameter #1 $entity of method Nextras\Orm\Relationships\HasMany<*>::add() expects int|string, NextrasTests\Orm\Book given.'
+			identifier: argument.type
+			count: 2
+			path: repo/tests/cases/integration/Relationships/relationships.manyHasMany.phpt
+
+		-
+			rawMessage: 'Parameter #1 $value of method Nextras\Orm\Relationships\HasOne<*>::set() expects int|string|null, NextrasTests\Orm\Book given.'
+			identifier: argument.type
+			count: 1
+			path: repo/tests/cases/integration/Relationships/relationships.oneHasOne.phpt
+
+		-
+			rawMessage: 'Parameter #1 $value of method Nextras\Orm\Relationships\HasOne<*>::set() expects int|string|null, NextrasTests\Orm\Ean given.'
+			identifier: argument.type
+			count: 1
+			path: repo/tests/cases/integration/Relationships/relationships.oneHasOne.phpt
+
+		-
+			rawMessage: 'Parameter #1 $data of method Nextras\Orm\Relationships\HasMany<*>::set() expects list<int|string>, list<NextrasTests\Orm\Book> given.'
+			identifier: argument.type
+			count: 1
+			path: repo/tests/inc/model/tag/Tag.php
