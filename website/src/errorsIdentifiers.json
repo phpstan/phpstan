@@ -296,7 +296,7 @@
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionCallParametersCheck.php#L1164",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionCallParametersCheck.php#L1189",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/CallCallablesRule.php#L132"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/CallCallablesRule.php#L124"
             ]
         },
         "PHPStan\\Rules\\Functions\\CallToFunctionParametersRule": {
@@ -4152,14 +4152,14 @@
     "callable.nonCallable": {
         "PHPStan\\Rules\\Functions\\CallCallablesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/CallCallablesRule.php#L84",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/CallCallablesRule.php#L91"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/CallCallablesRule.php#L89",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/CallCallablesRule.php#L96"
             ]
         },
         "PHPStan\\Rules\\Functions\\FunctionCallableRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/FunctionCallableRule.php#L166",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/FunctionCallableRule.php#L173"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/FunctionCallableRule.php#L173",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/FunctionCallableRule.php#L180"
             ]
         }
     },
@@ -4171,9 +4171,9 @@
         },
         "PHPStan\\Rules\\Functions\\FunctionCallableRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/FunctionCallableRule.php#L120",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/FunctionCallableRule.php#L75",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/FunctionCallableRule.php#L88"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/FunctionCallableRule.php#L127",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/FunctionCallableRule.php#L82",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/FunctionCallableRule.php#L95"
             ]
         },
         "PHPStan\\Rules\\Methods\\MethodCallableRule": {
@@ -8008,7 +8008,7 @@
         },
         "PHPStan\\Rules\\Functions\\FunctionCallableRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/FunctionCallableRule.php#L110"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/FunctionCallableRule.php#L117"
             ]
         },
         "PHPStan\\Rules\\Namespaces\\ExistingNamesInGroupUseRule": {
@@ -8030,7 +8030,7 @@
         },
         "PHPStan\\Rules\\Functions\\FunctionCallableRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/FunctionCallableRule.php#L145"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/FunctionCallableRule.php#L152"
             ]
         },
         "PHPStan\\Rules\\Namespaces\\ExistingNamesInGroupUseRule": {
