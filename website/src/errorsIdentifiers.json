@@ -296,7 +296,7 @@
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionCallParametersCheck.php#L1164",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionCallParametersCheck.php#L1189",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/CallCallablesRule.php#L127"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/CallCallablesRule.php#L132"
             ]
         },
         "PHPStan\\Rules\\Functions\\CallToFunctionParametersRule": {
@@ -3005,24 +3005,24 @@
     "assign.propertyPrivateSet": {
         "PHPStan\\Rules\\Properties\\AccessPropertiesInAssignRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L276"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L280"
             ]
         },
         "PHPStan\\Rules\\Properties\\AccessPropertiesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L276"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L280"
             ]
         }
     },
     "assign.propertyProtectedSet": {
         "PHPStan\\Rules\\Properties\\AccessPropertiesInAssignRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L276"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L280"
             ]
         },
         "PHPStan\\Rules\\Properties\\AccessPropertiesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L276"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L280"
             ]
         }
     },
@@ -3070,24 +3070,24 @@
     "assign.staticPropertyPrivateSet": {
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesInAssignRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L348"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L358"
             ]
         },
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L348"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L358"
             ]
         }
     },
     "assign.staticPropertyProtectedSet": {
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesInAssignRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L348"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L358"
             ]
         },
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L348"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L358"
             ]
         }
     },
@@ -4145,15 +4145,15 @@
     "callable.inaccessibleMethod": {
         "PHPStan\\Rules\\Functions\\CallCallablesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/CallCallablesRule.php#L111"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/CallCallablesRule.php#L116"
             ]
         }
     },
     "callable.nonCallable": {
         "PHPStan\\Rules\\Functions\\CallCallablesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/CallCallablesRule.php#L82",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/CallCallablesRule.php#L89"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/CallCallablesRule.php#L84",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/CallCallablesRule.php#L91"
             ]
         },
         "PHPStan\\Rules\\Functions\\FunctionCallableRule": {
@@ -5180,7 +5180,7 @@
     "class.noParent": {
         "PHPStan\\Rules\\Classes\\ClassConstantRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L124"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L129"
             ]
         },
         "PHPStan\\Rules\\Classes\\InstantiationRule": {
@@ -5190,22 +5190,22 @@
         },
         "PHPStan\\Rules\\Methods\\CallStaticMethodsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L125"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L129"
             ]
         },
         "PHPStan\\Rules\\Methods\\StaticMethodCallableRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L125"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L129"
             ]
         },
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesInAssignRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L135"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L139"
             ]
         },
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L135"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L139"
             ]
         }
     },
@@ -5299,8 +5299,8 @@
         },
         "PHPStan\\Rules\\Classes\\ClassConstantRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L137",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L147",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L142",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L152",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/RuleLevelHelper.php#L409"
             ]
         },
@@ -5610,7 +5610,7 @@
         },
         "PHPStan\\Rules\\Methods\\CallStaticMethodsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L149",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L153",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/RuleLevelHelper.php#L409"
             ]
         },
@@ -5660,7 +5660,7 @@
         },
         "PHPStan\\Rules\\Methods\\StaticMethodCallableRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L149",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L153",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/RuleLevelHelper.php#L409"
             ]
         },
@@ -5764,13 +5764,13 @@
         },
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesInAssignRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L153",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L157",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/RuleLevelHelper.php#L409"
             ]
         },
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L153",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L157",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/RuleLevelHelper.php#L409"
             ]
         },
@@ -6298,7 +6298,7 @@
     "classConstant.dynamicString": {
         "PHPStan\\Rules\\Classes\\ClassConstantRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L218"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L223"
             ]
         }
     },
@@ -6504,28 +6504,28 @@
     "classConstant.nonObject": {
         "PHPStan\\Rules\\Classes\\ClassConstantRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L245"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L254"
             ]
         }
     },
     "classConstant.notFound": {
         "PHPStan\\Rules\\Classes\\ClassConstantRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L259"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L268"
             ]
         }
     },
     "classConstant.notSupported": {
         "PHPStan\\Rules\\Classes\\ClassConstantRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L209"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L214"
             ]
         }
     },
     "classConstant.onTrait": {
         "PHPStan\\Rules\\Classes\\ClassConstantRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L165"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L170"
             ]
         }
     },
@@ -6565,14 +6565,14 @@
     "classConstant.private": {
         "PHPStan\\Rules\\Classes\\ClassConstantRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L272"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L283"
             ]
         }
     },
     "classConstant.protected": {
         "PHPStan\\Rules\\Classes\\ClassConstantRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L272"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L283"
             ]
         }
     },
@@ -11952,12 +11952,12 @@
     "method.callToAbstract": {
         "PHPStan\\Rules\\Methods\\CallStaticMethodsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L333"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L345"
             ]
         },
         "PHPStan\\Rules\\Methods\\StaticMethodCallableRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L333"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L345"
             ]
         }
     },
@@ -12191,12 +12191,12 @@
     "method.nameCase": {
         "PHPStan\\Rules\\Methods\\CallMethodsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L178"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L180"
             ]
         },
         "PHPStan\\Rules\\Methods\\MethodCallableRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L178"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L180"
             ]
         },
         "PHPStan\\Rules\\Methods\\WrongCaseOfInheritedMethodRule": {
@@ -12272,12 +12272,12 @@
     "method.nonObject": {
         "PHPStan\\Rules\\Methods\\CallMethodsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L78"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L80"
             ]
         },
         "PHPStan\\Rules\\Methods\\MethodCallableRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L78"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L80"
             ]
         }
     },
@@ -12296,12 +12296,12 @@
     "method.notFound": {
         "PHPStan\\Rules\\Methods\\CallMethodsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L145"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L147"
             ]
         },
         "PHPStan\\Rules\\Methods\\MethodCallableRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L145"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L147"
             ]
         }
     },
@@ -12346,26 +12346,26 @@
     "method.private": {
         "PHPStan\\Rules\\Methods\\CallMethodsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L115",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L165"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L117",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L167"
             ]
         },
         "PHPStan\\Rules\\Methods\\MethodCallableRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L115",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L165"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L117",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L167"
             ]
         }
     },
     "method.protected": {
         "PHPStan\\Rules\\Methods\\CallMethodsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L165"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L167"
             ]
         },
         "PHPStan\\Rules\\Methods\\MethodCallableRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L165"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodCallCheck.php#L167"
             ]
         }
     },
@@ -12422,12 +12422,12 @@
     "method.staticCall": {
         "PHPStan\\Rules\\Methods\\CallStaticMethodsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L299"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L311"
             ]
         },
         "PHPStan\\Rules\\Methods\\StaticMethodCallableRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L299"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L311"
             ]
         }
     },
@@ -14175,7 +14175,7 @@
     "outOfClass.parent": {
         "PHPStan\\Rules\\Classes\\ClassConstantRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L113"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L118"
             ]
         },
         "PHPStan\\Rules\\Classes\\ExistingClassInInstanceOfRule": {
@@ -14190,29 +14190,29 @@
         },
         "PHPStan\\Rules\\Methods\\CallStaticMethodsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L107"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\Methods\\StaticMethodCallableRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L107"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesInAssignRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L121"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L125"
             ]
         },
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L121"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L125"
             ]
         }
     },
     "outOfClass.self": {
         "PHPStan\\Rules\\Classes\\ClassConstantRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L103"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L108"
             ]
         },
         "PHPStan\\Rules\\Classes\\ExistingClassInInstanceOfRule": {
@@ -14227,29 +14227,29 @@
         },
         "PHPStan\\Rules\\Methods\\CallStaticMethodsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L91"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L95"
             ]
         },
         "PHPStan\\Rules\\Methods\\StaticMethodCallableRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L91"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L95"
             ]
         },
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesInAssignRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L107"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L107"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L111"
             ]
         }
     },
     "outOfClass.static": {
         "PHPStan\\Rules\\Classes\\ClassConstantRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L103"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassConstantRule.php#L108"
             ]
         },
         "PHPStan\\Rules\\Classes\\ExistingClassInInstanceOfRule": {
@@ -14264,22 +14264,22 @@
         },
         "PHPStan\\Rules\\Methods\\CallStaticMethodsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L91"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L95"
             ]
         },
         "PHPStan\\Rules\\Methods\\StaticMethodCallableRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L91"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L95"
             ]
         },
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesInAssignRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L107"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L111"
             ]
         },
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L107"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L111"
             ]
         }
     },
@@ -16819,12 +16819,12 @@
     "property.nonObject": {
         "PHPStan\\Rules\\Properties\\AccessPropertiesInAssignRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L117"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L119"
             ]
         },
         "PHPStan\\Rules\\Properties\\AccessPropertiesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L117"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L119"
             ]
         }
     },
@@ -16845,12 +16845,12 @@
     "property.notFound": {
         "PHPStan\\Rules\\Properties\\AccessPropertiesInAssignRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L220"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L222"
             ]
         },
         "PHPStan\\Rules\\Properties\\AccessPropertiesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L220"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L222"
             ]
         }
     },
@@ -16929,14 +16929,14 @@
     "property.private": {
         "PHPStan\\Rules\\Properties\\AccessPropertiesInAssignRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L183",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L263"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L185",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L267"
             ]
         },
         "PHPStan\\Rules\\Properties\\AccessPropertiesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L183",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L263"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L185",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L267"
             ]
         }
     },
@@ -16950,12 +16950,12 @@
     "property.protected": {
         "PHPStan\\Rules\\Properties\\AccessPropertiesInAssignRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L263"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L267"
             ]
         },
         "PHPStan\\Rules\\Properties\\AccessPropertiesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L263"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L267"
             ]
         }
     },
@@ -17090,12 +17090,12 @@
     "property.staticAccess": {
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesInAssignRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L281"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L289"
             ]
         },
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L281"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L289"
             ]
         }
     },
@@ -18771,12 +18771,12 @@
     "staticMethod.callToAbstract": {
         "PHPStan\\Rules\\Methods\\CallStaticMethodsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L333"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L345"
             ]
         },
         "PHPStan\\Rules\\Methods\\StaticMethodCallableRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L333"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L345"
             ]
         }
     },
@@ -18941,12 +18941,12 @@
     "staticMethod.nameCase": {
         "PHPStan\\Rules\\Methods\\CallStaticMethodsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L358"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L370"
             ]
         },
         "PHPStan\\Rules\\Methods\\StaticMethodCallableRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L358"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L370"
             ]
         }
     },
@@ -18995,48 +18995,48 @@
     "staticMethod.nonObject": {
         "PHPStan\\Rules\\Methods\\CallStaticMethodsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L233"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L241"
             ]
         },
         "PHPStan\\Rules\\Methods\\StaticMethodCallableRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L233"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L241"
             ]
         }
     },
     "staticMethod.notFound": {
         "PHPStan\\Rules\\Methods\\CallStaticMethodsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L262"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L270"
             ]
         },
         "PHPStan\\Rules\\Methods\\StaticMethodCallableRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L262"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L270"
             ]
         }
     },
     "staticMethod.private": {
         "PHPStan\\Rules\\Methods\\CallStaticMethodsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L318"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L330"
             ]
         },
         "PHPStan\\Rules\\Methods\\StaticMethodCallableRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L318"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L330"
             ]
         }
     },
     "staticMethod.protected": {
         "PHPStan\\Rules\\Methods\\CallStaticMethodsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L318"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L330"
             ]
         },
         "PHPStan\\Rules\\Methods\\StaticMethodCallableRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L318"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/StaticMethodCallCheck.php#L330"
             ]
         }
     },
@@ -19445,62 +19445,62 @@
     "staticProperty.nonObject": {
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesInAssignRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L221"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L229"
             ]
         },
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L221"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L229"
             ]
         }
     },
     "staticProperty.nonStaticAccess": {
         "PHPStan\\Rules\\Properties\\AccessPropertiesInAssignRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L211"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L213"
             ]
         },
         "PHPStan\\Rules\\Properties\\AccessPropertiesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L211"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessPropertiesCheck.php#L213"
             ]
         }
     },
     "staticProperty.notFound": {
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesInAssignRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L306"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L314"
             ]
         },
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L306"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L314"
             ]
         }
     },
     "staticProperty.private": {
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesInAssignRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L257",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L335"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L265",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L345"
             ]
         },
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L257",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L335"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L265",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L345"
             ]
         }
     },
     "staticProperty.protected": {
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesInAssignRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L335"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L345"
             ]
         },
         "PHPStan\\Rules\\Properties\\AccessStaticPropertiesRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L335"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Properties/AccessStaticPropertiesCheck.php#L345"
             ]
         }
     },
