@@ -139,8 +139,19 @@ class Foo
 	 */
 	public function acceptAndCallCallableNow(callable $cb): void
 	{
-
+		$cb();
 	}
+}
+```
+
+The timing matters when a callback reads a mutable property. An arrow function captures the variable by value, but it still refers to the same object. Its properties can change before the callback runs. PHPStan 2.4 and later forget the narrowed type of a mutable property inside a callback that might run later.
+
+If the method calls the callback immediately, use `@param-immediately-invoked-callable` as shown above. If the callback can run later and you want to use the value you checked, capture that value in a local variable:
+
+```php
+$id = $user->client->parent;
+if (is_int($id)) {
+    acceptCallableAndCallLater(static fn () => processId($id));
 }
 ```
 
