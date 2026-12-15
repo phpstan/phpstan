@@ -109,8 +109,8 @@ parameters:
 			path: repo/src/DBmysql.php
 
 		-
-			message: '#^Negated boolean expression is always true\.$#'
-			identifier: booleanNot.alwaysTrue
+			message: '#^Parameter \#2 \$items_id of method DbUtils\:\:getAncestorsOf\(\) expects array\<int\>\|int, int\|string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: repo/src/DbUtils.php
 
@@ -233,6 +233,12 @@ parameters:
 			identifier: notEqual.alwaysTrue
 			count: 1
 			path: repo/src/Glpi/Search/Provider/SQLProvider.php
+
+		-
+			message: '#^Offset TOffset of int\|string might not exist on array\{id\: int, name\: string, field\: string, table\: string\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: repo/src/Glpi/Search/SearchOption.php
 
 		-
 			message: '#^Parameter \#1 \$size of static method Toolbox\:\:getSize\(\) expects int, int\<min, \-2\>\|int\<0, max\>\|string given\.$#'

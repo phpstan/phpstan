@@ -261,6 +261,12 @@ parameters:
 			path: repo/src/Core/System/SalesChannel/Api/StructEncoder.php
 
 		-
+			rawMessage: 'Callable (callable(Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria, Shopware\Core\Framework\Context): (array<mixed>|Shopware\Core\Framework\DataAbstractionLayer\Search\AggregationResult\AggregationResultCollection|Shopware\Core\Framework\DataAbstractionLayer\Search\EntitySearchResult<TEntityCollection>|Shopware\Core\Framework\DataAbstractionLayer\Search\IdSearchResult|TEntityCollection))|(callable(Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria, Shopware\Core\Framework\Context, Shopware\Core\Test\Stub\DataAbstractionLayer\StaticEntityRepository<TEntityCollection>): (array<mixed>|Shopware\Core\Framework\DataAbstractionLayer\Search\AggregationResult\AggregationResultCollection|Shopware\Core\Framework\DataAbstractionLayer\Search\EntitySearchResult<TEntityCollection>|Shopware\Core\Framework\DataAbstractionLayer\Search\IdSearchResult|TEntityCollection)) invoked with 2 parameters, 3 required.'
+			identifier: arguments.count
+			count: 1
+			path: repo/src/Core/Test/Stub/DataAbstractionLayer/StaticEntityRepository.php
+
+		-
 			rawMessage: 'Method Shopware\Core\Test\Stub\DataAbstractionLayer\StaticEntityRepository::search() should return Shopware\Core\Framework\DataAbstractionLayer\Search\EntitySearchResult<TEntityCollection of Shopware\Core\Framework\DataAbstractionLayer\EntityCollection> but returns (callable(Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria, Shopware\Core\Framework\Context): (array<mixed>|Shopware\Core\Framework\DataAbstractionLayer\Search\AggregationResult\AggregationResultCollection|Shopware\Core\Framework\DataAbstractionLayer\Search\EntitySearchResult<TEntityCollection>|Shopware\Core\Framework\DataAbstractionLayer\Search\IdSearchResult|TEntityCollection)&Shopware\Core\Framework\DataAbstractionLayer\Search\EntitySearchResult<*>)|(callable(Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria, Shopware\Core\Framework\Context, Shopware\Core\Test\Stub\DataAbstractionLayer\StaticEntityRepository<TEntityCollection>): (array<mixed>|Shopware\Core\Framework\DataAbstractionLayer\Search\AggregationResult\AggregationResultCollection|Shopware\Core\Framework\DataAbstractionLayer\Search\EntitySearchResult<TEntityCollection>|Shopware\Core\Framework\DataAbstractionLayer\Search\IdSearchResult|TEntityCollection)&Shopware\Core\Framework\DataAbstractionLayer\Search\EntitySearchResult<*>)|(Shopware\Core\Framework\DataAbstractionLayer\Search\EntitySearchResult<*>&TEntityCollection of Shopware\Core\Framework\DataAbstractionLayer\EntityCollection)|Shopware\Core\Framework\DataAbstractionLayer\Search\EntitySearchResult<TEntityCollection of Shopware\Core\Framework\DataAbstractionLayer\EntityCollection>.'
 			identifier: return.type
 			count: 1
@@ -377,6 +383,12 @@ parameters:
 			identifier: new.deprecatedClass
 			count: 3
 			path: repo/tests/unit/Core/Framework/JWT/SalesChannel/JWTGeneratorTest.php
+
+		-
+			rawMessage: 'Callable (callable(object): void)|(non-empty-list<callable(object): void>&callable(): mixed) invoked with 0 parameters, 1 required.'
+			identifier: arguments.count
+			count: 2
+			path: repo/tests/unit/Core/Framework/Plugin/PluginLifecycleServiceTest.php
 
 		-
 			rawMessage: 'Offset ''function'' on array{function: string, line?: int, file?: string, class?: class-string, type?: ''->''|''::'', args?: list<mixed>, object?: object} on left side of ?? always exists and is not nullable.'

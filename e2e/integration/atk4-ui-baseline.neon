@@ -31,6 +31,18 @@ parameters:
 			path: repo/demos/tutorial/actions.php
 
 		-
+			rawMessage: 'Callable (Closure(mixed, int|string): array{value: mixed, title: mixed, icon?: mixed})|(Closure<T of Atk4\Data\Model>(T): array{title: mixed, icon?: mixed}) invoked with 1 parameter, 2 required.'
+			identifier: arguments.count
+			count: 1
+			path: repo/src/Form/Control/Dropdown.php
+
+		-
+			rawMessage: 'Callable (Closure(mixed, int|string): array{value: mixed, title: mixed, icon?: mixed})|(Closure<T of Atk4\Data\Model>(T): array{title: mixed, icon?: mixed}) invoked with 1 parameter, 2 required.'
+			identifier: arguments.count
+			count: 1
+			path: repo/src/Form/Control/DropdownCascade.php
+
+		-
 			rawMessage: 'Call to function is_array() with array<int|string, mixed> will always evaluate to true.'
 			identifier: function.alreadyNarrowedType
 			count: 1

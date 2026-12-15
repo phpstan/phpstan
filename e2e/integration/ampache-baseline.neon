@@ -43,6 +43,12 @@ parameters:
 			path: repo/src/Module/Application/Folder/ShowAction.php
 
 		-
+			message: '#^Using nullsafe method call on non\-nullable type Ampache\\Module\\Catalog\\Catalog\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: repo/src/Module/Application/Playback/PlayAction.php
+
+		-
 			message: '#^Cannot call method send_command\(\) on AmpacheApi\\AmpacheApi\|null\.$#'
 			identifier: method.nonObject
 			count: 1
