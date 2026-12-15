@@ -577,6 +577,12 @@ parameters:
 			path: repo/library/classes/rulesets/Amc/reports/AMC_314g_1_2_21/Numerator.php
 
 		-
+			message: '#^Cannot access offset TOffset on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: repo/library/classes/rulesets/library/RsPopulation.php
+
+		-
 			message: '#^Loose comparison using \=\= between 0\|''0''\|''2000A''\|''2000B''\|''2000C''\|''2000D'' and ''2100D'' will always evaluate to false\.$#'
 			identifier: equal.alwaysFalse
 			count: 2
