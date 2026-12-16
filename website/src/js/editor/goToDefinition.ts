@@ -134,7 +134,7 @@ const goToDefinitionPlugin = ViewPlugin.fromClass(class {
 			this.clearLink();
 			return;
 		}
-		if (this.link !== null && this.link.from === word.from && this.link.to === word.to) {
+		if (this.link?.from === word.from && this.link.to === word.to) {
 			return; // already showing this token
 		}
 		const seq = ++this.requestSeq;
