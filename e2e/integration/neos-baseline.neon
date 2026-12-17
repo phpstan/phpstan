@@ -1051,6 +1051,12 @@ parameters:
 			path: neos-dist/Packages/Neos/Neos.Fusion/Classes/Core/Runtime.php
 
 		-
+			message: '#^Cannot call method assignMultiple\(\) on Neos\\Flow\\Mvc\\View\\ViewInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: neos-dist/Packages/Neos/Neos.Media.Browser/Classes/Controller/UsageController.php
+
+		-
 			message: '#^Method Neos\\Neos\\AssetUsage\\Dto\\AssetUsages\:\:count\(\) should return int\<0, max\> but returns int\|null\.$#'
 			identifier: return.type
 			count: 1
@@ -1069,10 +1075,64 @@ parameters:
 			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Command/DomainCommandController.php
 
 		-
+			message: '#^Cannot call method assign\(\) on Neos\\Flow\\Mvc\\View\\ViewInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Controller/Backend/ImpersonateController.php
+
+		-
 			message: '#^PHPDoc tag @var has invalid value \(\$site Site\)\: Unexpected token "\$site", expected type at offset 9 on line 1$#'
 			identifier: phpDoc.parseError
 			count: 1
 			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Controller/Backend/MenuHelper.php
+
+		-
+			message: '#^Cannot call method assignMultiple\(\) on Neos\\Flow\\Mvc\\View\\ViewInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Controller/Backend/ModuleController.php
+
+		-
+			message: '#^Cannot call method assign\(\) on Neos\\Flow\\Mvc\\View\\ViewInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Controller/LoginController.php
+
+		-
+			message: '#^Cannot call method assignMultiple\(\) on Neos\\Flow\\Mvc\\View\\ViewInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Controller/LoginController.php
+
+		-
+			message: '#^Cannot call method assign\(\) on Neos\\Flow\\Mvc\\View\\ViewInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Controller/Module/Administration/ConfigurationController.php
+
+		-
+			message: '#^Cannot call method assignMultiple\(\) on Neos\\Flow\\Mvc\\View\\ViewInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Controller/Module/Administration/ConfigurationController.php
+
+		-
+			message: '#^Cannot call method assignMultiple\(\) on Neos\\Flow\\Mvc\\View\\ViewInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Controller/Module/Administration/DimensionController.php
+
+		-
+			message: '#^Cannot call method assignMultiple\(\) on Neos\\Flow\\Mvc\\View\\ViewInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Controller/Module/Administration/PackagesController.php
+
+		-
+			message: '#^Cannot call method assignMultiple\(\) on Neos\\Flow\\Mvc\\View\\ViewInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 5
+			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Controller/Module/Administration/SitesController.php
 
 		-
 			message: '#^Invalid array key type null\.$#'
@@ -1081,14 +1141,68 @@ parameters:
 			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Controller/Module/Administration/SitesController.php
 
 		-
+			message: '#^Cannot call method assign\(\) on Neos\\Flow\\Mvc\\View\\ViewInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Controller/Module/Administration/UsersController.php
+
+		-
+			message: '#^Cannot call method assignMultiple\(\) on Neos\\Flow\\Mvc\\View\\ViewInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 6
+			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Controller/Module/Administration/UsersController.php
+
+		-
 			message: '#^Method Neos\\Neos\\Controller\\Module\\Administration\\UsersController\:\:getAuthenticationProviders\(\) should return array\<string\> but returns list\<array\<string, mixed\>\>\.$#'
 			identifier: return.type
 			count: 1
 			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Controller/Module/Administration/UsersController.php
 
 		-
+			message: '#^Cannot call method assign\(\) on Neos\\Flow\\Mvc\\View\\ViewInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Controller/Module/User/UserSettingsController.php
+
+		-
+			message: '#^Cannot call method assignMultiple\(\) on Neos\\Flow\\Mvc\\View\\ViewInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Controller/Module/User/UserSettingsController.php
+
+		-
+			message: '#^Cannot call method assign\(\) on Neos\\Flow\\Mvc\\View\\ViewInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Controller/Service/AssetProxiesController.php
+
+		-
+			message: '#^Cannot call method assign\(\) on Neos\\Flow\\Mvc\\View\\ViewInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Controller/Service/AssetsController.php
+
+		-
+			message: '#^Cannot call method assign\(\) on Neos\\Flow\\Mvc\\View\\ViewInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Controller/Service/ContentDimensionsController.php
+
+		-
 			message: '#^Call to function assert\(\) with true will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
+			count: 1
+			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Controller/Service/NodesController.php
+
+		-
+			message: '#^Cannot call method assign\(\) on Neos\\Flow\\Mvc\\View\\ViewInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Controller/Service/NodesController.php
+
+		-
+			message: '#^Cannot call method assignMultiple\(\) on Neos\\Flow\\Mvc\\View\\ViewInterface\|null\.$#'
+			identifier: method.nonObject
 			count: 1
 			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Controller/Service/NodesController.php
 
@@ -1261,6 +1375,12 @@ parameters:
 			path: neos-dist/Packages/Neos/Neos.Neos/Classes/ResourceManagement/NodeTypesStreamWrapper.php
 
 		-
+			message: '#^Cannot call method assign\(\) on Neos\\Flow\\Mvc\\View\\ViewInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: neos-dist/Packages/Neos/Neos.Neos/Classes/Service/Controller/DataSourceController.php
+
+		-
 			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -1319,6 +1439,24 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: neos-dist/Packages/Neos/Neos.SiteKickstarter/Classes/Generator/AfxTemplateGenerator.php
+
+		-
+			message: '#^Cannot call method assignMultiple\(\) on Neos\\Flow\\Mvc\\View\\ViewInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: neos-dist/Packages/Neos/Neos.Workspace.Ui/Classes/Controller/RestoreController.php
+
+		-
+			message: '#^Cannot call method assign\(\) on Neos\\Flow\\Mvc\\View\\ViewInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 8
+			path: neos-dist/Packages/Neos/Neos.Workspace.Ui/Classes/Controller/WorkspaceController.php
+
+		-
+			message: '#^Cannot call method assignMultiple\(\) on Neos\\Flow\\Mvc\\View\\ViewInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 8
+			path: neos-dist/Packages/Neos/Neos.Workspace.Ui/Classes/Controller/WorkspaceController.php
 
 		-
 			message: '#^Parameter \$addedTags of class Neos\\Workspace\\Ui\\ViewModel\\Review\\ContentChanges\\TagContentChange constructor expects list\<string\>, array\<string\> given\.$#'
