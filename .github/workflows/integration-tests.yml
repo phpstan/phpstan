@@ -554,6 +554,30 @@ jobs:
             phpstan-command: ../../../phpstan.phar analyse -c ../wordpress.neon --memory-limit=2G -vvv
             baseline-file: wordpress-baseline.neon
           - php-version: 8.4
+            repo: WordPress/gutenberg
+            # trunk, mirrors the PHPStan job in Gutenberg's .github/workflows/unit-test.yml
+            ref: ecd909b844c92a1eef6e4842d575f2987c1bf82c
+            setup: |
+              composer install
+              # WordPress stubs generated from the wordpress-develop commit recorded in tools/phpstan/wordpress-stubs
+              composer phpstan:generate-wordpress-stubs
+              # the build generates the PHP in build/ that defines the gutenberg_* functions lib/ calls
+              npm ci
+              npm run build
+            phpstan-command: ../../../phpstan.phar analyse -c ../gutenberg.neon --memory-limit=2G
+            baseline-file: gutenberg-baseline.neon
+          - php-version: 8.4
+            repo: WordPress/gutenberg
+            # Gutenberg's second analysis (composer phpstan:strict), selected paths at level 10
+            ref: ecd909b844c92a1eef6e4842d575f2987c1bf82c
+            setup: |
+              composer install
+              composer phpstan:generate-wordpress-stubs
+              npm ci
+              npm run build
+            phpstan-command: ../../../phpstan.phar analyse -c ../gutenberg-strict.neon --memory-limit=2G
+            baseline-file: gutenberg-strict-baseline.neon
+          - php-version: 8.4
             repo: woocommerce/woocommerce
             ref: 11.3.0
             # relative includes in WooCommerce resolve against the working directory,

@@ -1,0 +1,6 @@
+includes:
+	- repo/phpstan-strict.neon.dist
+	- gutenberg-strict-baseline.neon
+
+parameters:
+	reportUnmatchedIgnoredErrors: false
