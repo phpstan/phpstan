@@ -4603,6 +4603,13 @@
             ]
         }
     },
+    "class.circularExtends": {
+        "PHPStan\\Rules\\Classes\\CircularInheritanceRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/CircularInheritanceRule.php#L120"
+            ]
+        }
+    },
     "class.deprecatedAttribute": {
         "PHPStan\\Rules\\Classes\\ClassAttributesRule": {
             "phpstan/phpstan-src": [
@@ -11073,6 +11080,13 @@
         "PHPStan\\Rules\\Classes\\ClassAttributesRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/ClassAttributesRule.php#L75"
+            ]
+        }
+    },
+    "interface.circularExtends": {
+        "PHPStan\\Rules\\Classes\\CircularInheritanceRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/CircularInheritanceRule.php#L120"
             ]
         }
     },
@@ -19680,6 +19694,13 @@
         "PHPStan\\Rules\\Traits\\TraitAttributesRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Traits/TraitAttributesRule.php#L58"
+            ]
+        }
+    },
+    "trait.circularUse": {
+        "PHPStan\\Rules\\Classes\\CircularInheritanceRule": {
+            "phpstan/phpstan-src": [
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/CircularInheritanceRule.php#L120"
             ]
         }
     },
