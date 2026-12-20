@@ -12096,7 +12096,7 @@
     "method.finalPrivate": {
         "PHPStan\\Rules\\Methods\\FinalPrivateMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/FinalPrivateMethodRule.php#L43"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/FinalPrivateMethodRule.php#L57"
             ]
         }
     },
