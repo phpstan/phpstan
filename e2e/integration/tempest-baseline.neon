@@ -19,6 +19,18 @@ parameters:
 			path: repo/packages/core/tests/EnvironmentTest.php
 
 		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertContains\(\) with Psr\\Http\\Message\\ResponseInterface and array\{Psr\\Http\\Message\\ResponseInterface, Psr\\Http\\Message\\ResponseInterface\} will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 3
+			path: repo/packages/http-client/tests/Testing/MockClientTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertContains\(\) with Psr\\Http\\Message\\ResponseInterface and array\{Psr\\Http\\Message\\ResponseInterface, Psr\\Http\\Message\\ResponseInterface\} will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 3
+			path: repo/packages/http-client/tests/Testing/ResponseBagTest.php
+
+		-
 			message: '#^Instanceof between Tempest\\Intl\\MessageFormat\\Parser\\Node\\Expression\\FunctionCall and Tempest\\Intl\\MessageFormat\\Parser\\Node\\Expression\\FunctionCall will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
 			count: 1
