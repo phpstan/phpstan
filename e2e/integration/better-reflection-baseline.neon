@@ -5,3 +5,21 @@ parameters:
 			identifier: property.uninitializedReadonlyByPhpDoc
 			count: 1
 			path: repo/src/Reflection/ReflectionClass.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''the value produced…'' and never will always evaluate to false\.$#'
+			identifier: staticMethod.impossibleType
+			count: 1
+			path: repo/test/unit/SourceLocator/Type/AutoloadSourceLocator/FileReadTrapStreamWrapperTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''value produced by…'' and never will always evaluate to false\.$#'
+			identifier: staticMethod.impossibleType
+			count: 1
+			path: repo/test/unit/SourceLocator/Type/AutoloadSourceLocator/FileReadTrapStreamWrapperTest.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 2
+			path: repo/test/unit/SourceLocator/Type/AutoloadSourceLocator/FileReadTrapStreamWrapperTest.php
