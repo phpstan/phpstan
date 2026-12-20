@@ -2667,7 +2667,7 @@
     "array.duplicateKey": {
         "PHPStan\\Rules\\Arrays\\DuplicateKeysInLiteralArraysRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Arrays/DuplicateKeysInLiteralArraysRule.php#L226"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Arrays/DuplicateKeysInLiteralArraysRule.php#L224"
             ]
         }
     },
@@ -3674,19 +3674,19 @@
         "PHPStan\\Rules\\Functions\\ExistingClassesInArrowFunctionTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L226",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L537"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L535"
             ]
         },
         "PHPStan\\Rules\\Functions\\ExistingClassesInClosureTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L226",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L537"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L535"
             ]
         },
         "PHPStan\\Rules\\Functions\\ExistingClassesInTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L226",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L537"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L535"
             ]
         },
         "PHPStan\\Rules\\Functions\\FunctionAttributesRule": {
@@ -3702,7 +3702,7 @@
         "PHPStan\\Rules\\Methods\\ExistingClassesInTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L226",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L537"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L535"
             ]
         },
         "PHPStan\\Rules\\Methods\\MethodAttributesRule": {
@@ -3713,7 +3713,7 @@
         "PHPStan\\Rules\\Properties\\ExistingClassesInPropertyHookTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L226",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L537"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L535"
             ]
         },
         "PHPStan\\Rules\\Properties\\PropertyAttributesRule": {
@@ -4627,7 +4627,7 @@
     "class.duplicate": {
         "PHPStan\\Rules\\Classes\\DuplicateClassDeclarationRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/DuplicateClassDeclarationRule.php#L73"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/DuplicateClassDeclarationRule.php#L71"
             ]
         }
     },
@@ -5466,8 +5466,8 @@
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L178",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L265",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L335",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L458",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L548"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L456",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L546"
             ]
         },
         "PHPStan\\Rules\\Functions\\ExistingClassesInClosureTypehintsRule": {
@@ -5475,8 +5475,8 @@
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L178",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L265",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L335",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L458",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L548"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L456",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L546"
             ]
         },
         "PHPStan\\Rules\\Functions\\ExistingClassesInTypehintsRule": {
@@ -5484,8 +5484,8 @@
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L178",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L265",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L335",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L458",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L548"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L456",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L546"
             ]
         },
         "PHPStan\\Rules\\Functions\\FunctionAttributesRule": {
@@ -5646,8 +5646,8 @@
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L178",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L265",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L335",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L458",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L548"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L456",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L546"
             ]
         },
         "PHPStan\\Rules\\Methods\\MethodAttributesRule": {
@@ -5796,8 +5796,8 @@
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L178",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L265",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L335",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L458",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L548"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L456",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L546"
             ]
         },
         "PHPStan\\Rules\\Properties\\PropertyAttributesRule": {
@@ -7241,7 +7241,7 @@
     "enum.caseType": {
         "PHPStan\\Rules\\Classes\\EnumSanityRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/EnumSanityRule.php#L232"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/EnumSanityRule.php#L230"
             ]
         },
         "PHPStan\\Rules\\EnumCases\\OverridingEnumCaseRule": {
@@ -7295,7 +7295,7 @@
     "enum.duplicate": {
         "PHPStan\\Rules\\Classes\\DuplicateClassDeclarationRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/DuplicateClassDeclarationRule.php#L73"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/DuplicateClassDeclarationRule.php#L71"
             ]
         }
     },
@@ -7352,7 +7352,7 @@
     "enum.duplicateValue": {
         "PHPStan\\Rules\\Classes\\EnumSanityRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/EnumSanityRule.php#L249"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/EnumSanityRule.php#L247"
             ]
         }
     },
@@ -7967,7 +7967,7 @@
     "function.duplicate": {
         "PHPStan\\Rules\\Functions\\DuplicateFunctionDeclarationRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/DuplicateFunctionDeclarationRule.php#L67"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Functions/DuplicateFunctionDeclarationRule.php#L65"
             ]
         }
     },
@@ -10387,8 +10387,8 @@
     "ignore.count": {
         "PHPStan\\Analyser\\Ignore\\IgnoredErrorHelperResult": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/Ignore/IgnoredErrorHelperResult.php#L365",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/Ignore/IgnoredErrorHelperResult.php#L414"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/Ignore/IgnoredErrorHelperResult.php#L363",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/Ignore/IgnoredErrorHelperResult.php#L412"
             ]
         }
     },
@@ -10409,8 +10409,8 @@
     "ignore.unmatched": {
         "PHPStan\\Analyser\\Ignore\\IgnoredErrorHelperResult": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/Ignore/IgnoredErrorHelperResult.php#L435",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/Ignore/IgnoredErrorHelperResult.php#L461"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/Ignore/IgnoredErrorHelperResult.php#L433",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/Ignore/IgnoredErrorHelperResult.php#L459"
             ]
         }
     },
@@ -11107,7 +11107,7 @@
     "interface.duplicate": {
         "PHPStan\\Rules\\Classes\\DuplicateClassDeclarationRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/DuplicateClassDeclarationRule.php#L73"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/DuplicateClassDeclarationRule.php#L71"
             ]
         }
     },
@@ -12448,27 +12448,27 @@
     "method.templateTypeNotInParameter": {
         "PHPStan\\Rules\\Functions\\ExistingClassesInArrowFunctionTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L624"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L622"
             ]
         },
         "PHPStan\\Rules\\Functions\\ExistingClassesInClosureTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L624"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L622"
             ]
         },
         "PHPStan\\Rules\\Functions\\ExistingClassesInTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L624"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L622"
             ]
         },
         "PHPStan\\Rules\\Methods\\ExistingClassesInTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L624"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L622"
             ]
         },
         "PHPStan\\Rules\\Properties\\ExistingClassesInPropertyHookTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L624"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L622"
             ]
         }
     },
@@ -14533,27 +14533,27 @@
     "parameter.implicitlyNullable": {
         "PHPStan\\Rules\\Functions\\ExistingClassesInArrowFunctionTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L843"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L841"
             ]
         },
         "PHPStan\\Rules\\Functions\\ExistingClassesInClosureTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L843"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L841"
             ]
         },
         "PHPStan\\Rules\\Functions\\ExistingClassesInTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L843"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L841"
             ]
         },
         "PHPStan\\Rules\\Methods\\ExistingClassesInTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L843"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L841"
             ]
         },
         "PHPStan\\Rules\\Properties\\ExistingClassesInPropertyHookTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L843"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L841"
             ]
         }
     },
@@ -14605,27 +14605,27 @@
     "parameter.noParent": {
         "PHPStan\\Rules\\Functions\\ExistingClassesInArrowFunctionTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L511"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L509"
             ]
         },
         "PHPStan\\Rules\\Functions\\ExistingClassesInClosureTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L511"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L509"
             ]
         },
         "PHPStan\\Rules\\Functions\\ExistingClassesInTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L511"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L509"
             ]
         },
         "PHPStan\\Rules\\Methods\\ExistingClassesInTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L511"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L509"
             ]
         },
         "PHPStan\\Rules\\Properties\\ExistingClassesInPropertyHookTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L511"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L509"
             ]
         }
     },
@@ -14708,21 +14708,21 @@
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L132",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L231",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L348"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L346"
             ]
         },
         "PHPStan\\Rules\\Methods\\OverridingMethodRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L132",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L231",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L348"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L346"
             ]
         },
         "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L132",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L231",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L348"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L346"
             ]
         }
     },
@@ -14731,21 +14731,21 @@
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L151",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L166",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L328"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L326"
             ]
         },
         "PHPStan\\Rules\\Methods\\OverridingMethodRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L151",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L166",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L328"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L326"
             ]
         },
         "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L151",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L166",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L328"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Methods/MethodParameterComparisonHelper.php#L326"
             ]
         }
     },
@@ -14766,27 +14766,27 @@
     "parameter.requiredAfterOptional": {
         "PHPStan\\Rules\\Functions\\ExistingClassesInArrowFunctionTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L659"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L657"
             ]
         },
         "PHPStan\\Rules\\Functions\\ExistingClassesInClosureTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L659"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L657"
             ]
         },
         "PHPStan\\Rules\\Functions\\ExistingClassesInTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L659"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L657"
             ]
         },
         "PHPStan\\Rules\\Methods\\ExistingClassesInTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L659"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L657"
             ]
         },
         "PHPStan\\Rules\\Properties\\ExistingClassesInPropertyHookTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L659"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L657"
             ]
         }
     },
@@ -14808,31 +14808,31 @@
         "PHPStan\\Rules\\Functions\\ExistingClassesInArrowFunctionTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L187",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L472"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L470"
             ]
         },
         "PHPStan\\Rules\\Functions\\ExistingClassesInClosureTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L187",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L472"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L470"
             ]
         },
         "PHPStan\\Rules\\Functions\\ExistingClassesInTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L187",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L472"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L470"
             ]
         },
         "PHPStan\\Rules\\Methods\\ExistingClassesInTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L187",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L472"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L470"
             ]
         },
         "PHPStan\\Rules\\Properties\\ExistingClassesInPropertyHookTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L187",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L472"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L470"
             ]
         }
     },
@@ -14872,31 +14872,31 @@
         "PHPStan\\Rules\\Functions\\ExistingClassesInArrowFunctionTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L166",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L443"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L441"
             ]
         },
         "PHPStan\\Rules\\Functions\\ExistingClassesInClosureTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L166",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L443"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L441"
             ]
         },
         "PHPStan\\Rules\\Functions\\ExistingClassesInTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L166",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L443"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L441"
             ]
         },
         "PHPStan\\Rules\\Methods\\ExistingClassesInTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L166",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L443"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L441"
             ]
         },
         "PHPStan\\Rules\\Properties\\ExistingClassesInPropertyHookTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L166",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L443"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L441"
             ]
         }
     },
@@ -15136,7 +15136,7 @@
     "phpstan.internal": {
         "PHPStan\\Analyser\\Analyser": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/Analyser.php#L120"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/Analyser.php#L118"
             ]
         },
         "PHPStan\\Analyser\\AnalysisExceptionErrorFactory": {
@@ -18214,27 +18214,27 @@
     "return.noParent": {
         "PHPStan\\Rules\\Functions\\ExistingClassesInArrowFunctionTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L592"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L590"
             ]
         },
         "PHPStan\\Rules\\Functions\\ExistingClassesInClosureTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L592"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L590"
             ]
         },
         "PHPStan\\Rules\\Functions\\ExistingClassesInTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L592"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L590"
             ]
         },
         "PHPStan\\Rules\\Methods\\ExistingClassesInTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L592"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L590"
             ]
         },
         "PHPStan\\Rules\\Properties\\ExistingClassesInPropertyHookTypehintsRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L592"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L590"
             ]
         }
     },
@@ -18298,31 +18298,31 @@
         "PHPStan\\Rules\\Functions\\ExistingClassesInArrowFunctionTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L273",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L558"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L556"
             ]
         },
         "PHPStan\\Rules\\Functions\\ExistingClassesInClosureTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L273",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L558"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L556"
             ]
         },
         "PHPStan\\Rules\\Functions\\ExistingClassesInTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L273",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L558"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L556"
             ]
         },
         "PHPStan\\Rules\\Methods\\ExistingClassesInTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L273",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L558"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L556"
             ]
         },
         "PHPStan\\Rules\\Properties\\ExistingClassesInPropertyHookTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L273",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L558"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L556"
             ]
         }
     },
@@ -18385,31 +18385,31 @@
         "PHPStan\\Rules\\Functions\\ExistingClassesInArrowFunctionTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L253",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L522"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L520"
             ]
         },
         "PHPStan\\Rules\\Functions\\ExistingClassesInClosureTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L253",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L522"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L520"
             ]
         },
         "PHPStan\\Rules\\Functions\\ExistingClassesInTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L253",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L522"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L520"
             ]
         },
         "PHPStan\\Rules\\Methods\\ExistingClassesInTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L253",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L522"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L520"
             ]
         },
         "PHPStan\\Rules\\Properties\\ExistingClassesInPropertyHookTypehintsRule": {
             "phpstan/phpstan-src": [
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L253",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L522"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionDefinitionCheck.php#L520"
             ]
         }
     },
@@ -19726,7 +19726,7 @@
     "trait.duplicate": {
         "PHPStan\\Rules\\Classes\\DuplicateClassDeclarationRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/DuplicateClassDeclarationRule.php#L73"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/Classes/DuplicateClassDeclarationRule.php#L71"
             ]
         }
     },
