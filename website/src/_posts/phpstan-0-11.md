@@ -20,7 +20,7 @@ During the conference in the following two days, I’ve heard PHPStan mentioned 
 
 I have no intention of stopping. Today, there’s a new version coming out. [**PHPStan 0.11 brings**](https://github.com/phpstan/phpstan/releases/tag/0.11) quite a few missing checks that increase confidence in your code being okay. It also contains 50+ bugfixes.
 
-**PHPStan 0.11 is brought to you by [LOVOO](https://www.lovoo.com/):**
+**PHPStan 0.11 is brought to you by LOVOO:**
 
 > PHPStan is an elementary part of our development workflow. We cannot live without it! Thanks for the great work!
 
