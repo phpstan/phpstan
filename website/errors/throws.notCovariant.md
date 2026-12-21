@@ -36,7 +36,7 @@ The `@throws` type declared on an overriding method is not covariant with the `@
 
 In the example above, the parent declares `@throws \LogicException`, but the child declares `@throws \RuntimeException`. Since `RuntimeException` does not extend `LogicException`, this violates the covariance principle. Callers that catch `LogicException` based on the parent's contract would not catch `RuntimeException`.
 
-This rule is controlled by the [`exceptions.check.throwTypeCovariance`](/config-reference#exceptions.check.throwTypeCovariance) configuration option.
+This rule is controlled by the [`exceptions.check.throwTypeCovariance`](/config-reference#exceptions.check.throwtypecovariance) configuration option.
 
 ## How to fix it
 

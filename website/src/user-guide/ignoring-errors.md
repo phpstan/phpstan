@@ -150,7 +150,7 @@ parameters:
 		-
 			message: '#Call to an undefined method [a-zA-Z0-9\\_]+::doFoo\(\)#'
 			path: other/dir/DifferentFile.php
-			count: 2 # optional
+			count: 2 # optional
 		- '#Other error to ignore everywhere#'
 ```
 

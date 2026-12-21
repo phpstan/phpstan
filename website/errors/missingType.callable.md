@@ -21,7 +21,7 @@ class Foo
 
 Using `callable` without specifying its parameter and return types means PHPStan cannot verify that the correct callable is being passed. A bare `callable` type is equivalent to accepting any callable regardless of its signature, which can lead to runtime type errors when the callable is invoked with unexpected arguments or returns an unexpected type.
 
-This error is reported when the [`checkMissingCallableSignature`](/config-reference#checkmissingcallablesignature) option is enabled.
+This error is reported when the [`checkMissingCallableSignature`](/config-reference#vague-typehints) option is enabled.
 
 ## How to fix it
 
