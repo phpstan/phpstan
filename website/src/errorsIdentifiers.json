@@ -10387,8 +10387,8 @@
     "ignore.count": {
         "PHPStan\\Analyser\\Ignore\\IgnoredErrorHelperResult": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/Ignore/IgnoredErrorHelperResult.php#L363",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/Ignore/IgnoredErrorHelperResult.php#L412"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/Ignore/IgnoredErrorHelperResult.php#L437",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/Ignore/IgnoredErrorHelperResult.php#L486"
             ]
         }
     },
@@ -10409,8 +10409,8 @@
     "ignore.unmatched": {
         "PHPStan\\Analyser\\Ignore\\IgnoredErrorHelperResult": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/Ignore/IgnoredErrorHelperResult.php#L433",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/Ignore/IgnoredErrorHelperResult.php#L459"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/Ignore/IgnoredErrorHelperResult.php#L507",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Analyser/Ignore/IgnoredErrorHelperResult.php#L533"
             ]
         }
     },
