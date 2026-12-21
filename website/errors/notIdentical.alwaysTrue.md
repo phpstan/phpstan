@@ -21,7 +21,7 @@ function doFoo(int $i, string $s): void
 
 The strict not-identical operator (`!==`) compares both value and type. When the two operands can never be of the same type, the comparison will always evaluate to `true`, making the condition meaningless. This usually indicates a logic error -- the code is checking something that can never be false.
 
-This error can be turned off for the last condition in an if/elseif chain via the [`reportAlwaysTrueInLastCondition`](/config-reference#reportalwaystrueInlastcondition) option.
+This error can be turned off for the last condition in an if/elseif chain via the [`reportAlwaysTrueInLastCondition`](/config-reference#reportalwaystrueinlastcondition) option.
 
 ## How to fix it
 

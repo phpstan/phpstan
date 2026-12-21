@@ -1,31 +1,26 @@
 import {hoverTooltip} from '@codemirror/view';
 import markdownit, {type MarkdownIt} from 'markdown-it';
-import Prism from 'prismjs';
-import 'prismjs/components/prism-markup-templating';
-import 'prismjs/components/prism-php';
+import type {HighlighterCore} from 'shiki/core';
+import {codeThemes, loadHighlighter} from '../highlight';
 import {phpantomLsp, PHP_URI} from '../phpantom/lspClient';
 import {isXRayActive} from './xray';
 
 // PHPantom returns LSP hover as Markdown (fenced ```php blocks for signatures,
-// prose for docblock descriptions). Render it properly, with Prism syntax
-// highlighting for the PHP code blocks (the prism-ghcolors theme is already
-// imported globally in app.pcss, so tokens get coloured for free).
+// prose for docblock descriptions). Render it properly, with the PHP code
+// blocks highlighted by Shiki like the code on the rest of the site.
 let md: MarkdownIt | null = null;
-function markdown(): MarkdownIt {
+function markdown(highlighter: HighlighterCore): MarkdownIt {
 	md ??= markdownit({
 		html: false,
 		linkify: true,
 		highlight: (str, lang) => {
-			if (lang === 'php' && Prism.languages.php) {
-				// Drop the redundant leading `<?php` PHPantom prepends to signatures.
-				const code = str.replace(/^<\?php\n/, '');
-				try {
-					return Prism.highlight(code, Prism.languages.php, 'php');
-				} catch {
-					// fall through to default escaping
-				}
+			if (lang !== 'php') {
+				return '';
 			}
-			return '';
+			// Drop the redundant leading `<?php` PHPantom prepends to signatures.
+			const code = str.replace(/^<\?php\n/, '').replace(/\n$/, '');
+
+			return highlighter.codeToHtml(code, {lang: 'php', themes: codeThemes});
 		},
 	});
 	return md;
@@ -43,7 +38,7 @@ interface HoverParams {
 // Live hover backed by PHPantom-in-wasm, over the shared LSP client. Separate
 // from the PHPStan error hover (editor/hover.ts) — both tooltip sources coexist.
 // We render hover ourselves (rather than lsp-client's hoverTooltips) to get
-// Prism-highlighted code blocks.
+// highlighted code blocks.
 export const phpantomHover = hoverTooltip(async (view, pos) => {
 	if (isXRayActive(view.state)) {
 		return null;
@@ -69,7 +64,7 @@ export const phpantomHover = hoverTooltip(async (view, pos) => {
 		return null;
 	}
 
-	const html = markdown().render(value);
+	const html = markdown(await loadHighlighter('php')).render(value);
 
 	return {
 		pos,

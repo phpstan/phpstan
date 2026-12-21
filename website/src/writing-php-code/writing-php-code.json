@@ -1,5 +1,8 @@
 {
-    "layout": "_writing_php_code.njk",
+    "layout": "_writing_php_code.11ty.tsx",
+    "permalink": "{{ page.filePathStem }}.html",
+    "pageType": "documentation",
+    "sectionTitle": "Writing PHP Code",
     "sidebarOtherSections": [
         {
             "title": "User Guide",

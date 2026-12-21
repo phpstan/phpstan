@@ -1,19 +1,18 @@
 import ko from '@tko/build.reference';
-import {EditorView} from '@codemirror/view';
+import {Decoration, EditorView} from '@codemirror/view';
 import {keymap, highlightSpecialChars, drawSelection,
 	lineNumbers} from '@codemirror/view';
-import {Compartment, EditorState, StateEffect} from '@codemirror/state';
+import {Compartment, EditorState, RangeSetBuilder, StateEffect, StateField} from '@codemirror/state';
 import {defaultHighlightStyle, syntaxHighlighting, indentOnInput, indentUnit, bracketMatching} from '@codemirror/language';
 import {defaultKeymap, history, historyField, historyKeymap, indentWithTab} from '@codemirror/commands';
 import {closeBrackets, closeBracketsKeymap, completionKeymap} from '@codemirror/autocomplete';
 import {highlightSelectionMatches} from '@codemirror/search';
 import {php} from '@codemirror/lang-php';
-import {unifiedMergeView} from '@codemirror/merge';
+import {getChunks, unifiedMergeView} from '@codemirror/merge';
 import {PHPStanError} from './PHPStanError';
-import {ttcn} from './ttcn-theme';
 import {errorsCompartment, errorsFacet, lineErrors, updateErrorsEffect} from './editor/errors';
 import {hover} from './editor/hover';
-import {materialDark} from './editor/darkTheme';
+import {currentGithubTheme} from './editor/githubTheme';
 import {docBlockKeymap} from './editor/docBlock';
 import {phpantomHover} from './editor/phpantomHover';
 import {goToDefinition} from './editor/goToDefinition';
@@ -125,11 +124,7 @@ ko.bindingHandlers.codeMirror = {
 			EditorView.theme({
 				'.cm-content': {lineHeight: '1.6'},
 			}),
-			themeCompartment.of(
-				document.documentElement.classList.contains('dark')
-					? [materialDark]
-					: [ttcn],
-			),
+			themeCompartment.of(currentGithubTheme()),
 		];
 
 		const startState = restoredState
@@ -145,11 +140,7 @@ ko.bindingHandlers.codeMirror = {
 			for (const mutation of mutationsList) {
 				if (mutation.type === 'attributes') {
 					editor.dispatch({
-						effects: themeCompartment.reconfigure(
-							document.documentElement.classList.contains('dark')
-								? [materialDark]
-								: [ttcn],
-						),
+						effects: themeCompartment.reconfigure(currentGithubTheme()),
 					});
 				}
 			}
@@ -204,6 +195,27 @@ ko.bindingHandlers.codeMirrorErrors = {
 	},
 };
 
+// The lines of the diff a change added without removing any, marked so that their text is not
+// highlighted as the changed part. Lines removed without adding any are found in CSS.
+const wholeLineChanges = StateField.define({
+	create: (state) => {
+		const builder = new RangeSetBuilder<Decoration>();
+		for (const chunk of getChunks(state)?.chunks ?? []) {
+			if (chunk.fromA !== chunk.toA) {
+				continue;
+			}
+			for (let pos = chunk.fromB; pos < chunk.toB;) {
+				const line = state.doc.lineAt(pos);
+				builder.add(line.from, line.from, Decoration.line({class: 'cm-wholeLineChange'}));
+				pos = line.to + 1;
+			}
+		}
+		return builder.finish();
+	},
+	update: (decorations) => decorations,
+	provide: (field) => EditorView.decorations.from(field),
+});
+
 // The fix dialog's diff, like the editor but read-only: removed lines are shown
 // above the lines that replace them and long unchanged stretches are collapsed.
 ko.bindingHandlers.codeMirrorDiff = {
@@ -231,32 +243,41 @@ ko.bindingHandlers.codeMirrorDiff = {
 					php({plain: true}),
 					EditorState.tabSize.of(4),
 					EditorView.lineWrapping,
+					// Like the diff blocks on the rest of the site (app.pcss): each line starts with
+					// + or -, which is not selected with the code, and is tinted like on GitHub.
 					EditorView.theme({
 						'.cm-content': {lineHeight: '1.6'},
-						'& .cm-changeGutter': {width: '3px', paddingLeft: '0'},
-						'& .cm-collapsedLines': {fontSize: '13px'},
+						'.cm-line::before, .cm-deletedLine::before': {content: '" "', display: 'inline-block', width: '2ch', userSelect: 'none'},
+						'.cm-changedLine::before': {content: '"+"'},
+						'.cm-deletedLine::before': {content: '"-"'},
+						'.cm-deletedChunk': {paddingLeft: '6px'},
+						'.cm-collapsedLines': {fontSize: '13px'},
+						// A line that was only added or only removed is marked as a whole,
+						// so marking its text as the changed part would only repeat it.
+						'.cm-wholeLineChange .cm-changedText, .cm-deletedChunk:not(:has(+ .cm-changedLine)) .cm-deletedText': {background: 'none'},
 					}),
-					// Whole lines tinted like a diff on GitHub, the changed parts a little stronger.
 					EditorView.baseTheme({
-						'&light.cm-merge-b .cm-changedLine': {backgroundColor: '#e6ffec'},
-						'&light.cm-merge-b .cm-changedText': {background: '#abf2bc'},
-						'&light .cm-deletedChunk': {backgroundColor: '#ffebe9'},
-						'&light.cm-merge-b .cm-deletedText, &light .cm-deletedChunk .cm-deletedText': {background: '#ffcecb'},
-						'&light.cm-merge-b .cm-changedLineGutter': {background: '#2da44e'},
-						'&light .cm-deletedLineGutter': {background: '#cf222e'},
+						'&light.cm-merge-b .cm-changedLine': {backgroundColor: 'rgb(46 160 67 / 0.15)'},
+						'&light.cm-merge-b .cm-changedText': {background: 'rgb(46 160 67 / 0.3)'},
+						'&light.cm-merge-b .cm-changedLine::before': {color: '#1a7f37'},
+						'&light .cm-deletedChunk': {backgroundColor: 'rgb(248 81 73 / 0.15)'},
+						'&light .cm-deletedChunk .cm-deletedText': {background: 'rgb(248 81 73 / 0.3)'},
+						'&light .cm-deletedLine::before': {color: '#cf222e'},
 						'&dark.cm-merge-b .cm-changedLine': {backgroundColor: 'rgb(46 160 67 / 0.15)'},
-						'&dark.cm-merge-b .cm-changedText': {background: 'rgb(46 160 67 / 0.3)'},
-						'&dark .cm-deletedChunk': {backgroundColor: 'rgb(248 81 73 / 0.12)'},
-						'&dark.cm-merge-b .cm-deletedText, &dark .cm-deletedChunk .cm-deletedText': {background: 'rgb(248 81 73 / 0.22)'},
-						'&dark.cm-merge-b .cm-changedLineGutter': {background: '#3fb950'},
-						'&dark .cm-deletedLineGutter': {background: '#f85149'},
+						'&dark.cm-merge-b .cm-changedText': {background: 'rgb(46 160 67 / 0.35)'},
+						'&dark.cm-merge-b .cm-changedLine::before': {color: '#3fb950'},
+						'&dark .cm-deletedChunk': {backgroundColor: 'rgb(248 81 73 / 0.15)'},
+						'&dark .cm-deletedChunk .cm-deletedText': {background: 'rgb(248 81 73 / 0.35)'},
+						'&dark .cm-deletedLine::before': {color: '#f85149'},
 					}),
-					document.documentElement.classList.contains('dark') ? materialDark : ttcn,
+					currentGithubTheme(),
 					unifiedMergeView({
 						original: value.original,
 						mergeControls: false,
 						collapseUnchanged: {margin: 3, minSize: 4},
+						gutter: false,
 					}),
+					wholeLineChanges,
 				],
 			}),
 			parent: element,

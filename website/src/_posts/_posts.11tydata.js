@@ -1,6 +1,8 @@
-const blogData = require('./../blog.json');
-blogData.layout = "_blogPost.njk";
-blogData.permalink = '/blog/{{ page.fileSlug }}.html';
-blogData.tags = ["blog"];
+import blogData from '../blog.json' with { type: 'json' };
 
-module.exports = blogData;
+export default {
+	...blogData,
+	layout: '_blogPost.11ty.tsx',
+	permalink: '/blog/{{ page.fileSlug }}.html',
+	tags: ['blog'],
+};

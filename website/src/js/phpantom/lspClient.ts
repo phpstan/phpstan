@@ -5,8 +5,8 @@ import {createPhpantomTransport} from './transport';
 export const PHP_URI = 'file:///try/main.php';
 
 // One PHPantom LSP client per page, talking to the wasm worker. We include
-// only completion + signature help here: hover is rendered by our own
-// Prism-highlighted source (editor/phpantomHover.ts) via phpantomLsp.request(),
+// only completion + signature help here: hover is rendered by our own code,
+// with highlighted PHP (editor/phpantomHover.ts), via phpantomLsp.request(),
 // and diagnostics stay with PHPStan on the server (its result panel is
 // authoritative — we don't want PHPantom squiggles disagreeing with it).
 const client = new LSPClient({

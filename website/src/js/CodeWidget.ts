@@ -1,7 +1,7 @@
 /**
  * Building blocks of the interactive code examples in blog posts
  * (IdentifierExplorer.ts, TypeInferenceDemo.ts): a row of choices, a frame
- * of PHP code highlighted by Prism at build time, and the error messages
+ * of PHP code highlighted by Shiki at build time, and the error messages
  * shown under its lines.
  *
  * Styled with Tailwind classes only (app.pcss lists this file in @source).
@@ -64,9 +64,9 @@ export function renderChips(group: HTMLElement, values: string[], current: strin
 }
 
 /**
- * The lines of a Prism-highlighted code block, as HTML. A token spanning
- * several lines (a multi-line comment) is closed at the end of each line and
- * opened again on the next one, so every line stays highlighted on its own.
+ * The lines of a highlighted code block, as HTML. An element spanning
+ * several lines is closed at the end of each line and opened again on the
+ * next one, so every line stays highlighted on its own.
  */
 export function codeLines(codeHtml: string): string[] {
 	const template = document.createElement('template');
@@ -152,11 +152,11 @@ export class CodeFrame {
 		this.resizeObserver.observe(this.element);
 	}
 
-	/** An empty block to put the rows in, styled by the Prism theme. */
+	/** An empty block to put the rows in. */
 	createCode(): HTMLElement {
-		const pre = html('pre', 'language-php m-0! min-w-max border-0! bg-transparent! p-0! font-semibold');
+		const pre = html('pre', 'm-0! min-w-max border-0! bg-transparent! p-0! font-mono text-[0.9em] leading-[1.2em] font-semibold');
 
-		return html('code', 'language-php block', pre);
+		return html('code', 'block text-[1em]!', pre);
 	}
 
 	/** Replaces what the frame shows with the rows in `code` (from createCode()). */

@@ -26,7 +26,7 @@ This typically happens when:
 - Code was refactored and the error moved to a different line
 - PHPStan was updated and the rule no longer reports an error in this context
 
-This error is controlled by the [`reportUnmatchedIgnoredErrors`](/config-reference#reportunmatchedignorederrors) configuration parameter.
+This error is controlled by the [`reportUnmatchedIgnoredErrors`](/user-guide/ignoring-errors#reporting-unused-ignores) configuration parameter.
 
 ## How to fix it
 

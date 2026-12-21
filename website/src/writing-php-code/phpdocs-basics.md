@@ -90,12 +90,12 @@ For custom `__call` methods logic, a `@method` PHPDoc tag can be placed above a 
 
 ```php
 /**
- * @method int computeSum(int $a, int $b)
- * @method void doSomething()
+ * @method int computeSum(int $a, int $b)
+ * @method void doSomething()
  * @method static int staticMethod()
  * @method int doMagic(int $a, int $b = 123)
- */
-class Foo { ... }
+ */
+class Foo { ... }
 ```
 
 Exceptions
@@ -237,7 +237,7 @@ PHPDocs can also complement native typehints with additional information. The mo
 /**
  * @param User[] $users
  */
-function foo(array $users) { ... }
+function foo(array $users) { ... }
 ```
 
 You can also use an alternative `array<User>` syntax, or even specify the key type:
@@ -246,7 +246,7 @@ You can also use an alternative `array<User>` syntax, or even specify the key ty
 /**
  * @param array<int, User> $users
  */
-function foo(array $users) { ... }
+function foo(array $users) { ... }
 ```
 
 More about this in [PHPDoc Types > Iterables](/writing-php-code/phpdoc-types#iterables).
