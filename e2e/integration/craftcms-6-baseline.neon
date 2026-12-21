@@ -1,0 +1,43 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Method CraftCms\\Cms\\Http\\Controllers\\App\\HealthCheckController\:\:__invoke\(\) should return Illuminate\\Http\\Response but returns Symfony\\Component\\HttpFoundation\\Response\.$#'
+			identifier: return.type
+			count: 1
+			path: repo/src/Http/Controllers/App/HealthCheckController.php
+
+		-
+			message: '#^Method CraftCms\\Cms\\Http\\Controllers\\Auth\\SessionInfoController\:\:confirmTimeout\(\) should return Illuminate\\Http\\JsonResponse but returns Symfony\\Component\\HttpFoundation\\Response\.$#'
+			identifier: return.type
+			count: 1
+			path: repo/src/Http/Controllers/Auth/SessionInfoController.php
+
+		-
+			message: '#^Method CraftCms\\Cms\\Http\\Controllers\\QueueController\:\:jobInfo\(\) should return Illuminate\\Http\\JsonResponse but returns Symfony\\Component\\HttpFoundation\\Response\.$#'
+			identifier: return.type
+			count: 1
+			path: repo/src/Http/Controllers/QueueController.php
+
+		-
+			message: '#^Method CraftCms\\Cms\\Http\\Controllers\\UploadSessionController\:\:status\(\) should return Illuminate\\Http\\JsonResponse but returns Symfony\\Component\\HttpFoundation\\Response\.$#'
+			identifier: return.type
+			count: 1
+			path: repo/src/Http/Controllers/UploadSessionController.php
+
+		-
+			message: '#^Method CraftCms\\Cms\\Http\\Controllers\\Utilities\\DbBackupController\:\:download\(\) should return Symfony\\Component\\HttpFoundation\\BinaryFileResponse but returns Symfony\\Component\\HttpFoundation\\Response\.$#'
+			identifier: return.type
+			count: 1
+			path: repo/src/Http/Controllers/Utilities/DbBackupController.php
+
+		-
+			message: '#^Method CraftCms\\Cms\\Http\\Responses\\GqlResponse\:\:noCache\(\) should return CraftCms\\Cms\\Http\\Responses\\GqlResponse but returns Symfony\\Component\\HttpFoundation\\Response\.$#'
+			identifier: return.type
+			count: 1
+			path: repo/src/Http/Responses/GqlResponse.php
+
+		-
+			message: '#^Unable to resolve the template type TMapWithKeysValue in call to method Illuminate\\Support\\Collection\<\(int\|string\),object\>\:\:mapWithKeys\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: repo/src/ProjectConfig/ConfigRebuilder.php

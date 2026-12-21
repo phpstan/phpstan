@@ -968,6 +968,116 @@ jobs:
             # atk4/ui's StaticAnalysis job sets memory_limit = 2G
             phpstan-command: ../../../phpstan.phar analyse -c ../atk4-ui.neon --memory-limit=2G
             baseline-file: atk4-ui-baseline.neon
+          - php-version: 8.2
+            repo: craftcms/cms
+            # 5.x branch, Yii2-based
+            ref: 6e08c1fde6c7a72c80fceb0708b4d8cc9351599c
+            setup: |
+              # mirrors the PHPStan job of craftcms/.github's reusable workflow (phpstan.yml),
+              # the generated Codeception actions are in scanFiles
+              composer config version "5.x-dev"
+              composer install --no-interaction --no-ansi --no-progress
+              cp ./tests/.env.example.mysql ./tests/.env
+              mkdir tests/_craft/storage/runtime/compiled_classes
+              vendor/bin/codecept build
+            phpstan-command: ../../../phpstan.phar analyse -c ../craftcms-5.neon --memory-limit=2G
+            baseline-file: craftcms-5-baseline.neon
+          - php-version: 8.5
+            repo: craftcms/cms
+            # 6.x branch, rewritten on Laravel
+            ref: f58904e7905af8edc9800dc41f071347e6a21374
+            setup: |
+              # mirrors the PHPStan job in Craft's .github/workflows/laravel-ci.yml
+              composer config version "6.x-dev"
+              composer install
+            phpstan-command: ../../../phpstan.phar analyse -c ../craftcms-6.neon
+            baseline-file: craftcms-6-baseline.neon
+          - php-version: 8.5
+            repo: monicahq/monica
+            ref: 30ba3fba668a0ffcf184dbbdc113ad9a4f997f23
+            setup: |
+              # mirrors .github/actions/php in Monica
+              composer install --prefer-dist --optimize-autoloader
+            phpstan-command: ../../../phpstan.phar analyse -c ../monica.neon
+            baseline-file: monica-baseline.neon
+          - php-version: 8.5
+            repo: yiisoft/yii2
+            ref: c14bc870d42f882a4b34ff3620b138f33a4d1176
+            setup: |
+              # Yii2's PHPStan job sets composer-root-version, the dev dependencies require yiisoft/yii2 itself
+              COMPOSER_ROOT_VERSION=2.0.x-dev composer install --prefer-dist
+            phpstan-command: ../../../phpstan.phar analyse -c ../yii2.neon
+            baseline-file: yii2-baseline.neon
+          - php-version: 8.3
+            repo: kimai/kimai
+            ref: b731a30a64810b76c865e96ddf75c84f41021350
+            setup: |
+              composer install
+              # phpstan-symfony reads var/cache/dev/App_KernelDevDebugContainer.xml
+              APP_ENV=dev bin/console cache:warmup
+              # phpstan.neon resolves extensions, tmpDir and the container XML from %rootDir%,
+              # so PHPStan has to run from vendor/phpstan/phpstan like upstream
+              cp ../../../phpstan.phar vendor/phpstan/phpstan/phpstan.phar
+              cp ../../../phpstan vendor/phpstan/phpstan/phpstan
+              cp ../../../bootstrap.php vendor/phpstan/phpstan/bootstrap.php
+              rm -rf vendor/phpstan/phpstan/turbo-ext && cp -R ../../../turbo-ext vendor/phpstan/phpstan/turbo-ext
+            phpstan-command: php vendor/phpstan/phpstan/phpstan.phar analyse -c ../kimai.neon
+            baseline-file: kimai-baseline.neon
+          - php-version: 8.3
+            repo: kimai/kimai
+            ref: b731a30a64810b76c865e96ddf75c84f41021350
+            setup: |
+              composer install
+              APP_ENV=dev bin/console cache:warmup
+              cp ../../../phpstan.phar vendor/phpstan/phpstan/phpstan.phar
+              cp ../../../phpstan vendor/phpstan/phpstan/phpstan
+              cp ../../../bootstrap.php vendor/phpstan/phpstan/bootstrap.php
+              rm -rf vendor/phpstan/phpstan/turbo-ext && cp -R ../../../turbo-ext vendor/phpstan/phpstan/turbo-ext
+            # Kimai analyses tests separately with phpstan-phpunit
+            phpstan-command: php vendor/phpstan/phpstan/phpstan.phar analyse -c ../kimai-tests.neon
+            baseline-file: kimai-tests-baseline.neon
+          - php-version: 8.3
+            repo: phpmyadmin/phpmyadmin
+            ref: 418a9fea940cf9788c613609db57c452c2ba82cb
+            setup: |
+              composer install
+            # phpMyAdmin's lint-and-analyse-php.yml runs `composer phpstan -- --memory-limit 2G`
+            phpstan-command: ../../../phpstan.phar analyse -c ../phpmyadmin.neon --memory-limit=2G
+            baseline-file: phpmyadmin-baseline.neon
+          - php-version: 8.2
+            repo: codeigniter4/CodeIgniter4
+            ref: 872c13df64d787f7e7a7ae12e02edcfa19db5717
+            setup: |
+              # no composer.lock upstream, the lock pins the dependencies
+              cp ../codeigniter4-composer.lock composer.lock
+              composer install
+            # `composer phpstan:check` in CodeIgniter's test-phpstan.yml
+            phpstan-command: ../../../phpstan.phar analyse -c ../codeigniter4.neon --memory-limit=512M
+            baseline-file: codeigniter4-baseline.neon
+          - php-version: 8.2
+            repo: cakephp/cakephp
+            ref: 7ca9df4d937ea3a065ee3656b87eb6c27e120f33
+            setup: |
+              # mirrors the cs-stan job in CakePHP's ci.yml, which adds phpstan-phpunit before installing;
+              # composer.json disables the lock file, the committed lock pins the dependencies
+              composer require --dev --no-update phpstan/phpstan-phpunit:2.1.3
+              composer config lock true
+              cp ../cakephp-composer.lock composer.lock
+              composer install
+            phpstan-command: ../../../phpstan.phar analyse -c ../cakephp.neon
+            baseline-file: cakephp-baseline.neon
+          - php-version: 8.4
+            repo: passbolt/passbolt_api
+            ref: c77ea0a8f6b81590a3e5329045334dba3c024118
+            setup: |
+              # Passbolt locks PHPStan 1.12 and cakedc/cakephp-phpstan 3.x, which needs PHPStan 1,
+              # the lock pins the PHPStan 2 versions
+              composer require --dev --no-update phpstan/phpstan:^2.1 cakedc/cakephp-phpstan:^4.0
+              cp ../passbolt-composer.lock composer.lock
+              composer install --ignore-platform-req=ext-gnupg
+            # Passbolt's `composer stan` sets --memory-limit=-1
+            phpstan-command: ../../../phpstan.phar analyse -c ../passbolt.neon --memory-limit=-1
+            baseline-file: passbolt-baseline.neon
 
     steps:
       - name: Harden the runner (Audit all outbound calls)

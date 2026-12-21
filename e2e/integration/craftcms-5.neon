@@ -1,0 +1,7 @@
+includes:
+	- repo/phpstan.neon
+	- craftcms-5-baseline.neon
+	- editor-link-repo.php
+
+parameters:
+	reportUnmatchedIgnoredErrors: false
