@@ -1,6 +1,7 @@
 @import './../node_modules/littlefoot/dist/littlefoot.css';
 
 @import "tailwindcss";
+@import './palette.pcss';
 
 /*
  * Set Inter as the default sans-serif font. Tailwind v4 reads the theme from
@@ -55,6 +56,16 @@
 	--popover-horizontal-padding: 1rem;
 }
 
+/* littlefoot's own colors are light gray with near-black text */
+html.dark .littlefoot {
+	--popover-background-color: var(--color-gray-100);
+	--popover-text-color: var(--color-gray-800);
+	--popover-border: 1px solid var(--color-gray-300);
+	--popover-scroll-indicator-color: var(--color-gray-500);
+	--button-background-color: var(--color-gray-400);
+	--button-active-background-color: var(--color-gray-500);
+}
+
 /* the typography plugin's paragraph margins would leave an empty line under the text */
 .littlefoot__content > :first-child {
 	margin-top: 0;
@@ -64,64 +75,61 @@
 	margin-bottom: 0;
 }
 
-html.dark {
-	background-color: #000 !important;
-	color-scheme: dark;
-	@apply min-h-full;
-
-	body {
-		color: #000;
-		color-scheme: auto;
+/*
+ * Dark mode: the theme script in Base.tsx puts the dark class on <html>, which
+ * gives every color of the palette its dark value (palette.pcss). The rules
+ * below only cover what does not take its colors from the palette.
+ */
+@layer base {
+	html {
+		@apply bg-white text-black;
 	}
 
-	body > div {
-		background-color: #060504 !important;
+	/* The forms plugin makes fields white with a gray border, in values of its own. */
+	html.dark :is([type='text'], [type='email'], [type='url'], [type='password'], [type='number'], [type='date'], [type='search'], [type='tel'], [type='checkbox'], [type='radio'], select, textarea) {
+		background-color: var(--color-surface);
+		border-color: var(--color-gray-400);
 	}
 
-	/* The fixed header and sidebar use dark: variants instead of the filter:
-	   a filter on an ancestor turns position: fixed into scrolling with
-	   that ancestor, and Safari on iOS tints the status bar with the
-	   header's computed background-color, ignoring the filter */
-	body > div > :not(.nav-header, :has(.sidebar)),
-	.sidebar ~ .content {
-		@apply invert hue-rotate-180;
-	}
-
-	.nav-header {
-		--docsearch-searchbox-background: #0f1214;
-		--docsearch-searchbox-focus-background: #000;
-		--docsearch-text-color: #dfe1e4;
-		--docsearch-muted-color: #596272;
-		--docsearch-primary-color: #768aff;
-		--docsearch-key-gradient: linear-gradient(-225deg, #20252f, #070707);
-		--docsearch-key-shadow: inset 0 -2px 0 0 #2d2d46, inset 0 0 1px 1px #000;
-		--docsearch-key-pressed-shadow: inset 0 -2px 0 0 #2d2d46, inset 0 0 1px 1px #000;
-		--docsearch-search-button-background: #0f1214;
-		--docsearch-search-button-text-color: #9ca3af;
-		--docsearch-subtle-color: #2d333b;
-		--docsearch-key-background: #20252f;
-		--docsearch-key-color: #9ca3af;
-	}
-
-	img:not(.nav-header img, .exclude-from-dark img), video:not(.exclude-from-dark video) {
-		@apply invert hue-rotate-180;
-	}
-
-	.exclude-from-dark, .phpstan-pro-label, iframe {
-		@apply invert hue-rotate-180;
-		background-color: #fff !important;
-		color-scheme: light;
-	}
-
-	.cm-editor {
-		@apply invert hue-rotate-180;
-	}
-
-	/* Dialogs are in the top layer, outside the inverted page, so they are inverted on their own.
-	   The editors in them are inverted once more, like the playground editor, and keep their dark theme. */
+	/* A dialog is the browser's Canvas color otherwise, which is not the page's. */
 	dialog {
-		@apply invert hue-rotate-180;
+		@apply bg-white text-black;
 	}
+}
+
+/* The search box and its dialog (DocSearch) in the colors of the dark page. */
+html.dark {
+	--docsearch-primary-color: #51a2ff;
+	--docsearch-primary-dark-color: #8ec5ff;
+	--docsearch-soft-primary-color: #51a2ff26;
+	--docsearch-highlight-color: #51a2ff;
+	--docsearch-focus-color: #8ec5ff;
+	--docsearch-logo-color: #9198a1;
+	--docsearch-text-color: #dce3ea;
+	--docsearch-secondary-text-color: #9198a1;
+	--docsearch-muted-color: #9198a1;
+	--docsearch-icon-color: #9198a1;
+	--docsearch-subtle-color: #2b323c;
+	--docsearch-background-color: #1e252e;
+	--docsearch-container-background: #010409cc;
+	--docsearch-modal-background: #0d1117;
+	--docsearch-modal-shadow: 0 0 0 1px #3d444d, 0 12px 28px 0 #000c;
+	--docsearch-searchbox-background: #151b23;
+	--docsearch-searchbox-focus-background: #151b23;
+	--docsearch-search-button-background: #151b23;
+	--docsearch-search-button-text-color: #9198a1;
+	--docsearch-hit-color: #c9d1d9;
+	--docsearch-hit-highlight-color: #51a2ff26;
+	--docsearch-hit-background: #151b23;
+	--docsearch-hit-focus-background: #1e252e;
+	--docsearch-key-background: #1e252e;
+	--docsearch-key-color: #9198a1;
+	--docsearch-key-pressed-shadow: inset 0 2px 4px #0006;
+	--docsearch-footer-background: #151b23;
+	--docsearch-footer-shadow: inset 0 1px 0 0 #2b323c;
+	--docsearch-dropdown-menu-background: #151b23;
+	--docsearch-dropdown-menu-item-hover-background: #1e252e;
+	--docsearch-popover-background: #151b23;
 }
 
 .cm-editor {
@@ -170,41 +178,74 @@ html.dark {
 	animation: spinner .6s linear infinite;
 }
 
+html.dark .spinner:before {
+	border-color: var(--color-gray-300);
+	border-top-color: #3f83f8;
+}
+
+/*
+ * The text of a documentation page, a blog post or a legal page. The search
+ * crawler (.github/workflows/algolia-crawler-config.json) reads titles and
+ * text from .content, so navigation is kept outside of it.
+ *
+ * 17px text in the 43rem column of DocsPage.tsx and BlogPost.tsx is about 85
+ * characters per line.
+ */
 .content {
-	@apply leading-relaxed;
+	@apply text-[1.0625rem] text-gray-700;
+	line-height: 1.7;
+	/* a long identifier or URL breaks instead of widening the page on a phone */
+	overflow-wrap: break-word;
 }
 
 .content h1 {
-	@apply text-2xl mb-4;
+	@apply text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl;
 }
 
 .content h2 {
-	@apply text-xl mb-4 mt-8 font-bold;
+	@apply mt-12 mb-4 text-2xl font-bold tracking-tight text-gray-900;
 }
 
 .content h3 {
-	@apply font-bold mb-4 mt-8;
+	@apply mt-8 mb-3 flex items-center text-lg font-semibold text-gray-900;
 }
 
 .content p {
 	@apply mb-4;
 }
 
-.content a {
-	@apply underline;
+.content strong {
+	@apply text-gray-900;
 }
 
-.content a:hover {
-	@apply no-underline;
+/* In a layer, so that a link with color utilities of its own keeps them. The PHPStan Pro label keeps its animated gradient. */
+@layer components {
+	.content a:not(.header-anchor, .phpstan-pro-label) {
+		@apply text-blue-700 underline decoration-blue-300 underline-offset-2;
+	}
+
+	.content a:not(.header-anchor, .phpstan-pro-label):hover {
+		@apply decoration-blue-700;
+	}
 }
 
+/* the link to a heading shows when the heading is pointed at */
 .content a.header-anchor {
-	@apply no-underline;
+	@apply font-normal no-underline opacity-0 transition-opacity;
+}
+
+.content :is(h2, h3):hover a.header-anchor,
+.content a.header-anchor:focus {
+	@apply opacity-100;
 }
 
 .content pre {
-	@apply mb-4 max-w-full overflow-x-auto font-semibold;
+	@apply mb-6 max-w-full overflow-x-auto font-normal;
 	tab-size: 4;
+}
+
+.content pre.shiki {
+	@apply rounded-lg text-sm leading-6;
 }
 
 /* Code highlighted by Shiki (src/_tsx/markdown.ts at build time, src/js/highlight.ts in the browser):
@@ -250,13 +291,14 @@ pre.shiki .line.diff.remove::before {
 }
 
 html.dark {
+	/* lighter than the page, so a block stands out from it */
 	pre.shiki {
-		border-color: #3d444d;
 		color: var(--shiki-dark) !important;
-		background-color: var(--shiki-dark-bg) !important;
+		background-color: var(--color-gray-50) !important;
 	}
 
-	pre.shiki span {
+	/* the tokens, also where a code widget (src/js/CodeWidget.ts) takes them out of their block */
+	span[style*='--shiki-dark'] {
 		color: var(--shiki-dark) !important;
 	}
 
@@ -267,24 +309,20 @@ html.dark {
 	pre.shiki .line.diff.remove::before {
 		color: #f85149;
 	}
-
-	/* The page is inverted (see html.dark above), so code in it is inverted back to show the dark theme as it is.
-	   Editors are inverted twice already. */
-	pre.shiki:not(.cm-editor pre) {
-		@apply invert hue-rotate-180;
-	}
 }
 
 .content code {
 	@apply text-sm;
 }
 
+/* long option names and class names wrap instead of widening the page on a phone */
 .content :not(pre) > code {
-	@apply bg-gray-100 px-2 py-1 dark:border dark:border-gray-400 dark:bg-white;
+	@apply rounded bg-gray-100 px-1.5 py-0.5 text-[0.875em] text-gray-900;
+	overflow-wrap: anywhere;
 }
 
 .content h3 code {
-	@apply max-w-full overflow-x-auto inline-block font-bold;
+	@apply max-w-full overflow-x-auto inline-block text-[0.9em] font-bold;
 }
 
 .content ol {
@@ -296,11 +334,11 @@ html.dark {
 }
 
 .content ol, .content ul {
-	@apply mb-4 ml-12;
+	@apply mb-4 ml-6 space-y-1.5;
 }
 
 .content blockquote {
-	@apply border-l-4 border-gray-800 ml-4 pl-4 mb-4;
+	@apply mb-4 border-l-4 border-gray-300 pl-4 text-gray-600;
 }
 
 .algolia-autocomplete {
@@ -308,7 +346,7 @@ html.dark {
 }
 
 .content hr {
-	@apply w-4/5 mx-auto mt-8 mb-8 border-dashed border-2 dark:border-gray-700;
+	@apply w-4/5 mx-auto mt-8 mb-8 border-dashed border-2;
 }
 
 .nav-header {
@@ -317,7 +355,8 @@ html.dark {
     width: 100%;
 }
 
-.content, .content-playground, .content-home {
+/* below the fixed header */
+.content-playground, .content-home {
     margin-top: 4em;
 }
 
@@ -325,8 +364,16 @@ html.dark {
 	@apply table-fixed mb-8;
 }
 
+.content table:not(.sr-only) {
+	@apply w-full text-sm;
+}
+
 .content table th, .content table td {
-	@apply border-2 p-2;
+	@apply border border-gray-200 px-3 py-2 text-left align-top;
+}
+
+.content table th {
+	@apply bg-gray-50 font-semibold text-gray-900;
 }
 
 .content details {
@@ -346,16 +393,8 @@ h3.hash-target code {
     @apply bg-blue-100 py-1 px-2 rounded-md;
 }
 
-.content h3 {
-	@apply flex items-center;
-}
-
 .DocSearch-Input {
-	@apply focus:ring-0 focus:ring-offset-0 dark:text-gray-500;
-}
-
-.docsearch {
-	@apply dark:text-gray-500;
+	@apply focus:ring-0 focus:ring-offset-0;
 }
 
 /* From https://www.andrealves.dev/blog/how-to-make-an-animated-gradient-text-with-tailwindcss/ */
@@ -377,6 +416,11 @@ h3.hash-target code {
 
 .phpstan-pro-label {
 	@apply font-bold bg-gradient-to-r from-indigo-600 via-sky-300 to-blue-600 text-transparent bg-clip-text animate-gradient
+}
+
+/* On the dark page: lighter ends (indigo-400 and blue-400), and the middle in the light value of sky-300. */
+html.dark .phpstan-pro-label {
+	@apply from-[#7c86ff] via-[#74d4ff] to-[#51a2ff];
 }
 
 .options-dialog {
@@ -413,7 +457,8 @@ h3.hash-target code {
 }
 
 .fix-button {
-	@apply relative isolate overflow-hidden inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg font-medium leading-4 text-gray-900 bg-gray-50 border border-gray-300 dark:border-black cursor-pointer;
+	/* light on the dark page as well, in the values of gray-900, gray-50 and gray-300: the pastel stripes need a light button and dark text */
+	@apply relative isolate overflow-hidden inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg font-medium leading-4 text-[#101828] bg-[#f9fafb] border border-[#d1d5dc] cursor-pointer;
 }
 
 .fix-button > * {
@@ -489,7 +534,7 @@ h3.hash-target code {
 
 /* PHPantom (wasm) hover tooltip — rendered Markdown with PHP highlighted by Shiki. */
 .cm-phpantom-hover {
-	@apply max-w-lg rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs leading-relaxed text-gray-900 shadow-lg dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100;
+	@apply max-w-lg rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs leading-relaxed text-gray-900 shadow-lg;
 	max-height: 320px;
 	overflow: auto;
 }
@@ -509,10 +554,10 @@ h3.hash-target code {
 	@apply text-xs font-normal;
 }
 .cm-phpantom-hover :not(pre) > code {
-	@apply rounded bg-gray-100 px-1 dark:bg-gray-700;
+	@apply rounded bg-gray-100 px-1;
 }
 .cm-phpantom-hover hr {
-	@apply my-2 border-gray-200 dark:border-gray-600;
+	@apply my-2 border-gray-200;
 }
 
 /* Cmd/Ctrl-hover affordance + jump-target flash for go-to-definition. */

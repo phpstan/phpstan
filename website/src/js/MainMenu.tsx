@@ -1,41 +1,40 @@
 import ko from '@tko/build.reference';
 import {MainMenuViewModel} from './MainMenuViewModel';
+import {closeListsOnNavigation, initPageToc, revealCurrentNavItem} from './pageToc';
 import {bindElement, mount, mountComponent} from './tsx';
 
-// The navigation, sidebar and footer of every page. Their links are rendered
-// by Eleventy, so the panels that show and hide them only get bindings; the
+// The navigation and footer of every page. Their links are rendered by
+// Eleventy, so the menu that shows and hides them only gets bindings; the
 // controls are TSX, and the theme switcher is a component.
 export function initMainMenu(): MainMenuViewModel {
 	const menu = new MainMenuViewModel();
 	const mainMenuClosed = ko.pureComputed(() => !menu.mainMenuOpen());
-	const sidebarClosed = ko.pureComputed(() => !menu.sidebarOpen());
 
 	mount('main-menu-button', (
-		<button ko-click={() => menu.toggleMainMenu()} class="ml-2 inline-flex items-center justify-center p-2 rounded-md text-gray-400 dark:text-gray-600 hover:text-gray-500 dark:hover:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-950 focus:outline-none focus:bg-gray-100 dark:focus:bg-gray-950 focus:text-gray-500 dark:focus:text-gray-400 transition duration-150 ease-in-out">
+		<button ko-click={() => menu.toggleMainMenu()} class="ml-2 inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
 			<svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
 				<path ko-css={{hidden: menu.mainMenuOpen, 'inline-flex': mainMenuClosed}} class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
 				<path ko-css={{hidden: mainMenuClosed, 'inline-flex': menu.mainMenuOpen}} class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
 			</svg>
 		</button>
 	));
-	bindElement('main-menu-panel', {css: {block: menu.mainMenuOpen, hidden: mainMenuClosed}});
+	bindElement('main-menu-panel', {
+		css: {block: menu.mainMenuOpen, hidden: mainMenuClosed},
+		// a link to a heading of this page does not load a page, so the menu closes itself
+		event: {click: (_, event) => {
+			if ((event.target as HTMLElement).closest('a[href^="#"]') !== null) {
+				menu.mainMenuOpen(false);
+			}
 
-	bindElement('sidebar', {
-		css: {hidden: sidebarClosed},
-		event: {click: (_, event) => menu.handleSidebarClick(event)},
+			return true;
+		}},
 	});
-	mount('sidebar-close', (
-		<a href="#" class="md:hidden text-gray-400 dark:text-gray-600 hover:text-gray-500 dark:hover:text-gray-400" ko-click={() => menu.closeSidebar()}>
-			<svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-			</svg>
-		</a>
-	));
-	mount('sidebar-open', (
-		<a href="#" class="text-sm text-gray-400 md:hidden no-underline hover:underline" ko-click={() => menu.openSidebar()}>Menu</a>
-	));
 
 	mountComponent('theme-switcher', ThemeSwitcher);
+
+	initPageToc();
+	revealCurrentNavItem();
+	closeListsOnNavigation();
 
 	return menu;
 }

@@ -434,7 +434,7 @@ export class LineChart {
 
 			const seriesMarkers: SVGCircleElement[] = [];
 			for (const p of points) {
-				seriesMarkers[p.i] = svg('circle', {class: 'stroke-white stroke-2', fill: 'currentColor', cx: x(p.i), cy: y(p.value), r: 4}, group);
+				seriesMarkers[p.i] = svg('circle', {class: 'stroke-surface stroke-2', fill: 'currentColor', cx: x(p.i), cy: y(p.value), r: 4}, group);
 			}
 			markers.push(seriesMarkers);
 

@@ -12,7 +12,7 @@ export function render(data: PageData) {
 		title={data.title}
 		pageType={data.pageType}
 		mainMenu={data.mainMenu}
-		bgColor="background-color: rgb(249, 250, 251)"
+		background="bg-gray-50"
 		script="/js/home.ts"
 	>
 		<div class="content-home">
@@ -29,7 +29,7 @@ export function render(data: PageData) {
 							<a href="/documentation" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 md:py-4 md:text-lg md:px-10">Documentation</a>
 						</div>
 						<div class="mt-3 rounded-md shadow sm:mt-0 sm:ml-3">
-							<a href="/try" class="w-full flex items-center justify-center px-8 py-3 border border-transparent dark:border-blue-700 text-base font-medium rounded-md text-blue-600 bg-white hover:bg-gray-50 md:py-4 md:text-lg md:px-10">Try It Online</a>
+							<a href="/try" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-blue-600 bg-white hover:bg-gray-50 md:py-4 md:text-lg md:px-10">Try It Online</a>
 						</div>
 					</div>
 				</div>
@@ -85,7 +85,8 @@ export function render(data: PageData) {
 
 				<div class="mt-10 -mx-4 relative lg:mt-0 lg:col-start-1 grid gap-8 grid-cols-2 items-center p-8">
 					{/* logos */}
-					<img class="relative mx-auto" width="180" src="/images/home-symfony.png" alt="" />
+					{/* black, so the dark page shows its negative */}
+					<img class="relative mx-auto dark:invert" width="180" src="/images/home-symfony.png" alt="" />
 					<img class="relative mx-auto" width="180" src="/images/home-drupal.png" alt="" />
 					<img class="relative mx-auto" width="200" src="/images/home-laravel.png" alt="" />
 					<img class="relative mx-auto" width="200" src="/images/home-nette.png" alt="" />
@@ -123,13 +124,14 @@ export function render(data: PageData) {
 			</div>
 		</div>
 
-		<div class="bg-white rounded-lg px-16 py-8 mt-16 border border-slate-200 exclude-from-dark">
+		{/* The logos are made for a white background, so the card is white on the dark page as well: its colors are values (those of gray-500 and gray-900), which dark mode leaves alone. */}
+		<div class="bg-[#fff] rounded-lg px-16 py-8 mt-16 border border-slate-200">
 			<div class="relative">
-				<p class="mt-4 max-w-3xl mx-auto text-center text-xl text-gray-500">The development of PHPStan is made possible thanks to these generous companies and individuals.</p>
-				<p class="mt-2 max-w-3xl mx-auto text-center text-base text-gray-500">Want your logo here? <a href="/sponsor" class="underline hover:no-underline">Learn more</a></p>
+				<p class="mt-4 max-w-3xl mx-auto text-center text-xl text-[#6a7282]">The development of PHPStan is made possible thanks to these generous companies and individuals.</p>
+				<p class="mt-2 max-w-3xl mx-auto text-center text-base text-[#6a7282]">Want your logo here? <a href="/sponsor" class="underline hover:no-underline">Learn more</a></p>
 			</div>
 
-			<h2 class="mt-8 text-center text-2xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">Gold Sponsors</h2>
+			<h2 class="mt-8 text-center text-2xl leading-8 font-extrabold tracking-tight text-[#101828] sm:text-4xl">Gold Sponsors</h2>
 			<div class="flex flex-wrap justify-center gap-8 items-center mt-4 p-8 rounded-lg">
 				<a href="https://ma.tt/">
 					<img src="/images/sponsor/matt.png" alt="Matt Mullenweg" width="290" height="64" />
@@ -142,7 +144,7 @@ export function render(data: PageData) {
 				</a>
 			</div>
 
-			<h2 class="mt-14 text-center text-2xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">Silver Sponsors</h2>
+			<h2 class="mt-14 text-center text-2xl leading-8 font-extrabold tracking-tight text-[#101828] sm:text-4xl">Silver Sponsors</h2>
 			<div class="flex flex-wrap justify-center gap-8 items-center mt-4 p-8 rounded-lg">
 				<a href="https://www.startupjobs.cz/startup/shipmonk">
 					<img src="/images/sponsor/shipmonk.jpg" alt="ShipMonk" width="290" height="64" />
@@ -152,7 +154,7 @@ export function render(data: PageData) {
 				</a>
 			</div>
 
-			<h2 class="mt-14 text-center text-2xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">Bronze Sponsors</h2>
+			<h2 class="mt-14 text-center text-2xl leading-8 font-extrabold tracking-tight text-[#101828] sm:text-4xl">Bronze Sponsors</h2>
 			<div class="grid grid-flow-row-dense grid-cols-2 lg:grid-cols-3 gap-8 items-center mt-4 p-8 rounded-lg">
 				<a href="https://thecodingmachine.com/coders/">
 					<img src="/images/sponsor/tcm.png" alt="TheCodingMachine" width="247" height="64" />

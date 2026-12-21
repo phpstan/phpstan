@@ -144,10 +144,11 @@ export function merchTemplate(vm: MerchSaleViewModel): JSX.Element {
 									<legend class="sr-only">Choose a color</legend>
 									<div class="flex items-center space-x-3">
 										{vm.colors.map((color) => (
-											<label class="exclude-from-dark -m-0.5 relative p-0.5 rounded-full flex items-center justify-center cursor-pointer focus:outline-none ring-gray-500" ko-click={() => vm.selectTShirtColor(color)} ko-css={{'ring ring-offset-1': ko.pureComputed(() => tShirtType().htmlClass === color)}}>
+											<label class="-m-0.5 relative p-0.5 rounded-full flex items-center justify-center cursor-pointer focus:outline-none ring-gray-500" ko-click={() => vm.selectTShirtColor(color)} ko-css={{'ring ring-offset-1': ko.pureComputed(() => tShirtType().htmlClass === color)}}>
 												<input type="radio" name="color-choice" value="White" class="sr-only" aria-labelledby="color-choice-0-label" />
 												<p id="color-choice-0-label" class="sr-only"></p>
-												<span aria-hidden="true" class={`h-8 w-8 border border-black border-opacity-10 rounded-full ${color}`}></span>
+												{/* the white T-shirt's swatch stays white on the dark page, where bg-white is the dark surface */}
+												<span aria-hidden="true" class={`h-8 w-8 border border-black border-opacity-10 rounded-full ${color === 'bg-white' ? 'bg-[#fff]' : color}`}></span>
 											</label>
 										))}
 									</div>

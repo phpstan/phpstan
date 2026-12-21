@@ -1,8 +1,8 @@
 import type { LayoutData } from '../_tsx/eleventy';
-import { Sidebar } from '../_tsx/Sidebar';
+import { DocsPage } from '../_tsx/DocsPage';
 
 export function render(data: LayoutData) {
-	return <Sidebar data={data} script="/js/developing-extensions.ts">
+	return <DocsPage data={data} script="/js/developing-extensions.ts">
 		{data.content as 'safe'}
-	</Sidebar>;
+	</DocsPage>;
 }

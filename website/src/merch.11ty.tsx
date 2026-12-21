@@ -13,11 +13,11 @@ export function render(data: PageData) {
 		title={data.title}
 		pageType={data.pageType}
 		mainMenu={data.mainMenu}
-		bgColor="background-color: #fefefe"
 		socialImage="/images/og-merch-2024.jpg"
+		background="bg-[#fefefe] dark:bg-white"
 		script="/js/merch.ts"
 	>
-		<div class="content-merch mt-24" style="background-color: #fefefe">
+		<div class="content-merch mt-24">
 			<div class="text-center">
 				{/* <h2 class="text-base font-semibold text-indigo-600 tracking-wide uppercase">Merch</h2> */}
 				<p class="mt-1 text-4xl font-extrabold text-gray-900 sm:text-5xl sm:tracking-tight lg:text-6xl">Celebrate PHPStan 2.0!</p>

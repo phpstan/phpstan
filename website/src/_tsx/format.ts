@@ -28,7 +28,7 @@ function readText(html: string): string {
 	return DomUtils.textContent(document);
 }
 
-/** The date and reading time of a blog post, such as "December 21, 2026 · 5 min read". */
-export function postInfo(date: Date, html: string): string {
-	return formatDate(date) + ' · ' + readingTimeOf(readText(html)).text;
+/** How long a blog post takes to read, such as "5 min read". */
+export function readingTime(html: string): string {
+	return readingTimeOf(readText(html)).text;
 }

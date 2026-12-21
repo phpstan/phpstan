@@ -75,6 +75,7 @@ module.exports = async function (eleventyConfig) {
 	eleventyConfig.addPassthroughCopy('src/js');
 	eleventyConfig.addPassthroughCopy('src/errorsIdentifiers.json');
 	eleventyConfig.addPassthroughCopy('src/app.pcss');
+	eleventyConfig.addPassthroughCopy('src/palette.pcss');
 	eleventyConfig.addPassthroughCopy('src/robots.txt');
 	eleventyConfig.addPassthroughCopy('src/llms.txt');
 	eleventyConfig.addPassthroughCopy('src/release.txt');
@@ -92,7 +93,8 @@ module.exports = async function (eleventyConfig) {
 		const name = 'tmp/images/mermaid-' + id + '.svg';
 		fs.writeFileSync(name, svg);
 
-		return '<img class="mb-8" src="/images/mermaid-' + id + '.svg" />'
+		// Drawn in Mermaid's light theme with a transparent background; the dark page shows its negative.
+		return '<img class="mb-8 dark:invert dark:hue-rotate-180" src="/images/mermaid-' + id + '.svg" />'
 	});
 
 	// Close the shared build browser once the build (or each watch rebuild)

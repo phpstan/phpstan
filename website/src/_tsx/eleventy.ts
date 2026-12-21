@@ -18,6 +18,7 @@ export interface CollectionItem {
 	data: {
 		title: string;
 		sitemapIgnore?: boolean;
+		tags?: string | string[];
 	};
 }
 
@@ -61,12 +62,9 @@ export interface PageData extends GlobalData {
 	pageType: string;
 }
 
-/** Data of a page rendered with the sidebar. */
+/** Data of a page of a section: the documentation or the blog. */
 export interface SidebarPageData extends PageData {
 	sectionTitle: string;
-	sidebarGroups?: SidebarGroup[];
-	sidebarItems?: SidebarItem[];
-	sidebarOtherSections: SidebarItem[];
 	searchKeywords?: string[];
 }
 
@@ -77,6 +75,7 @@ export interface LayoutData extends SidebarPageData {
 
 export interface BlogPostData extends LayoutData {
 	date: Date;
+	tags?: string | string[];
 	socialImage?: string;
 }
 

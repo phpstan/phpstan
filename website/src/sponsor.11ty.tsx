@@ -13,7 +13,7 @@ export function render(data: PageData) {
 		title={data.title}
 		pageType={data.pageType}
 		mainMenu={data.mainMenu}
-		bgColor="background-color: rgb(249, 250, 251)"
+		background="bg-gray-50"
 		script="/js/sponsor.ts"
 	>
 		<div class="px-6 mt-24 sm:mt-32 lg:px-8">

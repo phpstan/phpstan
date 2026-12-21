@@ -19,7 +19,6 @@ $(() => {
 export class MainMenuViewModel {
 
 	readonly mainMenuOpen = ko.observable(false);
-	readonly sidebarOpen = ko.observable(false);
 
 	constructor() {
 		const docsearchOptions = {
@@ -65,26 +64,6 @@ export class MainMenuViewModel {
 
 	toggleMainMenu(): void {
 		this.mainMenuOpen(!this.mainMenuOpen());
-		if (this.mainMenuOpen()) {
-			this.sidebarOpen(false);
-		}
-	}
-
-	openSidebar(): void {
-		this.mainMenuOpen(false);
-		this.sidebarOpen(true);
-	}
-
-	closeSidebar(): void {
-		this.sidebarOpen(false);
-	}
-
-	handleSidebarClick(event: MouseEvent): boolean {
-		if ((event.target as HTMLElement).tagName === 'A') {
-			this.sidebarOpen(false);
-		}
-
-		return true;
 	}
 
 }
