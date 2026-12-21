@@ -7064,34 +7064,34 @@
     "empty.expr": {
         "PHPStan\\Rules\\Variables\\EmptyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\IssetRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\NullCoalesceRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         }
     },
     "empty.initializedProperty": {
         "PHPStan\\Rules\\Variables\\EmptyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\IssetRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\NullCoalesceRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         }
     },
@@ -7105,62 +7105,62 @@
     "empty.offset": {
         "PHPStan\\Rules\\Variables\\EmptyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L115",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L281",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L119",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L285",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\IssetRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L115",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L281",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L119",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L285",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\NullCoalesceRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L115",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L281",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L119",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L285",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         }
     },
     "empty.property": {
         "PHPStan\\Rules\\Variables\\EmptyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\IssetRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\NullCoalesceRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         }
     },
     "empty.variable": {
         "PHPStan\\Rules\\Variables\\EmptyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L261",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L265",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L88"
             ]
         },
         "PHPStan\\Rules\\Variables\\IssetRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L261",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L265",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L88"
             ]
         },
         "PHPStan\\Rules\\Variables\\NullCoalesceRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L261",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L265",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L88"
             ]
         }
@@ -11606,96 +11606,96 @@
     "isset.expr": {
         "PHPStan\\Rules\\Variables\\EmptyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\IssetRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\NullCoalesceRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         }
     },
     "isset.initializedProperty": {
         "PHPStan\\Rules\\Variables\\EmptyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\IssetRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\NullCoalesceRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         }
     },
     "isset.offset": {
         "PHPStan\\Rules\\Variables\\EmptyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L115",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L281",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L119",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L285",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\IssetRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L115",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L281",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L119",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L285",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\NullCoalesceRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L115",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L281",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L119",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L285",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         }
     },
     "isset.property": {
         "PHPStan\\Rules\\Variables\\EmptyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\IssetRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\NullCoalesceRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         }
     },
     "isset.variable": {
         "PHPStan\\Rules\\Variables\\EmptyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L261",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L265",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L88"
             ]
         },
         "PHPStan\\Rules\\Variables\\IssetRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L261",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L265",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L88"
             ]
         },
         "PHPStan\\Rules\\Variables\\NullCoalesceRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L261",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L265",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L88"
             ]
         }
@@ -13946,74 +13946,74 @@
     "nullCoalesce.expr": {
         "PHPStan\\Rules\\Variables\\EmptyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\IssetRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\NullCoalesceRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         }
     },
     "nullCoalesce.initializedProperty": {
         "PHPStan\\Rules\\Variables\\EmptyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\IssetRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\NullCoalesceRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         }
     },
     "nullCoalesce.offset": {
         "PHPStan\\Rules\\Variables\\EmptyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L115",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L281",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L119",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L285",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\IssetRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L115",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L281",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L119",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L285",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\NullCoalesceRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L115",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L281",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L119",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L285",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         }
     },
     "nullCoalesce.property": {
         "PHPStan\\Rules\\Variables\\EmptyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\IssetRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         },
         "PHPStan\\Rules\\Variables\\NullCoalesceRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309"
             ]
         }
     },
@@ -14027,22 +14027,22 @@
     "nullCoalesce.variable": {
         "PHPStan\\Rules\\Variables\\EmptyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L261",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L265",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L88"
             ]
         },
         "PHPStan\\Rules\\Variables\\IssetRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L261",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L265",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L88"
             ]
         },
         "PHPStan\\Rules\\Variables\\NullCoalesceRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L261",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L305",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L265",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L309",
                 "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L88"
             ]
         }
@@ -14105,20 +14105,20 @@
         },
         "PHPStan\\Rules\\Variables\\EmptyRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L231",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L236"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L235",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L240"
             ]
         },
         "PHPStan\\Rules\\Variables\\IssetRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L231",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L236"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L235",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L240"
             ]
         },
         "PHPStan\\Rules\\Variables\\NullCoalesceRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L231",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L236"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L235",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/IssetCheck.php#L240"
             ]
         }
     },
