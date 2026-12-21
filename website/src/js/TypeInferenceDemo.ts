@@ -198,8 +198,8 @@ class TypeInferenceDemo {
 			const content = html('span', 'whitespace-pre', row);
 			if (commentedOut) {
 				// shown as a comment, without the highlighting of the code
-				const indentation = /^\s*/.exec(lineHtml)?.[0] ?? '';
 				const text = new DOMParser().parseFromString(lineHtml, 'text/html').body.textContent ?? '';
+				const indentation = /^\s*/.exec(text)?.[0] ?? '';
 				content.className = 'whitespace-pre font-normal text-gray-400 italic';
 				content.textContent = `${indentation}// ${text.trimStart()}`;
 			} else {

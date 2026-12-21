@@ -1,16 +1,13 @@
 import ko from '@tko/build.reference';
-import Prism from 'prismjs';
-import 'prismjs/components/prism-yaml';
 import $ from 'jquery';
+import {highlight} from './highlight';
 import {when} from './tsx';
-
-Prism.manual = true;
 
 declare global {
 	interface KoCustomBindings {
 		/** Fits the textarea's height to its content whenever the observable changes. */
 		'ko-autoResize'?: ko.Subscribable<string>;
-		/** Shows the observable's text highlighted by Prism. */
+		/** Shows the observable's text as YAML highlighted by Shiki. */
 		'ko-highlight'?: ko.Subscribable<string>;
 	}
 }
@@ -31,9 +28,14 @@ ko.bindingHandlers.autoResize = {
 };
 
 ko.bindingHandlers.highlight = {
-	update: (element, valueAccessor) => {
-		ko.utils.setTextContent(element, ko.unwrap(valueAccessor()));
-		Prism.highlightElement(element);
+	update: (element: HTMLElement, valueAccessor) => {
+		const code: string = ko.unwrap(valueAccessor());
+		void highlight(code, 'yaml').then((html) => {
+			// a later update may have finished first
+			if (ko.unwrap(valueAccessor()) === code) {
+				element.innerHTML = html;
+			}
+		});
 	},
 };
 
@@ -101,7 +103,7 @@ export class IgnoreErrorsWidget extends ko.Component {
 					<p><span class="block text-red-500">An error occurred. Please try again later.</span></p>
 				))}
 
-				<pre class="language-yaml" ko-highlight={this.result}></pre>
+				<div ko-highlight={this.result}></div>
 			</div>
 		);
 	}

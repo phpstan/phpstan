@@ -1,6 +1,4 @@
-@import './../node_modules/prism-themes/themes/prism-ghcolors.css';
 @import './../node_modules/littlefoot/dist/littlefoot.css';
-@import './../node_modules/prismjs/plugins/diff-highlight/prism-diff-highlight.css';
 
 @import "tailwindcss";
 
@@ -209,8 +207,72 @@ html.dark {
 	tab-size: 4;
 }
 
-.content pre[class*="language-"] {
-	@apply dark:border-gray-500;
+/* Code highlighted by Shiki (src/_tsx/markdown.ts at build time, src/js/highlight.ts in the browser):
+   tokens have the light theme's colors inline and the dark theme's in --shiki-dark variables. */
+pre.shiki {
+	@apply rounded-md border border-gray-200 p-4 font-mono leading-5;
+}
+
+/* Lines of a diff-<language> block, each with a gutter showing + or -, which is not copied with the code */
+pre.shiki.has-diff {
+	@apply px-0;
+}
+
+pre.shiki.has-diff code {
+	@apply block w-max min-w-full;
+}
+
+pre.shiki.has-diff .line {
+	@apply inline-block min-w-full px-4;
+}
+
+pre.shiki.has-diff .line::before {
+	content: ' ';
+	@apply inline-block w-[2ch] select-none;
+}
+
+pre.shiki .line.diff.add {
+	background-color: rgb(46 160 67 / 0.15);
+}
+
+pre.shiki .line.diff.add::before {
+	content: '+';
+	color: #1a7f37;
+}
+
+pre.shiki .line.diff.remove {
+	background-color: rgb(248 81 73 / 0.15);
+}
+
+pre.shiki .line.diff.remove::before {
+	content: '-';
+	color: #cf222e;
+}
+
+html.dark {
+	pre.shiki {
+		border-color: #3d444d;
+		color: var(--shiki-dark) !important;
+		background-color: var(--shiki-dark-bg) !important;
+	}
+
+	pre.shiki span {
+		color: var(--shiki-dark) !important;
+	}
+
+	pre.shiki .line.diff.add::before {
+		color: #3fb950;
+	}
+
+	pre.shiki .line.diff.remove::before {
+		color: #f85149;
+	}
+
+	/* The page is inverted (see html.dark above), so code in it is inverted back to show the dark theme as it is.
+	   Editors are inverted twice already. */
+	pre.shiki:not(.cm-editor pre) {
+		@apply invert hue-rotate-180;
+	}
 }
 
 .content code {
@@ -294,14 +356,6 @@ h3.hash-target code {
 
 .docsearch {
 	@apply dark:text-gray-500;
-}
-
-/* Make the + and - characters unselectable for copy/paste */
-.token.prefix.unchanged,
-.token.prefix.inserted,
-.token.prefix.deleted {
-	-webkit-user-select: none;
-	user-select: none;
 }
 
 /* From https://www.andrealves.dev/blog/how-to-make-an-animated-gradient-text-with-tailwindcss/ */
@@ -433,7 +487,7 @@ h3.hash-target code {
 	}
 }
 
-/* PHPantom (wasm) hover tooltip — rendered Markdown with Prism-highlighted PHP. */
+/* PHPantom (wasm) hover tooltip — rendered Markdown with PHP highlighted by Shiki. */
 .cm-phpantom-hover {
 	@apply max-w-lg rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs leading-relaxed text-gray-900 shadow-lg dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100;
 	max-height: 320px;
