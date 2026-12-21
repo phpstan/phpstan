@@ -986,6 +986,9 @@ jobs:
             repo: craftcms/cms
             # 6.x branch, rewritten on Laravel
             ref: f58904e7905af8edc9800dc41f071347e6a21374
+            # Laravel's console calls pcntl_signal_get_handler() in the post-autoload-dump scripts,
+            # Craft's laravel-ci.yml installs pcntl too
+            extensions: pcntl
             setup: |
               # mirrors the PHPStan job in Craft's .github/workflows/laravel-ci.yml
               composer config version "6.x-dev"
@@ -1098,6 +1101,7 @@ jobs:
           coverage: "none"
           php-version: "${{ matrix.php-version }}"
           ini-file: development
+          extensions: "${{ matrix.extensions }}"
 
       - name: "Install Node"
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
