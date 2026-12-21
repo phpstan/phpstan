@@ -20,7 +20,6 @@ export function BlogPost({ data, socialImage }: { data: BlogPostData; socialImag
 		mainMenu={data.mainMenu}
 		socialImage={socialImage}
 		script="/js/blog.ts"
-		wide
 		containerClass={wideContainer}
 	>
 		<SearchMeta data={data} />

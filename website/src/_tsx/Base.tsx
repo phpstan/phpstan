@@ -1,5 +1,6 @@
 import type { Children } from '@kitajs/html';
 import type { MenuItem } from './eleventy';
+import { wideContainer } from './PageParts';
 
 /** Puts the dark class on <html> before the page is painted: the stored choice of the theme switcher, or else the system's setting. */
 export const themeScript = `
@@ -59,7 +60,8 @@ function HeartIcon() {
 	return <svg class="h-4 w-4 flex-none text-pink-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" /></svg>;
 }
 
-const menuLink = 'rounded-md px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 aria-[current]:bg-gray-100 aria-[current]:font-semibold aria-[current]:text-gray-900';
+// The current page's link has the weight of the others: a bolder one is wider and would move the links after it from page to page.
+const menuLink = 'rounded-md px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 aria-[current]:bg-gray-100 aria-[current]:text-gray-900';
 const menuIcon = 'rounded-md p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900';
 
 // The links of the header are in the bar on wide screens and in the menu on small ones:
@@ -102,8 +104,6 @@ interface Props {
 	script?: string;
 	/** Classes of the element around the page, which centers it and limits its width. */
 	containerClass?: string;
-	/** The header is as wide as a page whose panes sit at the edges of the window (wideContainer in PageParts.tsx), not as the centered pages. */
-	wide?: boolean;
 	/** The page's own navigation for the menu the hamburger button opens on small screens. */
 	mobilePanel?: Children;
 	children: Children;
@@ -120,7 +120,6 @@ export function Base({
 	socialImage = '/images/logo-big.png',
 	script,
 	containerClass = 'max-w-5xl mx-auto md:px-6',
-	wide = false,
 	mobilePanel,
 	children,
 }: Props) {
@@ -149,7 +148,8 @@ export function Base({
 			<body>
 				<div class={`flex flex-col main-area ${background}`}>
 					<nav class="nav-header z-20 border-b border-gray-200 bg-white">
-						<div class={`nav-container mx-auto px-4 ${wide ? 'max-w-[120rem] sm:px-6 lg:px-8' : 'max-w-5xl md:px-6'}`}>
+						{/* as wide as the widest pages on every page, so that the header does not move from one page to another */}
+						<div class={`nav-container ${wideContainer}`}>
 							<div class="flex h-16 items-center gap-4 lg:gap-6">
 								<a href="/" class="flex flex-none items-center gap-3">
 									<img class="block h-10 w-auto rounded-lg" src="/images/logo.png" alt="" />

@@ -18,17 +18,7 @@ export function initMainMenu(): MainMenuViewModel {
 			</svg>
 		</button>
 	));
-	bindElement('main-menu-panel', {
-		css: {block: menu.mainMenuOpen, hidden: mainMenuClosed},
-		// a link to a heading of this page does not load a page, so the menu closes itself
-		event: {click: (_, event) => {
-			if ((event.target as HTMLElement).closest('a[href^="#"]') !== null) {
-				menu.mainMenuOpen(false);
-			}
-
-			return true;
-		}},
-	});
+	bindElement('main-menu-panel', {css: {block: menu.mainMenuOpen, hidden: mainMenuClosed}});
 
 	mountComponent('theme-switcher', ThemeSwitcher);
 
