@@ -1,3 +1,4 @@
+import { themeScript } from './_tsx/Base';
 import type { PageData } from './_tsx/eleventy';
 
 export const data = {
@@ -32,6 +33,7 @@ export function render(data: PageData) {
 				<script src="https://cdn.usefathom.com/script.js" data-site="UDESFNRN" defer></script>
 				<script src="/js/notFound.ts" type="module"></script>
 				<script>{trackingScript}</script>
+				<script>{themeScript}</script>
 			</head>
 			<body class="min-h-screen bg-gray-50 flex flex-col items-center justify-center text-center px-6 py-16">
 				<a href="/" class="inline-block">

@@ -16,24 +16,13 @@ const newestPostInScreenshots = '2026-11-20';
 
 async function removeNewerPosts(page: Page): Promise<void> {
 	await page.evaluate((newest) => {
-		const [year, month, day] = newest.split('-').map(Number);
-		const cutoff = new Date(year, month - 1, day);
-		// Each article is a title link followed by "November 20, 2026 · 2 min read".
-		const posts = [...document.querySelectorAll('span')]
-			.map((span) => ({ post: span.parentElement!, date: /^(\w+ \d{1,2}, \d{4}) · /.exec(span.textContent ?? '')?.[1] }))
-			.filter(({ date }) => date !== undefined);
+		// Each article is an element with data-post that has its date in a <time datetime="2026-11-20">.
+		const posts = [...document.querySelectorAll('[data-post]')];
 		if (posts.length === 0) {
-			throw new Error('No dated articles found on the page.');
+			throw new Error('No articles found on the page.');
 		}
 
-		// The first article in the list has no top margin, so it lends its classes to the new first one.
-		const firstClasses = posts[0].post.className;
-		const newer = posts.filter(({ date }) => new Date(date!) > cutoff);
-		newer.forEach(({ post }) => post.remove());
-		const kept = posts.find(({ post }) => post.isConnected);
-		if (kept !== undefined) {
-			kept.post.className = firstClasses;
-		}
+		posts.filter((post) => post.querySelector('time')!.dateTime > newest).forEach((post) => post.remove());
 	}, newestPostInScreenshots);
 }
 

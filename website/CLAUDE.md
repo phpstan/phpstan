@@ -45,7 +45,7 @@ Built on GitHub Actions, deployed to AWS S3 (`web-phpstan.org` bucket) with Clou
 ## Source Structure
 
 - `src/_layouts/` — Layouts of the Markdown pages (`*.11ty.tsx`)
-- `src/_tsx/` — Server-side template components (`Base`, `Sidebar`, `Footer`, …), the helpers templates import (`format.ts`, `markdown.ts`, `socialImageUrl.ts`), and the types of Eleventy's data (`eleventy.ts`)
+- `src/_tsx/` — Server-side template components (`Base`, `DocsPage`, `BlogList`, `BlogPost`, `Footer`, …), the helpers templates import (`format.ts`, `markdown.ts`, `socialImageUrl.ts`), and the types of Eleventy's data (`eleventy.ts`)
 - `src/_data/` — 11ty global data files, in TypeScript (`errorIdentifiers.ts` validates the front matter of `errors/*.md` and fails the build on a mistake)
 - `src/_posts/` — Blog posts (Markdown)
 - `src/js/` — TypeScript source files
@@ -53,6 +53,7 @@ Built on GitHub Actions, deployed to AWS S3 (`web-phpstan.org` bucket) with Clou
 - `src/developing-extensions/` — Extension development docs
 - `src/writing-php-code/` — PHP writing guide
 - `src/app.pcss` — Main stylesheet (Tailwind + custom CSS)
+- `src/palette.pcss` — The dark values of the color palette, imported by `app.pcss`
 - `visual-tests/` — Playwright visual regression tests and baseline screenshots
 
 ## Page Templates
@@ -61,7 +62,14 @@ Pages and layouts are TypeScript rendered at build time with [Kita Html](https:/
 
 - A template is `*.11ty.tsx` (or `*.11ty.ts` for XML and other text). It exports `data` (what front matter used to hold) and `function render(data)`. Eleventy needs the name `render` when the module also exports `data`. `src/package.json` makes everything under `src/` an ES module.
 - Templates import what they need as ordinary modules: formatting from `src/_tsx/format.ts`, the Markdown renderer from `src/_tsx/markdown.ts` (the same one Eleventy uses for `.md` pages), and so on. Eleventy filters are not used. The data cascade is typed by hand in `src/_tsx/eleventy.ts`; in a layout, use `data.page`.
-- Components take data as props, such as `<Sidebar data={data} script="/js/user-guide.ts" description="…">`, and the page content as children.
+- Components take data as props, such as `<DocsPage data={data} script="/js/user-guide.ts" description="…">`, and the page content as children.
+- A documentation page is `DocsPage`: the five sections and the pages of the current one on the left (`docsNavigation.ts`, read from the `sidebarGroups` and `sidebarItems` of the sections' directory data files), the text in a column of at most 43rem, and the page's headings on the right (`tableOfContents.ts`, followed in the browser by `src/js/pageToc.ts`). The blog is `BlogList` and `BlogPost`. A page listed in no sidebar still renders, without a highlighted entry, so add new pages to the section's JSON file.
+- The search crawler (`.github/workflows/algolia-crawler-config.json`) reads titles and text from `.content`. Keep the `h1` and the text inside an element with that class, and navigation lists outside of it.
+- Dark mode gives the colors of Tailwind's palette dark values (`html.dark` in `src/palette.pcss`); nothing is inverted. Markup uses the plain color classes and needs no `dark:` variants: `text-gray-700`, `bg-white`, `border-gray-200` and `bg-blue-100` adapt on their own. Three rules to know:
+  - Inside a `dark:` variant a color has its dark value too, so `dark:text-gray-200` is dark text. A `dark:` variant is for what is not a palette color (`dark:invert`, `dark:hidden`).
+  - `text-white` stays white and a dark shade used as a background (`bg-blue-600`) keeps its color, so a solid button reads on both pages. `bg-white` is the page's surface, which is dark on the dark page; `stroke-surface` and `fill-surface` are the same color for SVG.
+  - A part that must look the same on both pages, such as the white card under the sponsors' logos, writes its colors as values: `bg-[#fff] text-[#101828]`.
+- What does not take its colors from the palette has its own dark rules in `src/app.pcss`: DocSearch, littlefoot footnotes, form fields, Shiki code blocks. The editors pick their theme in `src/js/editor/githubTheme.ts`. After a change of colors, look at the page in both themes.
 - Documentation text written in a template uses `H2` and `CodeBlock` from `src/_tsx/Prose.tsx`, which render like Markdown headings and fenced code. Longer prose belongs in a `.md` page with a layout (see `src/merch-terms.md`).
 - In JavaScript templates, permalinks with `{{ }}` are not rendered; use a function such as ``permalink: (data: Data) => `/error-identifiers/${data.group.prefix}.html` ``. The directory data files give Markdown pages `{{ page.filePathStem }}` permalinks, because Markdown renders them.
 - **Kita does not escape text.** Put `safe` on the element around dynamic text, use `escapeHtml()` where an element also contains other elements, and `{html as 'safe'}` for trusted HTML such as rendered Markdown. Attributes are escaped. `npm run check` runs `xss-scan`, which reports any dynamic text left unescaped.
@@ -75,7 +83,7 @@ Interactive UI is written as TSX in `src/js/*.tsx` and rendered by TKO's `@tko/b
 - The page template renders a placeholder element; `mountComponent(id, Component, params)` from `src/js/tsx.ts` replaces it with the component (the placeholder stays if the constructor throws). `mount(id, template)` does the same for a template without its own state. Never apply bindings to the whole page: `@tko/build.reference` would turn `{{ … }}` in documentation text into bindings.
 - Bindings are `ko-*` attributes whose values are TypeScript expressions, e.g. `ko-text={vm.title}`, `ko-click={() => vm.save()}`. Pass observables, not their values; derived values need a `ko.pureComputed`. Use `when(condition, template)` for conditional parts and a `ko.pureComputed` that maps an array for lists.
 - `src/js/jsx.d.ts` types the allowed attributes and bindings, so `npm run check` (tsc) rejects wrong values; the `tko/known-bindings` ESLint rule rejects misspelled binding names. Custom binding handlers declare their binding by augmenting `KoCustomBindings`.
-- Server-rendered content that only needs to be shown or hidden (the sidebar, the mobile menu) stays in the page templates and gets typed bindings through `bindElement(id, bindings)`.
+- Server-rendered content that only needs to be shown or hidden (the mobile menu) stays in the page templates and gets typed bindings through `bindElement(id, bindings)`.
 - Images used in TSX must be imported so that Vite fingerprints them (see `src/js/Merch.tsx`).
 
 ## Eleventy Configuration

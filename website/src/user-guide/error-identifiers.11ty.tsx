@@ -2,7 +2,7 @@ import { escapeHtml } from '@kitajs/html';
 import { ErrorIdentifierBadges } from '../_tsx/ErrorIdentifierBadges';
 import type { ErrorIdentifierGroup, SidebarPageData } from '../_tsx/eleventy';
 import { CodeBlock, H2 } from '../_tsx/Prose';
-import { Sidebar } from '../_tsx/Sidebar';
+import { DocsPage } from '../_tsx/DocsPage';
 
 export const data = {
 	title: 'Error Identifiers',
@@ -29,7 +29,7 @@ function byLetter(groups: ErrorIdentifierGroup[]): [string, ErrorIdentifierGroup
 }
 
 export function render(data: SidebarPageData) {
-	return <Sidebar
+	return <DocsPage
 		data={data}
 		description="Complete list of all PHPStan error identifiers. Error identifiers categorize errors reported by PHPStan and can be used to ignore specific errors in your PHP code."
 		script="/js/error-identifiers.ts"
@@ -76,8 +76,8 @@ $this->foo->doSomethingWithString(1);
 			<div class="group-[.autofixable-only]:hidden">
 				{byLetter(data.errorIdentifierGroups).map(([letter, groups]) => <div class="flex gap-4 py-3 border-t border-gray-200">
 					<div class="w-6 flex-shrink-0 text-lg font-bold text-gray-400 leading-7" safe>{letter}</div>
-					<div class="flex flex-wrap gap-2">
-						{groups.map((group) => <a href={`/error-identifiers/${group.prefix}`} class="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white pl-3 pr-1 py-0.5 font-mono text-sm text-gray-800 !no-underline hover:border-blue-400 hover:text-blue-700 transition duration-150">
+					<div class="flex min-w-0 flex-wrap gap-2">
+						{groups.map((group) => <a href={`/error-identifiers/${group.prefix}`} class="inline-flex max-w-full items-center gap-1.5 break-all rounded-full border border-gray-200 bg-white pl-3 pr-1 py-0.5 font-mono text-sm text-gray-800 !no-underline hover:border-blue-400 hover:text-blue-700 transition duration-150">
 							{escapeHtml(group.prefix)}.*
 							{group.autofixableCount > 0 && <span class="font-sans text-xs" title={`${group.autofixableCount} auto-fixable`}>🔧</span>}
 							<span class="font-sans text-xs tabular-nums text-gray-500 bg-gray-100 rounded-full px-1.5">{group.count}</span>
@@ -102,5 +102,5 @@ $this->foo->doSomethingWithString(1);
 				</div>)}
 			</div>
 		</div>
-	</Sidebar>;
+	</DocsPage>;
 }

@@ -2,7 +2,7 @@ import { escapeHtml } from '@kitajs/html';
 import type { ErrorIdentifier, SidebarPageData } from '../_tsx/eleventy';
 import { markdown } from '../_tsx/markdown';
 import { CodeBlock, H2 } from '../_tsx/Prose';
-import { Sidebar } from '../_tsx/Sidebar';
+import { DocsPage } from '../_tsx/DocsPage';
 
 type Data = SidebarPageData & { errorIdentifier: ErrorIdentifier };
 
@@ -49,7 +49,7 @@ codeThatProducesTheError();
 export function render(data: Data) {
 	const { errorIdentifier } = data;
 	const { identifier, doc } = errorIdentifier;
-	return <Sidebar
+	return <DocsPage
 		data={data}
 		heading={`Error Identifier: ${identifier}`}
 		editUrl={doc ? `https://github.com/phpstan/phpstan/edit/${data.git.branch}/website/errors/${identifier}.md` : null}
@@ -58,8 +58,6 @@ export function render(data: Data) {
 		noindex={doc?.feasible === false}
 		script="/js/error-identifier-detail.ts"
 	>
-		<p class="mb-4"><a href={`/error-identifiers/${errorIdentifier.prefix}`} safe>&larr; Back to {errorIdentifier.prefix}.*</a></p>
-
 		<p>Every error reported by PHPStan has an error identifier. Here’s <a href="/error-identifiers">a list of all error identifiers</a>. In <a href="/blog/introducing-phpstan-pro" class="phpstan-pro-label">PHPStan Pro</a> you can see the error identifier next to each error and filter errors by their identifiers.</p>
 
 		{doc ? <>
@@ -102,5 +100,5 @@ export function render(data: Data) {
 				</>)}
 			</li>)}
 		</ul>
-	</Sidebar>;
+	</DocsPage>;
 }

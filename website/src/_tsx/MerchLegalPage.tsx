@@ -32,7 +32,7 @@ export function MerchLegalPage({ data, breadcrumb, children }: Props) {
 			</ol>
 		</nav>
 
-		<div class="content">
+		<div class="content mt-16 max-w-[43rem]">
 			{children}
 		</div>
 	</Base>;
