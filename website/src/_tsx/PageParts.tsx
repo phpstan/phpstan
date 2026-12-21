@@ -1,5 +1,6 @@
 // The parts documentation pages and blog posts have in common.
 
+import { escapeHtml } from '@kitajs/html';
 import type { SidebarPageData } from './eleventy';
 import type { TocEntry } from './tableOfContents';
 
@@ -75,20 +76,34 @@ export function PrevNext({ prev, next, prevLabel = 'Previous', nextLabel = 'Next
 	</nav>;
 }
 
-/** The headings of the page as links. The script marks the one the reader is in (data-toc, src/js/pageToc.ts). */
-export function OnThisPage({ toc }: { toc: TocEntry[] }) {
+/** Escaped text in which a long option name wraps after a dot or before a capital letter, not in the middle of a word. */
+function breakable(text: string): string {
+	return escapeHtml(text).replace(/([a-z0-9])([A-Z])/g, '$1<wbr>$2').replace(/\.(?=\w)/g, '.<wbr>');
+}
+
+function OnThisPageLink({ entry, class: className }: { entry: TocEntry; class: string }) {
+	return entry.code
+		? <a href={entry.href} class={`${className} font-mono text-xs`}>{breakable(entry.text) as 'safe'}</a>
+		: <a href={entry.href} class={className} safe>{entry.text}</a>;
+}
+
+/**
+ * The headings of the page as links. The script marks the one the reader is in (data-toc, src/js/pageToc.ts).
+ * `collapsed` is for a page with a long list: the headings under a heading show only while the reader is in it.
+ */
+export function OnThisPage({ toc, collapsed = false }: { toc: TocEntry[]; collapsed?: boolean }) {
 	const link = 'block py-1 text-[0.8125rem] leading-5 text-gray-500 hover:text-gray-900 aria-[current]:font-medium aria-[current]:text-blue-700';
 	return <ul data-toc>
-		{toc.map((entry) => <li>
-			<a href={entry.href} class={link} safe>{entry.text}</a>
-			{entry.children.length > 0 && <ul class="ml-3 border-l border-gray-200 pl-3">
-				{entry.children.map((child) => <li><a href={child.href} class={link} safe>{child.text}</a></li>)}
+		{toc.map((entry) => <li class="group/toc">
+			<OnThisPageLink entry={entry} class={link} />
+			{entry.children.length > 0 && <ul class={`ml-3 border-l border-gray-200 pl-3 ${collapsed ? 'hidden group-has-[[aria-current]]/toc:block' : ''}`}>
+				{entry.children.map((child) => <li><OnThisPageLink entry={child} class={link} /></li>)}
 			</ul>}
 		</li>)}
 	</ul>;
 }
 
-/** The classes of the element around a page whose panes sit at the edges of the window, up to 1920px. Base's `wide` gives the header the same width. */
+/** The classes of the element around a page whose panes sit at the edges of the window, up to 1920px. The header is this wide on every page, so it does not move between pages. */
 export const wideContainer = 'mx-auto max-w-[120rem] px-4 sm:px-6 lg:px-8';
 
 /** The classes of the text column: 43rem of 17px text is about 85 characters per line, however wide the window is. */

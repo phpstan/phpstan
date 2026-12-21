@@ -13,7 +13,7 @@ export interface DocsSection {
 	title: string;
 	/** The page a link to the section opens. */
 	link: string;
-	/** A single long page whose navigation is its table of contents. */
+	/** A single long page, with no navigation of its own on the left. */
 	singlePage: boolean;
 	/** Empty for error identifiers, whose navigation is the list of their groups. */
 	groups: SidebarGroup[];

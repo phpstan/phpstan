@@ -1,4 +1,4 @@
-import { escapeHtml, type Children } from '@kitajs/html';
+import type { Children } from '@kitajs/html';
 import { fixTypos } from 'typopo';
 import { Base } from './Base';
 import { docsSections, locateDocsPage, type DocsLocation, type DocsSection } from './docsNavigation';
@@ -6,7 +6,7 @@ import type { SidebarItem, SidebarPageData } from './eleventy';
 import { Footer } from './Footer';
 import { trimDotHtml } from './format';
 import { Breadcrumbs, EditIcon, ExternalIcon, OnThisPage, PrevNext, SearchMeta, SponsorLink, textColumn, wideContainer, type Crumb } from './PageParts';
-import { extractToc, type TocEntry } from './tableOfContents';
+import { extractToc } from './tableOfContents';
 
 interface Props {
 	data: SidebarPageData;
@@ -67,36 +67,15 @@ function NavLink({ item, isCurrent }: { item: SidebarItem; isCurrent: boolean })
 	</li>;
 }
 
-/** Escaped text in which a long option name wraps after a dot or before a capital letter, not in the middle of a word. */
-function breakable(text: string): string {
-	return escapeHtml(text).replace(/([a-z0-9])([A-Z])/g, '$1<wbr>$2').replace(/\.(?=\w)/g, '.<wbr>');
-}
-
-/** The headings of a single-page section. The options under a heading show while the reader is in it (src/js/pageToc.ts). */
-function HeadingNav({ toc }: { toc: TocEntry[] }) {
-	const link = `-ml-px block border-l border-transparent py-1 pl-4 text-sm leading-6 text-gray-600 hover:border-gray-300 hover:text-gray-900 aria-[current]:border-blue-600 aria-[current]:font-medium aria-[current]:text-blue-700`;
-	return <ul class={`border-l border-gray-200`} data-toc>
-		{toc.map((entry) => <li class="group/toc">
-			<a href={entry.href} class={link} safe>{entry.text}</a>
-			{entry.children.length > 0 && <ul class="hidden pb-1 group-has-[[aria-current]]/toc:block">
-				{entry.children.map((child) => <li><a href={child.href} class={`${link} !pl-7 font-mono !text-[0.8125rem] !leading-5`}>{breakable(child.text) as 'safe'}</a></li>)}
-			</ul>}
-		</li>)}
-	</ul>;
-}
-
-/** The navigation within the current section: its pages, the headings of its single page, or the groups of error identifiers. */
-function SectionNav({ data, current, toc }: { data: SidebarPageData; current: DocsLocation; toc: TocEntry[] }) {
+/** The navigation within the current section: its pages or the groups of error identifiers. A single-page section has none. */
+function SectionNav({ data, current }: { data: SidebarPageData; current: DocsLocation }) {
 	const { section } = current;
 	const url = trimDotHtml(data.page.url);
 	const label = `mb-1 mt-6 text-xs font-semibold uppercase tracking-wider text-gray-900`;
 	const list = `border-l border-gray-200`;
 
 	if (section.singlePage) {
-		return <>
-			<div class={label}>On this page</div>
-			<HeadingNav toc={toc} />
-		</>;
+		return '';
 	}
 
 	if (section.key === 'error-identifiers') {
@@ -168,8 +147,9 @@ export function DocsPage({
 	const content = [children].flat(Infinity as 1).join('');
 	const current = locateDocsPage(data);
 	const toc = extractToc(content);
-	// the headings of a single-page section are its navigation on the left
-	const showToc = !current.section.singlePage && toc.length >= 2;
+	const showToc = toc.length >= 2;
+	// a single-page section is long: the headings under a heading show while the reader is in it
+	const collapsedToc = current.section.singlePage;
 
 	return <Base
 		title={data.title}
@@ -179,24 +159,23 @@ export function DocsPage({
 		noindex={noindex}
 		socialImage={socialImage}
 		script={script}
-		wide
 		containerClass={wideContainer}
 		mobilePanel={<div class="border-t border-gray-200 px-3 pb-6 pt-4">
 			<div class="mb-2 px-2.5 text-xs font-semibold uppercase tracking-wider text-gray-500">Documentation</div>
 			<SectionList current={current} />
 			<div class="px-2.5">
-				<SectionNav data={data} current={current} toc={toc} />
+				<SectionNav data={data} current={current} />
 				<SponsorLink class="mt-8" />
 			</div>
 		</div>}
 	>
 		<SearchMeta data={data} algoliaSectionTitle={algoliaSectionTitle} />
 		<div class="pt-16 md:grid md:grid-cols-[14rem_minmax(0,1fr)] md:gap-x-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-12 xl:grid-cols-[16rem_minmax(0,1fr)_14rem]">
-			<aside class="sticky top-16 hidden h-[calc(100vh-4rem)] overflow-y-auto overscroll-contain border-r border-gray-200 py-8 pr-6 md:block" data-nav-scroll data-toc-scroll>
+			<aside class="sticky top-16 hidden h-[calc(100vh-4rem)] overflow-y-auto overscroll-contain border-r border-gray-200 py-8 pr-6 md:block" data-nav-scroll>
 				<SectionList current={current} />
-				<div class="mt-5 border-t border-gray-200">
-					<SectionNav data={data} current={current} toc={toc} />
-				</div>
+				{!current.section.singlePage && <div class="mt-5 border-t border-gray-200">
+					<SectionNav data={data} current={current} />
+				</div>}
 				<SponsorLink class="mt-10" />
 			</aside>
 
@@ -216,7 +195,7 @@ export function DocsPage({
 				{showToc && <details class="mt-6 rounded-lg border border-gray-200 xl:hidden" data-close-on-nav>
 					<summary class="cursor-pointer select-none px-4 py-2.5 text-sm font-medium text-gray-700">On this page</summary>
 					<div class="border-t border-gray-200 px-4 py-3">
-						<OnThisPage toc={toc} />
+						<OnThisPage toc={toc} collapsed={collapsedToc} />
 					</div>
 				</details>}
 
@@ -231,7 +210,7 @@ export function DocsPage({
 
 			{showToc && <aside class="sticky top-16 hidden h-[calc(100vh-4rem)] overflow-y-auto overscroll-contain py-8 xl:block" data-toc-scroll>
 				<div class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-900">On this page</div>
-				<OnThisPage toc={toc} />
+				<OnThisPage toc={toc} collapsed={collapsedToc} />
 			</aside>}
 		</div>
 	</Base>;
