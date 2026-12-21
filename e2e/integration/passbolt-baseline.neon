@@ -1,0 +1,901 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: repo/plugins/PassboltCe/Edition/src/Middleware/LogoutUsersOnEditionChangeMiddleware.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\Edition\\Notification\\Email\\EditionDowngradeEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/Edition/src/Notification/Email/EditionDowngradeEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\Edition\\Notification\\Email\\EditionUpgradeEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/Edition/src/Notification/Email/EditionUpgradeEmailRedactor.php
+
+		-
+			message: '#^Array access to entity Cake\\Datasource\\EntityInterface is not allowed, access as object instead$#'
+			identifier: cake.entity.arrayAccess
+			count: 2
+			path: repo/plugins/PassboltCe/EmailDigest/src/Command/SenderCommand.php
+
+		-
+			message: '#^Property Passbolt\\EmailDigest\\Command\\SenderCommand\:\:\$sendEmailBatchService \(Passbolt\\EmailDigest\\Service\\SendEmailBatchService\|null\) is never assigned null so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: repo/plugins/PassboltCe/EmailDigest/src/Command/SenderCommand.php
+
+		-
+			message: '#^Array access to entity Cake\\Datasource\\EntityInterface is not allowed, access as object instead$#'
+			identifier: cake.entity.arrayAccess
+			count: 2
+			path: repo/plugins/PassboltCe/EmailQueue/src/Service/PurgeEmailQueueService.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\Folders\\Notification\\Email\\CreateFolderEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/Folders/src/Notification/Email/CreateFolderEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\Folders\\Notification\\Email\\DeleteFolderEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/Folders/src/Notification/Email/DeleteFolderEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type array\<App\\Model\\Entity\\User\> is not subtype of native type Cake\\ORM\\Query\\SelectQuery\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/Folders/src/Notification/Email/DeleteFolderEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\Folders\\Notification\\Email\\ShareFolderEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/Folders/src/Notification/Email/ShareFolderEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\Folders\\Notification\\Email\\UpdateFolderEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/Folders/src/Notification/Email/UpdateFolderEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type array\<App\\Model\\Entity\\User\> is not subtype of native type Cake\\ORM\\Query\\SelectQuery\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/Folders/src/Notification/Email/UpdateFolderEmailRedactor.php
+
+		-
+			message: '#^Method Passbolt\\Folders\\Service\\Folders\\FoldersDeleteService\:\:getFolder\(\) has Cake\\Http\\Exception\\NotFoundException in PHPDoc @throws tag but it''s not thrown\.$#'
+			identifier: throws.unusedType
+			count: 1
+			path: repo/plugins/PassboltCe/Folders/src/Service/Folders/FoldersDeleteService.php
+
+		-
+			message: '#^PHPDoc tag @property for property Passbolt\\Locale\\Controller\\OrganizationLocalesSelectController\:\:\$Locale contains unknown class Passbolt\\Locale\\Controller\\Component\\LocaleComponent\.$#'
+			identifier: class.notFound
+			count: 1
+			path: repo/plugins/PassboltCe/Locale/src/Controller/OrganizationLocalesSelectController.php
+
+		-
+			message: '#^Array access to entity Passbolt\\Log\\Model\\Entity\\ActionLog is not allowed, access as object instead$#'
+			identifier: cake.entity.arrayAccess
+			count: 2
+			path: repo/plugins/PassboltCe/Log/src/Command/ActionLogsPurgeCommand.php
+
+		-
+			message: '#^Array access to entity App\\Model\\Entity\\User is not allowed, access as object instead$#'
+			identifier: cake.entity.arrayAccess
+			count: 1
+			path: repo/plugins/PassboltCe/Metadata/src/Command/ShareMetadataKeyCommand.php
+
+		-
+			message: '#^Array access to entity Cake\\Datasource\\EntityInterface is not allowed, access as object instead$#'
+			identifier: cake.entity.arrayAccess
+			count: 4
+			path: repo/plugins/PassboltCe/Metadata/src/Event/MissingMetadataKeyIdsContainListener.php
+
+		-
+			message: '#^PHPDoc tag @var with type callable\(\)\: mixed is not subtype of native type App\\Model\\Rule\\User\\IsActiveUserRule\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/Metadata/src/Model/Rule/UserIsActiveAndNotDeletedIfPresent.php
+
+		-
+			message: '#^Array access to entity App\\Model\\Entity\\User is not allowed, access as object instead$#'
+			identifier: cake.entity.arrayAccess
+			count: 1
+			path: repo/plugins/PassboltCe/Metadata/src/Notification/Email/Redactor/MetadataKeyCreateEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\Metadata\\Notification\\Email\\Redactor\\MetadataKeyCreateEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/Metadata/src/Notification/Email/Redactor/MetadataKeyCreateEmailRedactor.php
+
+		-
+			message: '#^Array access to entity App\\Model\\Entity\\User is not allowed, access as object instead$#'
+			identifier: cake.entity.arrayAccess
+			count: 1
+			path: repo/plugins/PassboltCe/Metadata/src/Notification/Email/Redactor/MetadataKeyDeleteEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\Metadata\\Notification\\Email\\Redactor\\MetadataKeyDeleteEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/Metadata/src/Notification/Email/Redactor/MetadataKeyDeleteEmailRedactor.php
+
+		-
+			message: '#^Array access to entity App\\Model\\Entity\\User is not allowed, access as object instead$#'
+			identifier: cake.entity.arrayAccess
+			count: 1
+			path: repo/plugins/PassboltCe/Metadata/src/Notification/Email/Redactor/MetadataKeyExpireEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\Metadata\\Notification\\Email\\Redactor\\MetadataKeyExpireEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/Metadata/src/Notification/Email/Redactor/MetadataKeyExpireEmailRedactor.php
+
+		-
+			message: '#^Array access to entity App\\Model\\Entity\\User is not allowed, access as object instead$#'
+			identifier: cake.entity.arrayAccess
+			count: 1
+			path: repo/plugins/PassboltCe/Metadata/src/Notification/Email/Redactor/MetadataSettingsSetEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\Metadata\\Notification\\Email\\Redactor\\MetadataSettingsSetEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/Metadata/src/Notification/Email/Redactor/MetadataSettingsSetEmailRedactor.php
+
+		-
+			message: '#^Property Passbolt\\Metadata\\Service\\Healthcheck\\UserFriendly\\ServerMissingAccessToMetadataKeyHealthcheck\:\:\$errorMessage \(string\|null\) is never assigned string so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: repo/plugins/PassboltCe/Metadata/src/Service/Healthcheck/UserFriendly/ServerMissingAccessToMetadataKeyHealthcheck.php
+
+		-
+			message: '#^Array access to entity App\\Model\\Entity\\User is not allowed, access as object instead$#'
+			identifier: cake.entity.arrayAccess
+			count: 3
+			path: repo/plugins/PassboltCe/MultiFactorAuthentication/src/Authenticator/MfaJwtArmoredChallengeService.php
+
+		-
+			message: '#^Method `redirect\(\)` must be used to prevent unreachable code\. Use `return \$this\-\>redirect\(\)` or assign it to a variable\.$#'
+			identifier: cake.controller.redirectMustBeUsed
+			count: 1
+			path: repo/plugins/PassboltCe/MultiFactorAuthentication/src/Controller/Duo/DuoSetupCallbackGetController.php
+
+		-
+			message: '#^Method `redirect\(\)` must be used to prevent unreachable code\. Use `return \$this\-\>redirect\(\)` or assign it to a variable\.$#'
+			identifier: cake.controller.redirectMustBeUsed
+			count: 1
+			path: repo/plugins/PassboltCe/MultiFactorAuthentication/src/Controller/Duo/DuoVerifyCallbackGetController.php
+
+		-
+			message: '#^Method `redirect\(\)` must be used to prevent unreachable code\. Use `return \$this\-\>redirect\(\)` or assign it to a variable\.$#'
+			identifier: cake.controller.redirectMustBeUsed
+			count: 1
+			path: repo/plugins/PassboltCe/MultiFactorAuthentication/src/Controller/MfaVerifyController.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\MultiFactorAuthentication\\Notification\\Email\\MfaRateLimitAdminDisabledEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/MultiFactorAuthentication/src/Notification/Email/MfaRateLimitAdminDisabledEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\MultiFactorAuthentication\\Notification\\Email\\MfaRateLimitUserDisabledEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/MultiFactorAuthentication/src/Notification/Email/MfaRateLimitUserDisabledEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\MultiFactorAuthentication\\Notification\\Email\\MfaUserSettingsResetEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/MultiFactorAuthentication/src/Notification/Email/MfaUserSettingsResetEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\MultiFactorAuthentication\\Notification\\Email\\MfaWebauthnCredentialEnrolledEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/MultiFactorAuthentication/src/Notification/Email/MfaWebauthnCredentialEnrolledEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\MultiFactorAuthentication\\Notification\\Email\\MfaWebauthnCredentialRemovedEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/MultiFactorAuthentication/src/Notification/Email/MfaWebauthnCredentialRemovedEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\OfflineMode\\Notification\\Email\\OfflineSettingsDeleteEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/OfflineMode/src/Notification/Email/OfflineSettingsDeleteEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\OfflineMode\\Notification\\Email\\OfflineSettingsSetEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/OfflineMode/src/Notification/Email/OfflineSettingsSetEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\PasswordExpiry\\Notification\\Email\\PasswordExpiryExpiredResourcesEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/PasswordExpiry/src/Notification/Email/PasswordExpiryExpiredResourcesEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type array\<App\\Model\\Entity\\User\> is not subtype of native type Cake\\ORM\\Query\\SelectQuery\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/PasswordExpiry/src/Notification/Email/PasswordExpiryExpiredResourcesEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\PasswordExpiry\\Notification\\Email\\PasswordExpiryNotifyAboutExpiredResourcesEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/PasswordExpiry/src/Notification/Email/PasswordExpiryNotifyAboutExpiredResourcesEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\PasswordExpiry\\Notification\\Email\\PasswordExpiryPasswordMarkedExpiredEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/PasswordExpiry/src/Notification/Email/PasswordExpiryPasswordMarkedExpiredEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type array\<App\\Model\\Entity\\User\> is not subtype of native type Cake\\ORM\\Query\\SelectQuery\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/PasswordExpiry/src/Notification/Email/PasswordExpiryPasswordMarkedExpiredEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\PasswordExpiry\\Notification\\Email\\PasswordExpirySettingsUpdatedEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/PasswordExpiry/src/Notification/Email/PasswordExpirySettingsUpdatedEmailRedactor.php
+
+		-
+			message: '#^Array access to entity Passbolt\\Rbacs\\Model\\Entity\\UiAction is not allowed, access as object instead$#'
+			identifier: cake.entity.arrayAccess
+			count: 1
+			path: repo/plugins/PassboltCe/Rbacs/src/Controller/UiActions/UiActionsIndexController.php
+
+		-
+			message: '#^Property Passbolt\\Rbacs\\Service\\Rbacs\\InsertRbacsForActionsService\:\:\$Rbacs \(Passbolt\\Rbacs\\Model\\Table\\RbacsTable\|null\) is never assigned null so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: repo/plugins/PassboltCe/Rbacs/src/Service/Rbacs/InsertRbacsForActionsService.php
+
+		-
+			message: '#^Property Passbolt\\Rbacs\\Service\\Rbacs\\InsertRbacsForActionsService\:\:\$Roles \(App\\Model\\Table\\RolesTable\|null\) is never assigned null so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: repo/plugins/PassboltCe/Rbacs/src/Service/Rbacs/InsertRbacsForActionsService.php
+
+		-
+			message: '#^Array access to entity App\\Model\\Entity\\User is not allowed, access as object instead$#'
+			identifier: cake.entity.arrayAccess
+			count: 1
+			path: repo/plugins/PassboltCe/SelfRegistration/src/Notification/Email/Redactor/Settings/SelfRegistrationSettingsAdminEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\SelfRegistration\\Notification\\Email\\Redactor\\Settings\\SelfRegistrationSettingsAdminEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/SelfRegistration/src/Notification/Email/Redactor/Settings/SelfRegistrationSettingsAdminEmailRedactor.php
+
+		-
+			message: '#^Array access to entity App\\Model\\Entity\\User is not allowed, access as object instead$#'
+			identifier: cake.entity.arrayAccess
+			count: 1
+			path: repo/plugins/PassboltCe/SelfRegistration/src/Notification/Email/Redactor/User/SelfRegistrationAdminEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\SelfRegistration\\Notification\\Email\\Redactor\\User\\SelfRegistrationAdminEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/SelfRegistration/src/Notification/Email/Redactor/User/SelfRegistrationAdminEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\SelfRegistration\\Notification\\Email\\Redactor\\User\\SelfRegistrationUserEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/SelfRegistration/src/Notification/Email/Redactor/User/SelfRegistrationUserEmailRedactor.php
+
+		-
+			message: '#^Array access to entity App\\Model\\Entity\\OrganizationSetting is not allowed, access as object instead$#'
+			identifier: cake.entity.arrayAccess
+			count: 5
+			path: repo/plugins/PassboltCe/SmtpSettings/src/Service/SmtpSettingsGetSettingsInDbService.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Mailer\\Transport\\DebugSmtpTransport\|null is not subtype of native type Cake\\Mailer\\AbstractTransport\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltCe/SmtpSettings/src/Service/SmtpSettingsSendTestMailerService.php
+
+		-
+			message: '#^Method `render\(\)` must be used to prevent unreachable code\. Use `return \$this\-\>render\(\)` or assign it to a variable\.$#'
+			identifier: cake.controller.renderMustBeUsed
+			count: 1
+			path: repo/plugins/PassboltCe/WebInstaller/src/Controller/AbstractGpgKeyController.php
+
+		-
+			message: '#^Method `render\(\)` must be used to prevent unreachable code\. Use `return \$this\-\>render\(\)` or assign it to a variable\.$#'
+			identifier: cake.controller.renderMustBeUsed
+			count: 1
+			path: repo/plugins/PassboltCe/WebInstaller/src/Controller/AccountCreationController.php
+
+		-
+			message: '#^Method `render\(\)` must be used to prevent unreachable code\. Use `return \$this\-\>render\(\)` or assign it to a variable\.$#'
+			identifier: cake.controller.renderMustBeUsed
+			count: 1
+			path: repo/plugins/PassboltCe/WebInstaller/src/Controller/DatabaseController.php
+
+		-
+			message: '#^Method `render\(\)` must be used to prevent unreachable code\. Use `return \$this\-\>render\(\)` or assign it to a variable\.$#'
+			identifier: cake.controller.renderMustBeUsed
+			count: 2
+			path: repo/plugins/PassboltCe/WebInstaller/src/Controller/EmailController.php
+
+		-
+			message: '#^Method `render\(\)` must be used to prevent unreachable code\. Use `return \$this\-\>render\(\)` or assign it to a variable\.$#'
+			identifier: cake.controller.renderMustBeUsed
+			count: 1
+			path: repo/plugins/PassboltCe/WebInstaller/src/Controller/GettingStartedController.php
+
+		-
+			message: '#^Method `render\(\)` must be used to prevent unreachable code\. Use `return \$this\-\>render\(\)` or assign it to a variable\.$#'
+			identifier: cake.controller.renderMustBeUsed
+			count: 2
+			path: repo/plugins/PassboltCe/WebInstaller/src/Controller/InstallationController.php
+
+		-
+			message: '#^Method `render\(\)` must be used to prevent unreachable code\. Use `return \$this\-\>render\(\)` or assign it to a variable\.$#'
+			identifier: cake.controller.renderMustBeUsed
+			count: 1
+			path: repo/plugins/PassboltCe/WebInstaller/src/Controller/OptionController.php
+
+		-
+			message: '#^Method `render\(\)` must be used to prevent unreachable code\. Use `return \$this\-\>render\(\)` or assign it to a variable\.$#'
+			identifier: cake.controller.renderMustBeUsed
+			count: 1
+			path: repo/plugins/PassboltCe/WebInstaller/src/Controller/SubscriptionKeyController.php
+
+		-
+			message: '#^Method `render\(\)` must be used to prevent unreachable code\. Use `return \$this\-\>render\(\)` or assign it to a variable\.$#'
+			identifier: cake.controller.renderMustBeUsed
+			count: 1
+			path: repo/plugins/PassboltCe/WebInstaller/src/Controller/SystemCheckController.php
+
+		-
+			message: '#^Method `redirect\(\)` must be used to prevent unreachable code\. Use `return \$this\-\>redirect\(\)` or assign it to a variable\.$#'
+			identifier: cake.controller.redirectMustBeUsed
+			count: 1
+			path: repo/plugins/PassboltCe/WebInstaller/src/Controller/WebInstallerController.php
+
+		-
+			message: '#^Method `render\(\)` must be used to prevent unreachable code\. Use `return \$this\-\>render\(\)` or assign it to a variable\.$#'
+			identifier: cake.controller.renderMustBeUsed
+			count: 1
+			path: repo/plugins/PassboltCe/WebInstaller/src/Controller/WebInstallerController.php
+
+		-
+			message: '#^Property Passbolt\\WebInstaller\\Form\\SubscriptionForm\:\:\$_lastError \(string\|null\) is never assigned null so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: repo/plugins/PassboltCe/WebInstaller/src/Form/SubscriptionForm.php
+
+		-
+			message: '#^PHPDoc tag @var with type array\<App\\Model\\Entity\\Resource\> is not subtype of native type Cake\\Datasource\\ResultSetInterface\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltDev/TestData/src/Command/Large/ResourcesTagsDataCommand.php
+
+		-
+			message: '#^PHPDoc tag @var with type array\<App\\Model\\Entity\\Gpgkey\> is not subtype of native type Cake\\Datasource\\ResultSetInterface\.$#'
+			identifier: varTag.nativeType
+			count: 2
+			path: repo/plugins/PassboltDev/TestData/src/Command/Large/SecretsDataCommand.php
+
+		-
+			message: '#^PHPDoc tag @var with type CakephpFixtureFactories\\Scenario\\FixtureScenarioInterface is not subtype of native type Passbolt\\TestData\\Scenario\\Default\\TestDataDefaultEditionScenario\|Passbolt\\TestData\\Scenario\\Default\\TestDataDefaultKeycloakSsoSettingsScenario\|Passbolt\\TestData\\Scenario\\Default\\TestDataDefaultOpenLdapSettingsScenario\|Passbolt\\TestData\\Scenario\\Default\\TestDataDefaultResourceTypesScenario\|Passbolt\\TestData\\Scenario\\Default\\TestDataDefaultRolesScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoCommentsScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoFavoritesScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoFoldersPermissionsScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoFoldersRelationsScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoFoldersScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoGpgKeysScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoGroupsScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoGroupsUsersScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoPermissionScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoResourcesScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoSecretsScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoUsersScenario\|Passbolt\\TestData\\Scenario\\Security\\TestDataSecurityXssCommentsScenario\|Passbolt\\TestData\\Scenario\\Security\\TestDataSecurityXssGpgKeysScenario\|Passbolt\\TestData\\Scenario\\Security\\TestDataSecurityXssGroupsScenario\|Passbolt\\TestData\\Scenario\\Security\\TestDataSecurityXssGroupsUsersScenario\|Passbolt\\TestData\\Scenario\\Security\\TestDataSecurityXssPermissionsScenario\|Passbolt\\TestData\\Scenario\\Security\\TestDataSecurityXssResourcesScenario\|Passbolt\\TestData\\Scenario\\Security\\TestDataSecurityXssUsersScenario\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltDev/TestData/src/Scenario/TestDataDefaultScenario.php
+
+		-
+			message: '#^PHPDoc tag @var with type CakephpFixtureFactories\\Scenario\\FixtureScenarioInterface is not subtype of native type Passbolt\\TestData\\Scenario\\Default\\TestDataDefaultEditionScenario\|Passbolt\\TestData\\Scenario\\Default\\TestDataDefaultKeycloakSsoSettingsScenario\|Passbolt\\TestData\\Scenario\\Default\\TestDataDefaultOpenLdapSettingsScenario\|Passbolt\\TestData\\Scenario\\Default\\TestDataDefaultResourceTypesScenario\|Passbolt\\TestData\\Scenario\\Default\\TestDataDefaultRolesScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoCommentsScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoFavoritesScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoFoldersPermissionsScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoFoldersRelationsScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoFoldersScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoGpgKeysScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoGroupsScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoGroupsUsersScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoPermissionScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoResourcesScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoSecretsScenario\|Passbolt\\TestData\\Scenario\\Demo\\TestDataDemoUsersScenario\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltDev/TestData/src/Scenario/TestDataDemoScenario.php
+
+		-
+			message: '#^PHPDoc tag @var with type CakephpFixtureFactories\\Scenario\\FixtureScenarioInterface is not subtype of native type Passbolt\\TestData\\Scenario\\Default\\TestDataDefaultResourceTypesScenario\|Passbolt\\TestData\\Scenario\\Default\\TestDataDefaultRolesScenario\|Passbolt\\TestData\\Scenario\\Large\\TestDataLargeCommentsScenario\|Passbolt\\TestData\\Scenario\\Large\\TestDataLargeEmailQueueScenario\|Passbolt\\TestData\\Scenario\\Large\\TestDataLargeFavoritesScenario\|Passbolt\\TestData\\Scenario\\Large\\TestDataLargeGpgkeysScenario\|Passbolt\\TestData\\Scenario\\Large\\TestDataLargeGroupsScenario\|Passbolt\\TestData\\Scenario\\Large\\TestDataLargeGroupsUsersScenario\|Passbolt\\TestData\\Scenario\\Large\\TestDataLargePermissionsScenario\|Passbolt\\TestData\\Scenario\\Large\\TestDataLargeResourcesScenario\|Passbolt\\TestData\\Scenario\\Large\\TestDataLargeSecretsScenario\|Passbolt\\TestData\\Scenario\\Large\\TestDataLargeUsersScenario\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltDev/TestData/src/Scenario/TestDataLargeScenario.php
+
+		-
+			message: '#^PHPDoc tag @var with type CakephpFixtureFactories\\Scenario\\FixtureScenarioInterface is not subtype of native type Passbolt\\TestData\\Scenario\\Default\\TestDataDefaultResourceTypesScenario\|Passbolt\\TestData\\Scenario\\Default\\TestDataDefaultRolesScenario\|Passbolt\\TestData\\Scenario\\Security\\TestDataSecurityXssCommentsScenario\|Passbolt\\TestData\\Scenario\\Security\\TestDataSecurityXssGpgKeysScenario\|Passbolt\\TestData\\Scenario\\Security\\TestDataSecurityXssGroupsScenario\|Passbolt\\TestData\\Scenario\\Security\\TestDataSecurityXssGroupsUsersScenario\|Passbolt\\TestData\\Scenario\\Security\\TestDataSecurityXssPermissionsScenario\|Passbolt\\TestData\\Scenario\\Security\\TestDataSecurityXssResourcesScenario\|Passbolt\\TestData\\Scenario\\Security\\TestDataSecurityXssUsersScenario\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltDev/TestData/src/Scenario/TestDataSecurityScenario.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\AccountRecovery\\Notification\\OrganizationPolicies\\AbstractAccountRecoveryOrganizationPolicyEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltEe/AccountRecovery/src/Notification/OrganizationPolicies/AbstractAccountRecoveryOrganizationPolicyEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\AccountRecovery\\Notification\\Request\\AccountRecoveryGetBadRequestAdminEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltEe/AccountRecovery/src/Notification/Request/AccountRecoveryGetBadRequestAdminEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\AccountRecovery\\Notification\\Request\\AccountRecoveryRequestCreatedAdminEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltEe/AccountRecovery/src/Notification/Request/AccountRecoveryRequestCreatedAdminEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\AccountRecovery\\Notification\\Request\\AccountRecoveryRequestCreatedUserEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltEe/AccountRecovery/src/Notification/Request/AccountRecoveryRequestCreatedUserEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\AccountRecovery\\Notification\\Response\\AccountRecoveryResponseApprovedUserEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltEe/AccountRecovery/src/Notification/Response/AccountRecoveryResponseApprovedUserEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\AccountRecovery\\Notification\\Response\\AccountRecoveryResponseCreatedAdminEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltEe/AccountRecovery/src/Notification/Response/AccountRecoveryResponseCreatedAdminEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\AccountRecovery\\Notification\\Response\\AccountRecoveryResponseCreatedAllAdminsEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltEe/AccountRecovery/src/Notification/Response/AccountRecoveryResponseCreatedAllAdminsEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\AccountRecovery\\Notification\\Response\\AccountRecoveryResponseRejectedUserEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltEe/AccountRecovery/src/Notification/Response/AccountRecoveryResponseRejectedUserEmailRedactor.php
+
+		-
+			message: '#^Expression in empty\(\) is always falsy\.$#'
+			identifier: empty.expr
+			count: 1
+			path: repo/plugins/PassboltEe/DirectorySync/src/Model/Table/DirectoryEntriesTable.php
+
+		-
+			message: '#^Array access to entity App\\Model\\Entity\\OrganizationSetting is not allowed, access as object instead$#'
+			identifier: cake.entity.arrayAccess
+			count: 1
+			path: repo/plugins/PassboltEe/DirectorySync/src/Service/DirectorySettings/UpdateDirectorySettingsService.php
+
+		-
+			message: '#^Access to an undefined property Passbolt\\DirectorySync\\Utility\\SyncError\:\:\$\$entity\.$#'
+			identifier: property.notFound
+			count: 1
+			path: repo/plugins/PassboltEe/DirectorySync/src/Utility/SyncError.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\MfaPolicies\\Notification\\Email\\MfaPoliciesSettingsUpdatedEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltEe/MfaPolicies/src/Notification/Email/MfaPoliciesSettingsUpdatedEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\PasswordExpiryPolicies\\Notification\\Email\\PasswordExpiryPoliciesNotifyAboutExpiredResourcesEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltEe/PasswordExpiryPolicies/src/Notification/Email/PasswordExpiryPoliciesNotifyAboutExpiredResourcesEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\PasswordPoliciesUpdate\\Notification\\Email\\PasswordPoliciesSettingsUpdatedEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltEe/PasswordPoliciesUpdate/src/Notification/Email/PasswordPoliciesSettingsUpdatedEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @property for property Passbolt\\Scim\\Model\\Entity\\ScimEntry\:\:\$group contains unknown class Passbolt\\Scim\\Model\\Entity\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: repo/plugins/PassboltEe/Scim/src/Model/Entity/ScimEntry.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\Scim\\Notification\\Email\\AbstractScimTokenExpiryEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltEe/Scim/src/Notification/Email/AbstractScimTokenExpiryEmailRedactor.php
+
+		-
+			message: '#^Array access to entity Cake\\Datasource\\EntityInterface is not allowed, access as object instead$#'
+			identifier: cake.entity.arrayAccess
+			count: 1
+			path: repo/plugins/PassboltEe/Scim/src/Utility/Object/ListResponse.php
+
+		-
+			message: '#^Method `redirect\(\)` must be used to prevent unreachable code\. Use `return \$this\-\>redirect\(\)` or assign it to a variable\.$#'
+			identifier: cake.controller.redirectMustBeUsed
+			count: 2
+			path: repo/plugins/PassboltEe/Sso/src/Controller/AbstractSso2Stage2Controller.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\Sso\\Notification\\Email\\SsoSettings\\SsoSettingsActivatedEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltEe/Sso/src/Notification/Email/SsoSettings/SsoSettingsActivatedEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\Sso\\Notification\\Email\\SsoSettings\\SsoSettingsActiveDeletedEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltEe/Sso/src/Notification/Email/SsoSettings/SsoSettingsActiveDeletedEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\Sso\\Notification\\Email\\Stage2\\AzureSsoProviderErrorRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltEe/Sso/src/Notification/Email/Stage2/AzureSsoProviderErrorRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\Sso\\Notification\\Email\\Stage2\\AzureSsoSecretExpiryNotifyRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltEe/Sso/src/Notification/Email/Stage2/AzureSsoSecretExpiryNotifyRedactor.php
+
+		-
+			message: '#^Property Passbolt\\Sso\\Utility\\Adfs\\ResourceOwner\\AdfsResourceOwner\:\:\$emailClaimField \(string\|null\) is never assigned null so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: repo/plugins/PassboltEe/Sso/src/Utility/Adfs/ResourceOwner/AdfsResourceOwner.php
+
+		-
+			message: '#^Dead catch \- App\\Error\\Exception\\CustomValidationException is never thrown in the try block\.$#'
+			identifier: catch.neverThrown
+			count: 1
+			path: repo/plugins/PassboltEe/SsoRecover/src/Service/SsoRecoverAssertService.php
+
+		-
+			message: '#^Call to function is_object\(\) with Passbolt\\Subscription\\Model\\Dto\\SubscriptionKeyDto will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: repo/plugins/PassboltEe/Subscription/src/Error/Exception/Subscriptions/SubscriptionValidationException.php
+
+		-
+			message: '#^Array access to entity App\\Model\\Entity\\Resource is not allowed, access as object instead$#'
+			identifier: cake.entity.arrayAccess
+			count: 2
+			path: repo/plugins/PassboltEe/Tags/src/Service/Tags/ResourcesTagsAddService.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(Passbolt\\UserPassphrasePolicies\\Notification\\Email\\UserPassphrasePoliciesSettingsUpdatedEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/plugins/PassboltEe/UserPassphrasePolicies/src/Notification/Email/UserPassphrasePoliciesSettingsUpdatedEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Command\\PassboltCommandInterface is not subtype of native type \(App\\Command\\PassboltCommandInterface&Cake\\Console\\CommandInterface\)\|class\-string\<App\\Command\\PassboltCommandInterface&Cake\\Console\\CommandInterface\>\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Command/PassboltCommand.php
+
+		-
+			message: '#^Array access to entity App\\Model\\Entity\\AuthenticationToken is not allowed, access as object instead$#'
+			identifier: cake.entity.arrayAccess
+			count: 1
+			path: repo/src/Command/RecoverUserCommand.php
+
+		-
+			message: '#^Array access to entity App\\Model\\Entity\\User is not allowed, access as object instead$#'
+			identifier: cake.entity.arrayAccess
+			count: 1
+			path: repo/src/Command/RecoverUserCommand.php
+
+		-
+			message: '#^PHPDoc tag @var with type array\|string is not subtype of native type ''''\|array\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Command/SendTestEmailCommand.php
+
+		-
+			message: '#^Method `redirect\(\)` must be used to prevent unreachable code\. Use `return \$this\-\>redirect\(\)` or assign it to a variable\.$#'
+			identifier: cake.controller.redirectMustBeUsed
+			count: 1
+			path: repo/src/Controller/Auth/AuthLoginController.php
+
+		-
+			message: '#^Method `redirect\(\)` must be used to prevent unreachable code\. Use `return \$this\-\>redirect\(\)` or assign it to a variable\.$#'
+			identifier: cake.controller.redirectMustBeUsed
+			count: 1
+			path: repo/src/Controller/Auth/AuthLogoutController.php
+
+		-
+			message: '#^PHPDoc tag @var with type Passbolt\\Log\\Model\\Table\\SecretAccessesTable is not subtype of native type Cake\\ORM\\Association\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Controller/Resources/ResourcesViewController.php
+
+		-
+			message: '#^Array access to entity App\\Model\\Entity\\User is not allowed, access as object instead$#'
+			identifier: cake.entity.arrayAccess
+			count: 2
+			path: repo/src/Controller/Setup/SetupCompleteController.php
+
+		-
+			message: '#^Instanceof between Cake\\ORM\\Entity and Cake\\ORM\\Entity will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: repo/src/Model/Dto/EntitiesChangesDto.php
+
+		-
+			message: '#^Method App\\Model\\Dto\\EntitiesChangesDto\:\:pushEntity\(\) has TypeError in PHPDoc @throws tag but it''s not thrown\.$#'
+			identifier: throws.unusedType
+			count: 1
+			path: repo/src/Model/Dto/EntitiesChangesDto.php
+
+		-
+			message: '#^Array access to entity Cake\\Datasource\\EntityInterface is not allowed, access as object instead$#'
+			identifier: cake.entity.arrayAccess
+			count: 1
+			path: repo/src/Model/Rule/User/IsNotGuestRoleIdRule.php
+
+		-
+			message: '#^Property App\\Notification\\Email\\EmailSender\:\:\$emailQueue \(EmailQueue\\Model\\Table\\EmailQueueTable\|null\) is never assigned null so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: repo/src/Notification/Email/EmailSender.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\AdminUserSetupCompleteEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/AdminUserSetupCompleteEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\Comment\\CommentAddEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/Comment/CommentAddEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type array\<App\\Model\\Entity\\User\> is not subtype of native type Cake\\Datasource\\ResultSetInterface\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/Comment/CommentAddEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\Group\\GroupDeleteEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/Group/GroupDeleteEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\Group\\GroupUpdateAdminSummaryEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/Group/GroupUpdateAdminSummaryEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\Group\\GroupUserAddEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/Group/GroupUserAddEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\Group\\GroupUserAddRequestEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/Group/GroupUserAddRequestEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type array\<App\\Model\\Entity\\User\> is not subtype of native type Cake\\ORM\\Query\\SelectQuery\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/Group/GroupUserAddRequestEmailRedactor.php
+
+		-
+			message: '#^Array access to entity App\\Model\\Entity\\Group is not allowed, access as object instead$#'
+			identifier: cake.entity.arrayAccess
+			count: 1
+			path: repo/src/Notification/Email/Redactor/Group/GroupUserDeleteEmailRedactor.php
+
+		-
+			message: '#^Array access to entity App\\Model\\Entity\\User is not allowed, access as object instead$#'
+			identifier: cake.entity.arrayAccess
+			count: 1
+			path: repo/src/Notification/Email/Redactor/Group/GroupUserDeleteEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\Group\\GroupUserDeleteEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/Group/GroupUserDeleteEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\Group\\GroupUserUpdateEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/Group/GroupUserUpdateEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\Recovery\\AccountRecoveryCompleteAdminEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/Recovery/AccountRecoveryCompleteAdminEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\Recovery\\AccountRecoveryCompleteUserEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/Recovery/AccountRecoveryCompleteUserEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\Recovery\\AccountRecoveryEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/Recovery/AccountRecoveryEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\Resource\\ResourceCreateEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/Resource/ResourceCreateEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\Resource\\ResourceDeleteEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/Resource/ResourceDeleteEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\Resource\\ResourceUpdateEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/Resource/ResourceUpdateEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\Role\\RoleCreatedAdminEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/Role/RoleCreatedAdminEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\Role\\RoleUpdatedAdminEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/Role/RoleUpdatedAdminEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\Setup\\SetupRecoverAbortAdminEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/Setup/SetupRecoverAbortAdminEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\Share\\ShareEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/Share/ShareEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\User\\AdminDisableEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/User/AdminDisableEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\User\\UserAdminRoleRevokedEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/User/UserAdminRoleRevokedEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\User\\UserDeleteAdminEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/User/UserDeleteAdminEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\User\\UserDeleteGroupManagerEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/User/UserDeleteGroupManagerEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type array\<App\\Model\\Entity\\User\> is not subtype of native type Cake\\ORM\\Query\\SelectQuery\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/User/UserDeleteGroupManagerEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\User\\UserDisableEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/User/UserDisableEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\User\\UserRegisterEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/User/UserRegisterEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Notification\\Email\\SubscribedEmailRedactorInterface is not subtype of native type \$this\(App\\Notification\\Email\\Redactor\\User\\UserRoleUpdatedEmailRedactor\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Notification/Email/Redactor/User/UserRoleUpdatedEmailRedactor.php
+
+		-
+			message: '#^PHPDoc tag @var with type array\<SplFileInfo\> is not subtype of native type RecursiveIteratorIterator\<IteratorAggregate\|RecursiveIterator\>\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Service/Healthcheck/Environment/TmpFolderWritableHealthcheck.php
+
+		-
+			message: '#^Property App\\Service\\Healthcheck\\Ssl\\IsRequestHttpsSslHealthcheck\:\:\$request \(Cake\\Http\\ServerRequest\|null\) is never assigned null so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: repo/src/Service/Healthcheck/Ssl/IsRequestHttpsSslHealthcheck.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: repo/src/Service/OpenPGP/GenerateOpenPGPKeyService.php
+
+		-
+			message: '#^Offset 0 on non\-empty\-list\<string\> in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: repo/src/Service/OpenPGP/GenerateOpenPGPKeyService.php
+
+		-
+			message: '#^Call to function is_int\(\) with int will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: repo/src/Service/OpenPGP/PublicKeyValidationService.php
+
+		-
+			message: '#^Property App\\Service\\Roles\\RolesDeleteService\:\:\$Roles \(App\\Model\\Table\\RolesTable\|null\) is never assigned null so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: repo/src/Service/Roles/RolesDeleteService.php
+
+		-
+			message: '#^PHPDoc tag @var with type array\<App\\Model\\Entity\\Role\> is not subtype of native type Cake\\Datasource\\ResultSetInterface\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: repo/src/Service/Roles/RolesHealthcheckService.php
+
+		-
+			message: '#^Property App\\Service\\Roles\\RolesUpdateService\:\:\$Roles \(App\\Model\\Table\\RolesTable\|null\) is never assigned null so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: repo/src/Service/Roles/RolesUpdateService.php
+
+		-
+			message: '#^Trait App\\Utility\\Migrations\\MigrationsAwareTrait is used zero times and is not analysed\.$#'
+			identifier: trait.unused
+			count: 1
+			path: repo/src/Utility/Migrations/MigrationsAwareTrait.php

@@ -1,0 +1,7 @@
+parameters:
+	ignoreErrors:
+		-
+			rawMessage: 'Parameter #1 $haystack of function str_starts_with expects string, string|null given.'
+			identifier: argument.type
+			count: 1
+			path: repo/src/API/UserController.php

@@ -1,0 +1,13 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Parameter \#1 \$action of method yii\\console\\Controller\<yii\\web\\Application\<yii\\web\\IdentityInterface\>\>\:\:getActionArgsHelp\(\) expects yii\\base\\Action\<yii\\console\\Controller\<yii\\console\\Application\>\>\|yii\\base\\Action\<yii\\console\\Controller\<yii\\web\\Application\<yii\\web\\IdentityInterface\>\>\>, yii\\base\\Action\<covariant yii\\console\\Controller\<yii\\console\\Application\>\>\|yii\\base\\Action\<covariant yii\\console\\Controller\<yii\\web\\Application\<yii\\web\\IdentityInterface\>\>\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: repo/framework/console/controllers/HelpController.php
+
+		-
+			message: '#^Parameter \#1 \$action of method yii\\console\\Controller\<yii\\web\\Application\<yii\\web\\IdentityInterface\>\>\:\:getActionOptionsHelp\(\) expects yii\\base\\Action\<yii\\console\\Controller\<yii\\console\\Application\>\>\|yii\\base\\Action\<yii\\console\\Controller\<yii\\web\\Application\<yii\\web\\IdentityInterface\>\>\>, yii\\base\\Action\<covariant yii\\console\\Controller\<yii\\console\\Application\>\>\|yii\\base\\Action\<covariant yii\\console\\Controller\<yii\\web\\Application\<yii\\web\\IdentityInterface\>\>\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: repo/framework/console/controllers/HelpController.php
