@@ -7,12 +7,14 @@ import anchor from 'markdown-it-anchor';
 import attrs from 'markdown-it-attrs';
 import footnote from 'markdown-it-footnote';
 import { createHighlighter, type ShikiTransformer } from 'shiki';
+import php from 'shiki/langs/php.mjs';
 import { codeThemes } from '../js/highlight';
+import { withPhpDocs } from '../js/phpDocGrammar';
 import { neon } from './neon';
 
 const highlighter = await createHighlighter({
 	themes: Object.values(codeThemes),
-	langs: ['php', 'yaml', 'bash', 'markdown', 'json', 'docker', 'ini', 'diff', neon],
+	langs: [withPhpDocs(php), 'yaml', 'bash', 'markdown', 'json', 'docker', 'ini', 'diff', neon],
 });
 
 /** Marks the lines a diff adds and removes; app.pcss shows the + and - before them. */

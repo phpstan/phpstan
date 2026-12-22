@@ -1,4 +1,5 @@
 import type {HighlighterCore} from 'shiki/core';
+import {withPhpDocs} from './phpDocGrammar';
 
 /**
  * The themes of all highlighted code on the site: the light one is inlined,
@@ -8,7 +9,7 @@ import type {HighlighterCore} from 'shiki/core';
 export const codeThemes = {light: 'github-light-default', dark: 'github-dark-default'} as const;
 
 const languages = {
-	php: () => import('shiki/langs/php.mjs'),
+	php: async () => withPhpDocs((await import('shiki/langs/php.mjs')).default),
 	yaml: () => import('shiki/langs/yaml.mjs'),
 };
 
