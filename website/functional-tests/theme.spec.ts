@@ -10,7 +10,7 @@ test('theme switcher works when localStorage is null', async ({page}) => {
 	page.on('pageerror', (error) => errors.push(error.message));
 
 	await page.goto('/blog');
-	const dark = page.locator('[title="Theme will always use dark colors"]');
+	const dark = page.getByRole('button', {name: 'Theme will always use dark colors'});
 	await expect(dark).toBeVisible();
 	await dark.click();
 	await expect(page.locator('html')).toHaveClass(/\bdark\b/);

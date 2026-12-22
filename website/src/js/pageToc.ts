@@ -29,15 +29,21 @@ export function initPageToc(): void {
 	const ordered = Array.from(headings.keys()).sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
 	let current: HTMLElement | null = null;
 
+	const lastHeadingAbove = (line: number): HTMLElement | null => ordered.filter((heading) => heading.getBoundingClientRect().top <= line).pop() ?? null;
+
 	const update = (): void => {
-		// the last heading above a line a third down the viewport, below the fixed header
-		const line = Math.max(120, window.innerHeight / 3);
-		let next: HTMLElement | null = null;
-		for (const heading of ordered) {
-			if (heading.getBoundingClientRect().top > line) {
-				break;
+		// a followed link leaves its heading 80px from the top (scroll-pt-20 in Base.tsx); a lower line would already be in the next short section
+		const line = 100;
+		let next = lastHeadingAbove(line);
+		// the sections at the end of the page cannot scroll up to the line
+		if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+			const target = ordered.find((heading) => heading.matches(':target'));
+			const targetTop = target?.getBoundingClientRect().top ?? 0;
+			if (target !== undefined && targetTop > line && targetTop < window.innerHeight) {
+				next = target;
+			} else if (window.scrollY > 0) {
+				next = lastHeadingAbove(window.innerHeight);
 			}
-			next = heading;
 		}
 		if (next === current) {
 			return;
@@ -76,14 +82,17 @@ export function initPageToc(): void {
 	};
 	window.addEventListener('scroll', schedule, {passive: true});
 	window.addEventListener('resize', schedule, {passive: true});
+	// a link between two sections at the end of the page does not scroll
+	window.addEventListener('hashchange', schedule);
 	update();
 }
 
 /** Scrolls a navigation that scrolls on its own (data-nav-scroll) so that its current page link is in view. */
 export function revealCurrentNavItem(): void {
 	document.querySelectorAll<HTMLElement>('[data-nav-scroll]').forEach((scroller) => {
-		const current = scroller.querySelector<HTMLElement>('[aria-current="page"]');
-		if (current === null || scroller.offsetParent === null) {
+		// the menu of the header also marks the main page, before the page's own navigation
+		const current = Array.from(scroller.querySelectorAll<HTMLElement>('[aria-current="page"]')).pop();
+		if (current === undefined || scroller.offsetParent === null) {
 			return;
 		}
 		const currentRect = current.getBoundingClientRect();

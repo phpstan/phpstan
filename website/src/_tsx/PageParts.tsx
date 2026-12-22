@@ -27,7 +27,7 @@ export function HeartIcon({ class: className = 'h-4 w-4' }: { class?: string }) 
 
 /** The button that leads to /sponsor from every documentation page and blog post. */
 export function SponsorLink({ class: className = '' }: { class?: string }) {
-	return <a href="/sponsor" class={`flex items-center gap-2 rounded-md bg-gradient-to-b from-blue-500 to-blue-700 px-3 py-2.5 text-sm font-semibold text-white hover:from-blue-600 ${className}`}>
+	return <a href="/sponsor" class={`touch-target flex items-center gap-2 rounded-md bg-gradient-to-b from-blue-500 to-blue-700 px-3 py-2.5 text-sm font-semibold text-white hover:from-blue-600 ${className}`}>
 		<HeartIcon />
 		Sponsor PHPStan
 	</a>;
@@ -43,7 +43,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
 		{items.map((item, i) => <>
 			{i > 0 && <svg class="h-3.5 w-3.5 flex-none text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>}
 			{item.link !== undefined
-				? <a href={item.link} class="hover:text-gray-900" safe>{item.title}</a>
+				? <a href={item.link} class="touch-target hover:text-gray-900" safe>{item.title}</a>
 				: <span safe>{item.title}</span>}
 		</>)}
 	</nav>;
@@ -92,7 +92,7 @@ function OnThisPageLink({ entry, class: className }: { entry: TocEntry; class: s
  * `collapsed` is for a page with a long list: the headings under a heading show only while the reader is in it.
  */
 export function OnThisPage({ toc, collapsed = false }: { toc: TocEntry[]; collapsed?: boolean }) {
-	const link = 'block py-1 text-[0.8125rem] leading-5 text-gray-500 hover:text-gray-900 aria-[current]:font-medium aria-[current]:text-blue-700';
+	const link = 'block py-1 text-[0.8125rem] leading-5 pointer-coarse:py-3 text-gray-500 hover:text-gray-900 aria-[current]:font-medium aria-[current]:text-blue-700';
 	return <ul data-toc>
 		{toc.map((entry) => <li class="group/toc">
 			<OnThisPageLink entry={entry} class={link} />

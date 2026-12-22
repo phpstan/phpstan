@@ -61,8 +61,8 @@ function HeartIcon() {
 }
 
 // The current page's link has the weight of the others: a bolder one is wider and would move the links after it from page to page.
-const menuLink = 'rounded-md px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 aria-[current]:bg-gray-100 aria-[current]:text-gray-900';
-const menuIcon = 'rounded-md p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900';
+const menuLink = 'rounded-md px-3 py-2 pointer-coarse:py-3 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 aria-[current]:bg-gray-100 aria-[current]:text-gray-900';
+const menuIcon = 'rounded-md p-2 pointer-coarse:p-3 text-gray-500 hover:bg-gray-100 hover:text-gray-900';
 
 // The links of the header are in the bar on wide screens and in the menu on small ones:
 // the main pages, then sponsoring and GitHub at the far end.
@@ -76,7 +76,7 @@ function MenuLinks({ mainMenu, pageType }: { mainMenu: MenuItem[]; pageType: str
 
 /** `labelClass` hides the word where only the heart fits. */
 function SponsorMenuLink({ pageType, labelClass }: { pageType: string; labelClass?: string }) {
-	return <a href="/sponsor" aria-current={pageType === 'sponsor' ? 'page' : undefined} class={`flex items-center gap-1.5 ${menuLink}`}>
+	return <a href="/sponsor" aria-current={pageType === 'sponsor' ? 'page' : undefined} class={`flex items-center justify-center gap-1.5 pointer-coarse:min-h-11 pointer-coarse:min-w-11 ${menuLink}`}>
 		<HeartIcon />
 		<span class={labelClass}>Sponsor</span>
 	</a>;
@@ -106,6 +106,8 @@ interface Props {
 	containerClass?: string;
 	/** The page's own navigation for the menu the hamburger button opens on small screens. */
 	mobilePanel?: Children;
+	/** The id of the element the skip link leads to, when the page has a navigation of its own before its text. */
+	skipTo?: string;
 	children: Children;
 }
 
@@ -121,6 +123,7 @@ export function Base({
 	script,
 	containerClass = 'max-w-5xl mx-auto md:px-6',
 	mobilePanel,
+	skipTo = 'page-main',
 	children,
 }: Props) {
 	return <>
@@ -146,12 +149,13 @@ export function Base({
 				<script>{themeScript}</script>
 			</head>
 			<body>
+				<a href={`#${skipTo}`} class="sr-only rounded-md bg-blue-700 px-4 py-3 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-2.5 focus:z-30 focus:px-4 focus:py-3">Skip to content</a>
 				<div class={`flex flex-col main-area ${background}`}>
 					<nav class="nav-header z-20 border-b border-gray-200 bg-white">
 						{/* as wide as the widest pages on every page, so that the header does not move from one page to another */}
 						<div class={`nav-container ${wideContainer}`}>
 							<div class="flex h-16 items-center gap-4 lg:gap-6">
-								<a href="/" class="flex flex-none items-center gap-3">
+								<a href="/" class="touch-target flex flex-none items-center gap-3">
 									<img class="block h-10 w-auto rounded-lg" src="/images/logo.png" alt="" />
 									<Wordmark />
 									<span class="sr-only">PHPStan</span>
@@ -170,7 +174,7 @@ export function Base({
 								</div>
 							</div>
 						</div>
-						<div id="main-menu-panel" class="hidden max-h-[calc(100vh-4rem)] overflow-y-auto overscroll-contain md:hidden">
+						<div id="main-menu-panel" class="hidden max-h-[calc(100vh-4rem)] overflow-y-auto overscroll-contain md:hidden" data-nav-scroll>
 							<div class="flex flex-wrap items-center gap-1 px-3 py-2">
 								<MenuLinks mainMenu={mainMenu} pageType={pageType} />
 								<span class="ml-auto flex items-center gap-1">
@@ -182,7 +186,7 @@ export function Base({
 						</div>
 					</nav>
 					<div>
-						<main>
+						<main id="page-main" tabindex="-1" class="outline-none">
 							<div class={containerClass}>
 								{children}
 							</div>
