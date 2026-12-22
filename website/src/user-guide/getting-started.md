@@ -3,18 +3,56 @@ title: Getting Started
 searchKeywords:
   - install
   - download
+  - what is phpstan
 ---
 
-PHPStan requires PHP >= 7.4. You have to run it in environment with PHP 7.x but the actual code does not have to use PHP 7.x features. (Code written for PHP 5.6 and earlier can run on 7.x mostly unmodified.)
+PHPStan finds bugs in your PHP code without running it. It reads your whole codebase, works out the type of every variable and expression, and reports code that can't work: calls to methods that don't exist, arguments of the wrong type, values that might be `null`, and much more.
 
-PHPStan works best with modern object-oriented code. The more strongly-typed your code is, the more information you give PHPStan to work with.
+Your tests only check the code they execute. PHPStan checks every line, including the branch nobody has tried yet:
 
-Properly annotated and typehinted code (class properties, function and method arguments, return types) helps not only static analysis tools but also other people that work with the code to understand it.
+```php
+class User
+{
+	public function __construct(
+		public string $name,
+		public ?DateTimeImmutable $lastLogin,
+	) {
+	}
+}
+
+function describe(User $user): string
+{
+	if ($user->lastLogin === null) {
+		return sprintf('%s has never logged in', $user->nmae);
+	}
+
+	return sprintf('%s logged in on %s', $user->name);
+}
+```
+
+This is valid PHP, but both branches are broken. PHPStan tells you before your users do:
+
+> Access to an undefined property User::$nmae.
+
+> Call to sprintf contains 2 placeholders, 1 value given.
+
+[Try PHPStan in your browser »](/try)
+
+Will it work on my code?
+-------------
+
+Yes. PHPStan analyses any PHP code, whether it's a modern application built on a framework or a procedural codebase that has been around for 15 years.
+
+It learns about types from native type declarations and from [PHPDocs](/writing-php-code/phpdocs-basics), and infers the rest from the code itself. The more precise your types are, the more bugs it can find. You don't have to add them all before you start:
+
+* [Rule levels](/user-guide/rule-levels) go from 0 to 10. Begin with the basic checks and make PHPStan stricter when you're ready.
+* [The baseline](/user-guide/baseline) records the errors you have today, so that PHPStan only reports the new ones.
+* [Extensions](/user-guide/extension-library) teach PHPStan about Symfony, Laravel, Doctrine, PHPUnit, and other frameworks and libraries.
 
 Installation
 -------------
 
-To start performing analysis on your code, require PHPStan in [Composer](https://getcomposer.org/):
+Require PHPStan in [Composer](https://getcomposer.org/):
 
 ```bash
 composer require --dev phpstan/phpstan
@@ -22,20 +60,25 @@ composer require --dev phpstan/phpstan
 
 Composer will install PHPStan's executable in its `bin-dir` which defaults to `vendor/bin`.
 
+PHPStan needs PHP 7.4 or newer to run. If your code runs on a different PHP version than PHPStan does, tell PHPStan about it with the [`phpVersion`](/config-reference#phpversion) option.
+
 The Composer package also contains [PHPStan Turbo](/user-guide/turbo), a native extension that makes the analysis about 60% faster. PHPStan enables it automatically on PHP 8.2 and newer.
 
-You can also download the [latest PHAR](https://github.com/phpstan/phpstan/releases) and just use that. But without Composer, you won't be able to install and use [PHPStan extensions](/user-guide/extension-library), and you'll have to [install PHPStan Turbo with PIE](/user-guide/turbo#installing-with-pie).
+<details>
+<summary>Installing without Composer</summary>
+
+You can download the [latest PHAR](https://github.com/phpstan/phpstan/releases) and just use that. But without Composer, you won't be able to install and use [PHPStan extensions](/user-guide/extension-library), and you'll have to [install PHPStan Turbo with PIE](/user-guide/turbo#installing-with-pie).
+
+You can also [run PHPStan in Docker](/user-guide/docker).
 
 The PHAR and the bundled Turbo extension binaries can be verified with [build attestations](/user-guide/build-attestations).
 
-[Head here](/user-guide/docker) if you want to use PHPStan in Docker.
+</details>
 
 First run
 -------------
 
-To let PHPStan analyse your codebase, you have to use the `analyse` command and point it to the right directories.
-
-So, for example if you have your classes in directories `src` and `tests`, you can run PHPStan like this:
+Run the `analyse` command and point it to the directories with your code:
 
 ```bash
 vendor/bin/phpstan analyse src tests
@@ -48,15 +91,35 @@ You should only analyse files with the code you've written yourself. There's no 
 Yes, PHPStan needs to know about all the classes, interfaces, traits, and functions your code uses, but that's achieved through [discovering symbols](/user-guide/discovering-symbols), not by including the files in the analysis.
 </div>
 
-[Learn more about command line options »](/user-guide/command-line-usage)
+This first run uses level 0, which only does the most basic checks. Each error comes with the file, the line, and [an identifier](/error-identifiers). Look the identifier up to learn why the error is reported and how to fix it.
 
-PHPStan will probably find some errors, but don't worry, your code might be just fine. Errors found on the first run tend to be:
+If PHPStan reports a class or a function that you know exists, it doesn't know where to look for it. [Discovering Symbols](/user-guide/discovering-symbols) explains how to fix that.
 
-* Extra arguments passed to functions (e. g. function requires two arguments, the code passes three)
-* Extra arguments passed to print/sprintf functions (e. g. format string contains one placeholder, the code passes two values to replace)
-* Obvious errors in dead code
-* Unknown symbols - like "class not found". See [Discovering Symbols](/user-guide/discovering-symbols) for more details.
+Save your settings in a configuration file
+-------------
 
-**By default, PHPStan runs only the most basic checks. Head to [Rule Levels](/user-guide/rule-levels) to learn how to turn on stricter checks.**
+Create a file called `phpstan.neon` in the root of your project, so that you don't have to repeat the options on every run and everyone on your team gets the same results:
 
-**Learn about all the configuration options in the [Config Reference](/config-reference).**
+```neon
+parameters:
+	level: 2
+	paths:
+		- src
+		- tests
+```
+
+PHPStan picks the file up automatically:
+
+```bash
+vendor/bin/phpstan analyse
+```
+
+All the options are described in the [Config Reference](/config-reference).
+
+Where to go next
+-------------
+
+1. Get to zero errors on a low level. [Fix them](/error-identifiers), [ignore](/user-guide/ignoring-errors) the few you can't fix, or put all of them in [the baseline](/user-guide/baseline).
+2. Run PHPStan in your CI pipeline. It exits with a non-zero code when it finds an error, so the build fails before the bug gets merged.
+3. Install the [extensions](/user-guide/extension-library) for the frameworks and libraries you use.
+4. [Raise the level](/user-guide/rule-levels) one step at a time. The more PHPStan knows about your types, the more it finds. [PHPDocs Basics](/writing-php-code/phpdocs-basics) shows how to describe what native types can't.
