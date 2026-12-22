@@ -1,6 +1,7 @@
 import ko from '@tko/build.reference';
 import type {PlaygroundViewModel} from './PlaygroundViewModel';
 import type {PlaygroundTabViewModel} from './PlaygroundTabViewModel';
+import type {PHPStanError} from './PHPStanError';
 import {when} from './tsx';
 
 type OptionName = Parameters<PlaygroundViewModel['isNonDefault']>[0];
@@ -38,7 +39,7 @@ export function playgroundTemplate(vm: PlaygroundViewModel): JSX.Element {
 
 					{/* Options and level on the left, Fix and Share on the right. On phones Fix gets a row of its own below. */}
 					<div class="flex flex-wrap items-center mt-4 gap-2 md:gap-6 px-4 md:px-0">
-						<button ko-click={() => vm.openOptions()} class="inline-flex flex-1 md:flex-initial items-center px-2.5 py-3 rounded-lg text-md font-medium leading-4 bg-gray-100 hover:bg-gray-200 md:w-32 h-10 justify-center border-gray-300 border relative cursor-pointer">
+						<button ko-click={() => vm.openOptions()} class="inline-flex flex-1 md:flex-initial items-center px-2.5 py-3 rounded-lg text-md font-medium leading-4 bg-gray-100 hover:bg-gray-200 md:w-32 h-10 pointer-coarse:h-11 justify-center border-gray-300 border relative cursor-pointer">
 							<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
 								<path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" />
 								<path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
@@ -48,7 +49,7 @@ export function playgroundTemplate(vm: PlaygroundViewModel): JSX.Element {
 								<span class="absolute -top-2 -right-2 inline-flex items-center justify-center min-w-5 h-5 px-1 text-xs font-bold text-white bg-blue-500 rounded-full" ko-text={vm.changedOptionsCount}></span>
 							))}
 						</button>
-						<select class="block flex-1 md:flex-initial rounded-md border border-gray-300" ko-value={vm.level}>
+						<select aria-label="Rule level" class="block h-10 pointer-coarse:h-11 flex-1 md:flex-initial rounded-md border border-gray-300" ko-value={vm.level}>
 							{levels.map((level) => <option value={level}>Level {level}</option>)}
 						</select>
 
@@ -66,14 +67,14 @@ export function playgroundTemplate(vm: PlaygroundViewModel): JSX.Element {
 							))}
 							<div class="flex flex-1 md:flex-initial" ko-css={{invisible: vm.isLoading}}>
 								{when(() => vm.legacyResult() === null && !vm.isSharing(), () => (
-									<a href="#" ko-click={() => vm.share()} class="inline-flex flex-1 md:flex-initial items-center px-2.5 py-3 rounded-lg text-md font-medium leading-4 bg-gray-100 hover:bg-gray-200 md:w-32 h-10 justify-center border-gray-300 border">
+									<a href="#" ko-click={() => vm.share()} class="inline-flex flex-1 md:flex-initial items-center px-2.5 py-3 rounded-lg text-md font-medium leading-4 bg-gray-100 hover:bg-gray-200 md:w-32 h-10 pointer-coarse:h-11 justify-center border-gray-300 border">
 										<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" class="w-6 h-6"><path d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
 										<span class="ml-2" ko-text={vm.shareText}></span>
 									</a>
 								))}
 
 								{when(() => vm.legacyResult() === null && vm.isSharing(), () => (
-									<span class="inline-flex flex-1 md:flex-initial items-center px-2.5 py-3 rounded-lg text-md font-medium leading-4 bg-gray-100 md:w-32 h-10 justify-center border-gray-300 border">
+									<span class="inline-flex flex-1 md:flex-initial items-center px-2.5 py-3 rounded-lg text-md font-medium leading-4 bg-gray-100 md:w-32 h-10 pointer-coarse:h-11 justify-center border-gray-300 border">
 										{/* By Sam Herbert (@sherb), for everyone. More @ http://goo.gl/7AJzbL */}
 										<svg width="120" height="30" viewBox="0 0 120 30" xmlns="http://www.w3.org/2000/svg" fill="#3f83f8" class="h-12 w-12">
 											<circle cx="15" cy="15" r="15">
@@ -98,7 +99,7 @@ export function playgroundTemplate(vm: PlaygroundViewModel): JSX.Element {
 					{when(vm.hasServerError, () => (
 						<div role="alert" class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 px-4 md:px-0">
 							<span class="text-red-700">An error occurred.</span>
-							<button type="button" ko-click={() => vm.retry()} class="inline-flex h-10 items-center rounded-lg border border-gray-300 bg-gray-100 px-4 font-medium hover:bg-gray-200 cursor-pointer">Try again</button>
+							<button type="button" ko-click={() => vm.retry()} class="inline-flex h-10 pointer-coarse:h-11 items-center rounded-lg border border-gray-300 bg-gray-100 px-4 font-medium hover:bg-gray-200 cursor-pointer">Try again</button>
 						</div>
 					))}
 
@@ -169,45 +170,68 @@ function tabResult(vm: PlaygroundViewModel, tab: PlaygroundTabViewModel): JSX.El
 	return (
 		<div id="result-panel" {...panel}>
 			<div class="flex items-stretch mx-4 md:mx-0">
-				{tab.errors.length > 0 && tabs.length < 2 ? <span class="inline-flex flex-grow justify-center md:flex-grow-0 items-center px-4 py-3 h-12 rounded-lg text-lg font-medium leading-4 bg-red-100 text-red-900 mt-4">{`${tab.errorsText} on ${tab.versionsText}`}</span> : null}
+				{tab.errors.length > 0 && tabs.length < 2 ? <span class="inline-flex flex-grow justify-center md:flex-grow-0 items-center px-4 py-3 h-12 rounded-lg text-lg font-medium leading-4 bg-red-100 text-red-900 mt-4">{tab.errorsText}</span> : null}
 
-				{tab.errors.length === 0 ? <span class="inline-flex flex-grow justify-center md:flex-grow-0 items-center px-4 py-3 h-12 rounded-lg text-lg font-medium leading-4 bg-green-100 text-green-900 mt-4">{`No errors on ${tab.versionsText}`}</span> : null}
+				{tab.errors.length === 0 ? <span class="inline-flex flex-grow justify-center md:flex-grow-0 items-center px-4 py-3 h-12 rounded-lg text-lg font-medium leading-4 bg-green-100 text-green-900 mt-4">{tabs.length > 1 ? `No errors on ${tab.versionsText}` : 'No errors!'}</span> : null}
 			</div>
 			{tab.errors.length > 0
 				? (
 						<table class="w-full mt-8">
 							<thead>
 								<tr>
-									<th class="px-6 py-3 border-b border-gray-400 bg-gray-100 text-left text-base leading-4 font-medium text-gray-800 tracking-wider">Line</th>
-									<th class="px-6 py-3 border-b border-gray-400 bg-gray-100 text-left text-base leading-4 font-medium text-gray-800 tracking-wider">Error</th>
+									<th class="w-18 md:w-24 px-4 md:px-6 py-3 border-b border-gray-400 bg-gray-100 text-left text-base leading-4 font-medium text-gray-800 tracking-wider">Line</th>
+									<th class="px-4 md:px-6 py-3 border-b border-gray-400 bg-gray-100 text-left text-base leading-4 font-medium text-gray-800 tracking-wider">Error</th>
 								</tr>
 							</thead>
 							<tbody class="bg-white">
-								{tab.errors.map((error) => [error, tab.versionsWithError(error, tabs)] as const).map(([error, versions]) => (
-									<tr>
-										<td class="px-6 py-4 whitespace-nowrap border-b border-gray-200 text-base leading-5 font-medium text-gray-500">{error.line}</td>
-										<td class="px-6 py-4 border-b border-gray-200 text-base leading-5 text-gray-900">
-											<div class="flex items-center">
-												<div class="flex-shrink">
-													<div style="white-space: preserve;">{error.message}</div>
-													{error.tip !== undefined ? <div class="mt-2 text-gray-500 text-sm" ko-html={vm.linkify(error.tip)}></div> : null}
-													{versions !== null ? <div class="mt-2 inline-block rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-700">Only on {versions}</div> : null}
-												</div>
-
-												<div class="flex flex-shrink-0 items-center gap-2 ml-2 md:flex-grow md:justify-end md:ml-4">
-													{error.fixable === true ? <span class="fixable-pill" title="PHPStan can fix this error, use the Fix button above the results">{wrenchIcon('w-3 h-3')}<span class="hidden md:inline">Fixable</span></span> : null}
-													{error.identifier !== undefined ? <a target="_blank" class="inline-flex items-center justify-center w-6 h-6 ml-1 rounded-full bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold leading-none" href={'/error-identifiers/' + error.identifier}>?</a> : null}
-												</div>
-											</div>
-										</td>
-									</tr>
-								))}
+								{tab.errors.map((error) => errorRow(vm, error, tab.versionsWithError(error, tabs)))}
 							</tbody>
 						</table>
 					)
 				: null}
 		</div>
 	);
+}
+
+// A click anywhere on the row goes to the line; the button is for the keyboard and screen readers.
+function errorRow(vm: PlaygroundViewModel, error: PHPStanError, versions: string | null): JSX.Element {
+	const hasLine = error.line >= 1;
+	const goToLine = (_: unknown, event: MouseEvent): boolean => {
+		const onControl = event.target instanceof Element && event.target.closest('a, button') !== null;
+		const selectsText = window.getSelection()?.isCollapsed === false;
+		if (hasLine && !onControl && !selectsText) {
+			vm.goToLine(error.line);
+		}
+		return true;
+	};
+	return (
+		<tr ko-click={goToLine} class={`align-top border-b border-gray-200 text-base leading-5 ${hasLine ? 'cursor-pointer hover:bg-gray-50' : ''}`}>
+			<td class="px-4 md:px-6 py-4 whitespace-nowrap font-medium text-gray-500">
+				{hasLine
+					? <button type="button" aria-label={`Go to line ${error.line}`} title={`Go to line ${error.line}`} ko-click={() => vm.goToLine(error.line)} class="-mx-2 -my-1.5 h-8 min-w-8 pointer-coarse:-my-3 pointer-coarse:h-11 pointer-coarse:min-w-11 cursor-pointer rounded-md px-2 text-left tabular-nums text-blue-600 hover:bg-blue-100">{String(error.line)}</button>
+					: error.line}
+			</td>
+			<td class="px-4 md:px-6 py-4 wrap-anywhere text-gray-900">
+				<div style="white-space: preserve;">{breakable(error.message, /(\\|::)/)}</div>
+				{error.tip !== undefined ? <div class="mt-2 text-gray-500 text-sm" ko-html={vm.linkify(error.tip)}></div> : null}
+				{/* On a touch screen the padding of the link makes it 44px high. It is inline, so the row stays as low as it looks. */}
+				<div class="mt-2 empty:hidden">
+					{error.identifier !== undefined ? <a target="_blank" href={'/error-identifiers/' + error.identifier} title="Learn more about this error" class="pointer-coarse:py-3.5 font-mono text-sm text-blue-600 hover:text-blue-800 hover:underline">{breakable(error.identifier, /(\.)/)}</a> : null}
+				</div>
+				{/* Always below the identifier: next to it they would start at a different place in each row and wrap on phones. */}
+				<div class="mt-2 flex flex-wrap items-center gap-2 empty:hidden">
+					{error.ignorable === false ? <span class="inline-flex h-5 items-center rounded-full bg-red-700 px-2 text-xs font-semibold leading-none text-white whitespace-nowrap" title="This error cannot be ignored">Non-ignorable</span> : null}
+					{versions !== null ? <span class="rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-700">Only on {versions}</span> : null}
+					{error.fixable === true ? <span class="fixable-pill" title="PHPStan can fix this error, use the Fix button above the results">{wrenchIcon('w-3 h-3')}Fixable</span> : null}
+				</div>
+			</td>
+		</tr>
+	);
+}
+
+// Lets a long class name or identifier wrap at its separators first, not in the middle of a word: App\|Repository|::find(), argument.|type
+function breakable(text: string, separators: RegExp): (string | JSX.Element)[] {
+	return text.split(separators).flatMap((part, i) => i % 2 === 0 ? [part] : part === '::' ? [<wbr />, part] : [part, <wbr />]);
 }
 
 function fixButton(vm: PlaygroundViewModel): JSX.Element {
@@ -239,7 +263,7 @@ function fixDialog(vm: PlaygroundViewModel): JSX.Element {
 							<p class="hidden md:block text-sm text-gray-500">Review the changes before they are applied to the code in the editor.</p>
 						</div>
 					</div>
-					<button type="button" ko-click={() => vm.closeFix()} class="text-gray-400 hover:text-gray-600 p-1 cursor-pointer" aria-label="Close">
+					<button type="button" ko-click={() => vm.closeFix()} class="touch-target text-gray-400 hover:text-gray-600 p-1 cursor-pointer" aria-label="Close">
 						<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
 							<path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
 						</svg>
@@ -281,7 +305,7 @@ function optionsDialog(vm: PlaygroundViewModel): JSX.Element {
 						<h2 class="text-lg font-semibold">Options</h2>
 						<a href="/config-reference" target="_blank" class="inline-flex items-center text-sm text-blue-600 hover:text-blue-800 hover:underline">Config reference{externalLinkIcon('w-4 h-4 ml-1')}</a>
 					</div>
-					<button type="button" ko-click={() => vm.cancelOptions()} class="text-gray-400 hover:text-gray-600 p-1 cursor-pointer">
+					<button type="button" ko-click={() => vm.cancelOptions()} class="touch-target text-gray-400 hover:text-gray-600 p-1 cursor-pointer" aria-label="Close">
 						<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
 							<path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
 						</svg>

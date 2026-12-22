@@ -77,7 +77,7 @@ test('the chosen PHP version stays shown when the code or the level changes', as
 
 	// Also after a result that is the same on all versions.
 	await typeAtEnd(page, ' merged');
-	await expect(page.getByText('No errors on PHP 7.2 – 8.6')).toBeVisible();
+	await expect(page.getByText('No errors!')).toBeVisible();
 	await expect(page.getByRole('tab')).toHaveCount(0);
 	await page.keyboard.press('Backspace');
 	await expect(tab(page, 'PHP 7.4, 3 errors')).toHaveAttribute('aria-selected', 'true');

@@ -484,7 +484,7 @@ html.dark .phpstan-pro-label {
 
 .fix-button {
 	/* light on the dark page as well, in the values of gray-900, gray-50 and gray-300: the pastel stripes need a light button and dark text */
-	@apply relative isolate overflow-hidden inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg font-medium leading-4 text-[#101828] bg-[#f9fafb] border border-[#d1d5dc] cursor-pointer;
+	@apply relative isolate overflow-hidden inline-flex items-center justify-center gap-2 h-10 pointer-coarse:h-11 px-4 rounded-lg font-medium leading-4 text-[#101828] bg-[#f9fafb] border border-[#d1d5dc] cursor-pointer;
 }
 
 .fix-button > * {
@@ -556,6 +556,16 @@ html.dark .phpstan-pro-label {
 	.fix-button::before, .fix-button::after, .fix-button:hover svg {
 		animation: none;
 	}
+}
+
+/* The line a click on an error went to (src/js/editor/goToLine.ts, which takes the class away). */
+@keyframes go-to-line {
+	0%, 50% {box-shadow: inset 0 0 0 2px var(--color-blue-500);}
+	100% {box-shadow: inset 0 0 0 2px transparent;}
+}
+
+.cm-goToLine {
+	animation: go-to-line 2s ease-out;
 }
 
 /* PHPantom (wasm) hover tooltip — rendered Markdown with PHP highlighted by Shiki. */
