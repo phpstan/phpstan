@@ -80,7 +80,7 @@ export class ErrorIdentifierSearch extends ko.Component {
 					))}
 				</div>
 				<div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm" data-testid="random-examples">
-					<span class="text-gray-400">Examples:</span>
+					<span class="text-gray-500">Examples:</span>
 					{this.randomExamples.map((example) => (
 						<a target={this.examplesTarget} class="text-blue-600 hover:text-blue-800" href={example.link}>{example.identifier}</a>
 					))}

@@ -53,7 +53,7 @@ export function render(data: PageData) {
 					<p class="mb-4">This is a great option if you’re already paying for GitHub itself. PHPStan sponsorship is going to be just another item on your GitHub bill.</p>
 					<p class="mb-4">As a reward, your username will be in <a class="underline hover:no-underline" href="https://github.com/phpstan/phpstan/blob/__BRANCH__/BACKERS.md">BACKERS.md</a> file.</p>
 					<p class="mb-4">With the company sponsor tiers, your logo will be placed in the <a class="underline hover:no-underline" href="https://github.com/phpstan/phpstan">README</a> and on PHPStan website’s <a class="underline hover:no-underline" href="/">homepage</a>.</p>
-					<div class="flex items-center justify-center mt-8 gap-x-10">
+					<div class="flex flex-wrap items-center justify-center mt-8 gap-x-10 gap-y-4">
 						<a class="flex items-center bg-white border-slate-900 border rounded-lg py-2 px-5" href="https://github.com/sponsors/ondrejmirtes">
 							<div>
 								<svg class="h-12 w-12" fill="currentColor" viewBox="0 0 24 24">

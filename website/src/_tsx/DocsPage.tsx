@@ -42,7 +42,7 @@ function SectionList({ current }: { current: DocsLocation }) {
 				? `bg-blue-50 font-semibold text-blue-700`
 				: `text-gray-700 hover:bg-gray-100`;
 			return <li>
-				<a href={section.link} class={`flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm ${color}`}>
+				<a href={section.link} aria-current={isCurrent ? (section.singlePage ? 'page' : 'true') : undefined} class={`flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm pointer-coarse:py-3 ${color}`}>
 					<svg xmlns="http://www.w3.org/2000/svg" class={`h-4 w-4 flex-none ${isCurrent ? '' : 'text-gray-400'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d={sectionIconPaths[section.key]} /></svg>
 					<span safe>{section.title}</span>
 				</a>
@@ -60,15 +60,18 @@ function navLinkColor(isCurrent: boolean): string {
 
 function NavLink({ item, isCurrent }: { item: SidebarItem; isCurrent: boolean }) {
 	return <li>
-		<a href={item.link} target={item.external ? '_blank' : undefined} aria-current={isCurrent ? 'page' : undefined} class={`-ml-px flex items-center gap-1 border-l py-1 pl-4 text-sm leading-6 ${navLinkColor(isCurrent)}`}>
+		<a href={item.link} target={item.external ? '_blank' : undefined} aria-current={isCurrent ? 'page' : undefined} class={`-ml-px flex items-center gap-1 border-l py-1 pl-4 text-sm leading-6 pointer-coarse:py-2.5 ${navLinkColor(isCurrent)}`}>
 			<span safe>{item.title}</span>
 			{item.external && <ExternalIcon />}
 		</a>
 	</li>;
 }
 
-/** The navigation within the current section: its pages or the groups of error identifiers. A single-page section has none. */
-function SectionNav({ data, current }: { data: SidebarPageData; current: DocsLocation }) {
+/**
+ * The navigation within the current section: its pages or the groups of error identifiers. A single-page section has none.
+ * `filter` adds a field that filters the groups (src/js/MainMenu.tsx); only one navigation on the page can have it.
+ */
+function SectionNav({ data, current, filter = false }: { data: SidebarPageData; current: DocsLocation; filter?: boolean }) {
 	const { section } = current;
 	const url = trimDotHtml(data.page.url);
 	const label = `mb-1 mt-6 text-xs font-semibold uppercase tracking-wider text-gray-900`;
@@ -85,11 +88,18 @@ function SectionNav({ data, current }: { data: SidebarPageData; current: DocsLoc
 				<NavLink item={{ title: 'All error identifiers', link: '/error-identifiers' }} isCurrent={url === '/error-identifiers'} />
 			</ul>
 			<div class={label}>Groups</div>
+			{filter && <>
+				{/* stays in view above the groups, because the menu opens scrolled to the current one */}
+				<div class="sticky top-0 z-10 bg-white py-2">
+					<input id="identifier-group-filter" type="search" aria-label="Filter groups of error identifiers" placeholder="Filter, e.g. argument.type" autocomplete="off" autocapitalize="off" spellcheck="false" class="h-11 w-full rounded-md border-gray-400 text-base" />
+				</div>
+				<p id="identifier-group-no-match" role="status" class="py-2 text-sm text-gray-500" style="display: none">No group matches.</p>
+			</>}
 			<ul class={list}>
 				{data.errorIdentifierGroups.map((group) => {
 					const isCurrent = group.prefix === currentPrefix;
-					return <li>
-						<a href={`/error-identifiers/${group.prefix}`} aria-current={isCurrent ? 'page' : undefined} class={`-ml-px flex items-baseline justify-between gap-2 border-l py-0.5 pl-4 font-mono text-[0.8125rem] leading-6 ${navLinkColor(isCurrent)}`}>
+					return <li data-identifier-group={group.prefix}>
+						<a href={`/error-identifiers/${group.prefix}`} aria-current={isCurrent ? 'page' : undefined} class={`-ml-px flex items-baseline justify-between gap-2 border-l py-0.5 pl-4 font-mono text-[0.8125rem] leading-6 pointer-coarse:py-2.5 ${navLinkColor(isCurrent)}`}>
 							<span safe>{group.prefix}.*</span>
 							<span class="text-xs text-gray-500">{group.count}</span>
 						</a>
@@ -160,18 +170,20 @@ export function DocsPage({
 		socialImage={socialImage}
 		script={script}
 		containerClass={wideContainer}
+		skipTo="page-text"
 		mobilePanel={<div class="border-t border-gray-200 px-3 pb-6 pt-4">
 			<div class="mb-2 px-2.5 text-xs font-semibold uppercase tracking-wider text-gray-500">Documentation</div>
 			<SectionList current={current} />
 			<div class="px-2.5">
-				<SectionNav data={data} current={current} />
+				<SectionNav data={data} current={current} filter />
 				<SponsorLink class="mt-8" />
 			</div>
 		</div>}
 	>
 		<SearchMeta data={data} algoliaSectionTitle={algoliaSectionTitle} />
 		<div class="pt-16 md:grid md:grid-cols-[14rem_minmax(0,1fr)] md:gap-x-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-12 xl:grid-cols-[16rem_minmax(0,1fr)_14rem]">
-			<aside class="sticky top-16 hidden h-[calc(100vh-4rem)] overflow-y-auto overscroll-contain border-r border-gray-200 py-8 pr-6 md:block" data-nav-scroll>
+			{/* the padding on the left leaves room for the focus ring of the links, which the scrolling pane would cut off */}
+			<aside class="sticky top-16 -ml-1 hidden h-[calc(100vh-4rem)] overflow-y-auto overscroll-contain border-r border-gray-200 py-8 pl-1 pr-6 md:block" data-nav-scroll>
 				<SectionList current={current} />
 				{!current.section.singlePage && <div class="mt-5 border-t border-gray-200">
 					<SectionNav data={data} current={current} />
@@ -179,10 +191,10 @@ export function DocsPage({
 				<SponsorLink class="mt-10" />
 			</aside>
 
-			<div class={`pb-8 pt-8 ${textColumn}`}>
+			<div id="page-text" tabindex="-1" class={`pb-8 pt-8 outline-none ${textColumn}`}>
 				<div class="flex items-start justify-between gap-4">
 					<Breadcrumbs items={breadcrumbs(data, current)} />
-					{editUrl !== null && <a href={editUrl} class="flex flex-none items-center gap-1.5 text-sm text-gray-500 hover:text-gray-900" title="Edit this page on GitHub">
+					{editUrl !== null && <a href={editUrl} class="touch-target flex flex-none items-center gap-1.5 text-sm text-gray-500 hover:text-gray-900" title="Edit this page on GitHub">
 						<EditIcon />
 						<span class="hidden sm:inline">Edit</span>
 					</a>}
@@ -193,7 +205,7 @@ export function DocsPage({
 				</div>
 
 				{showToc && <details class="mt-6 rounded-lg border border-gray-200 xl:hidden" data-close-on-nav>
-					<summary class="cursor-pointer select-none px-4 py-2.5 text-sm font-medium text-gray-700">On this page</summary>
+					<summary class="cursor-pointer select-none px-4 py-2.5 pointer-coarse:py-3 text-sm font-medium text-gray-700">On this page</summary>
 					<div class="border-t border-gray-200 px-4 py-3">
 						<OnThisPage toc={toc} collapsed={collapsedToc} />
 					</div>

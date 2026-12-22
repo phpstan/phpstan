@@ -11,14 +11,28 @@ export function initMainMenu(): MainMenuViewModel {
 	const mainMenuClosed = ko.pureComputed(() => !menu.mainMenuOpen());
 
 	mount('main-menu-button', (
-		<button ko-click={() => menu.toggleMainMenu()} class="ml-2 inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
-			<svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+		<button type="button" id="main-menu-button" aria-label="Menu" aria-controls="main-menu-panel" ko-attr={{'aria-expanded': ko.pureComputed(() => menu.mainMenuOpen() ? 'true' : 'false')}} ko-click={() => menu.toggleMainMenu()} class="ml-2 inline-flex h-11 w-11 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-900 transition duration-150 ease-in-out">
+			<svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24" aria-hidden="true">
 				<path ko-css={{hidden: menu.mainMenuOpen, 'inline-flex': mainMenuClosed}} class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
 				<path ko-css={{hidden: mainMenuClosed, 'inline-flex': menu.mainMenuOpen}} class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
 			</svg>
 		</button>
 	));
 	bindElement('main-menu-panel', {css: {block: menu.mainMenuOpen, hidden: mainMenuClosed}});
+	menu.mainMenuOpen.subscribe((open) => {
+		if (open) {
+			revealCurrentNavItem();
+		}
+	});
+	document.addEventListener('keydown', (event) => {
+		// Escape in the search dialog closes the dialog only
+		const inSearch = event.target instanceof Element && event.target.closest('.DocSearch-Container') !== null;
+		if (event.key === 'Escape' && menu.mainMenuOpen() && !inSearch) {
+			menu.toggleMainMenu();
+			document.getElementById('main-menu-button')?.focus();
+		}
+	});
+	initIdentifierGroupFilter();
 
 	mountComponent('theme-switcher', ThemeSwitcher);
 
@@ -27,6 +41,23 @@ export function initMainMenu(): MainMenuViewModel {
 	closeListsOnNavigation();
 
 	return menu;
+}
+
+// The field above the groups of error identifiers in the menu (DocsPage.tsx). It takes a whole identifier too: argument.type finds argument.*
+function initIdentifierGroupFilter(): void {
+	const query = ko.observable('');
+	const groups = Array.from(document.querySelectorAll<HTMLElement>('#main-menu-panel [data-identifier-group]'));
+	const prefixOf = (group: HTMLElement): string => (group.dataset.identifierGroup ?? '').toLowerCase();
+	const noMatch = ko.observable(false);
+	bindElement('identifier-group-filter', {textInput: query});
+	bindElement('identifier-group-no-match', {visible: noMatch});
+	query.subscribe((value) => {
+		const prefix = value.trim().toLowerCase().split('.')[0]!;
+		groups.forEach((group) => {
+			group.hidden = !prefixOf(group).includes(prefix);
+		});
+		noMatch(groups.every((group) => group.hidden));
+	});
 }
 
 type Theme = 'auto' | 'light' | 'dark';
@@ -55,7 +86,7 @@ export class ThemeSwitcher extends ko.Component {
 
 	get template(): JSX.Element {
 		return (
-			<div class="flex rounded border border-gray-400 w-36 text-sm text-gray-400">
+			<div role="group" aria-label="Theme" class="flex rounded border border-gray-500 w-36 text-sm text-gray-500">
 				{this.option('auto', 'font-medium text-base', 'border-r', 'Theme follows system-level setting', (
 					<span>A</span>
 				))}
@@ -94,9 +125,9 @@ export class ThemeSwitcher extends ko.Component {
 		const inactive = ko.pureComputed(() => this.theme() !== theme);
 
 		return (
-			<div class={`flex basis-0 flex-grow items-center justify-center py-1 ${className}`} ko-click={() => this.switchTheme(theme)} ko-css={{'cursor-default text-white bg-gray-400': active, [`cursor-pointer hover:text-gray-500 border-gray-400 ${inactiveBorder}`]: inactive}} title={title}>
+			<button type="button" aria-label={title} title={title} ko-attr={{'aria-pressed': ko.pureComputed(() => active() ? 'true' : 'false')}} class={`flex basis-0 flex-grow items-center justify-center py-1 pointer-coarse:min-h-11 ${className}`} ko-click={() => this.switchTheme(theme)} ko-css={{'cursor-default text-white bg-gray-600': active, [`cursor-pointer hover:text-gray-900 border-gray-500 ${inactiveBorder}`]: inactive}}>
 				{icon}
-			</div>
+			</button>
 		);
 	}
 }

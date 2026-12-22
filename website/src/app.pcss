@@ -397,6 +397,32 @@ h3.hash-target code {
 	@apply focus:ring-0 focus:ring-offset-0;
 }
 
+/* On a touch screen a small link can be tapped in an area at least 44px wide and high around it. Its look and the layout stay.
+   Links in a list have padding instead (pointer-coarse:py-*), because their areas would overlap. */
+@utility touch-target {
+	@media (pointer: coarse) {
+		position: relative;
+
+		&::after {
+			content: '';
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			width: max(100%, 44px);
+			height: max(100%, 44px);
+			transform: translate(-50%, -50%);
+		}
+	}
+}
+
+/* DocSearch's button in the header of small screens */
+#docsearch-mobile .DocSearch-Button {
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	justify-content: center;
+}
+
 /* From https://www.andrealves.dev/blog/how-to-make-an-animated-gradient-text-with-tailwindcss/ */
 @utility animate-gradient {
   background-size: 300%;
