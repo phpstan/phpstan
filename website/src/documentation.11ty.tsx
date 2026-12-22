@@ -22,26 +22,32 @@ export function render(data: PageData) {
 			<p class="mt-3 text-lg text-gray-500 max-w-3xl">Find the right guide for your problem. Whether you're just getting started, looking to write better PHPDocs, or building custom extensions.</p>
 
 			<div class="mt-8 flex flex-wrap gap-3">
-				<a href="/user-guide/getting-started" class="inline-flex items-center px-5 py-2.5 rounded-lg border-2 border-blue-500 text-blue-600 font-semibold hover:bg-blue-50 transition duration-150">
+				<a href="/user-guide/getting-started" class="inline-flex items-center px-4 py-2 rounded-lg border-2 border-blue-500 text-blue-600 text-sm font-semibold hover:bg-blue-50 transition duration-150">
 					User Guide
 					<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
 						<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
 					</svg>
 				</a>
-				<a href="/config-reference" class="inline-flex items-center px-5 py-2.5 rounded-lg border-2 border-blue-500 text-blue-600 font-semibold hover:bg-blue-50 transition duration-150">
+				<a href="/config-reference" class="inline-flex items-center px-4 py-2 rounded-lg border-2 border-blue-500 text-blue-600 text-sm font-semibold hover:bg-blue-50 transition duration-150">
 					Config Reference
 					<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
 						<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
 					</svg>
 				</a>
-				<a href="/writing-php-code/overview" class="inline-flex items-center px-5 py-2.5 rounded-lg border-2 border-blue-500 text-blue-600 font-semibold hover:bg-blue-50 transition duration-150">
+				<a href="/writing-php-code/overview" class="inline-flex items-center px-4 py-2 rounded-lg border-2 border-blue-500 text-blue-600 text-sm font-semibold hover:bg-blue-50 transition duration-150">
 					Writing PHP Code
 					<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
 						<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
 					</svg>
 				</a>
-				<a href="/developing-extensions/extension-types" class="inline-flex items-center px-5 py-2.5 rounded-lg border-2 border-blue-500 text-blue-600 font-semibold hover:bg-blue-50 transition duration-150">
+				<a href="/developing-extensions/extension-types" class="inline-flex items-center px-4 py-2 rounded-lg border-2 border-blue-500 text-blue-600 text-sm font-semibold hover:bg-blue-50 transition duration-150">
 					Developing Extensions
+					<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+						<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+					</svg>
+				</a>
+				<a href="/error-identifiers" class="inline-flex items-center px-4 py-2 rounded-lg border-2 border-blue-500 text-blue-600 text-sm font-semibold hover:bg-blue-50 transition duration-150">
+					Error Identifiers
 					<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
 						<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
 					</svg>
@@ -62,6 +68,10 @@ export function render(data: PageData) {
 					<a href="/user-guide/getting-started" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
 						<h3 class="font-semibold text-gray-900">Getting Started</h3>
 						<p class="mt-1 text-sm text-gray-500">I want to know what PHPStan does, install it, and run it for the first time</p>
+					</a>
+					<a href="/user-guide/turbo" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
+						<h3 class="font-semibold text-gray-900">PHPStan Turbo</h3>
+						<p class="mt-1 text-sm text-gray-500">I want PHPStan to run faster</p>
 					</a>
 					<a href="/user-guide/command-line-usage" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
 						<h3 class="font-semibold text-gray-900">Command Line Usage</h3>
@@ -125,6 +135,10 @@ export function render(data: PageData) {
 				<p class="mt-1 text-gray-500 ml-10">PHPStan reported something and you need to act on it</p>
 
 				<div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ml-10">
+					<a href="/user-guide/command-line-usage#--fix%2C---fix-ignored" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
+						<h3 class="font-semibold text-gray-900">Fixing Errors Automatically</h3>
+						<p class="mt-1 text-sm text-gray-500">I want PHPStan to fix the errors it knows how to fix</p>
+					</a>
 					<a href="/user-guide/ignoring-errors" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
 						<h3 class="font-semibold text-gray-900">Ignoring Errors</h3>
 						<p class="mt-1 text-sm text-gray-500">I want to suppress a specific error I can't fix right now</p>
@@ -167,10 +181,6 @@ export function render(data: PageData) {
 						<h3 class="font-semibold text-gray-900">PHPDoc Types</h3>
 						<p class="mt-1 text-sm text-gray-500">I want to know what types I can use in PHPDocs — array shapes, integer ranges, unions, and more</p>
 					</a>
-					<a href="/writing-php-code/generics" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
-						<h3 class="font-semibold text-gray-900">Generics</h3>
-						<p class="mt-1 text-sm text-gray-500">I want my collection or repository to remember what type it works with</p>
-					</a>
 					<a href="/writing-php-code/conditional-types" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
 						<h3 class="font-semibold text-gray-900">Conditional Types</h3>
 						<p class="mt-1 text-sm text-gray-500">My return type depends on what is passed as an argument</p>
@@ -190,6 +200,44 @@ export function render(data: PageData) {
 					<a href="/user-guide/stub-files" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
 						<h3 class="font-semibold text-gray-900">Stub Files</h3>
 						<p class="mt-1 text-sm text-gray-500">I want to override wrong or imprecise PHPDocs in third-party code (vendor)</p>
+					</a>
+				</div>
+			</div>
+
+			{/* Generics */}
+			<div class="mt-14">
+				<h2 class="text-2xl font-bold text-gray-900 tracking-tight flex items-center">
+					<svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-blue-500 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+						<path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+					</svg>
+					Generics
+				</h2>
+				<p class="mt-1 text-gray-500 ml-10">Type-safe collections, containers, and reusable code with <code>@template</code></p>
+
+				<div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ml-10">
+					<a href="/writing-php-code/generics" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
+						<h3 class="font-semibold text-gray-900">Generics Reference</h3>
+						<p class="mt-1 text-sm text-gray-500">I want to look up everything PHPStan supports: bounds, defaults, variance, generic parent classes</p>
+					</a>
+					<a href="/blog/generics-in-php-using-phpdocs" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
+						<h3 class="font-semibold text-gray-900">Generics in PHP Using PHPDocs</h3>
+						<p class="mt-1 text-sm text-gray-500">I want to understand how generics work in PHPStan — @template, @extends, type variables</p>
+					</a>
+					<a href="/blog/generics-by-examples" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
+						<h3 class="font-semibold text-gray-900">Generics By Examples</h3>
+						<p class="mt-1 text-sm text-gray-500">I want to see practical examples of generics for common patterns</p>
+					</a>
+					<a href="/blog/whats-up-with-template-covariant" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
+						<h3 class="font-semibold text-gray-900">What's Up With @template-covariant</h3>
+						<p class="mt-1 text-sm text-gray-500">I want to pass <code>{escapeHtml('Collection<Cat>')}</code> where <code>{escapeHtml('Collection<Animal>')}</code> is expected</p>
+					</a>
+					<a href="/blog/guide-to-call-site-generic-variance" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
+						<h3 class="font-semibold text-gray-900">Call-site Generic Variance</h3>
+						<p class="mt-1 text-sm text-gray-500">I want covariance or contravariance at the call site without modifying the class declaration</p>
+					</a>
+					<a href="/blog/solving-phpstan-error-unable-to-resolve-template-type" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
+						<h3 class="font-semibold text-gray-900">Solving "Unable to resolve template type"</h3>
+						<p class="mt-1 text-sm text-gray-500">PHPStan can't figure out what type a template type should be</p>
 					</a>
 				</div>
 			</div>
@@ -224,40 +272,6 @@ export function render(data: PageData) {
 					<a href="/blog/debugging-performance-identify-slow-files" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
 						<h3 class="font-semibold text-gray-900">Debugging Performance</h3>
 						<p class="mt-1 text-sm text-gray-500">PHPStan is slow — I want to find out which files take the longest</p>
-					</a>
-				</div>
-			</div>
-
-			{/* Generics */}
-			<div class="mt-14">
-				<h2 class="text-2xl font-bold text-gray-900 tracking-tight flex items-center">
-					<svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-blue-500 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-						<path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
-					</svg>
-					Generics
-				</h2>
-				<p class="mt-1 text-gray-500 ml-10">Type-safe collections, containers, and reusable code with <code>@template</code></p>
-
-				<div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ml-10">
-					<a href="/blog/generics-in-php-using-phpdocs" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
-						<h3 class="font-semibold text-gray-900">Generics in PHP Using PHPDocs</h3>
-						<p class="mt-1 text-sm text-gray-500">I want to understand how generics work in PHPStan — @template, @extends, type variables</p>
-					</a>
-					<a href="/blog/generics-by-examples" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
-						<h3 class="font-semibold text-gray-900">Generics By Examples</h3>
-						<p class="mt-1 text-sm text-gray-500">I want to see practical examples of generics for common patterns</p>
-					</a>
-					<a href="/blog/whats-up-with-template-covariant" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
-						<h3 class="font-semibold text-gray-900">What's Up With @template-covariant</h3>
-						<p class="mt-1 text-sm text-gray-500">I want to pass <code>{escapeHtml('Collection<Cat>')}</code> where <code>{escapeHtml('Collection<Animal>')}</code> is expected</p>
-					</a>
-					<a href="/blog/guide-to-call-site-generic-variance" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
-						<h3 class="font-semibold text-gray-900">Call-site Generic Variance</h3>
-						<p class="mt-1 text-sm text-gray-500">I want covariance or contravariance at the call site without modifying the class declaration</p>
-					</a>
-					<a href="/blog/solving-phpstan-error-unable-to-resolve-template-type" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
-						<h3 class="font-semibold text-gray-900">Solving "Unable to resolve template type"</h3>
-						<p class="mt-1 text-sm text-gray-500">PHPStan can't figure out what type a template type should be</p>
 					</a>
 				</div>
 			</div>
@@ -317,15 +331,15 @@ export function render(data: PageData) {
 					</a>
 					<a href="/developing-extensions/dynamic-return-type-extensions" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
 						<h3 class="font-semibold text-gray-900">Dynamic Return Type Extensions</h3>
-						<p class="mt-1 text-sm text-gray-500">A method's return type depends on its arguments and PHPStan doesn't infer it correctly</p>
+						<p class="mt-1 text-sm text-gray-500">Generics and conditional types can't describe my return type</p>
 					</a>
 					<a href="/developing-extensions/class-reflection-extensions" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
 						<h3 class="font-semibold text-gray-900">Class Reflection Extensions</h3>
-						<p class="mt-1 text-sm text-gray-500">My class uses __get, __set, or __call and PHPStan doesn't know about the magic properties/methods</p>
+						<p class="mt-1 text-sm text-gray-500">My magic properties and methods can't be listed with <code>@property</code> and <code>@method</code></p>
 					</a>
 					<a href="/developing-extensions/type-specifying-extensions" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
 						<h3 class="font-semibold text-gray-900">Type-Specifying Extensions</h3>
-						<p class="mt-1 text-sm text-gray-500">I have a custom assertion function that narrows types and PHPStan doesn't understand it</p>
+						<p class="mt-1 text-sm text-gray-500"><code>@phpstan-assert</code> can't describe my type-checking function</p>
 					</a>
 					<a href="/developing-extensions/error-formatters" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
 						<h3 class="font-semibold text-gray-900">Error Formatters</h3>
