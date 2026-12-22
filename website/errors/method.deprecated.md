@@ -61,4 +61,4 @@ If a child class overrides a deprecated method from its parent and the override 
  $child->getUser(1); // OK
 ```
 
-Without `@not-deprecated`, the overridden method inherits the `@deprecated` tag from the parent class and calls to it are still reported as deprecated. Learn more in [PHPDoc Basics](/writing-php-code/phpdocs-basics#deprecations).
+Without `@not-deprecated`, the overridden method inherits the `@deprecated` tag from the parent class and calls to it are still reported as deprecated. Learn more in [PHPDoc Basics](/writing-php-code/describing-classes#deprecations).

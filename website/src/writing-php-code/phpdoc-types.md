@@ -10,6 +10,29 @@ Would you like to use advanced PHPDoc types in 3<sup>rd</sup> party code you hav
 
 </div>
 
+Quick reference
+-------------------------
+
+| I want to describe | Type |
+|---|---|
+| A value that can be `null` | `?Foo`, `Foo\|null` |
+| A list of objects | [`list<Foo>`](#lists) |
+| An array indexed by strings | [`array<string, Foo>`](#general-arrays) |
+| An array with known keys | [`array{id: int, name?: string}`](#array-shapes) |
+| One of several values | [`'asc'\|'desc'`](#literals-and-constants), [`Foo::TYPE_*`](#literals-and-constants) |
+| A number in a range | [`int<0, 100>`](#integer-ranges), [`positive-int`](#integer-ranges) |
+| A string that isn't empty | [`non-empty-string`](#other-advanced-string-types) |
+| A name of a class | [`class-string<Foo>`](#class-string) |
+| A callback | [`callable(int): string`](#callables) |
+| Something you can iterate over | [`iterable<Foo>`](#iterables) |
+| A function that never returns | [`never`](#bottom-type) |
+
+Some types have their own page:
+
+* [Generics](/writing-php-code/generics) for classes and functions that work with different types: `Collection<Foo>`
+* [Conditional Types](/writing-php-code/conditional-types) for types that depend on an argument: `($asArray is true ? array : object)`
+* [Type Aliases](/writing-php-code/type-aliases) for naming a type and using it in more places
+
 Basic types
 -------------------------
 
@@ -33,6 +56,10 @@ Basic types
 * `void`
 * `object`, `callable-object`, `callable-array`
 
+`?int` is a shorter way to write `int|null`.
+
+PHPStan doesn't track whether a resource has been closed, so `open-resource` and `closed-resource` mean the same as `resource`.
+
 Mixed
 -------------------------
 
@@ -42,7 +69,7 @@ Mixed
 
 PHPStan has a concept of implicit and explicit `mixed`. Missing typehint is implicit `mixed` - no type was specified as a parameter type or a return type. Explicit `mixed` is written in the PHPDoc. PHPStan's [rule level 6](/user-guide/rule-levels) isn't satisfied with implicit `mixed`, but an explicit one is sufficient.
 
-[Rule level 9](/user-guide/rule-levels) is stricter about the `mixed` type. The only allowed operation you can do with it is to pass it to another `mixed`.
+[Rule level 9](/user-guide/rule-levels) is stricter about the `mixed` type. The only allowed operation you can do with it is to pass it to another `mixed`. Level 10 applies the same rule to implicit `mixed` too.
 
 Classes and interfaces
 -------------------------
@@ -155,7 +182,7 @@ Iterables
 
 These notations specify the iterable key and value types in a foreach statement.
 
-These iterable rules are applied only when the `Collection` type isn't generic. When it's generic, [generics rules](/blog/generics-in-php-using-phpdocs) for class-level type variables are applied.
+These iterable rules are applied only when the `Collection` type isn't generic. When it's generic, [generics rules](/writing-php-code/generics) for class-level type variables are applied.
 
 If PHPStan encounters `Collection|Foo[]`, two possible paths are taken:
 
@@ -188,96 +215,19 @@ This is useful if we want to tell that a method from a parent class will return 
 
 A narrower `@return $this` instead of `@return static` can also be used, and PHPStan will check if you're really returning the same object instance and not just an object of the child class.
 
-When used inside a [generic](/blog/generics-in-php-using-phpdocs) class, `static<T>` can be used to specify type arguments for the returned `static` type:
-
-```php
-/**
- * @template T
- */
-class Collection
-{
-	/**
-	 * @param T $item
-	 * @return static<T>
-	 */
-	public function add($item): static
-	{
-		// ...
-	}
-}
-```
+Inside a generic class, use [`static<T>`](/writing-php-code/generics#returning-static) to specify type arguments of the returned object.
 
 Generics
 -------------------------
 
-When a class or function is [generic](/blog/generics-in-php-using-phpdocs), you specify its type arguments in angle brackets: `Collection<int>`, `Map<string, User>`. These types flow through the analysis and PHPStan verifies they are used consistently.
+When a class is generic, you specify its type arguments in angle brackets: `Collection<int>`, `Map<string, User>`. Many built-in PHP classes like `ArrayIterator`, `SplObjectStorage`, `ReflectionClass`, and `WeakMap` are generic too.
 
-Generic type syntax:
-
-* `Collection<Type>` — a generic class with a single type argument
-* `Map<string, Type>` — a generic class with multiple type arguments
-* `Collection<covariant Type>` — [call-site covariance](/blog/guide-to-call-site-generic-variance) (accepts subtypes)
-* `Collection<contravariant Type>` — call-site contravariance (accepts supertypes)
-* `Collection<*>` — [star projection](/blog/guide-to-call-site-generic-variance#star-projections) (any type argument, both read and write restricted)
-
-Many built-in PHP classes like `ArrayIterator`, `SplObjectStorage`, `ReflectionClass`, `WeakMap`, and others are made generic through PHPStan's [stub files](https://github.com/phpstan/phpstan-src/tree/2.2.x/stubs). For example, `ReflectionClass<Foo>` knows it reflects the `Foo` class and `ReflectionClass::newInstance()` returns `Foo`.
-
-See also [Generics By Examples »](/blog/generics-by-examples).
-
-Conditional return types
--------------------------
-
-A simpler alternative to generics if you just want to infer the return type based on if-else logic.
-
-
-```php
-/**
- * @return ($size is positive-int ? non-empty-array : array)
- */
-function fillArray(int $size): array
-{
-	...
-}
-```
-
-The condition can also be negated with `is not`:
-
-```php
-/**
- * @return ($value is not null ? string : never)
- */
-function stringify(mixed $value): string
-{
-	...
-}
-```
-
-It can be combined with generics as well in both the condition and the if-else types:
-
-```php
-/**
- * @template T of int|array<int>
- * @param T $id
- * @return (T is int ? static : array<static>)
- */
-public function fetch(int|array $id)
-{
-	...
-}
-```
-
-Utility types for generics
--------------------------
-
-`template-type` can be used to [get `@template` type from a passed object argument](/r/ceb59974-0a7c-492a-867a-5d5b7c30e52f). Related discussion [here](https://github.com/phpstan/phpstan/discussions/9053).
-
-`new` can be used to [create an object type from a class-string type](/r/a01e1e49-6f05-43a8-aac7-aded770cd88a).
-
+[Learn how to declare and use generic classes and functions »](/writing-php-code/generics)
 
 class-string
 -------------------------
 
-`class-string` type can be used wherever a valid class name string is expected. [Generic](/blog/generics-in-php-using-phpdocs) variant `class-string<T>` also works, or you can use `class-string<Foo>` to only accept valid class names that are subtypes of Foo.
+`class-string` type can be used wherever a valid class name string is expected. [Generic](/writing-php-code/generics) variant `class-string<T>` also works, or you can use `class-string<Foo>` to only accept valid class names that are subtypes of Foo.
 
 `interface-string` and `trait-string` are aliases for `class-string`. The generic variant `interface-string<T>` also works.
 
@@ -337,154 +287,6 @@ if ((string) (int) $x === $x) {
 
 Combined string types are also supported: `non-empty-lowercase-string`, `non-empty-uppercase-string`, and `non-empty-literal-string`.
 
-Global type aliases
--------------------------
-
-Type aliases (also known as `typedef`) are a popular feature in other languages like TypeScript or C++. Defining type aliases will allow you to reference complex types in your PHPDocs by their alias.
-
-You can define global type aliases in the [configuration file](/config-reference):
-
-```neon
-parameters:
-	typeAliases:
-		Name: 'string'
-		NameResolver: 'callable(): string'
-		NameOrResolver: 'Name|NameResolver'
-```
-
-Then you can use these aliases in your codebase:
-
-```php
-/**
- * @param NameOrResolver $arg
- */
-function foo($arg)
-{
-	// $arg is string|(callable(): string)
-}
-```
-
-<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.4.0</div>
-
-A type alias can refer to itself, which describes nested data of any depth. The reference has to be inside an array, an iterable, a generic object, an array shape, or a callable:
-
-```neon
-parameters:
-	typeAliases:
-		Json: 'scalar|null|array<Json>'
-```
-
-A type alias that refers to itself only through a union, like `IntOrSelf: 'int|IntOrSelf'`, is still rejected as a circular definition.
-
-Local type aliases
--------------------------
-
-You can also define and use local aliases in PHPDocs using the `@phpstan-type` annotation. These are scoped to the class that defines them:
-
-```php
-/**
- * @phpstan-type UserAddress array{street: string, city: string, zip: string}
- */
-class User
-{
-	/**
-	 * @var UserAddress
-	 */
-	private $address; // is of type array{street: string, city: string, zip: string}
-}
-```
-
-<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.4.0</div>
-
-Like global type aliases, a local type alias can refer to itself, directly or through other type aliases:
-
-```php
-/**
- * @phpstan-type Selection array<string, true|Selection>
- */
-class Query
-{
-	/**
-	 * @param Selection $fields
-	 */
-	public function select(array $fields): void
-	{
-		// $fields is e.g. ['id' => true, 'author' => ['name' => true]]
-	}
-}
-```
-
-To use a local type alias elsewhere, you can import it using the `@phpstan-import-type` annotation in another class' PHPDocs:
-
-```php
-/**
- * @phpstan-import-type UserAddress from User
- */
-class Order
-{
-	/** @var UserAddress */
-	private $deliveryAddress; // is of type array{street: string, city: string, zip: string}
-}
-```
-
-You can optionally change the name of the imported alias:
-
-```php
-/**
- * @phpstan-import-type UserAddress from User as DeliveryAddress
- */
-class Order
-{
-	/** @var DeliveryAddress */
-	private $deliveryAddress; // is of type array{street: string, city: string, zip: string}
-}
-```
-
-<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.4.0</div>
-
-A local type alias can declare type parameters. Like [`@template`](/blog/generics-in-php-using-phpdocs) type parameters, they can have a bound and a default, and the default can refer to earlier parameters. Pass the type arguments in angle brackets where you use the type alias:
-
-```php
-/**
- * @phpstan-type Pair<TFirst, TSecond = TFirst> array{TFirst, TSecond}
- * @phpstan-type Tree<T> array{value: T, children: list<Tree<T>>}
- * @phpstan-type IntBox<T of int> array{value: T}
- */
-class Holder
-{
-	/**
-	 * @param Pair<int, string> $a
-	 * @param Pair<int> $b
-	 * @param Tree<string> $c
-	 * @param IntBox<positive-int> $d
-	 */
-	public function doFoo(array $a, array $b, array $c, array $d): void
-	{
-		// $a is array{int, string}
-		// $b is array{int, int}
-		// $c['children'][0]['value'] is string
-		// $d is array{value: positive-int}
-	}
-
-	/**
-	 * @template T
-	 * @param Pair<T> $pair
-	 * @return T
-	 */
-	public function first(array $pair)
-	{
-		return $pair[0];
-	}
-
-	public function doBar(): void
-	{
-		$first = $this->first([1, 2]); // 1|2
-	}
-}
-```
-
-Generic type aliases can be imported with `@phpstan-import-type` too. PHPStan reports the type as unresolvable when it gets the wrong number of type arguments, a type argument outside its parameter's bound, or no type arguments for a type alias whose parameters have no defaults.
-
 Array shapes
 -------------------------
 
@@ -537,6 +339,11 @@ PHPStan allows specifying scalar values as types in PHPDocs:
 * `234` (integers)
 * `1.0` (floats)
 * `'foo'|'bar'` (strings; types can be combined with others)
+* `1_000` (integers with underscores)
+
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.4.0</div>
+
+* `0x1F`, `0b101`, `0o17` (hexadecimal, binary, and octal integers)
 
 Constant enumerations are also supported:
 
@@ -547,6 +354,11 @@ Constant enumerations are also supported:
 * `Foo::FOO_*BAR` (constants matching a prefix and suffix pattern)
 * `Foo::*FOO*` (constants containing a substring)
 * `self::*BAR` (constants ending with a suffix)
+* `Suit::Hearts` (a single enum case)
+
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.0</div>
+
+* `static::SOME_CONSTANT`, `static::SOME_*` (constants on the class the method is called on, which can be overridden in a child class)
 
 Global constants
 -------------------------
@@ -577,9 +389,11 @@ The `callable` typehint has been in PHP for a long time. But it doesn't allow en
 
 Parameter types and return type are required. Use `mixed` if you don't want to use a more specific type.
 
-Aside from describing callable signatures PHPStan also supports declaring whether the callable is [executed immediately or saved for later](/writing-php-code/phpdocs-basics#callables) when passed into a function or a method.
+A callable that checks the type of its argument can be described with a [type predicate](/writing-php-code/conditional-types#type-predicates-in-callables).
 
-PHPStan also supports [changing the meaning of `$this`](/writing-php-code/phpdocs-basics#callables) inside a closure with a `@param-closure-this` PHPDoc tag or with an [extension](/developing-extensions/closure-extensions#parameter-closure-this).
+Aside from describing callable signatures PHPStan also supports declaring whether the callable is [executed immediately or saved for later](/writing-php-code/describing-functions#callables) when passed into a function or a method.
+
+PHPStan also supports [changing the meaning of `$this`](/writing-php-code/describing-functions#callables) inside a closure with a `@param-closure-this` PHPDoc tag or with an [extension](/developing-extensions/closure-extensions#parameter-closure-this).
 
 Bottom type
 -------------------------

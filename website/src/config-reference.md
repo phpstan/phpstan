@@ -708,7 +708,7 @@ By default PHPStan reports wrong type in `@var` tag only for native types on the
 
 This effectively means that inline `@var` cast can only be used to narrow down original types. PHPStan offers many utilities to use instead:
 
-* [Conditional return types](/writing-php-code/phpdoc-types#conditional-return-types)
+* [Conditional return types](/writing-php-code/conditional-types#conditional-return-types)
 * [`@phpstan-assert`](/writing-php-code/narrowing-types#custom-type-checking-functions-and-methods)
 * [Generics](/blog/generics-in-php-using-phpdocs)
 * [Stub files](/user-guide/stub-files) for overriding 3rd party PHPDocs
@@ -871,9 +871,9 @@ This also requires level 6 and up.
 Type aliases
 -------------
 
-Learn more about type aliases in [Writing PHP Code](/writing-php-code/phpdoc-types#global-type-aliases).
+Learn more about type aliases in [Writing PHP Code](/writing-php-code/type-aliases#global-type-aliases).
 
-Related config key: [`typeAliases`](/writing-php-code/phpdoc-types#global-type-aliases).
+Related config key: [`typeAliases`](/writing-php-code/type-aliases#global-type-aliases).
 
 
 PHPStan Pro

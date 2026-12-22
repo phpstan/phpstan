@@ -3,22 +3,65 @@
     "permalink": "{{ page.filePathStem }}.html",
     "pageType": "documentation",
     "sectionTitle": "Writing PHP Code",
-    "sidebarItems": [
+    "sidebarGroups": [
         {
-            "title": "PHPDocs Basics",
-            "link": "/writing-php-code/phpdocs-basics"
+            "items": [
+                {
+                    "title": "Overview",
+                    "link": "/writing-php-code/overview"
+                }
+            ]
         },
         {
-            "title": "PHPDoc Types",
-            "link": "/writing-php-code/phpdoc-types"
+            "label": "Writing PHPDocs",
+            "items": [
+                {
+                    "title": "PHPDocs Basics",
+                    "link": "/writing-php-code/phpdocs-basics"
+                },
+                {
+                    "title": "Describing Functions",
+                    "link": "/writing-php-code/describing-functions"
+                },
+                {
+                    "title": "Describing Classes",
+                    "link": "/writing-php-code/describing-classes"
+                }
+            ]
         },
         {
-            "title": "Solving Undefined Variables",
-            "link": "/writing-php-code/solving-undefined-variables"
+            "label": "Types",
+            "items": [
+                {
+                    "title": "PHPDoc Types",
+                    "link": "/writing-php-code/phpdoc-types"
+                },
+                {
+                    "title": "Generics",
+                    "link": "/writing-php-code/generics"
+                },
+                {
+                    "title": "Conditional Types",
+                    "link": "/writing-php-code/conditional-types"
+                },
+                {
+                    "title": "Type Aliases",
+                    "link": "/writing-php-code/type-aliases"
+                }
+            ]
         },
         {
-            "title": "Narrowing Types",
-            "link": "/writing-php-code/narrowing-types"
+            "label": "How PHPStan Follows Code",
+            "items": [
+                {
+                    "title": "Narrowing Types",
+                    "link": "/writing-php-code/narrowing-types"
+                },
+                {
+                    "title": "Solving Undefined Variables",
+                    "link": "/writing-php-code/solving-undefined-variables"
+                }
+            ]
         }
     ]
 }

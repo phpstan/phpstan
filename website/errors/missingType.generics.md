@@ -138,7 +138,7 @@ Specify the generic type parameters using PHPDoc. The approach differs depending
 
 ### For class ancestors
 
-Use `@extends` when extending a generic class, `@implements` when implementing a generic interface, and `@use` when using a generic trait. See [PHPDoc Basics](/writing-php-code/phpdocs-basics) for more details.
+Use `@extends` when extending a generic class, `@implements` when implementing a generic interface, and `@use` when using a generic trait. See [Generics](/writing-php-code/generics#specifying-types-for-parent-classes-and-interfaces) for more details.
 
 ```diff-php
 +/**

@@ -53,7 +53,7 @@ Parameter Closure This
 
 <div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.23</div>
 
-While PHPStan supports `@param-closure-this` to [change the meaning of `$this`](/writing-php-code/phpdocs-basics#callables) inside closures, sometimes static PHPDocs are not sufficient or don't have the necessary context to describe the closure's `$this` parameter.
+While PHPStan supports `@param-closure-this` to [change the meaning of `$this`](/writing-php-code/describing-functions#callables) inside closures, sometimes static PHPDocs are not sufficient or don't have the necessary context to describe the closure's `$this` parameter.
 
 You can create an extension that implements [MethodParameterClosureThisExtension](https://apiref.phpstan.org/__BRANCH__/PHPStan.Type.MethodParameterClosureThisExtension.html):
 

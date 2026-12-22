@@ -85,7 +85,7 @@ See also [object shape](/writing-php-code/phpdoc-types#object-shapes) PHPDoc ty
 Add `@property` PHPDoc
 ----------------
 
-If the class features [magic properties](/writing-php-code/phpdocs-basics#magic-properties) but these properties are always the same, you can declare them with `@property` PHPDocs:
+If the class features [magic properties](/writing-php-code/describing-classes#magic-properties) but these properties are always the same, you can declare them with `@property` PHPDocs:
 
 ```php
 /**
@@ -142,7 +142,7 @@ function (Foo $foo): void {
 };
 ```
 
-[Learn more about `@phpstan-require-extends` and `@phpstan-require-implements` »](/writing-php-code/phpdocs-basics#enforcing-class-inheritance-for-interfaces-and-traits)
+[Learn more about `@phpstan-require-extends` and `@phpstan-require-implements` »](/writing-php-code/describing-classes#enforcing-class-inheritance-for-interfaces-and-traits)
 
 Mixin
 ----------------

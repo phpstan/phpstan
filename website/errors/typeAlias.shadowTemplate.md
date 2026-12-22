@@ -20,7 +20,7 @@ class Collection
 
 ## Why is it reported?
 
-A [local type alias](/writing-php-code/phpdoc-types#local-type-aliases) defined with `@phpstan-type` can declare its own type parameters, and its body can also refer to the `@template` types of the class, interface, or trait that defines it. When a type parameter of the alias has the same name as one of these template types, the alias's own parameter wins inside the alias body, just like a method-level `@template` shadows a class-level one (see [method.shadowTemplate](/error-identifiers/method.shadowTemplate)).
+A [local type alias](/writing-php-code/type-aliases#local-type-aliases) defined with `@phpstan-type` can declare its own type parameters, and its body can also refer to the `@template` types of the class, interface, or trait that defines it. When a type parameter of the alias has the same name as one of these template types, the alias's own parameter wins inside the alias body, just like a method-level `@template` shadows a class-level one (see [method.shadowTemplate](/error-identifiers/method.shadowTemplate)).
 
 In the example above, `T` in `array{T, T}` refers to the type argument passed to `Pair<...>`, not to the `T` of `Collection`. The class template type cannot be referred to from the alias body, and anyone reading the code can easily confuse the two.
 

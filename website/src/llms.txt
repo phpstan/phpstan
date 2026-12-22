@@ -4,9 +4,9 @@
 
 ## Documentation
 
-- [Getting Started](https://phpstan.org/user-guide/getting-started): How to install and start using PHPStan
+- [Getting Started](https://phpstan.org/user-guide/getting-started): What PHPStan does, how to install it, and the first run
 - [Command Line Usage](https://phpstan.org/user-guide/command-line-usage): CLI options and usage
-- [Rule Levels](https://phpstan.org/user-guide/rule-levels): Understanding PHPStan's rule levels (0-9)
+- [Rule Levels](https://phpstan.org/user-guide/rule-levels): Understanding PHPStan's rule levels (0-10)
 - [The Baseline](https://phpstan.org/user-guide/baseline): Managing existing errors with a baseline
 - [Discovering Symbols](https://phpstan.org/user-guide/discovering-symbols): Autoloading and symbol discovery
 - [Output Format](https://phpstan.org/user-guide/output-format): Error output formats and formatters
@@ -20,9 +20,15 @@
 
 ## Writing PHP Code
 
-- [PHPDoc Basics](https://phpstan.org/writing-php-code/phpdocs-basics): Writing PHPDocs for PHPStan
+- [Overview](https://phpstan.org/writing-php-code/overview): Signpost to all the pages about PHPDocs, types, and type inference
+- [PHPDocs Basics](https://phpstan.org/writing-php-code/phpdocs-basics): Writing PHPDocs for PHPStan, inheritance, and an index of all supported tags
+- [Describing Functions](https://phpstan.org/writing-php-code/describing-functions): Tags for exceptions, callables, by-reference parameters, and side effects
+- [Describing Classes](https://phpstan.org/writing-php-code/describing-classes): Tags for magic members, mixins, readonly, final, sealed, deprecated, and internal code
 - [PHPDoc Types](https://phpstan.org/writing-php-code/phpdoc-types): Detailed type syntax reference
-- [Narrowing Types](https://phpstan.org/writing-php-code/narrowing-types): Type narrowing and type guards
+- [Generics](https://phpstan.org/writing-php-code/generics): Type variables, bounds, variance, and generic parent classes
+- [Conditional Types](https://phpstan.org/writing-php-code/conditional-types): Types that depend on a parameter, a type variable, or the current object
+- [Type Aliases](https://phpstan.org/writing-php-code/type-aliases): Naming types and reusing them
+- [Narrowing Types](https://phpstan.org/writing-php-code/narrowing-types): Type narrowing and custom type-checking functions
 - [Solving Undefined Variables](https://phpstan.org/writing-php-code/solving-undefined-variables): Fixing undefined variable errors
 
 ## Developing Extensions
