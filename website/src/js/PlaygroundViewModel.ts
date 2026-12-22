@@ -81,6 +81,9 @@ export class PlaygroundViewModel extends ko.Component {
 	tabs: ko.ObservableArray<PlaygroundTabViewModel>;
 	currentTabIndex: ko.Observable<number | null>;
 	currentTab: ko.PureComputed<PlaygroundTabViewModel | null>;
+	// The PHP version of the tab the visitor chose, which stays shown when another result
+	// groups the versions differently. The newest one while null.
+	private phpVersion: string | null;
 
 	upToDateTabs: ko.Observable<PlaygroundTabViewModel[] | null>;
 
@@ -170,6 +173,7 @@ export class PlaygroundViewModel extends ko.Component {
 			// The index can briefly point past the end while tabs are replaced.
 			return this.tabs()[index] ?? null;
 		});
+		this.phpVersion = null;
 
 		this.upToDateTabs = ko.observable(null);
 
@@ -205,8 +209,10 @@ export class PlaygroundViewModel extends ko.Component {
 		});
 
 		this.isLoading = ko.observable<boolean>(false);
+		this.hasServerError = ko.observable<boolean>(false);
 		this.fixedCode = ko.pureComputed(() => {
-			if (this.isLoading() || this.legacyResult() !== null) {
+			// After a failed analysis the tabs are still those of the code before it.
+			if (this.isLoading() || this.hasServerError() || this.legacyResult() !== null) {
 				return null;
 			}
 
@@ -258,7 +264,6 @@ export class PlaygroundViewModel extends ko.Component {
 				window.history.replaceState(window.history.state, '', '/r/' + value);
 			}
 		});
-		this.hasServerError = ko.observable<boolean>(false);
 
 		this.linkify = (text: string) => {
 			return linkifyStr(text, {
@@ -481,6 +486,44 @@ export class PlaygroundViewModel extends ko.Component {
 
 	switchTab(index: number): void {
 		this.currentTabIndex(index);
+		this.phpVersion = this.tabs()[index]?.newestVersion ?? null;
+	}
+
+	// Left, Right, Home and End move between the tabs.
+	onTabKeyDown(event: KeyboardEvent): boolean {
+		const last = this.tabs().length - 1;
+		const index = this.currentTabIndex() ?? 0;
+		const target = {
+			ArrowLeft: index === 0 ? last : index - 1,
+			ArrowRight: index === last ? 0 : index + 1,
+			Home: 0,
+			End: last,
+		}[event.key];
+		if (target === undefined) {
+			return true;
+		}
+		this.switchTab(target);
+		document.getElementById(`result-tab-${target}`)?.focus();
+		return false;
+	}
+
+	// Shows a result, on the tab with the PHP version the visitor chose.
+	private showTabs(tabs: PlaygroundTabViewModel[]): void {
+		const version = this.phpVersion;
+		const index = version === null ? -1 : tabs.findIndex((tab) => tab.includesVersion(version));
+		this.tabs(tabs);
+		this.currentTabIndex(Math.max(index, 0));
+	}
+
+	// The row of tabs scrolls on its own when it is wider than the screen.
+	private revealCurrentTab(): void {
+		window.requestAnimationFrame(() => {
+			const tab = document.getElementById(`result-tab-${this.currentTabIndex()}`);
+			const row = document.getElementById('result-tabs');
+			if (tab !== null && row !== null) {
+				row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+			}
+		});
 	}
 
 	isActiveTab(index: number): boolean {
@@ -531,8 +574,8 @@ export class PlaygroundViewModel extends ko.Component {
 		}).done((data) => {
 			// Saved below: the result is for this code and these settings now.
 			this.isLoading(false);
-			this.tabs(this.createTabs(data.tabs));
-			this.currentTabIndex(0);
+			this.hasServerError(false);
+			this.showTabs(this.createTabs(data.tabs));
 			this.legacyResult(null);
 			this.upToDateTabs(null);
 			this.savePlaygroundState();
@@ -623,8 +666,7 @@ export class PlaygroundViewModel extends ko.Component {
 			this.isLoading(false);
 			this.hasServerError(false);
 			this.id(id);
-			this.tabs(snippet.tabs);
-			this.currentTabIndex(0);
+			this.showTabs(snippet.tabs);
 			this.legacyResult(null);
 			this.upToDateTabs(snippet.upToDateTabs);
 			this.ensureXRay();
@@ -640,6 +682,15 @@ export class PlaygroundViewModel extends ko.Component {
 		}
 		this.preanalyse();
 		this.analyse(false);
+	}
+
+	retry(): void {
+		// The snippet of the URL did not load, so there is no code to analyse.
+		if (this.id() !== null) {
+			window.location.reload();
+			return;
+		}
+		this.doInstantAnalyse();
 	}
 
 	startAcceptingChanges(): void {
@@ -670,6 +721,9 @@ export class PlaygroundViewModel extends ko.Component {
 				}
 			});
 		});
+
+		this.subscribe(this.currentTab, () => this.revealCurrentTab());
+		this.revealCurrentTab();
 
 		this.subscribe(this.level, () => {
 			this.doInstantAnalyse();
@@ -702,8 +756,7 @@ export class PlaygroundViewModel extends ko.Component {
 		this.savePlaygroundState();
 		window.history.pushState(null, '', '/try');
 
-		this.tabs(tabs);
-		this.currentTabIndex(0);
+		this.showTabs(tabs);
 		this.legacyResult(null);
 		this.upToDateTabs(null);
 		this.id(null);
@@ -728,6 +781,7 @@ export class PlaygroundViewModel extends ko.Component {
 		this.id(saved.id);
 		this.tabs(this.createTabs(saved.tabs));
 		this.currentTabIndex(saved.currentTabIndex);
+		this.phpVersion = saved.phpVersion ?? null;
 		this.legacyResult(saved.legacyResult);
 		this.upToDateTabs(saved.upToDateTabs ? this.createTabs(saved.upToDateTabs) : null);
 		this.ensureXRay();
@@ -763,6 +817,7 @@ export class PlaygroundViewModel extends ko.Component {
 				settings: this.settingsState(),
 				tabs: this.tabs().map(tab),
 				currentTabIndex: this.currentTabIndex(),
+				phpVersion: this.phpVersion,
 				legacyResult: this.legacyResult(),
 				upToDateTabs: this.upToDateTabs()?.map(tab) ?? null,
 				snippets: Object.fromEntries(
@@ -775,7 +830,7 @@ export class PlaygroundViewModel extends ko.Component {
 				),
 				id: this.id(),
 				// The shown result is not for this code or these settings.
-				analysing: this.isLoading(),
+				analysing: this.isLoading() || this.hasServerError(),
 			};
 		};
 		try {
@@ -811,6 +866,7 @@ export class PlaygroundViewModel extends ko.Component {
 
 			this.tabs(this.createTabs(saved.tabs));
 			this.currentTabIndex(saved.currentTabIndex);
+			this.phpVersion = saved.phpVersion ?? null;
 			this.legacyResult(saved.legacyResult);
 			this.upToDateTabs(saved.upToDateTabs ? this.createTabs(saved.upToDateTabs) : null);
 
@@ -886,7 +942,7 @@ export class PlaygroundViewModel extends ko.Component {
 						snippet.tabs = upToDateTabs;
 						snippet.upToDateTabs = null;
 					}
-					this.tabs(snippet.tabs);
+					this.showTabs(snippet.tabs);
 					this.upToDateTabs(snippet.upToDateTabs);
 					this.savePlaygroundState();
 				});
