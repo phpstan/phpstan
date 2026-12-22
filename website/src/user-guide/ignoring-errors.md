@@ -74,7 +74,7 @@ echo $foo; // @phpstan-ignore variable.undefined (Because we are lazy)
 
 ### Requiring comments for `@phpstan-ignore`
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.41</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.41</div>
 
 By setting [`reportIgnoresWithoutComments`](/config-reference#reportignoreswithoutcomments) to `true` in your configuration, PHPStan will report `@phpstan-ignore` identifiers that don't have an accompanying comment in parentheses explaining why the error is being ignored. It will also disallow `@phpstan-ignore-line` and `@phpstan-ignore-next-line` completely, because these don't support error identifiers and comments.
 
@@ -92,7 +92,7 @@ echo $foo; // @phpstan-ignore-line
 echo $foo;
 ```
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.5</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.5</div>
 
 If your codebase is currently full of `@phpstan-ignore-line` & `@phpstan-ignore-next-line` and you'd like to switch to identifier-specific `@phpstan-ignore`, set [`reportIgnoresWithoutComments`](/config-reference#reportignoreswithoutcomments) to `true` and run [`phpstan analyse --fix`](/user-guide/command-line-usage#--fix%2C---fix-ignored). It converts them to `@phpstan-ignore` with the identifiers of the errors reported on the line. Text after the tag becomes the comment in parentheses:
 
@@ -240,7 +240,7 @@ parameters:
 	reportUnmatchedIgnoredErrors: false
 ```
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.5</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.5</div>
 
 Unused ignores are fixed by [`phpstan analyse --fix`](/user-guide/command-line-usage#--fix%2C---fix-ignored), wherever they are:
 

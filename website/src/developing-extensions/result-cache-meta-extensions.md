@@ -6,7 +6,7 @@ PHPStan invalidates the [result cache](/user-guide/result-cache) based on change
 
 But sometimes the project setup or custom extensions are so complex, the result cache invalidation mechanism cannot invalidate the cache properly and it becomes stale.
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.2</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.2</div>
 
 You can implement [ResultCacheMetaExtension interface](https://apiref.phpstan.org/__BRANCH__/PHPStan.Analyser.ResultCache.ResultCacheMetaExtension.html) which returns a hash:
 
@@ -43,7 +43,7 @@ That's a big hammer. If your rules and extensions know what exactly they read, t
 Tracking dependencies on files
 ---------------
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.0</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.0</div>
 
 A [custom rule](/developing-extensions/rules), a [collector](/developing-extensions/collectors), a [dynamic return type extension](/developing-extensions/dynamic-return-type-extensions), a [dynamic throw type extension](/developing-extensions/dynamic-throw-type-extensions), an [expression type resolver extension](/developing-extensions/expression-type-resolver-extensions), a [parameter out type extension](/developing-extensions/parameter-out-type-extensions), a [closure extension](/developing-extensions/closure-extensions) or a [type-specifying extension](/developing-extensions/type-specifying-extensions) sometimes reads a file PHPStan doesn't know about - a configuration file, a template, a JSON schema. When the file changes, the result cache doesn't know the analysis of the file with the rule's node, or with the call, should run again.
 
@@ -100,7 +100,7 @@ The intersection type belongs in the PHPDoc only. Keep the native parameter type
 Tracking dependencies on values
 ---------------
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.0</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.0</div>
 
 What the analysis depends on doesn't have to be a whole file. A rule asking about one service in a dependency injection container depends on the definition of that service, not on the rest of the container.
 
@@ -169,7 +169,7 @@ The keys are saved in the result cache as `keyToResultCache()` returns them, and
 Tracking dependencies on directories
 ---------------
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.0</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.0</div>
 
 Sometimes the analysis depends on the files in a directory and you don't know in advance which ones exist. A rule checking that a view exists looks for a template file:
 
@@ -201,7 +201,7 @@ The analysed file is analysed again whenever a file matching the pattern is crea
 Tracking dependencies on classes
 ---------------
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.0</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.0</div>
 
 PHPStan knows about the classes the analysed code refers to. When one of them changes, the files that use it are analysed again. But a rule or an extension can also look up a class by a name from somewhere else - a string, a PHPDoc tag PHPStan doesn't resolve, a configuration file:
 
@@ -232,7 +232,7 @@ The analysed file is then analysed again when the class or one of its parents, i
 Extensions describing a class
 ---------------
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.0</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.0</div>
 
 [Class reflection extensions](/developing-extensions/class-reflection-extensions) don't analyse code and don't get a `Scope`. They describe a class, and PHPStan remembers what they said about it for every file analysed after that. So it's the class that depends on what the extension reads, not the file being analysed.
 
@@ -279,7 +279,7 @@ When the schema file changes, every file that depends on the class is analysed a
 Which file is analysed again
 ---------------
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.0</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.0</div>
 
 Usually it's the file being analysed when the rule or the extension tracked the dependency. When an extension tracks a dependency for a call of a function or a method - a dynamic return type extension, a dynamic throw type extension, a parameter out type extension, a closure extension or a type-specifying extension - it's the file with the call, not the file where the function or the method is declared.
 

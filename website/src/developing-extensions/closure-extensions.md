@@ -51,7 +51,7 @@ There's also analogous functionality for:
 Parameter Closure This
 ---------------
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.23</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.23</div>
 
 While PHPStan supports `@param-closure-this` to [change the meaning of `$this`](/writing-php-code/phpdocs-basics#callables) inside closures, sometimes static PHPDocs are not sufficient or don't have the necessary context to describe the closure's `$this` parameter.
 
@@ -115,6 +115,6 @@ With the subclass as the binding scope, protected base members remain accessible
 Tracking dependencies for the result cache
 ---------------
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.0</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.0</div>
 
 If the extension reads something PHPStan doesn't know about to resolve the type, like a configuration file, typehint the `$scope` parameter as `Scope&DependencyTracker` in the PHPDoc and track it with `$scope->trackFileDependency()` or one of the other `DependencyTracker` methods. When it changes, the [result cache](/user-guide/result-cache) analyses the file with the call again. This applies to both parameter closure type and parameter closure this extensions. [Learn more »](/developing-extensions/result-cache-meta-extensions#tracking-dependencies-on-files)

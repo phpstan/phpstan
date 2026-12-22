@@ -35,7 +35,7 @@ By default PHPStan will not generate an empty baseline. However you can pass `--
 
 ### `--fix`, `--fix-ignored`
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.5</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.5</div>
 
 Some rules know how to fix the errors they report. These errors are marked with 🔧 in the default table output, which also says how many of them can be fixed. Run PHPStan again with `--fix` to rewrite the affected files:
 
@@ -81,9 +81,9 @@ Example: `--memory-limit 1G`
 
 ### `--tmp-file`, `--instead-of`
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.17</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.17</div>
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 1.12.27</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 1.12.27</div>
 
 These options are used for [editor mode](/user-guide/editor-mode).
 
@@ -217,7 +217,7 @@ Thrown exceptions (internal errors) will not be caught and their stack trace wil
 Bisecting regressions
 --------------
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.47</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.47</div>
 
 To find the first PHPStan commit that introduced a regression, you can run the `bisect` command:
 

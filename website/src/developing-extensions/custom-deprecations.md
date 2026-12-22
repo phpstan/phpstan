@@ -2,7 +2,7 @@
 title: Custom Deprecations
 ---
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.12</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.12</div>
 
 PHPStan allows you adjust behaviour of [reflection](/developing-extensions/reflection) methods `->isDeprecated()` and `->getDeprecationDescription()` to return custom deprecation information based on e.g. custom PHP attributes. 
 This is useful when you want to mark a class, method, constant or property as deprecated in a way that PHPStan can understand.
