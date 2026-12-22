@@ -16,6 +16,7 @@ import {currentGithubTheme} from './editor/githubTheme';
 import {docBlockKeymap} from './editor/docBlock';
 import {phpantomHover} from './editor/phpantomHover';
 import {goToDefinition} from './editor/goToDefinition';
+import {goToLineMark} from './editor/goToLine';
 import {occurrenceHighlight, inlineRename} from './editor/occurrences';
 import {phpantomLsp, PHP_URI} from './phpantom/lspClient';
 import {xray, setXRayData, setXRayEnabled, setXRayBusy} from './editor/xray';
@@ -107,6 +108,7 @@ ko.bindingHandlers.codeMirror = {
 			}),
 			errorsCompartment.of(errorsFacet.of(errors)),
 			lineErrors,
+			goToLineMark,
 			hover,
 			phpantomHover,
 			goToDefinition,

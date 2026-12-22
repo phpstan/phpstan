@@ -10,6 +10,7 @@ import {historyField} from '@codemirror/commands';
 import {XRayData} from './XRayData';
 import defaultCode from './data/playground-default.php?raw';
 import defaultResponse from './data/playground-default.json';
+import {goToLine} from './editor/goToLine';
 import {isXRayAvailable, xrayUnavailable} from './editor/xray';
 import {playgroundTemplate} from './Playground';
 
@@ -644,6 +645,12 @@ export class PlaygroundViewModel extends ko.Component {
 		const el = document.getElementById('playground-editor');
 		if (el) {
 			this.editorView = ko.utils.domData.get(el, 'codeMirror') ?? null;
+		}
+	}
+
+	goToLine(line: number): void {
+		if (this.editorView !== null) {
+			goToLine(this.editorView, line);
 		}
 	}
 
