@@ -10,7 +10,7 @@ Static website for PHPStan - PHP Static Analysis Tool.
 - **Templating:** TypeScript with Kita Html JSX (`*.11ty.tsx` pages and layouts, components in `src/_tsx/`), Markdown (content pages, blog posts)
 - **Client-side JS:** TKO (Technical Knockout 4, the Knockout.js successor) with TSX templates, TypeScript (ES6 target), jQuery
 - **Code editor:** CodeMirror 6 (playground)
-- **Syntax highlighting:** Shiki, at build time (`src/_tsx/markdown.ts`) and in the browser for widgets (`src/js/highlight.ts`), with GitHub's light and dark themes; the CodeMirror editors use the same colors (`src/js/editor/githubTheme.ts`)
+- **Syntax highlighting:** Shiki, at build time (`src/_tsx/markdown.ts`) and in the browser for widgets (`src/js/highlight.ts`), with its own rules for PHPDocs (`src/js/phpDocGrammar.ts`, extend it when phpdoc-parser gets a new tag or syntax) and GitHub's light and dark themes; the CodeMirror editors use the same colors (`src/js/editor/githubTheme.ts`)
 - **Search:** Algolia DocSearch
 - **Markdown:** markdown-it with plugins (anchors, footnotes, abbreviations, attrs)
 
