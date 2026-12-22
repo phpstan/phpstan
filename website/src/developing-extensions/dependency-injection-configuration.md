@@ -134,7 +134,7 @@ The schema is enforced using the [`nette/schema`](https://doc.nette.org/en/3.1/s
 Attribute services
 ------------
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.5</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.5</div>
 
 Instead of the `services`, `rules` and `conditionalTags` sections, services can be registered with PHP attributes on the classes themselves. List the directories with these classes in the top-level `attributeServicesDirectories` section of the extension's configuration file. Relative paths are resolved against the file:
 

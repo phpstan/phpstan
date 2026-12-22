@@ -96,7 +96,7 @@ Unused ignores reported by `reportUnmatchedIgnoredErrors`, both `@phpstan-ignore
 
 ### `reportIgnoresWithoutComments`
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.41</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.41</div>
 
 **default**: `false`
 
@@ -397,7 +397,7 @@ When set to `false` it prevents reading key and value variables set in foreach w
 
 ### `polluteScopeWithBlock`
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.0</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.0</div>
 
 **default**: `true` ([strict-rules](https://github.com/phpstan/phpstan-strict-rules) sets it to `false`)
 
@@ -471,7 +471,7 @@ public function doFoo(): ?string
 
 ### `checkTooWideParameterOutInProtectedAndPublicMethods`
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.23</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.23</div>
 
 **default**: `false`
 
@@ -656,7 +656,7 @@ By setting `reportAlwaysTrueInLastCondition` to `true` the error in `elseif` wil
 
 ### `reportNonIntStringArrayKey`
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.39</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.39</div>
 
 **default**: `false` ([strict-rules](https://github.com/phpstan/phpstan-strict-rules) sets it to `true` with bleeding edge)
 
@@ -675,7 +675,7 @@ By setting `reportNonIntStringArrayKey` to true, PHPStan will report these cases
 
 ### `reportUnsafeArrayStringKeyCasting`
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.2.0</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.2.0</div>
 
 **default**: `null`
 
@@ -785,7 +785,7 @@ class Baz implements Foo
 
 ### `checkStrictPrintfPlaceholderTypes`
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.29</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.29</div>
 
 **default**: `false` ([strict-rules](https://github.com/phpstan/phpstan-strict-rules) sets it to `true`)
 
@@ -1157,7 +1157,7 @@ When set to `true`, PHPStan tracks transitive dependencies of project extension 
 
 ### `fixer.importNames`
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.5</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.5</div>
 
 **default**: `true`
 
@@ -1171,7 +1171,7 @@ parameters:
 
 ### `fixer.preferSelf`
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.5</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.5</div>
 
 **default**: `false`
 
@@ -1185,7 +1185,7 @@ parameters:
 
 ### `projectType`
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.4.0</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.4.0</div>
 
 **default**: `open`
 

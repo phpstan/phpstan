@@ -302,7 +302,7 @@ class MyRuleTest extends RuleTestCase
 Auto-fixable rules
 ---------------
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.5</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.5</div>
 
 A rule can attach a fix to the error it reports. Users then apply it with [`phpstan analyse --fix`](/user-guide/command-line-usage#--fix%2C---fix-ignored). A fix is a change to the AST, not to the text: you pass the node from the analysed AST and a callback that returns its replacement. PHPStan prints only the replaced node and keeps the formatting of the rest of the file.
 
@@ -346,7 +346,7 @@ When the fixed node lives in another file, like a trait or a file the error poin
 
 ### Editing PHPDocs
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.6</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.6</div>
 
 To change a PHPDoc in a fix, inject [`PHPStan\Fixable\PhpDoc\PhpDocEditor`](https://apiref.phpstan.org/__BRANCH__/PHPStan.Fixable.PhpDoc.PhpDocEditor.html) into your rule's constructor and call its `edit()` method on the node inside the `fixNode()` callback. It parses the node's PHPDoc with [phpstan/phpdoc-parser](https://github.com/phpstan/phpdoc-parser) and calls your callback for each PHPDoc AST node. The callback returns a new node to replace the visited one, an array of nodes to replace it with several nodes, an empty array to remove it, or `null` to leave it as it is. The PHPDoc is printed back with only the changed parts reprinted, so the rest of its formatting is kept. When the last tag is removed, the whole PHPDoc is removed.
 
@@ -397,7 +397,7 @@ That's why PHPStan introduces [custom virtual nodes](https://apiref.phpstan.org/
 Restricted Usage Extensions
 ---------------
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.13</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.13</div>
 
 If you want to restrict where can methods, properties, functions etc. be accessed from, you don't have to implement a custom rule and figure out all of the above. Check out [Restricted Usage Extensions](/developing-extensions/restricted-usage-extensions) with simple interfaces. They cover a lot of ground with very little effort.
 
@@ -463,14 +463,14 @@ PHPStan rules are executed in isolation across multiple processes so it's not po
 
 In order to write a specific category of rules like unused code detection, we need to use collectors. [Learn more »](/developing-extensions/collectors)
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.2.0</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.2.0</div>
 
 Rules can also emit collected data directly without writing a separate Collector class, by typehinting the second parameter of `processNode()` as `Scope&CollectedDataEmitter`. [Learn more »](/developing-extensions/collectors#emitting-collected-data-from-rules)
 
 Tracking dependencies for the result cache
 ---------------
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.0</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.0</div>
 
 If the rule reads something PHPStan doesn't know about, like a configuration file, the [result cache](/user-guide/result-cache) doesn't know to analyse the file again when it changes. Typehint the second parameter of `processNode()` as `Scope&DependencyTracker` in the PHPDoc and track it:
 

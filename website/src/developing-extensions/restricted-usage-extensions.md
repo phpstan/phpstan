@@ -2,7 +2,7 @@
 title: Restricted Usage Extensions
 ---
 
-<div class="text-xs inline-block border border-green-600 text-green-600 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.13</div>
+<div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.13</div>
 
 These extensions allow you to restrict where methods, properties, functions etc. can be accessed from without implementing full-fledged [custom rules](/developing-extensions/rules). The implementation is all about applying the [core concepts](/developing-extensions/core-concepts) so check out that guide first and then continue here.
 
