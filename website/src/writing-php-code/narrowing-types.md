@@ -31,7 +31,6 @@ These are some of the checks that narrow types, with the types PHPStan infers wh
 | `count($v) === 2` | `list<int>` | `array{int, int}` |
 | `array_is_list($v)` | `array<int>` | `list<int>` |
 | `isset($v['name'])` | `array{name?: string\|null}` | `array{name: string}` |
-| `method_exists($v, 'foo')` | `object` | `object&hasMethod(foo)` |
 
 If you're not sure what a check does, ask PHPStan with [`\PHPStan\dumpType($v)`](/user-guide/troubleshooting-types#debugging).
 
