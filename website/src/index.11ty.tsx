@@ -155,7 +155,8 @@ export function render(data: PageData) {
 			</div>
 
 			<h2 class="mt-14 text-center text-2xl leading-8 font-extrabold tracking-tight text-[#101828] sm:text-4xl">Bronze Sponsors</h2>
-			<div class="grid grid-flow-row-dense grid-cols-2 lg:grid-cols-3 gap-8 items-center mt-4 p-8 rounded-lg">
+			{/* A logo left alone in the last row of three is centered, like the last row of the Gold Sponsors. */}
+			<div class="grid grid-flow-row-dense grid-cols-2 lg:grid-cols-3 lg:[&>:last-child:nth-child(3n+1)]:col-start-2 gap-8 items-center mt-4 p-8 rounded-lg">
 				<a href="https://thecodingmachine.com/coders/">
 					<img src="/images/sponsor/tcm.png" alt="TheCodingMachine" width="247" height="64" />
 				</a>
@@ -197,9 +198,6 @@ export function render(data: PageData) {
 				</a>
 				<a href="https://route4me.com/">
 					<img src="/images/sponsor/route4me.png" alt="Route4Me: Route Optimizer and Route Planner Software" width="283" height="64" />
-				</a>
-				<a href="https://werkenbijbelsimpel.nl/en/about-us/">
-					<img src="/images/sponsor/belsimpel.png" alt="Belsimpel" width="284" height="64" />
 				</a>
 				<a href="https://www.testmuai.com/">
 					<img src="/images/sponsor/testmu-ai.png" alt="TestMu AI" width="283" height="64" />
