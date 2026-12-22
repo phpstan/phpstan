@@ -4,7 +4,7 @@ title: Dynamic Side Effects Extensions
 
 <div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.4.0</div>
 
-PHPStan knows the side effects of every function and method it calls: a function marked as [`@phpstan-pure` or `@phpstan-impure`](/writing-php-code/phpdocs-basics#impure-functions), a method returning `void`, or a built-in function like `printf()` which prints output. It uses them to:
+PHPStan knows the side effects of every function and method it calls: a function marked as [`@phpstan-pure` or `@phpstan-impure`](/writing-php-code/describing-functions#impure-functions), a method returning `void`, or a built-in function like `printf()` which prints output. It uses them to:
 
 * report a call on a separate line that has no effect, like `strlen($s);` (identifiers `function.resultUnused`, `method.resultUnused` and `staticMethod.resultUnused`),
 * report impure calls in functions marked as `@phpstan-pure`,

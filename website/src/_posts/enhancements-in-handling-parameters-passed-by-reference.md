@@ -86,7 +86,7 @@ foo($v);
 \PHPStan\dumpType($v); // string
 ```
 
-However, this creates a problem: what if we do want to change the type? You can still achieve this using [`@param-out`](/writing-php-code/phpdocs-basics#setting-parameter-type-passed-by-reference) PHPDoc tag:
+However, this creates a problem: what if we do want to change the type? You can still achieve this using [`@param-out`](/writing-php-code/describing-functions#setting-parameter-type-passed-by-reference) PHPDoc tag:
 
 ```php
 /**

@@ -178,7 +178,7 @@ $intersection = TypeCombinator::intersect($a, $b, $c);
 Recursive types
 -----------------
 
-A recursive type contains itself. It describes nested data of any depth, like a tree or the result of `json_decode()`. Users write it as a [type alias that refers to itself](/writing-php-code/phpdoc-types#global-type-aliases):
+A recursive type contains itself. It describes nested data of any depth, like a tree or the result of `json_decode()`. Users write it as a [type alias that refers to itself](/writing-php-code/type-aliases#global-type-aliases):
 
 ```php
 /**

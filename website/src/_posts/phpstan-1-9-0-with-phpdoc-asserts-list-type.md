@@ -17,7 +17,7 @@ PHPDoc asserts
 
 This feature was developed by [Richard van Velzen](https://github.com/rvanvelzen). {.text-sm}
 
-After [generics](/blog/generics-in-php-using-phpdocs) and [conditional return types](/writing-php-code/phpdoc-types#conditional-return-types) PHPStan continues to democratize its advanced features.
+After [generics](/blog/generics-in-php-using-phpdocs) and [conditional return types](/writing-php-code/conditional-types#conditional-return-types) PHPStan continues to democratize its advanced features.
 
 Let's consider a custom type-checking function like this:
 

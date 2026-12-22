@@ -38,9 +38,9 @@ export const docsSections: DocsSection[] = [
 	{
 		key: 'writing-php-code',
 		title: 'Writing PHP Code',
-		link: '/writing-php-code/phpdocs-basics',
+		link: '/writing-php-code/overview',
 		singlePage: false,
-		groups: [{ items: writingPhpCode.sidebarItems }],
+		groups: writingPhpCode.sidebarGroups,
 	},
 	{
 		key: 'developing-extensions',

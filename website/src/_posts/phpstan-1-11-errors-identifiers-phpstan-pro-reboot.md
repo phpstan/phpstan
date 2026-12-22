@@ -234,7 +234,7 @@ function doFoo(callable $cb): void
 }
 ```
 
-It fully works with [generics](/blog/generics-in-php-using-phpdocs) and [conditional types](/writing-php-code/phpdoc-types#conditional-return-types) so you can really go crazy in there!
+It fully works with [generics](/blog/generics-in-php-using-phpdocs) and [conditional types](/writing-php-code/conditional-types#conditional-return-types) so you can really go crazy in there!
 
 
 New options for possibly nonexistent offsets in arrays

@@ -233,7 +233,7 @@ PHPStan ships several built-in late-resolvable types you can study as references
 - [`OffsetAccessType`](https://apiref.phpstan.org/__BRANCH__/PHPStan.Type.OffsetAccessType.html) - `T[K]`
 - [`NewObjectType`](https://apiref.phpstan.org/__BRANCH__/PHPStan.Type.NewObjectType.html) - `new<T>`
 - [`ClassConstantAccessType`](https://github.com/phpstan/phpstan-src/blob/__BRANCH__/src/Type/ClassConstantAccessType.php) - `T::SOME_CONSTANT`
-- [`ConditionalType`](https://apiref.phpstan.org/__BRANCH__/PHPStan.Type.ConditionalType.html) - [conditional return types](/writing-php-code/phpdoc-types#conditional-return-types) like `(T is string ? int : float)`
+- [`ConditionalType`](https://apiref.phpstan.org/__BRANCH__/PHPStan.Type.ConditionalType.html) - [conditional return types](/writing-php-code/conditional-types#conditional-return-types) like `(T is string ? int : float)`
 - [`ConditionalTypeForParameter`](https://apiref.phpstan.org/__BRANCH__/PHPStan.Type.ConditionalTypeForParameter.html) - conditional types keyed on a parameter, like `($size is positive-int ? non-empty-list<T> : list<T>)`
 
 So when your `TypeNodeResolverExtension` builds a custom type whose result depends on generics, return a late-resolvable type from `resolve()` instead of trying to compute the final type up front.

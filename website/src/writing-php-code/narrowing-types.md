@@ -2,11 +2,38 @@
 title: Narrowing Types
 searchKeywords:
   - assert
+  - tagged union
+  - isset
 ---
 
 Narrowing a type is usually needed when we have a [union type](/blog/union-types-vs-intersection-types) like `bool|int` and we want to work only with one of the types in a branch. Other use case for narrowing is when we want to execute code only for a specific subtype, for example when we're interested only in `InvalidArgumentException` but we've got `Exception` in a variable.
 
-PHPStan supports several ways of narrowing types.
+PHPStan understands the checks you already write in PHP. The narrowed type applies wherever the check is known to hold: in the branch of an `if` or a ternary, in the right side of `&&`, in a `while` loop, in an arm of `match`, after an [early return](#early-return), and after an `assert()` call.
+
+Quick reference
+----------------------
+
+These are some of the checks that narrow types, with the types PHPStan infers when they succeed:
+
+| Check | Type before | Type after |
+|---|---|---|
+| `$v !== null` | `Foo\|null` | `Foo` |
+| `$v instanceof Foo` | `object` | `Foo` |
+| `is_string($v)` | `int\|string` | `string` |
+| `$v > 5 && $v <= 10` | `int` | `int<6, 10>` |
+| `if ($v)`, `!empty($v)` | `string` | `non-falsy-string` |
+| `$v !== ''`, `strlen($v) > 0` | `string` | `non-empty-string` |
+| `str_starts_with($v, 'foo')` | `string` | `non-falsy-string` |
+| `is_numeric($v)`, `ctype_digit($v)` | `string` | `numeric-string` |
+| `class_exists($v)` | `string` | `class-string` |
+| `in_array($v, ['x', 'y'], true)` | `string` | `'x'\|'y'` |
+| `$v !== []`, `count($v) > 0` | `list<int>` | `non-empty-list<int>` |
+| `count($v) === 2` | `list<int>` | `array{int, int}` |
+| `array_is_list($v)` | `array<int>` | `list<int>` |
+| `isset($v['name'])` | `array{name?: string\|null}` | `array{name: string}` |
+| `method_exists($v, 'foo')` | `object` | `object&hasMethod(foo)` |
+
+If you're not sure what a check does, ask PHPStan with [`\PHPStan\dumpType($v)`](/user-guide/troubleshooting-types#debugging).
 
 PHPDocs and native types
 ----------------------
@@ -34,7 +61,7 @@ function doBar(): Article
 }
 ```
 
-You can also take advantage of [advanced PHPDoc types in `@param` and `@return`](/writing-php-code/phpdoc-types). Also check out [Generics](/blog/generics-by-examples).
+You can also take advantage of [advanced PHPDoc types in `@param` and `@return`](/writing-php-code/phpdoc-types). Also check out [Generics](/writing-php-code/generics).
 
 Strict comparison operators
 ----------------------
@@ -87,6 +114,161 @@ if ($exception instanceof \InvalidArgumentException) {
 
 The `instanceof` operator can either be used in conditions, or in an `assert()` call.
 
+Early return
+----------------------
+
+When a branch ends with `return`, `throw`, `continue`, `break`, or a call to a function that [never returns](/writing-php-code/phpdoc-types#bottom-type), the opposite of its condition applies to the rest of the code:
+
+```php
+function process(?Order $order): void
+{
+    if ($order === null) {
+        return;
+    }
+
+    // $order is Order
+}
+```
+
+Array keys and array shapes
+----------------------
+
+`isset()`, `array_key_exists()`, and the `??` operator check whether a key exists. `isset()` and `??` also rule out `null`:
+
+```php
+/** @param array{id: int, name?: string|null} $row */
+function doFoo(array $row): void
+{
+    if (array_key_exists('name', $row)) {
+        // $row is array{id: int, name: string|null}
+    }
+
+    if (isset($row['name'])) {
+        // $row is array{id: int, name: string}
+    }
+}
+```
+
+`preg_match()` narrows the array with matches according to the regular expression. Groups that might not match are optional:
+
+```php
+if (preg_match('/(a)(b)?/', $s, $matches)) {
+    // $matches is array{0: non-falsy-string, 1: 'a', 2?: 'b'}
+}
+```
+
+Tagged unions
+----------------------
+
+When several [array shapes](/writing-php-code/phpdoc-types#array-shapes) in a union have the same key with different literal values, checking that key picks the matching shape:
+
+```php
+/**
+ * @phpstan-type Pizza array{type: 'pizza', toppings: list<string>}
+ * @phpstan-type Pasta array{type: 'pasta', sauce: string}
+ */
+class Kitchen
+{
+    /** @param Pizza|Pasta $meal */
+    public function cook(array $meal): void
+    {
+        if ($meal['type'] === 'pizza') {
+            // $meal is array{type: 'pizza', toppings: list<string>}
+        } else {
+            // $meal is array{type: 'pasta', sauce: string}
+        }
+    }
+}
+```
+
+`isset($meal['toppings'])` works too, because only one of the shapes has that key.
+
+match and switch
+----------------------
+
+Each arm of `match` narrows the type, and it also removes the matched values from the arms below it:
+
+```php
+enum Suit
+{
+    case Hearts;
+    case Spades;
+    case Clubs;
+}
+
+function doFoo(Suit $suit): void
+{
+    match ($suit) {
+        Suit::Hearts => doHearts($suit), // $suit is Suit::Hearts
+        default => doBlack($suit), // $suit is Suit::Clubs|Suit::Spades
+    };
+}
+```
+
+`match (true)` and `switch (true)` do the same with any condition:
+
+```php
+echo match (true) {
+    $value instanceof DateTimeInterface => $value->format('c'),
+    is_array($value) => count($value),
+    default => $value, // $value isn't DateTimeInterface nor array
+};
+```
+
+Conditions saved in a variable
+----------------------
+
+You can save the result of a check and use it later. PHPStan remembers how the two variables are related, until one of them changes:
+
+```php
+$isString = is_string($value);
+
+if ($isString) {
+    // $value is string
+}
+```
+
+Filtering arrays
+----------------------
+
+`array_filter()` narrows the type of the values with its callback, no matter if it's an arrow function, a closure, or a first-class callable:
+
+```php
+/** @param list<int|null> $values */
+function doFoo(array $values): void
+{
+    $a = array_filter($values, fn ($value) => $value !== null); // array<int<0, max>, int>
+    $b = array_filter($values, is_int(...)); // array<int<0, max>, int>
+}
+```
+
+The result is no longer a list, because `array_filter()` preserves keys. Call `array_values()` on it to get a list again.
+
+When narrowing is lost
+----------------------
+
+A narrowed type of a variable is valid until you assign something else to the variable. Properties and return values of methods can also change when you call a method on the object, or when you pass the object to a function. That's why PHPStan forgets what it knew about them after a call that [has side effects](/writing-php-code/describing-functions#impure-functions):
+
+```php
+if ($person->name !== null) {
+    // $person->name is string
+    $person->update();
+    // $person->name is string|null again
+}
+```
+
+Methods that return `void` are always considered to have side effects. To keep the narrowed type, save the value in a variable:
+
+```php
+$name = $person->name;
+if ($name !== null) {
+    $person->update();
+    // $name is still string
+}
+```
+
+[Learn more about remembering and forgetting returned values »](/blog/remembering-and-forgetting-returned-values)
+
 
 PHPDoc Types
 ----------------------
@@ -123,7 +305,7 @@ public function checkType(object $object): void
 
 During the analysis of the `foo()` method, PHPStan doesn't understand that the type of `$object` was narrowed to `BarService` because it doesn't descend to called functions and symbols, it just reads their typehints and PHPDocs.
 
-PHPStan 1.9.0 and newer supports custom PHPDoc tags `@phpstan-assert`, `@phpstan-assert-if-true`, `@phpstan-assert-if-false` to tell the analyzer about what's going on inside the called function and how types are narrowed. Besides arguments, it also supports narrowing types of properties and returned values from other methods on the same object.
+Use PHPDoc tags `@phpstan-assert`, `@phpstan-assert-if-true`, and `@phpstan-assert-if-false` to tell PHPStan about what's going on inside the called function and how types are narrowed. Besides arguments, it also supports narrowing types of properties and returned values from other methods on the same object.
 
 ```php
 public function foo(object $object): void
@@ -159,7 +341,7 @@ public function isStdClass(mixed $arg): bool
 }
 ```
 
-These `@phpstan-assert` tags also seamlessly work with [generics](/blog/generics-in-php-using-phpdocs):
+These `@phpstan-assert` tags also seamlessly work with [generics](/writing-php-code/generics):
 
 ```php
 /**
@@ -201,6 +383,51 @@ public function getName(): ?string
     return $this->name;
 }
 ```
+
+The tags can describe more than the arguments of the call:
+
+```php
+class User
+{
+    public ?string $email = null;
+
+    /** @phpstan-assert-if-true Admin $this */
+    public function isAdmin(): bool
+    {
+        return $this instanceof Admin;
+    }
+}
+
+/** @phpstan-assert !null $user->email */
+function checkHasEmail(User $user): void
+{
+    if ($user->email === null) {
+        throw new \Exception('User has no email.');
+    }
+}
+```
+
+After `checkHasEmail($user)`, `$user->email` is `string`. If `$user->isAdmin()` returns `true`, `$user` is `Admin`.
+
+If your function takes a condition, like PHP's own `assert()` does, use the type `true`. Everything that has to hold for the condition to be `true` is then narrowed:
+
+```php
+/** @phpstan-assert true $condition */
+function invariant(bool $condition): void
+{
+    if (!$condition) {
+        throw new \LogicException();
+    }
+}
+
+function doFoo(mixed $value): void
+{
+    invariant(is_string($value) && $value !== '');
+    // $value is non-empty-string
+}
+```
+
+The asserted type can also depend on another argument. [Learn more about conditional types »](/writing-php-code/conditional-types#conditional-types-in-other-tags)
 
 ### Property hooks
 

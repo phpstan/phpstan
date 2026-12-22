@@ -2,7 +2,7 @@
 title: Parameter Out Type Extensions
 ---
 
-When a function or method modifies a by-reference parameter, PHPStan uses the [`@param-out` PHPDoc tag](/writing-php-code/phpdocs-basics#setting-parameter-type-passed-by-reference) to know the type of the variable after the call. But when the output type depends on the arguments passed to the call, a static PHPDoc is not sufficient.
+When a function or method modifies a by-reference parameter, PHPStan uses the [`@param-out` PHPDoc tag](/writing-php-code/describing-functions#setting-parameter-type-passed-by-reference) to know the type of the variable after the call. But when the output type depends on the arguments passed to the call, a static PHPDoc is not sufficient.
 
 The implementation is all about applying the [core concepts](/developing-extensions/core-concepts) so check out that guide first and then continue here.
 

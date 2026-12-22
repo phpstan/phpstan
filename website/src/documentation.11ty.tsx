@@ -34,7 +34,7 @@ export function render(data: PageData) {
 						<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
 					</svg>
 				</a>
-				<a href="/writing-php-code/phpdocs-basics" class="inline-flex items-center px-5 py-2.5 rounded-lg border-2 border-blue-500 text-blue-600 font-semibold hover:bg-blue-50 transition duration-150">
+				<a href="/writing-php-code/overview" class="inline-flex items-center px-5 py-2.5 rounded-lg border-2 border-blue-500 text-blue-600 font-semibold hover:bg-blue-50 transition duration-150">
 					Writing PHP Code
 					<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
 						<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
@@ -56,12 +56,12 @@ export function render(data: PageData) {
 					</svg>
 					Getting Started
 				</h2>
-				<p class="mt-1 text-gray-500 ml-10">Installation, first run, and core concepts</p>
+				<p class="mt-1 text-gray-500 ml-10">What PHPStan does, installation, and first run</p>
 
 				<div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ml-10">
 					<a href="/user-guide/getting-started" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
 						<h3 class="font-semibold text-gray-900">Getting Started</h3>
-						<p class="mt-1 text-sm text-gray-500">I want to install PHPStan and run it for the first time</p>
+						<p class="mt-1 text-sm text-gray-500">I want to know what PHPStan does, install it, and run it for the first time</p>
 					</a>
 					<a href="/user-guide/command-line-usage" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
 						<h3 class="font-semibold text-gray-900">Command Line Usage</h3>
@@ -153,11 +153,31 @@ export function render(data: PageData) {
 				<div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ml-10">
 					<a href="/writing-php-code/phpdocs-basics" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
 						<h3 class="font-semibold text-gray-900">PHPDocs Basics</h3>
-						<p class="mt-1 text-sm text-gray-500">I want to learn what PHPDoc tags PHPStan understands</p>
+						<p class="mt-1 text-sm text-gray-500">I want to learn how to write PHPDocs and what tags PHPStan understands</p>
+					</a>
+					<a href="/writing-php-code/describing-functions" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
+						<h3 class="font-semibold text-gray-900">Describing Functions</h3>
+						<p class="mt-1 text-sm text-gray-500">My function throws, calls a callback, or changes its arguments, and I want PHPStan to know</p>
+					</a>
+					<a href="/writing-php-code/describing-classes" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
+						<h3 class="font-semibold text-gray-900">Describing Classes</h3>
+						<p class="mt-1 text-sm text-gray-500">I use magic properties and methods, or I want to control how a class is extended</p>
 					</a>
 					<a href="/writing-php-code/phpdoc-types" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
 						<h3 class="font-semibold text-gray-900">PHPDoc Types</h3>
-						<p class="mt-1 text-sm text-gray-500">I want to know what types I can use in PHPDocs — array shapes, generics, unions, and more</p>
+						<p class="mt-1 text-sm text-gray-500">I want to know what types I can use in PHPDocs — array shapes, integer ranges, unions, and more</p>
+					</a>
+					<a href="/writing-php-code/generics" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
+						<h3 class="font-semibold text-gray-900">Generics</h3>
+						<p class="mt-1 text-sm text-gray-500">I want my collection or repository to remember what type it works with</p>
+					</a>
+					<a href="/writing-php-code/conditional-types" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
+						<h3 class="font-semibold text-gray-900">Conditional Types</h3>
+						<p class="mt-1 text-sm text-gray-500">My return type depends on what is passed as an argument</p>
+					</a>
+					<a href="/writing-php-code/type-aliases" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
+						<h3 class="font-semibold text-gray-900">Type Aliases</h3>
+						<p class="mt-1 text-sm text-gray-500">I repeat the same long type in many places and want to give it a name</p>
 					</a>
 					<a href="/writing-php-code/narrowing-types" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
 						<h3 class="font-semibold text-gray-900">Narrowing Types</h3>
