@@ -54,70 +54,68 @@ export function playgroundTemplate(vm: PlaygroundViewModel): JSX.Element {
 
 						<div class="hidden md:block md:flex-1"></div>
 
-						{when(() => vm.fixedCode() !== null, () => fixButton(vm))}
+						{when(() => (vm.currentTab()?.fixedCode ?? null) !== null && vm.legacyResult() === null && !vm.hasServerError(), () => fixButton(vm))}
 
-						{/* Hidden but still taking its place while the result is loading, so nothing jumps. */}
-						<div class="flex flex-1 md:flex-initial" ko-css={{invisible: vm.isLoading}}>
-							{when(() => vm.legacyResult() === null && !vm.isSharing(), () => (
-								<a href="#" ko-click={() => vm.share()} class="inline-flex flex-1 md:flex-initial items-center px-2.5 py-3 rounded-lg text-md font-medium leading-4 bg-gray-100 hover:bg-gray-200 md:w-32 h-10 justify-center border-gray-300 border">
-									<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" class="w-6 h-6"><path d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
-									<span class="ml-2" ko-text={vm.shareText}></span>
-								</a>
+						{/* Fix and Share are hidden but still taking their place while the result is loading, so nothing jumps. */}
+						<div class="relative flex flex-1 md:flex-initial">
+							{when(vm.isLoading, () => (
+								<div role="status" class="absolute inset-0 m-auto h-6 w-6">
+									<div class="spinner"></div>
+									<span class="sr-only">Analysing the code</span>
+								</div>
 							))}
+							<div class="flex flex-1 md:flex-initial" ko-css={{invisible: vm.isLoading}}>
+								{when(() => vm.legacyResult() === null && !vm.isSharing(), () => (
+									<a href="#" ko-click={() => vm.share()} class="inline-flex flex-1 md:flex-initial items-center px-2.5 py-3 rounded-lg text-md font-medium leading-4 bg-gray-100 hover:bg-gray-200 md:w-32 h-10 justify-center border-gray-300 border">
+										<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" class="w-6 h-6"><path d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+										<span class="ml-2" ko-text={vm.shareText}></span>
+									</a>
+								))}
 
-							{when(() => vm.legacyResult() === null && vm.isSharing(), () => (
-								<span class="inline-flex flex-1 md:flex-initial items-center px-2.5 py-3 rounded-lg text-md font-medium leading-4 bg-gray-100 md:w-32 h-10 justify-center border-gray-300 border">
-									{/* By Sam Herbert (@sherb), for everyone. More @ http://goo.gl/7AJzbL */}
-									<svg width="120" height="30" viewBox="0 0 120 30" xmlns="http://www.w3.org/2000/svg" fill="#3f83f8" class="h-12 w-12">
-										<circle cx="15" cy="15" r="15">
-											<animate attributeName="r" from="15" to="15" begin="0s" dur="0.8s" values="15;9;15" calcMode="linear" repeatCount="indefinite" />
-											<animate attributeName="fill-opacity" from="1" to="1" begin="0s" dur="0.8s" values="1;.5;1" calcMode="linear" repeatCount="indefinite" />
-										</circle>
-										<circle cx="60" cy="15" r="9" fill-opacity="0.3">
-											<animate attributeName="r" from="9" to="9" begin="0s" dur="0.8s" values="9;15;9" calcMode="linear" repeatCount="indefinite" />
-											<animate attributeName="fill-opacity" from="0.5" to="0.5" begin="0s" dur="0.8s" values=".5;1;.5" calcMode="linear" repeatCount="indefinite" />
-										</circle>
-										<circle cx="105" cy="15" r="15">
-											<animate attributeName="r" from="15" to="15" begin="0s" dur="0.8s" values="15;9;15" calcMode="linear" repeatCount="indefinite" />
-											<animate attributeName="fill-opacity" from="1" to="1" begin="0s" dur="0.8s" values="1;.5;1" calcMode="linear" repeatCount="indefinite" />
-										</circle>
-									</svg>
-								</span>
-							))}
+								{when(() => vm.legacyResult() === null && vm.isSharing(), () => (
+									<span class="inline-flex flex-1 md:flex-initial items-center px-2.5 py-3 rounded-lg text-md font-medium leading-4 bg-gray-100 md:w-32 h-10 justify-center border-gray-300 border">
+										{/* By Sam Herbert (@sherb), for everyone. More @ http://goo.gl/7AJzbL */}
+										<svg width="120" height="30" viewBox="0 0 120 30" xmlns="http://www.w3.org/2000/svg" fill="#3f83f8" class="h-12 w-12">
+											<circle cx="15" cy="15" r="15">
+												<animate attributeName="r" from="15" to="15" begin="0s" dur="0.8s" values="15;9;15" calcMode="linear" repeatCount="indefinite" />
+												<animate attributeName="fill-opacity" from="1" to="1" begin="0s" dur="0.8s" values="1;.5;1" calcMode="linear" repeatCount="indefinite" />
+											</circle>
+											<circle cx="60" cy="15" r="9" fill-opacity="0.3">
+												<animate attributeName="r" from="9" to="9" begin="0s" dur="0.8s" values="9;15;9" calcMode="linear" repeatCount="indefinite" />
+												<animate attributeName="fill-opacity" from="0.5" to="0.5" begin="0s" dur="0.8s" values=".5;1;.5" calcMode="linear" repeatCount="indefinite" />
+											</circle>
+											<circle cx="105" cy="15" r="15">
+												<animate attributeName="r" from="15" to="15" begin="0s" dur="0.8s" values="15;9;15" calcMode="linear" repeatCount="indefinite" />
+												<animate attributeName="fill-opacity" from="1" to="1" begin="0s" dur="0.8s" values="1;.5;1" calcMode="linear" repeatCount="indefinite" />
+											</circle>
+										</svg>
+									</span>
+								))}
+							</div>
 						</div>
 					</div>
 
-					{when(vm.isLoading, () => (
-						<div class="m-auto w-12 h-12 mt-8">
-							<div class="spinner"></div>
+					{when(vm.hasServerError, () => (
+						<div role="alert" class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 px-4 md:px-0">
+							<span class="text-red-700">An error occurred.</span>
+							<button type="button" ko-click={() => vm.retry()} class="inline-flex h-10 items-center rounded-lg border border-gray-300 bg-gray-100 px-4 font-medium hover:bg-gray-200 cursor-pointer">Try again</button>
 						</div>
 					))}
 
-					{when(vm.hasServerError, () => (
-						<span class="inline-flex text-red-500 mb-8">An error occurred. Please try again later.</span>
-					))}
-
+					{/* While the code is analysed the previous result stays, dimmed: without it the page would shrink and scroll under the cursor. */}
 					{when(() => !vm.hasServerError(), () => (
-						<div class="pt-4">
-							{when(() => vm.upToDateTabs() !== null && !vm.isLoading(), () => (
-								<div class="flex content-center justify-center">
+						<div class="pt-4 transition-opacity" ko-css={{'opacity-50': vm.isLoading}} ko-attr={{'aria-busy': ko.pureComputed(() => vm.isLoading() ? 'true' : 'false')}}>
+							{when(() => vm.upToDateTabs() !== null, () => (
+								<div class="flex content-center justify-center" ko-css={{invisible: vm.isLoading}}>
 									<div class="inline-block bg-yellow-100 rounded-lg px-2 py-1 text-sm">This result is out of date. <a href="#" class="text-blue-700" ko-click={() => vm.showUpToDateTabs()}>Show the latest result</a></div>
 								</div>
 							))}
 
-							{when(() => vm.tabs().length > 1 && !vm.isLoading() && vm.legacyResult() === null, () => (
-								<nav class="flex mt-4 border-b border-gray-400">
-									{ko.pureComputed(() => vm.tabs().map((tab, index) => {
-										// The shown tab, also after tabs that were shown before come back, like a snippet's.
-										const active = ko.pureComputed(() => vm.currentTab() === tab);
-										return <a href="#" class="relative px-3 py-2 font-medium text-md mr-4 leading-5 rounded-md rounded-b-none text-gray-500 border-l border-t border-r" ko-click={() => vm.switchTab(index)} ko-class={ko.pureComputed(() => tab.tabClass(active()))} ko-style={{top: ko.pureComputed(() => active() ? '1px' : '0')}}>{tab.title}</a>;
-									}))}
-								</nav>
-							))}
+							{when(() => vm.tabs().length > 1 && vm.legacyResult() === null, () => versionTabs(vm))}
 
-							{when(() => vm.currentTab() !== null && !vm.isLoading() && vm.legacyResult() === null, () => tabResult(vm, vm.currentTab()!))}
+							{when(() => vm.currentTab() !== null && vm.legacyResult() === null, () => tabResult(vm, vm.currentTab()!))}
 
-							{when(() => vm.legacyResult() !== null && !vm.isLoading(), () => (
+							{when(() => vm.legacyResult() !== null, () => (
 								<pre ko-html={vm.legacyResult} class="bg-gray-800 w-auto p-4 mt-4 leading-none"></pre>
 							))}
 						</div>
@@ -128,13 +126,52 @@ export function playgroundTemplate(vm: PlaygroundViewModel): JSX.Element {
 	);
 }
 
-function tabResult(vm: PlaygroundViewModel, tab: PlaygroundTabViewModel): JSX.Element {
+// One row on every screen: where the tabs do not fit, it scrolls.
+function versionTabs(vm: PlaygroundViewModel): JSX.Element {
 	return (
-		<div>
-			<div class="flex items-stretch mx-4 md:mx-0">
-				{tab.errors.length > 0 && vm.tabs().length < 2 ? <span class="inline-flex flex-grow justify-center md:flex-grow-0 items-center px-4 py-3 h-12 rounded-lg text-lg font-medium leading-4 bg-red-100 text-red-900 mt-4">{tab.errorsText}</span> : null}
+		<div id="result-tabs" class="relative mt-4 flex items-center overflow-x-auto border-b border-gray-200 px-4 md:px-0">
+			<span class="mr-1 flex-none text-sm font-medium text-gray-500" aria-hidden="true">PHP</span>
+			<div role="tablist" aria-label="PHP versions" class="flex flex-none" ko-event={{keydown: (_, event) => vm.onTabKeyDown(event)}}>
+				{ko.pureComputed(() => vm.tabs().map((tab, index) => {
+					// The shown tab, also after tabs that were shown before come back, like a snippet's.
+					const active = ko.pureComputed(() => vm.currentTab() === tab);
+					const count = tab.errors.length;
+					return (
+						<button
+							type="button"
+							role="tab"
+							id={`result-tab-${index}`}
+							aria-controls="result-panel"
+							aria-label={`${tab.versionsText}, ${count === 0 ? 'no errors' : count === 1 ? '1 error' : `${count} errors`}`}
+							ko-attr={{'aria-selected': ko.pureComputed(() => active() ? 'true' : 'false'), tabindex: ko.pureComputed(() => active() ? 0 : -1)}}
+							ko-click={() => vm.switchTab(index)}
+							class="flex h-11 flex-none cursor-pointer items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3 font-medium text-gray-600 -outline-offset-2 hover:text-gray-900 aria-selected:border-blue-600 aria-selected:text-gray-900"
+						>
+							<span>{tab.versionsText.replace(/^PHP /, '')}</span>
+							{count > 0
+								? <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-100 px-1.5 text-xs font-semibold text-red-800">{String(count)}</span>
+								: (
+										<span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-green-100 text-green-800">
+											<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="h-3 w-3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7" /></svg>
+										</span>
+									)}
+						</button>
+					);
+				}))}
+			</div>
+		</div>
+	);
+}
 
-				{tab.errors.length === 0 ? <span class="inline-flex flex-grow justify-center md:flex-grow-0 items-center px-4 py-3 h-12 rounded-lg text-lg font-medium leading-4 bg-green-100 text-green-900 mt-4">No errors!</span> : null}
+function tabResult(vm: PlaygroundViewModel, tab: PlaygroundTabViewModel): JSX.Element {
+	const tabs = vm.tabs();
+	const panel = tabs.length > 1 ? {role: 'tabpanel', 'aria-labelledby': `result-tab-${tabs.indexOf(tab)}`} : {};
+	return (
+		<div id="result-panel" {...panel}>
+			<div class="flex items-stretch mx-4 md:mx-0">
+				{tab.errors.length > 0 && tabs.length < 2 ? <span class="inline-flex flex-grow justify-center md:flex-grow-0 items-center px-4 py-3 h-12 rounded-lg text-lg font-medium leading-4 bg-red-100 text-red-900 mt-4">{`${tab.errorsText} on ${tab.versionsText}`}</span> : null}
+
+				{tab.errors.length === 0 ? <span class="inline-flex flex-grow justify-center md:flex-grow-0 items-center px-4 py-3 h-12 rounded-lg text-lg font-medium leading-4 bg-green-100 text-green-900 mt-4">{`No errors on ${tab.versionsText}`}</span> : null}
 			</div>
 			{tab.errors.length > 0
 				? (
@@ -146,7 +183,7 @@ function tabResult(vm: PlaygroundViewModel, tab: PlaygroundTabViewModel): JSX.El
 								</tr>
 							</thead>
 							<tbody class="bg-white">
-								{tab.errors.map((error) => (
+								{tab.errors.map((error) => [error, tab.versionsWithError(error, tabs)] as const).map(([error, versions]) => (
 									<tr>
 										<td class="px-6 py-4 whitespace-nowrap border-b border-gray-200 text-base leading-5 font-medium text-gray-500">{error.line}</td>
 										<td class="px-6 py-4 border-b border-gray-200 text-base leading-5 text-gray-900">
@@ -154,6 +191,7 @@ function tabResult(vm: PlaygroundViewModel, tab: PlaygroundTabViewModel): JSX.El
 												<div class="flex-shrink">
 													<div style="white-space: preserve;">{error.message}</div>
 													{error.tip !== undefined ? <div class="mt-2 text-gray-500 text-sm" ko-html={vm.linkify(error.tip)}></div> : null}
+													{versions !== null ? <div class="mt-2 inline-block rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-700">Only on {versions}</div> : null}
 												</div>
 
 												<div class="flex flex-shrink-0 items-center gap-2 ml-2 md:flex-grow md:justify-end md:ml-4">
@@ -181,7 +219,7 @@ function fixButton(vm: PlaygroundViewModel): JSX.Element {
 		return `Fix ${count} ${count === 1 ? 'error' : 'errors'}`;
 	});
 	return (
-		<button id="fix-button" type="button" ko-click={() => vm.openFix()} class="fix-button order-last basis-full md:order-none md:basis-auto">
+		<button id="fix-button" type="button" ko-click={() => vm.openFix()} ko-css={{invisible: vm.isLoading}} class="fix-button order-last basis-full md:order-none md:basis-auto">
 			{wrenchIcon('w-5 h-5')}
 			<span ko-text={label}></span>
 		</button>

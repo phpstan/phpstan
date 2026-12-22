@@ -123,7 +123,7 @@ async function redo(page: Page): Promise<void> {
 
 const fixButton = (page: Page) => page.getByRole('button', {name: 'Fix 2 errors'});
 const dialog = (page: Page) => page.locator('#fixDialog');
-const tab = (page: Page, title: string) => page.getByRole('link', {name: title, exact: true});
+const tab = (page: Page, title: string) => page.getByRole('tab', {name: title, exact: true});
 
 async function applyFix(page: Page): Promise<void> {
 	await fixButton(page).click();
@@ -132,14 +132,14 @@ async function applyFix(page: Page): Promise<void> {
 	await expect(dialog(page)).toBeHidden();
 }
 
-// The shown result: the errors in the table, or "No errors!", and the same lines marked in the editor.
+// The shown result: the errors in the table, or that there are none, and the same lines marked in the editor.
 async function expectErrors(page: Page, errors: {line: number; message: string}[]): Promise<void> {
 	const table = page.locator('table');
 	if (errors.length === 0) {
-		await expect(page.getByText('No errors!')).toBeVisible();
+		await expect(page.getByText('No errors on PHP')).toBeVisible();
 		await expect(table).toBeHidden();
 	} else {
-		await expect(page.getByText('No errors!')).toBeHidden();
+		await expect(page.getByText('No errors on PHP')).toBeHidden();
 		await expect(table.locator('tbody tr')).toHaveCount(errors.length);
 		for (const error of errors) {
 			await expect(table.getByText(error.message, {exact: true})).toBeVisible();
@@ -164,7 +164,7 @@ test('fixable errors have a Fixable pill and the Fix button counts them', async 
 	await expect(fixButton(page)).toBeVisible();
 
 	// The older PHP versions have nothing to fix.
-	await tab(page, 'PHP 7.2 – 8.2').click();
+	await tab(page, 'PHP 7.2 – 8.2, no errors').click();
 	await expectErrors(page, []);
 	await expect(fixButton(page)).toBeHidden();
 });
@@ -254,26 +254,26 @@ test('the highlighted tab is the one whose result is shown, also after a reload 
 	await mockApi(page);
 	await open(page, `/r/${SNIPPET_ID}`);
 
-	await tab(page, 'PHP 7.2 – 8.2').click();
+	await tab(page, 'PHP 7.2 – 8.2, no errors').click();
 	await expectErrors(page, []);
-	await expect(tab(page, 'PHP 7.2 – 8.2')).toHaveClass(/cursor-default/);
-	await expect(tab(page, 'PHP 8.3 – 8.5 (2 errors)')).not.toHaveClass(/cursor-default/);
+	await expect(tab(page, 'PHP 7.2 – 8.2, no errors')).toHaveAttribute('aria-selected', 'true');
+	await expect(tab(page, 'PHP 8.3 – 8.5, 2 errors')).toHaveAttribute('aria-selected', 'false');
 
 	await page.reload();
 	await expect(page.locator('.cm-content')).toBeVisible();
 	await expectErrors(page, []);
-	await expect(tab(page, 'PHP 7.2 – 8.2')).toHaveClass(/cursor-default/);
-	await expect(tab(page, 'PHP 8.3 – 8.5 (2 errors)')).not.toHaveClass(/cursor-default/);
+	await expect(tab(page, 'PHP 7.2 – 8.2, no errors')).toHaveAttribute('aria-selected', 'true');
+	await expect(tab(page, 'PHP 8.3 – 8.5, 2 errors')).toHaveAttribute('aria-selected', 'false');
 
 	await page.getByRole('link', {name: 'Learn more about PHPStan »'}).click();
 	await expect(page).toHaveURL('/');
 	await page.goBack();
 	await expect(page.locator('.cm-content')).toBeVisible();
 	await expectErrors(page, []);
-	await expect(tab(page, 'PHP 7.2 – 8.2')).toHaveClass(/cursor-default/);
+	await expect(tab(page, 'PHP 7.2 – 8.2, no errors')).toHaveAttribute('aria-selected', 'true');
 
-	await tab(page, 'PHP 8.3 – 8.5 (2 errors)').click();
+	await tab(page, 'PHP 8.3 – 8.5, 2 errors').click();
 	await expectErrors(page, FIXABLE_ERRORS);
-	await expect(tab(page, 'PHP 8.3 – 8.5 (2 errors)')).toHaveClass(/cursor-default/);
-	await expect(tab(page, 'PHP 7.2 – 8.2')).not.toHaveClass(/cursor-default/);
+	await expect(tab(page, 'PHP 8.3 – 8.5, 2 errors')).toHaveAttribute('aria-selected', 'true');
+	await expect(tab(page, 'PHP 7.2 – 8.2, no errors')).toHaveAttribute('aria-selected', 'false');
 });
