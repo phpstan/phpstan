@@ -34,6 +34,10 @@
             "label": "Handling Errors",
             "items": [
                 {
+                    "title": "Fixing Errors Automatically",
+                    "link": "/user-guide/fixing-errors-automatically"
+                },
+                {
                     "title": "Ignoring Errors",
                     "link": "/user-guide/ignoring-errors"
                 },

@@ -37,19 +37,9 @@ By default PHPStan will not generate an empty baseline. However you can pass `--
 
 <div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.5</div>
 
-Some rules know how to fix the errors they report. These errors are marked with 🔧 in the default table output, which also says how many of them can be fixed. Run PHPStan again with `--fix` to rewrite the affected files:
+`--fix` fixes the errors marked with 🔧 in the default table output. It also removes [unused ignores](/user-guide/ignoring-errors#reporting-unused-ignores) from your code, the configuration, and the baseline. `--fix-ignored` fixes auto-fixable errors you have [ignored](/user-guide/ignoring-errors). The options can be used together.
 
-```bash
-vendor/bin/phpstan analyse --fix
-```
-
-Edits preserve the formatting of the surrounding code. Fixing one error can make another one fixable, and two fixes can touch the same lines, so PHPStan analyses the fixed code again and keeps fixing in rounds until nothing fixable is left. It stops after 10 rounds; run it again to see what remains. The exit code is 0 when every fixable error was fixed, and 1 when some are left, because fixing hit the round limit or some fixes kept conflicting with each other. Thanks to the [result cache](/user-guide/result-cache), each round only reanalyses the changed files and the files that depend on them.
-
-`--fix-ignored` fixes errors you have [ignored](/user-guide/ignoring-errors) in the configuration, in the baseline, or with inline `@phpstan-ignore` comments. The table output mentions them in grey when there are some. It can be used alone, or together with `--fix` to fix both reported and ignored errors at once.
-
-[Unused ignores](/user-guide/ignoring-errors#reporting-unused-ignores) are fixable too: unmatched identifiers and comments are removed from `@phpstan-ignore` comments, and unmatched entries from `ignoreErrors` in the configuration and the baseline.
-
-Want to make your own rules fixable? [Learn more »](/developing-extensions/rules#auto-fixable-rules)
+[Learn more about fixing errors automatically »](/user-guide/fixing-errors-automatically)
 
 ### `--pro`
 

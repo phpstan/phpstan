@@ -112,4 +112,4 @@ Use a complete `major.minor.patch` version:
  }
 ```
 
-When the incomplete version is a plain string literal and uses the `>=` or `^` operator (e.g. `'>= 8.1'` or `'^8'`), running PHPStan with [`--fix`](/user-guide/command-line-usage#--fix%2C---fix-ignored) completes it to `major.minor.patch` by appending `.0` parts (e.g. `'>= 8.1.0'`, `'^8.0.0'`), because that does not change the meaning of the requirement. Versions with other operators or without any operator have to be fixed by hand.
+When the incomplete version is a plain string literal and uses the `>=` or `^` operator (e.g. `'>= 8.1'` or `'^8'`), running PHPStan with [`--fix`](/user-guide/fixing-errors-automatically) completes it to `major.minor.patch` by appending `.0` parts (e.g. `'>= 8.1.0'`, `'^8.0.0'`), because that does not change the meaning of the requirement. Versions with other operators or without any operator have to be fixed by hand.

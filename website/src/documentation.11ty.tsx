@@ -135,7 +135,7 @@ export function render(data: PageData) {
 				<p class="mt-1 text-gray-500 ml-10">PHPStan reported something and you need to act on it</p>
 
 				<div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ml-10">
-					<a href="/user-guide/command-line-usage#--fix%2C---fix-ignored" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
+					<a href="/user-guide/fixing-errors-automatically" class="block rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition duration-150">
 						<h3 class="font-semibold text-gray-900">Fixing Errors Automatically</h3>
 						<p class="mt-1 text-sm text-gray-500">I want PHPStan to fix the errors it knows how to fix</p>
 					</a>

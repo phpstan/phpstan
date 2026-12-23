@@ -275,7 +275,7 @@ function fixDialog(vm: PlaygroundViewModel): JSX.Element {
 				<div class="flex flex-col md:flex-row md:items-center gap-3 md:gap-4 mt-3 md:mt-5">
 					<p class="text-xs text-gray-500 md:flex-1">
 						Fix your own project the same way: run <code class="px-1 py-0.5 bg-gray-100 rounded font-mono">phpstan analyse --fix</code>, and add <code class="px-1 py-0.5 bg-gray-100 rounded font-mono">--fix-ignored</code> to fix ignored errors too.
-						{' '}<a href="/user-guide/command-line-usage#--fix%2C---fix-ignored" target="_blank" class="underline hover:no-underline">Learn more</a>
+						{' '}<a href="/user-guide/fixing-errors-automatically" target="_blank" class="underline hover:no-underline">Learn more</a>
 					</p>
 					<div class="flex gap-2 md:gap-3">
 						<button type="button" ko-click={() => vm.closeFix()} class="flex-1 md:flex-initial px-5 py-2 rounded-lg text-sm font-medium border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 cursor-pointer">Cancel</button>

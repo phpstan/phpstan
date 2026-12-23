@@ -7,6 +7,7 @@
 - [Getting Started](https://phpstan.org/user-guide/getting-started): What PHPStan does, how to install it, and the first run
 - [Command Line Usage](https://phpstan.org/user-guide/command-line-usage): CLI options and usage
 - [Rule Levels](https://phpstan.org/user-guide/rule-levels): Understanding PHPStan's rule levels (0-10)
+- [Fixing Errors Automatically](https://phpstan.org/user-guide/fixing-errors-automatically): Removing unused ignores and applying fixes with --fix
 - [The Baseline](https://phpstan.org/user-guide/baseline): Managing existing errors with a baseline
 - [Discovering Symbols](https://phpstan.org/user-guide/discovering-symbols): Autoloading and symbol discovery
 - [Output Format](https://phpstan.org/user-guide/output-format): Error output formats and formatters

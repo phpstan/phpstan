@@ -304,7 +304,7 @@ Auto-fixable rules
 
 <div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.3.5</div>
 
-A rule can attach a fix to the error it reports. Users then apply it with [`phpstan analyse --fix`](/user-guide/command-line-usage#--fix%2C---fix-ignored). A fix is a change to the AST, not to the text: you pass the node from the analysed AST and a callback that returns its replacement. PHPStan prints only the replaced node and keeps the formatting of the rest of the file.
+A rule can attach a fix to the error it reports. Users then apply it with [`phpstan analyse --fix`](/user-guide/fixing-errors-automatically). A fix is a change to the AST, not to the text: you pass the node from the analysed AST and a callback that returns its replacement. PHPStan prints only the replaced node and keeps the formatting of the rest of the file.
 
 ```php
 return [
