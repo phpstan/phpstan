@@ -60,6 +60,13 @@ $this->foo->doSomethingWithString(1);
 `} />
 		<p>See the <a href="/user-guide/ignoring-errors">Ignoring Errors</a> documentation for the full list of options.</p>
 
+		<H2>Filtering errors by identifier</H2>
+		<p>When you want to fix errors of one kind at a time, filter them by their identifier in <a href="/blog/introducing-phpstan-pro" class="phpstan-pro-label">PHPStan Pro</a>:</p>
+		<video class="w-full aspect-[1656/1080] mb-8 border border-gray-200 rounded-lg overflow-hidden" autoplay muted loop playsinline poster="/images/phpstan-pro-filter-poster.jpg">
+			<source src="/images/phpstan-pro-filter.mp4" type="video/mp4" />
+		</video>
+		<p>Try out <a href="/blog/introducing-phpstan-pro" class="phpstan-pro-label">PHPStan Pro</a> by running PHPStan with <code>--pro</code> or by going to <a href="https://account.phpstan.com/">account.phpstan.com</a> and creating an account.</p>
+
 		<H2>Error identifier detail pages</H2>
 		<p>Each error identifier has its own detail page with information about why the error is reported, example code that triggers it, and examples of how to fix it.</p>
 

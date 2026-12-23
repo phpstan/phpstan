@@ -58,7 +58,7 @@ export function render(data: Data) {
 		noindex={doc?.feasible === false}
 		script="/js/error-identifier-detail.ts"
 	>
-		<p>Every error reported by PHPStan has an error identifier. Here’s <a href="/error-identifiers">a list of all error identifiers</a>. In <a href="/blog/introducing-phpstan-pro" class="phpstan-pro-label">PHPStan Pro</a> you can see the error identifier next to each error and filter errors by their identifiers.</p>
+		<p>Every error reported by PHPStan has an error identifier. Here’s <a href="/error-identifiers">a list of all error identifiers</a>. In <a href="/blog/introducing-phpstan-pro" class="phpstan-pro-label">PHPStan Pro</a> you can see the error identifier next to each error and <a href="/error-identifiers#filtering-errors-by-identifier">filter errors by their identifiers</a>.</p>
 
 		{doc ? <>
 			{!doc.feasible && <div class="bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-4 mb-4" role="alert">
