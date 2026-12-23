@@ -70,7 +70,9 @@ $this->foo->doSomethingWithString(1);
 
 		<H2>All error identifier groups</H2>
 
-		<div id="identifier-groups-filter" class="h-10 mb-6"></div>
+		<div id="auto-fixable">
+			<div id="identifier-groups-filter" class="h-10 mb-6"></div>
+		</div>
 
 		<div id="identifier-groups" class="group mb-8">
 			<div class="group-[.autofixable-only]:hidden">
@@ -87,7 +89,7 @@ $this->foo->doSomethingWithString(1);
 			</div>
 
 			<div class="hidden group-[.autofixable-only]:block">
-				<p>These errors can be fixed automatically by running PHPStan with the <a href="/user-guide/command-line-usage#--fix%2C---fix-ignored"><code class="whitespace-nowrap">--fix</code></a> option.</p>
+				<p>These errors can be fixed automatically by running PHPStan with the <a href="/user-guide/fixing-errors-automatically"><code class="whitespace-nowrap">--fix</code></a> option.</p>
 				{data.errorIdentifierGroups.filter((group) => group.autofixableCount > 0).map((group) => <div class="mb-6">
 					<h3 class="!mt-0 !mb-2 font-mono text-sm"><a href={`/error-identifiers/${group.prefix}`} class="!no-underline hover:!underline" safe>{group.prefix}.*</a></h3>
 					<ul class="!ml-0 !mb-0 !list-none space-y-3 border-l-2 border-green-500 pl-4">

@@ -2,8 +2,9 @@ import ko from '@tko/build.reference';
 import {bindElement, mount} from './tsx';
 
 // The "All / Auto-fixable" filter above the server-rendered list of error identifier groups on /error-identifiers.
+// Links to /error-identifiers#auto-fixable open the page with the auto-fixable ones.
 export function initErrorIdentifierGroups(): void {
-	const autofixableOnly = ko.observable(false);
+	const autofixableOnly = ko.observable(window.location.hash === '#auto-fixable');
 	const all = ko.pureComputed(() => !autofixableOnly());
 	const buttonClass = 'px-3 py-1.5 text-sm font-medium rounded-md transition duration-150 cursor-pointer';
 	const activeClass = 'bg-white text-gray-900 shadow-sm';

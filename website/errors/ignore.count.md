@@ -30,7 +30,7 @@ When only some of the paths from the configuration are passed on the command lin
 
 ## How to fix it
 
-When the error occurs fewer times than expected, running PHPStan with [`--fix`](/user-guide/command-line-usage#--fix%2C---fix-ignored) lowers the `count` in the configuration file or in the [baseline](/user-guide/baseline) automatically.
+When the error occurs fewer times than expected, running PHPStan with [`--fix`](/user-guide/fixing-errors-automatically) lowers the `count` in the configuration file or in the [baseline](/user-guide/baseline) automatically.
 
 Otherwise, update the `count` to match the actual number of occurrences:
 

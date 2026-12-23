@@ -28,7 +28,7 @@ This error is controlled by the [`reportUnmatchedIgnoredErrors`](/user-guide/ign
 
 ## How to fix it
 
-Remove the unmatched ignore pattern from your configuration. This can be done automatically by running PHPStan with [`--fix`](/user-guide/command-line-usage#--fix%2C---fix-ignored), which removes unmatched entries from the configuration files and the baseline, including entries without a path:
+Remove the unmatched ignore pattern from your configuration. This can be done automatically by running PHPStan with [`--fix`](/user-guide/fixing-errors-automatically), which removes unmatched entries from the configuration files and the baseline, including entries without a path:
 
 ```diff-neon
  # phpstan.neon

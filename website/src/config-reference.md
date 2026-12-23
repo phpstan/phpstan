@@ -92,7 +92,7 @@ Related config keys: [`ignoreErrors`](/user-guide/ignoring-errors#ignoring-in-co
 [`reportUnmatchedIgnoredErrors`](/user-guide/ignoring-errors#reporting-unused-ignores),
 [`reportIgnoresWithoutComments`](#reportignoreswithoutcomments).
 
-Unused ignores reported by `reportUnmatchedIgnoredErrors`, both `@phpstan-ignore` comments and `ignoreErrors` entries in the configuration and the baseline, can be removed automatically with [`--fix`](/user-guide/command-line-usage#--fix%2C---fix-ignored). [Learn more »](/user-guide/ignoring-errors#reporting-unused-ignores)
+Unused ignores reported by `reportUnmatchedIgnoredErrors`, both `@phpstan-ignore` comments and `ignoreErrors` entries in the configuration and the baseline, can be removed automatically with [`--fix`](/user-guide/fixing-errors-automatically). [Learn more »](/user-guide/ignoring-errors#reporting-unused-ignores)
 
 ### `reportIgnoresWithoutComments`
 
@@ -1161,7 +1161,7 @@ When set to `true`, PHPStan tracks transitive dependencies of project extension 
 
 **default**: `true`
 
-When a fix applied with [`--fix`](/user-guide/command-line-usage#--fix%2C---fix-ignored) adds a class name to a file, PHPStan writes it relative to the existing `use` statements or the current namespace if possible. Otherwise, when `fixer.importNames` is `true`, it adds a new `use` statement and writes the short class name (unless that short name already means something else in the file). Set it to `false` to write such class names as fully qualified instead:
+When a fix applied with [`--fix`](/user-guide/fixing-errors-automatically) adds a class name to a file, PHPStan writes it relative to the existing `use` statements or the current namespace if possible. Otherwise, when `fixer.importNames` is `true`, it adds a new `use` statement and writes the short class name (unless that short name already means something else in the file). Set it to `false` to write such class names as fully qualified instead:
 
 ```yaml
 parameters:
@@ -1175,7 +1175,7 @@ parameters:
 
 **default**: `false`
 
-When set to `true`, a class name added by a fix applied with [`--fix`](/user-guide/command-line-usage#--fix%2C---fix-ignored) that refers to the class it's written in is written as `self` instead of the class name (in places where `self` is allowed).
+When set to `true`, a class name added by a fix applied with [`--fix`](/user-guide/fixing-errors-automatically) that refers to the class it's written in is written as `self` instead of the class name (in places where `self` is allowed).
 
 ```yaml
 parameters:
@@ -1193,7 +1193,7 @@ parameters:
 
 Tells PHPStan whether code outside of the analysed paths can extend your classes. With the default `open`, PHPStan assumes classes outside the project can extend yours (for example, in a library). Protected and public methods that can be overridden keep their declared return and `@throws` types, unless you turn on [`checkTooWideReturnTypesInProtectedAndPublicMethods`](#checktoowidereturntypesinprotectedandpublicmethods) and similar options.
 
-Set it to `closed` for an application where every subclass is in the analysed paths. PHPStan then checks too-wide return, `@param-out`, and `@throws` types of overridable methods against all the methods that override them, whether or not the `checkTooWide*InProtectedAndPublicMethods` options are on. It only reports a type when neither the method nor anything overriding it uses that type. [`--fix`](/user-guide/command-line-usage#--fix%2C---fix-ignored) can also add missing return types to, and narrow the return types of, overridable methods in a way that keeps the overriding methods compatible.
+Set it to `closed` for an application where every subclass is in the analysed paths. PHPStan then checks too-wide return, `@param-out`, and `@throws` types of overridable methods against all the methods that override them, whether or not the `checkTooWide*InProtectedAndPublicMethods` options are on. It only reports a type when neither the method nor anything overriding it uses that type. [`--fix`](/user-guide/fixing-errors-automatically) can also add missing return types to, and narrow the return types of, overridable methods in a way that keeps the overriding methods compatible.
 
 ```php
 class ParentClass
