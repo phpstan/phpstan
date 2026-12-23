@@ -77,14 +77,10 @@ Across PHPStan core and 1<sup>st</sup> extensions there's a total of 728 identif
 [^oneInTwo]: The fact there are exactly two identifiers per rule class on average is a total coincidence. It made me re-check my algorithm that counts them.
 
 
-PHPStan Pro Wizard
+Getting rid of `@phpstan-ignore-line`
 ------------------
 
-I [introduced](/blog/introducing-phpstan-pro) PHPStan Pro in September 2020 as a paid addon for PHPStan that doesn't remove anything from the beloved open-source version, but adds extra features that make PHPStan easier to use. Since that PHPStan Pro grew steadily and contributes about one third to my income from PHPStan. That made my open-source work sustainable and I'm really grateful for that.
-
-I've had many ideas how to make PHPStan Pro more useful and interesting but I mostly sat on them for the first three years since the initial release, choosing to work on open-source PHPStan instead.
-
-Error identifiers brought the perfect opportunity to turn to PHPStan Pro again. Right now your codebase is probably full of `@phpstan-ignore-line` and `@phpstan-ignore-next-line` comments. They ignore all errors on specific lines. All future errors introduced from the point you type out these comments are silently ignored without you ever seeing them. Which is dangerous.
+Error identifiers can also make the ignores you already have safer. Right now your codebase is probably full of `@phpstan-ignore-line` and `@phpstan-ignore-next-line` comments. They ignore all errors on specific lines. All future errors introduced from the point you type out these comments are silently ignored without you ever seeing them. Which is dangerous.
 
 What if you could snap your fingers and all of these comments magically turned into the new `@phpstan-ignore` with the right identifiers filled out?
 
@@ -94,21 +90,36 @@ What if you could snap your fingers and all of these comments magically turned i
   $this->requireInt($string);
 ```
 
-PHPStan Pro introduces a **migration wizard** that's going to do this for you! Let's run PHPStan with `--pro` CLI option and see it in action:
+PHPStan can do this for you! First, set [`reportIgnoresWithoutComments`](/config-reference#reportignoreswithoutcomments) to `true` in your configuration file, so that PHPStan reports all of these comments:
 
-<video class="w-full aspect-[1680/1080] mb-8 border border-gray-200 rounded-lg overflow-hidden" autoplay muted loop playsinline poster="/images/ignore-line-wizard-poster.jpg">
-  <source src="/images/ignore-line-wizard.mp4" type="video/mp4">
-</video>
+```neon
+parameters:
+	reportIgnoresWithoutComments: true
+```
 
-With just a few clicks your codebase can be modernized and made safer thanks to this wizard.
+And since PHPStan 2.3.5, it can also [fix them](/user-guide/fixing-errors-automatically#replacing-%40phpstan-ignore-line):
 
-PHPStan Pro now ships with this single wizard, but I have a lot more ideas how wizards could be used to update various aspects of your codebases related to static analysis like typehints and PHPDocs and leave them in a better state. My plan is to do regular "wizard drops" (like feature drops). As the foundation has been laid out, it shouldn't take long for more awesome wizards to appear!
+```bash
+vendor/bin/phpstan analyse --fix
+```
+
+The option also requires an explanation in parentheses after each identifier. If you don't want to write those, turn it off again once the comments are replaced.
+
+<div class="bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-4 mb-4" role="alert">
+
+When PHPStan 1.11 was released in May 2024, this was the job of a migration wizard in PHPStan Pro. It was the only wizard PHPStan Pro ever had. It's no longer there, because open-source PHPStan does the same thing with `--fix`.
+
+</div>
 
 
 PHPStan Pro UI Revamp
 ------------------
 
-But wizards are not the only thing that has changed about PHPStan Pro. Since the beginning PHPStan Pro has been about browsing errors in a web UI instead of a terminal.
+I [introduced](/blog/introducing-phpstan-pro) PHPStan Pro in September 2020 as a paid addon for PHPStan that doesn't remove anything from the beloved open-source version, but adds extra features that make PHPStan easier to use. Since that PHPStan Pro grew steadily and contributes about one third to my income from PHPStan. That made my open-source work sustainable and I'm really grateful for that.
+
+I've had many ideas how to make PHPStan Pro more useful and interesting but I mostly sat on them for the first three years since the initial release, choosing to work on open-source PHPStan instead. PHPStan 1.11 was the perfect opportunity to turn to PHPStan Pro again.
+
+Since the beginning PHPStan Pro has been about browsing errors in a web UI instead of a terminal.
 
 You're probably familiar with this saying:
 
