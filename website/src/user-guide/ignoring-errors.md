@@ -72,6 +72,12 @@ The reason why a certain error is ignored using `@phpstan-ignore` can be put int
 echo $foo; // @phpstan-ignore variable.undefined (Because we are lazy)
 ```
 
+[PHPStan Pro](https://phpstan.org/blog/introducing-phpstan-pro){.phpstan-pro-label} can write the comment for you, with the right identifier. Choose "Ignore with @phpstan-ignore comment" next to the error and review the change before it's written to the file:
+
+<video class="w-full aspect-[1656/1080] mb-8 border border-gray-200 rounded-lg overflow-hidden" autoplay muted loop playsinline poster="/images/phpstan-pro-ignore-comment-poster.jpg">
+  <source src="/images/phpstan-pro-ignore-comment.mp4" type="video/mp4">
+</video>
+
 ### Requiring comments for `@phpstan-ignore`
 
 <div class="text-xs inline-block border border-green-600 text-green-800 bg-green-100 rounded px-1 mb-4">Available in PHPStan 2.1.41</div>
@@ -224,6 +230,12 @@ Generate an ignoreErrors entry
 Using the fields below, you can generate an entry that you can put in the `parameters.ignoreErrors` section of your [configuration file](/config-reference). It deals with the complexity of writing a matching regular expression from a plain string and encoding that regular expression into the neon format.
 
 <div id="ignore-errors-widget"></div>
+
+In [PHPStan Pro](https://phpstan.org/blog/introducing-phpstan-pro){.phpstan-pro-label} you can start from a reported error. Edit the pattern to match similar errors too, and see which errors the entry is going to ignore before you add it to your configuration file:
+
+<video class="w-full aspect-[1656/1080] mb-8 border border-gray-200 rounded-lg overflow-hidden" autoplay muted loop playsinline poster="/images/phpstan-pro-ignore-similar-poster.jpg">
+  <source src="/images/phpstan-pro-ignore-similar.mp4" type="video/mp4">
+</video>
 
 The Baseline
 ------------------
