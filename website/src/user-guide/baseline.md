@@ -68,10 +68,16 @@ parameters:
 Viewing the baselined errors
 ------------------
 
-Did you know [PHPStan Pro](https://phpstan.org/blog/introducing-phpstan-pro){.phpstan-pro-label} lets you browse ignored errors in a beautiful web UI, including those in your baseline? It shows the errors right on the line where they'd be reported if they weren't ignored:
+Did you know [PHPStan Pro](https://phpstan.org/blog/introducing-phpstan-pro){.phpstan-pro-label} lets you browse ignored errors in a beautiful web UI, including those in your baseline? It shows the errors right on the line where they'd be reported if they weren't ignored. When you're ready to fix one, PHPStan Pro removes it from the baseline for you, so that it's reported again:
 
-<video class="w-full aspect-[1656/1080] mb-8 border border-gray-200 rounded-lg overflow-hidden" autoplay muted loop playsinline poster="/images/phpstan-pro-ignored-errors-poster.jpg">
-  <source src="/images/phpstan-pro-ignored-errors.mp4" type="video/mp4">
+<video class="w-full aspect-[1656/1080] mb-8 border border-gray-200 rounded-lg overflow-hidden" autoplay muted loop playsinline poster="/images/phpstan-pro-stop-ignoring-poster.jpg">
+  <source src="/images/phpstan-pro-stop-ignoring.mp4" type="video/mp4">
+</video>
+
+It also shows how the baseline shrinks over time and when you raised the rule level, from your project's Git history:
+
+<video class="w-full aspect-[1656/1080] mb-8 border border-gray-200 rounded-lg overflow-hidden" autoplay muted loop playsinline poster="/images/phpstan-pro-trends-poster.jpg">
+  <source src="/images/phpstan-pro-trends.mp4" type="video/mp4">
 </video>
 
 Try out [PHPStan Pro](https://phpstan.org/blog/introducing-phpstan-pro){.phpstan-pro-label} by running PHPStan with `--pro` or by going to [account.phpstan.com](https://account.phpstan.com/) and creating an account.

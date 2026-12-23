@@ -37,6 +37,17 @@ Here's a brief overview of what's checked on each level. Levels are cumulative -
 9. be strict about explicit `mixed` type - the only allowed operation you can do with it is to pass it to another `mixed`
 10. (New in PHPStan 2.0) be even more strict about the `mixed` type - reports errors even for implicit mixed (missing type), not just explicit mixed
 
+Tracking your progress
+------------
+
+[PHPStan Pro](https://phpstan.org/blog/introducing-phpstan-pro){.phpstan-pro-label} shows when you raised the rule level and how many errors were left in [the baseline](/user-guide/baseline), from your project's Git history:
+
+<video class="w-full aspect-[1656/1080] mb-8 border border-gray-200 rounded-lg overflow-hidden" autoplay muted loop playsinline poster="/images/phpstan-pro-trends-poster.jpg">
+  <source src="/images/phpstan-pro-trends.mp4" type="video/mp4">
+</video>
+
+Try out [PHPStan Pro](https://phpstan.org/blog/introducing-phpstan-pro){.phpstan-pro-label} by running PHPStan with `--pro` or by going to [account.phpstan.com](https://account.phpstan.com/) and creating an account.
+
 Want to go further?
 ------------
 
