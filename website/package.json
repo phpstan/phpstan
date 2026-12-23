@@ -26,7 +26,7 @@
 		"shiki": "^4.7.0"
 	},
 	"devDependencies": {
-		"@11ty/eleventy": "^3.1.2",
+		"@11ty/eleventy": "^3.2.0",
 		"@eslint/js": "^10.0.1",
 		"@kitajs/html": "^5.0.1",
 		"@kitajs/ts-html-plugin": "^5.0.1",
@@ -45,7 +45,7 @@
 		"feed": "^6.0.0",
 		"glob": "^13.0.0",
 		"gray-matter": "npm:@11ty/gray-matter@^3.0.0",
-		"htmlparser2": "^10.1.0",
+		"htmlparser2": "^12.0.0",
 		"markdown-it": "^15.0.3",
 		"markdown-it-abbr": "^2.0.0",
 		"markdown-it-anchor": "^10.0.0",
