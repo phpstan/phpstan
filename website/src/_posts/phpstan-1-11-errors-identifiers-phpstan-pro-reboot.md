@@ -134,7 +134,7 @@ PHPStan lets you see ignored errors too. If you've inherited a project and want 
 
 PHPStan Pro analyzes your codebase in the background and refreshes the UI with the latest errors automatically. If you don't want to keep your hands warm while your laptop struggles to keep up with too-frequent analysis, you can choose to run it only when the PHPStan Pro window is in focus, or pause it altogether:
 
-<video class="w-1/2 mx-auto aspect-[3624/1080] mb-8 border border-gray-200 rounded-lg overflow-hidden" autoplay muted loop playsinline>
+<video class="w-1/2 mx-auto aspect-[1280/382] mb-8 border border-gray-200 rounded-lg overflow-hidden" autoplay muted loop playsinline>
   <source src="/images/play-window-pause.mp4" type="video/mp4">
 </video>
 
