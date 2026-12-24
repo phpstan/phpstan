@@ -16,8 +16,9 @@ mergeable:
         payload:
           body: |
             This bug report is missing a link to reproduction at [phpstan.org/try](https://phpstan.org/try).
+            In case the issue cannot be reproduced in a single file, please provide a minimal reproducible example in a public repository (e.g. on GitHub) and link to it here. 
 
-            It will most likely be closed after manual review.
+            Otherwise the issue will most likely be closed after manual review.
   - when: issues.opened
     validate:
       - do: description
