@@ -193,6 +193,12 @@ jobs:
             ini-values: memory_limit=256M
             operating-system: ubuntu-latest
             script: |
+              cd e2e/bug-15813
+              ../../phpstan analyse
+          - php-version: 8.0
+            ini-values: memory_limit=256M
+            operating-system: ubuntu-latest
+            script: |
               cd e2e/union-type
               ../../phpstan analyse -l 8 test.php
           - php-version: 7.4
