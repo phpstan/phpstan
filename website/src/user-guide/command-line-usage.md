@@ -270,7 +270,7 @@ Example: `--memory-limit 1G`
 Debug the configuration
 -----------------------
 
-To get an idea which config PHPStan effectly uses, you can use the `dump-parameters` command.
+To get an idea which config PHPStan effectively uses, you can use the `dump-parameters` command.
 That way you get a dump of all settings, after config/include resolving has happened.
 
 
