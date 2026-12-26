@@ -12589,7 +12589,7 @@
     "method.unused": {
         "PHPStan\\Rules\\DeadCode\\UnusedPrivateMethodRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/DeadCode/UnusedPrivateMethodRule.php#L204"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/DeadCode/UnusedPrivateMethodRule.php#L199"
             ]
         }
     },
