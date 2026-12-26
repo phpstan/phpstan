@@ -83,5 +83,10 @@
 	"browserslist": [
 		"defaults",
 		"not IE 11"
-	]
+	],
+	"overrides": {
+		"@tailwindcss/typography": {
+			"postcss-selector-parser": "^6.1.6"
+		}
+	}
 }
