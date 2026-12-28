@@ -3,6 +3,7 @@
 namespace App\Sponsorship;
 
 use App\Invoicing\SyncTransfer;
+use App\Payment\PaymentMethodType;
 use App\Sponsor\Sponsor;
 use App\Sponsor\SponsorId;
 use App\Stripe\StripeChangeClient;
@@ -43,7 +44,7 @@ final readonly class ChangeHandler
         $now = $this->clock->now();
         $sponsorship = $this->sponsorships->load($this->sponsorships->findRunning($sponsorId));
         // only asks whether it is possible, because nothing is saved
-        $sponsorship->change($new, $now);
+        $sponsorship->change($new, $now, $this->isPaidByDebit($sponsorId));
         $this->vatIds->handle($sponsorId, $now);
         $renewal = Price::of($new->price, $this->sponsors->load($sponsorId)->vatTreatment($now));
         $transfer = array_find($sponsorship->uninvoicedUpgrades(), static fn (TransferUpgrade $upgrade) => $upgrade->plan->equals($new));
@@ -62,7 +63,7 @@ final readonly class ChangeHandler
 
     /**
      * @param ?int $expectedTotal euro cents with VAT that the sponsor agreed to pay now
-     * @return ?string the client secret when the bank wants a confirmation or refused the card, null when all is done
+     * @return ?string the client secret when the bank wants a confirmation or refused the card, null when the sponsor has nothing more to do
      */
     public function change(SponsorId $sponsorId, Plan $new, ?int $expectedTotal): ?string
     {
@@ -83,20 +84,23 @@ final readonly class ChangeHandler
         }
 
         $subscriptionId = $sponsorship->stripeSubscriptionId();
+        $byDebit = $this->isPaidByDebit($sponsorId);
         if ($upgrade === null) {
             $this->stripe->schedule($subscriptionId, $new);
-            $this->sponsorships->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->change($new, $now));
+            $this->sponsorships->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->change($new, $now, $byDebit));
 
             return null;
         }
 
         // the webhook may be faster than the answer to our call
-        $this->sponsorships->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->change($new, $now));
-        [$invoiceId, $clientSecret] = $this->stripe->upgrade($subscriptionId, $new, $this->upgradeVat($sponsorId, $subscriptionId, $now), $now);
+        $this->sponsorships->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->change($new, $now, $byDebit));
+        [$invoiceId, $clientSecret] = $this->stripe->upgrade($subscriptionId, $new, $this->upgradeVat($sponsorId, $subscriptionId, $now), $now, $byDebit);
         // the portal shows the result without waiting for the webhook
         ($this->invoiceChanged)(new StripeInvoiceChanged($invoiceId));
 
-        return $this->sponsorships->load($id)->requestedPlan() === null ? null : $clientSecret;
+        $sponsorship = $this->sponsorships->load($id);
+
+        return $sponsorship->requestedPlan() === null || $sponsorship->isDebitSent() ? null : $clientSecret;
     }
 
     public function dropScheduled(SponsorId $sponsorId): void
@@ -115,6 +119,11 @@ final readonly class ChangeHandler
         }
     }
 
+    private function isPaidByDebit(SponsorId $sponsorId): bool
+    {
+        return $this->sponsors->load($sponsorId)->paymentMethod()?->type === PaymentMethodType::SepaDebit;
+    }
+
     private function upgradeVat(SponsorId $sponsorId, string $subscriptionId, DateTimeImmutable $now): VatTreatment
     {
         return $this->sponsors->load($sponsorId)->vatTreatment($now)->afterPayingAs($this->renewals->chargedVat($subscriptionId));
@@ -124,8 +133,14 @@ final readonly class ChangeHandler
     public function stopUnpaidUpgrade(SponsorshipId $id): void
     {
         $sponsorship = $this->sponsorships->load($id);
-        if ($sponsorship->requestedPlan() === null) {
+        // a debit cannot be stopped
+        if ($sponsorship->requestedPlan() === null || $sponsorship->isDebitSent()) {
             return;
+        }
+
+        if ($this->isPaidByDebit($sponsorship->sponsorId()) && $sponsorship->plan() !== null) {
+            // Stripe may have changed the plan before the debit could be sent
+            $this->stripe->undoUpgrade($sponsorship->stripeSubscriptionId(), $sponsorship->plan());
         }
 
         $invoiceId = $this->stripe->stopUpgrade($sponsorship->stripeSubscriptionId());

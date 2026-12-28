@@ -5,6 +5,7 @@ namespace App\Tests\Unit\Stripe;
 use App\Sponsorship\EndReason;
 use App\Stripe\StripeCatalog;
 use App\Stripe\StripeInvoiceChanged;
+use App\Stripe\StripePaymentChanged;
 use App\Stripe\StripeRenewalDrafted;
 use App\Stripe\StripeSubscriptionChanged;
 use App\Stripe\StripeSubscriptionEnded;
@@ -17,6 +18,7 @@ use Stripe\Event;
 
 #[CoversClass(StripeWebhook::class)]
 #[CoversClass(StripeInvoiceChanged::class)]
+#[CoversClass(StripePaymentChanged::class)]
 #[CoversClass(StripeRenewalDrafted::class)]
 #[CoversClass(StripeSubscriptionChanged::class)]
 #[CoversClass(StripeSubscriptionEnded::class)]
@@ -31,7 +33,7 @@ final class StripeWebhookTest extends TestCase
 
     /** @param array<string, mixed> $object */
     #[DataProvider('events')]
-    public function testMessage(string $type, array $object, StripeInvoiceChanged | StripeRenewalDrafted | StripeSubscriptionChanged | StripeSubscriptionEnded | null $message): void
+    public function testMessage(string $type, array $object, StripeInvoiceChanged | StripePaymentChanged | StripeRenewalDrafted | StripeSubscriptionChanged | StripeSubscriptionEnded | null $message): void
     {
         self::assertEquals($message, StripeWebhook::message(Event::constructFrom([
             'object' => 'event',
@@ -40,7 +42,7 @@ final class StripeWebhookTest extends TestCase
         ])));
     }
 
-    /** @return iterable<string, array{string, array<string, mixed>, StripeInvoiceChanged|StripeRenewalDrafted|StripeSubscriptionChanged|StripeSubscriptionEnded|null}> */
+    /** @return iterable<string, array{string, array<string, mixed>, StripeInvoiceChanged|StripePaymentChanged|StripeRenewalDrafted|StripeSubscriptionChanged|StripeSubscriptionEnded|null}> */
     public static function events(): iterable
     {
         $ofSubscription = ['parent' => ['subscription_details' => ['metadata' => self::OURS]]] + self::INVOICE;
@@ -64,6 +66,8 @@ final class StripeWebhookTest extends TestCase
             ['cancellation_details' => ['reason' => 'payment_disputed']] + self::SUBSCRIPTION,
             new StripeSubscriptionEnded('sponsorship-1', EndReason::DisputeLost),
         ];
+
+        yield 'debit sent' => ['payment_intent.processing', ['object' => 'payment_intent', 'id' => 'pi_1'], new StripePaymentChanged('pi_1')];
 
         yield 'not subscribed to' => ['invoice.updated', $ofSubscription, null];
         yield 'nothing to pay' => ['invoice.paid', ['total' => 0] + $ofSubscription, null];

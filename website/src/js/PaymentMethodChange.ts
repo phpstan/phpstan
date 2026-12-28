@@ -6,7 +6,7 @@ import type {BillingDetails, SponsorshipResponse} from './sponsorApiTypes';
 const genericError = 'Something went wrong. Please try again, or write to sponsor@phpstan.org.';
 const declined = 'Your card was declined. Please use another one.';
 
-// Another card for the running sponsorship, being entered in /sponsor/manage. It also pays for an overdue renewal.
+// Another card or IBAN for the running sponsorship, being entered in /sponsor/manage. It also pays for an overdue renewal.
 export class PaymentMethodChange {
 	/** Euro cents to pay now. */
 	readonly due = ko.observable<number | null>(null);
@@ -48,14 +48,14 @@ export class PaymentMethodChange {
 
 			const {clientSecret} = await callSponsorApi('PUT /sponsorship/payment-method');
 			if (clientSecret !== null && !await this.confirmPayment(stripe, clientSecret)) {
-				// a saved card cannot be saved again
+				// what is saved cannot be saved again
 				await this.showFields();
 				this.error(declined);
 				return;
 			}
 
-			await this.reload();
-			this.done(this.due() === null ? 'Card changed.' : 'Thank you! We’ll email you the invoice.');
+			const isPending = (await this.reload())?.isDebitSent;
+			this.done(this.due() === null ? 'Payment method changed.' : `Thank you! We’ll email you the invoice${isPending ? ' once your payment arrives' : ''}.`);
 		});
 	}
 
@@ -89,7 +89,6 @@ export class PaymentMethodChange {
 		this.due(due);
 		this.stripe ??= await loadStripeJs(stripePublishableKey);
 		this.elements = this.stripe.elements({clientSecret, appearance: paymentAppearance()});
-		document.getElementById('sponsor-payment')?.replaceChildren();
 		mountPayment(this.elements, () => this.isReady(true), () => this.error(genericError));
 	}
 

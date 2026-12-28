@@ -48,7 +48,7 @@ final class PaidSignupTest extends WebTestCase
             'plan' => $plan,
             'oneTimeAmount' => $amount,
             'expectedTotal' => $total,
-            'byTransfer' => false,
+            'method' => 'card',
         ]);
         self::assertResponseStatusCodeSame(201);
         $body = json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
@@ -124,7 +124,7 @@ final class PaidSignupTest extends WebTestCase
         $client->getCookieJar()->set(self::createAccount(new BillingDetails(...$billing))->session);
 
         foreach (['Street 1', 'Street 2'] as $street) {
-            $client->jsonRequest('POST', '/sponsorships', ['billing' => ['street' => $street] + $billing, 'plan' => null, 'oneTimeAmount' => 50_00, 'expectedTotal' => 50_00, 'byTransfer' => false]);
+            $client->jsonRequest('POST', '/sponsorships', ['billing' => ['street' => $street] + $billing, 'plan' => null, 'oneTimeAmount' => 50_00, 'expectedTotal' => 50_00, 'method' => 'card']);
             self::assertResponseStatusCodeSame(201);
         }
 
@@ -151,7 +151,7 @@ final class PaidSignupTest extends WebTestCase
         self::emptyDatabase($connection);
         $billing = ['name' => 'Test', 'email' => 'test@example.com', 'street' => 'Street 1', 'city' => 'City', 'postalCode' => '94105', 'country' => 'US', 'vatId' => null];
         $client->getCookieJar()->set(self::createAccount(new BillingDetails(...$billing))->session);
-        $client->jsonRequest('POST', '/sponsorships', ['billing' => $billing, 'plan' => null, 'oneTimeAmount' => 50_00, 'expectedTotal' => 50_00, 'byTransfer' => false]);
+        $client->jsonRequest('POST', '/sponsorships', ['billing' => $billing, 'plan' => null, 'oneTimeAmount' => 50_00, 'expectedTotal' => 50_00, 'method' => 'card']);
         self::assertResponseStatusCodeSame(201);
         self::assertNotNull(self::$kernel);
         $command = new CommandTester(new Application(self::$kernel)->find('app:one-time-payments:abandon'));

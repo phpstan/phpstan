@@ -4,6 +4,7 @@ namespace App\Sponsorship;
 
 use App\Infrastructure\Database\Transaction;
 use App\Invoicing\SyncTransfer;
+use App\Payment\PaymentMethodType;
 use App\Sponsor\BillingDetails;
 use App\Sponsor\PersonalDataId;
 use App\Sponsor\PersonalDataRepository;
@@ -51,6 +52,10 @@ final readonly class SignupHandler
             throw new SponsorshipRefused('The sponsor already has a running sponsorship.');
         }
 
+        if (!$signup->isMethodAvailable()) {
+            throw new SponsorshipRefused('This method cannot pay for this sponsorship.');
+        }
+
         $billing = $signup->billing;
         $vies = $billing->vatId !== null && VatTreatment::needsVies($billing->country, $billing->vatId)
             ? $this->vies->check(VatId::fromInput($billing->country, $billing->vatId))
@@ -84,13 +89,13 @@ final readonly class SignupHandler
             $this->sponsorships->save(
                 match (true) {
                     $signup->plan === null => Sponsorship::startOneTime($sponsorshipId, $sponsorId, $net),
-                    $signup->byTransfer => Sponsorship::startByTransfer($sponsorshipId, $sponsorId, $signup->plan, $signup->billing->country, $checkedAt),
+                    $signup->method === PaymentMethodType::BankTransfer => Sponsorship::startByTransfer($sponsorshipId, $sponsorId, $signup->plan, $signup->billing->country, $checkedAt),
                     default => Sponsorship::start($sponsorshipId, $sponsorId, $signup->plan),
                 },
             );
         });
 
-        if ($signup->byTransfer) {
+        if ($signup->method === PaymentMethodType::BankTransfer) {
             $this->bus->dispatch(new SyncTransfer($sponsorshipId->toString()));
 
             return null;
@@ -101,7 +106,13 @@ final readonly class SignupHandler
             return $this->stripe->createInvoice($sponsorshipId, $customerId, $net, $treatment);
         }
 
-        [$subscriptionId, $clientSecret] = $this->stripe->createSubscription($sponsorshipId, $customerId, $signup->plan, $treatment);
+        [$subscriptionId, $clientSecret] = $this->stripe->createSubscription(
+            $sponsorshipId,
+            $customerId,
+            $signup->plan,
+            $treatment,
+            $signup->method === PaymentMethodType::SepaDebit,
+        );
         $this->transaction->run(function () use ($sponsorshipId, $subscriptionId): void {
             $sponsorship = $this->sponsorships->load($sponsorshipId);
             $sponsorship->linkStripeSubscription($subscriptionId);

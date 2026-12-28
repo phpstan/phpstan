@@ -6,6 +6,7 @@ use App\Infrastructure\Database\Transaction;
 use App\Sponsor\BillingDetails;
 use App\Sponsor\PersonalDataRepository;
 use App\Sponsor\SponsorId;
+use App\Sponsorship\Frequency;
 use App\Sponsorship\Plan;
 use App\Sponsorship\Sponsorship;
 use App\Sponsorship\SponsorshipId;
@@ -18,6 +19,7 @@ use Doctrine\DBAL\Connection;
 use Patchlevel\EventSourcing\Repository\RepositoryManager;
 use PHPUnit\Framework\Assert;
 use Stripe\Invoice;
+use Stripe\PaymentIntent;
 use Stripe\StripeClient;
 use Stripe\Subscription;
 use Stripe\WebhookSignature;
@@ -25,7 +27,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\Clock\MockClock;
 
-/** A sponsorship paid by card whose time is moved by a Stripe test clock. The webhooks are sent by the test. */
+/** A sponsorship paid by card or by SEPA debit whose time is moved by a Stripe test clock. The webhooks are sent by the test. */
 final readonly class ClockedSponsorship
 {
     private function __construct(
@@ -34,12 +36,18 @@ final readonly class ClockedSponsorship
         private string $clockId,
         private string $customerId,
         private string $subscriptionId,
+        private Frequency $frequency,
         public Invoice $firstInvoice,
     )
     {
     }
 
-    /** The only sponsorship in the database, of a sponsor from Czechia who is signed in for two months. */
+    /**
+     * The only sponsorship in the database, of a sponsor who is signed in for the whole test. They are from Czechia, or
+     * from Germany when they pay by debit.
+     *
+     * @param ?string $iban null for a card
+     */
     public static function startAlone(
         KernelBrowser $client,
         StripeClient $stripe,
@@ -49,6 +57,7 @@ final readonly class ClockedSponsorship
         PersonalDataRepository $personalData,
         Connection $connection,
         Plan $plan,
+        ?string $iban = null,
     ): self
     {
         foreach (['event_store', 'personal_data', 'portal_sponsorship', 'account', 'cache_items'] as $table) {
@@ -59,12 +68,12 @@ final readonly class ClockedSponsorship
             $repositories,
             $transaction,
             $personalData,
-            new BillingDetails('Test', 'test@example.com', 'Street 1', 'City', '11000', 'CZ', null),
-            new DateTimeImmutable('+1 month'),
+            new BillingDetails('Test', 'test@example.com', 'Street 1', 'City', '11000', $iban === null ? 'CZ' : 'DE', null),
+            new DateTimeImmutable('+3 years'),
         );
         $client->getCookieJar()->set($account->session);
 
-        return self::start($client, $stripe, $signups, $repositories, $transaction, $account->id, $plan, VatTreatment::Czech);
+        return self::start($client, $stripe, $signups, $repositories, $transaction, $account->id, $plan, $iban === null ? VatTreatment::Czech : VatTreatment::EuropeanUnion, $iban);
     }
 
     public static function start(
@@ -76,23 +85,27 @@ final readonly class ClockedSponsorship
         SponsorId $sponsorId,
         Plan $plan,
         VatTreatment $treatment,
+        ?string $iban = null,
     ): self
     {
         $clock = $stripe->testHelpers->testClocks->create(['frozen_time' => time()]);
         $customer = $stripe->customers->create(['name' => 'Test', 'test_clock' => $clock->id]);
         $id = SponsorshipId::generate();
-        [$subscriptionId, $clientSecret] = $signups->createSubscription($id, $customer->id, $plan, $treatment);
+        [$subscriptionId, $clientSecret] = $signups->createSubscription($id, $customer->id, $plan, $treatment, $iban !== null);
         $transaction->run(static function () use ($repositories, $sponsorId, $id, $plan, $subscriptionId): void {
             $sponsorship = Sponsorship::start($id, $sponsorId, $plan);
             $sponsorship->linkStripeSubscription($subscriptionId);
             $repositories->get(Sponsorship::class)->save($sponsorship);
         });
-        $stripe->paymentIntents->confirm(explode('_secret_', $clientSecret)[0], [
-            'payment_method' => 'pm_card_visa',
+        $paymentId = explode('_secret_', $clientSecret)[0];
+        $stripe->paymentIntents->confirm($paymentId, ($iban === null ? ['payment_method' => 'pm_card_visa'] : TestDebit::confirmation($iban)) + [
             'return_url' => 'https://phpstan.org/sponsor',
         ]);
+        if ($iban !== null) {
+            TestDebit::settle($stripe, $paymentId);
+        }
 
-        $self = new self($client, $stripe, $clock->id, $customer->id, $subscriptionId, self::invoicesOf($stripe, $subscriptionId)[0]);
+        $self = new self($client, $stripe, $clock->id, $customer->id, $subscriptionId, $plan->frequency, self::invoicesOf($stripe, $subscriptionId)[0]);
         $self->send('invoice.paid', $self->firstInvoice);
 
         return $self;
@@ -102,9 +115,11 @@ final readonly class ClockedSponsorship
     public function moveTo(DateTimeImmutable $time): void
     {
         $clocks = $this->stripe->testHelpers->testClocks;
+        // the scheduled plan counts too, and may be monthly
+        $months = $this->subscription()->schedule === null ? $this->frequency->months() : 1;
         do {
             $now = $clocks->retrieve($this->clockId)->frozen_time;
-            $next = min($now + 59 * 86400, $time->getTimestamp());
+            $next = min($now + 59 * $months * 86400, $time->getTimestamp());
             $clocks->advance($this->clockId, ['frozen_time' => $next]);
             while ($clocks->retrieve($this->clockId)->status !== 'ready') {
                 sleep(1);
@@ -154,13 +169,22 @@ final readonly class ClockedSponsorship
         return self::invoicesOf($this->stripe, $this->subscriptionId);
     }
 
-    public function send(string $type, Invoice | Subscription $object): void
+    /** The payment of the newest invoice. */
+    public function payment(): PaymentIntent
+    {
+        $payment = $this->stripe->invoicePayments->all(['invoice' => $this->invoices()[0]->id, 'expand' => ['data.payment.payment_intent']])->first()?->payment['payment_intent'];
+        Assert::assertInstanceOf(PaymentIntent::class, $payment);
+
+        return $payment;
+    }
+
+    public function send(string $type, Invoice | PaymentIntent | Subscription $object): void
     {
         $payload = json_encode(['object' => 'event', 'type' => $type, 'data' => ['object' => $object]], JSON_THROW_ON_ERROR);
         $this->client->request('POST', '/stripe/webhook', server: [
             'HTTP_STRIPE_SIGNATURE' => WebhookSignature::generateSignatureHeader($payload, 'whsec_missing'),
         ], content: $payload);
-        Assert::assertSame(204, $this->client->getResponse()->getStatusCode(), $type);
+        Assert::assertSame(204, $this->client->getResponse()->getStatusCode(), $type . ' ' . $this->client->getResponse()->headers->get('X-Debug-Exception'));
     }
 
     /** Stripe deletes the customer and the subscription with the clock. */

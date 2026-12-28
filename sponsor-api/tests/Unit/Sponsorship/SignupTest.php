@@ -2,15 +2,19 @@
 
 namespace App\Tests\Unit\Sponsorship;
 
+use App\Payment\PaymentMethodType;
 use App\Sponsor\BillingDetails;
+use App\Sponsorship\BankTransfer;
 use App\Sponsorship\Frequency;
 use App\Sponsorship\Plan;
+use App\Sponsorship\SepaDebit;
 use App\Sponsorship\Signup;
 use App\Sponsorship\Tier;
 use App\Tests\TestPlan;
 use LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Validation;
 
@@ -19,6 +23,8 @@ use Symfony\Component\Validator\Validation;
 #[CoversClass(Plan::class)]
 #[CoversClass(Tier::class)]
 #[CoversClass(Frequency::class)]
+#[UsesClass(BankTransfer::class)]
+#[UsesClass(SepaDebit::class)]
 final class SignupTest extends TestCase
 {
     public function testNetAmount(): void
@@ -69,17 +75,33 @@ final class SignupTest extends TestCase
             yield "blank $field" => [self::signup($plan, null, [$field => ' ']), "billing.$field"];
         }
 
-        $silver = TestPlan::of(Tier::SilverCompany, Frequency::Annual);
-        yield 'transfer' => [self::signup($silver, null, byTransfer: true), null];
-        yield 'one-time transfer' => [self::signup(null, 50_00, byTransfer: true), ''];
-
         $domain = '@' . str_repeat(str_repeat('a', 60) . '.', 3) . 'example';
         yield 'longest email' => [self::signup($plan, null, ['email' => str_repeat('a', 254 - strlen($domain)) . $domain]), null];
         yield 'too long email' => [self::signup($plan, null, ['email' => str_repeat('a', 255 - strlen($domain)) . $domain]), 'billing.email'];
     }
 
+    #[DataProvider('methods')]
+    public function testMethod(bool $isAvailable, PaymentMethodType $method, ?Plan $plan, string $country): void
+    {
+        self::assertSame($isAvailable, self::signup($plan, $plan === null ? 50_00 : null, ['country' => $country], $method)->isMethodAvailable());
+    }
+
+    /** @return iterable<string, array{bool, PaymentMethodType, ?Plan, string}> */
+    public static function methods(): iterable
+    {
+        $silver = TestPlan::of(Tier::SilverCompany, Frequency::Annual);
+
+        yield 'card' => [true, PaymentMethodType::Card, null, 'US'];
+        yield 'transfer' => [true, PaymentMethodType::BankTransfer, $silver, 'CZ'];
+        yield 'transfer from outside SEPA' => [false, PaymentMethodType::BankTransfer, $silver, 'US'];
+        yield 'one-time transfer' => [false, PaymentMethodType::BankTransfer, null, 'CZ'];
+        yield 'debit' => [true, PaymentMethodType::SepaDebit, $silver, 'DE'];
+        yield 'debit where it is not common' => [false, PaymentMethodType::SepaDebit, $silver, 'CZ'];
+        yield 'one-time debit' => [false, PaymentMethodType::SepaDebit, null, 'DE'];
+    }
+
     /** @param array{name?: string, email?: string, street?: string, city?: string, postalCode?: string, country?: string, vatId?: string} $billing */
-    private static function signup(?Plan $plan, ?int $oneTimeAmount, array $billing = [], bool $byTransfer = false): Signup
+    private static function signup(?Plan $plan, ?int $oneTimeAmount, array $billing = [], PaymentMethodType $method = PaymentMethodType::Card): Signup
     {
         return new Signup(new BillingDetails(
             $billing['name'] ?? 'Name',
@@ -89,6 +111,6 @@ final class SignupTest extends TestCase
             $billing['postalCode'] ?? '10115',
             $billing['country'] ?? 'DE',
             $billing['vatId'] ?? null,
-        ), $plan, $oneTimeAmount, 0, $byTransfer);
+        ), $plan, $oneTimeAmount, 0, $method);
     }
 }

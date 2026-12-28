@@ -3,6 +3,7 @@
 namespace App\Tests\Unit\Sponsorship;
 
 use App\Sponsorship\EndReason;
+use App\Sponsorship\Event\DebitSent;
 use App\Sponsorship\Event\FakturoidGeneratorLinked;
 use App\Sponsorship\Event\OverdueResolved;
 use App\Sponsorship\Event\ScheduledChangeDropped;
@@ -39,7 +40,7 @@ final class SponsorshipStatusTest extends TestCase
     public function testIsRunning(): void
     {
         self::assertSame(
-            [SponsorshipStatus::Active, SponsorshipStatus::Overdue, SponsorshipStatus::Cancelled],
+            [SponsorshipStatus::Pending, SponsorshipStatus::Active, SponsorshipStatus::Overdue, SponsorshipStatus::Cancelled],
             array_values(array_filter(SponsorshipStatus::cases(), static fn (SponsorshipStatus $status) => $status->isRunning())),
         );
     }
@@ -55,6 +56,31 @@ final class SponsorshipStatusTest extends TestCase
         self::assertSame($to, $from->after($event));
     }
 
+    #[DataProvider('eventsAndDebits')]
+    public function testDebitIsSentAfter(object $event, bool $before, bool $expected): void
+    {
+        self::assertSame($expected, SponsorshipStatus::isDebitSentAfter($event, $before));
+    }
+
+    /** @return iterable<array{object, bool, bool}> */
+    public static function eventsAndDebits(): iterable
+    {
+        $end = new DateTimeImmutable('2027-02-01T00:00:00Z');
+        $period = new Period(new DateTimeImmutable('2027-01-01T00:00:00Z'), $end);
+        $plan = TestPlan::of(Tier::BronzeCompany, Frequency::Annual);
+
+        yield [new DebitSent(), false, true];
+        yield [new SponsorshipActivated($period), true, false];
+        yield [new SponsorshipAbandoned(), true, false];
+        yield [new SponsorshipRenewed($period), true, false];
+        yield [new SponsorshipFellOverdue(null), true, false];
+        yield [new SponsorshipChanged($plan, $period, Initiator::Sponsor), true, false];
+        yield [new SponsorshipChangeFailed(), true, false];
+        yield [new SponsorshipEnded(EndReason::Cancelled), true, false];
+        yield [new SponsorshipCancelled($end, Initiator::PHPStan), true, true];
+        yield [new SponsorshipCancelled($end, Initiator::PHPStan), false, false];
+    }
+
     /** @return iterable<string, array{SponsorshipStatus, object, ?SponsorshipStatus}> null where the event is not allowed */
     public static function transitions(): iterable
     {
@@ -64,31 +90,33 @@ final class SponsorshipStatusTest extends TestCase
         $plan = TestPlan::of(Tier::BronzeCompany, Frequency::Monthly);
 
         $s = SponsorshipStatus::Started;
+        $p = SponsorshipStatus::Pending;
         $a = SponsorshipStatus::Active;
         $o = SponsorshipStatus::Overdue;
         $c = SponsorshipStatus::Cancelled;
         $e = SponsorshipStatus::Ended;
         $x = SponsorshipStatus::Abandoned;
-        $statuses = [$s, $a, $o, $c, $e, $x];
+        $statuses = [$s, $p, $a, $o, $c, $e, $x];
 
-        // after each event, by the status before it: started, active, overdue, cancelled, ended, abandoned
+        // after each event, by the status before it: started, pending, active, overdue, cancelled, ended, abandoned
         $table = [
-            [new StripeSubscriptionLinked('sub_1'), [$s, null, null, null, null, null]],
-            [new FakturoidGeneratorLinked(1), [null, $a, $o, $c, null, null]],
-            [new UpgradeInvoiced('x'), [null, $a, $o, $c, null, null]],
-            [new OverdueResolved(), [null, null, $a, null, null, null]],
-            [new SponsorshipActivated($period), [$a, null, null, null, null, null]],
-            [new SponsorshipAbandoned(), [$x, null, null, null, null, null]],
-            [new SponsorshipRenewed($period), [null, $a, $a, $c, null, null]],
-            [new SponsorshipFellOverdue(null), [null, $o, $o, null, null, null]],
-            [new SponsorshipChangeRequested($plan, $plan), [null, $a, null, null, null, null]],
-            [new SponsorshipChanged($plan, $period, Initiator::Sponsor), [null, $a, $o, $c, null, null]],
-            [new SponsorshipChangeFailed(), [null, $a, $o, $c, null, null]],
-            [new SponsorshipChangeScheduled($plan, $end), [null, $a, null, null, null, null]],
-            [new ScheduledChangeDropped(), [null, $a, $o, null, null, null]],
-            [new SponsorshipCancelled($end, Initiator::Sponsor), [null, $c, $c, null, null, null]],
-            [new SponsorshipResumed($end), [null, null, null, $a, null, null]],
-            [new SponsorshipEnded(EndReason::Cancelled), [null, $e, $e, $e, null, null]],
+            [new StripeSubscriptionLinked('sub_1'), [$s, null, null, null, null, null, null]],
+            [new FakturoidGeneratorLinked(1), [null, null, $a, $o, $c, null, null]],
+            [new UpgradeInvoiced('x'), [null, null, $a, $o, $c, null, null]],
+            [new OverdueResolved(), [null, null, null, $a, null, null, null]],
+            [new SponsorshipActivated($period), [$a, $a, null, null, null, null, null]],
+            [new SponsorshipAbandoned(), [$x, $x, null, null, null, null, null]],
+            [new DebitSent(), [$p, null, $a, $o, null, null, null]],
+            [new SponsorshipRenewed($period), [null, null, $a, $a, $c, null, null]],
+            [new SponsorshipFellOverdue(null), [null, null, $o, $o, null, null, null]],
+            [new SponsorshipChangeRequested($plan, $plan), [null, null, $a, null, null, null, null]],
+            [new SponsorshipChanged($plan, $period, Initiator::Sponsor), [null, null, $a, $o, $c, null, null]],
+            [new SponsorshipChangeFailed(), [null, null, $a, $o, $c, null, null]],
+            [new SponsorshipChangeScheduled($plan, $end), [null, null, $a, null, null, null, null]],
+            [new ScheduledChangeDropped(), [null, null, $a, $o, null, null, null]],
+            [new SponsorshipCancelled($end, Initiator::Sponsor), [null, null, $c, $c, null, null, null]],
+            [new SponsorshipResumed($end), [null, null, null, null, $a, null, null]],
+            [new SponsorshipEnded(EndReason::Cancelled), [null, null, $e, $e, $e, null, null]],
         ];
         foreach ($table as [$event, $after]) {
             foreach ($statuses as $i => $from) {

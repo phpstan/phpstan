@@ -5,6 +5,7 @@ namespace App\Stripe;
 use App\Sponsorship\EndReason;
 use Stripe\Event;
 use Stripe\Invoice;
+use Stripe\PaymentIntent;
 use Stripe\Subscription;
 
 /** Turns Stripe's event into our message. PHPStan Pro uses the same account, so most events are not about sponsorships. */
@@ -21,10 +22,11 @@ final readonly class StripeWebhook
         Event::INVOICE_MARKED_UNCOLLECTIBLE,
         Event::CUSTOMER_SUBSCRIPTION_UPDATED,
         Event::CUSTOMER_SUBSCRIPTION_DELETED,
+        Event::PAYMENT_INTENT_PROCESSING,
     ];
 
-    /** @return StripeInvoiceChanged|StripeRenewalDrafted|StripeSubscriptionChanged|StripeSubscriptionEnded|null null when the event is of no interest to us */
-    public static function message(Event $event): StripeInvoiceChanged | StripeRenewalDrafted | StripeSubscriptionChanged | StripeSubscriptionEnded | null
+    /** @return StripeInvoiceChanged|StripePaymentChanged|StripeRenewalDrafted|StripeSubscriptionChanged|StripeSubscriptionEnded|null null when the event is of no interest to us */
+    public static function message(Event $event): StripeInvoiceChanged | StripePaymentChanged | StripeRenewalDrafted | StripeSubscriptionChanged | StripeSubscriptionEnded | null
     {
         if (!in_array($event->type, self::EVENTS, true)) {
             return null;
@@ -33,6 +35,10 @@ final readonly class StripeWebhook
         $object = $event->data->object;
         if ($object instanceof Invoice) {
             return self::invoiceMessage($event->type, $object);
+        }
+
+        if ($object instanceof PaymentIntent) {
+            return new StripePaymentChanged($object->id);
         }
 
         return $object instanceof Subscription ? self::subscriptionMessage($event->type, $object) : null;

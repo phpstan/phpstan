@@ -62,11 +62,14 @@ export interface PaymentMethodFormResponse {
 }
 
 export interface PaymentMethodResponse {
-	brand: string;
+	type: PaymentMethodType;
 	lastFour: string;
-	expiryMonth: number;
-	expiryYear: number;
+	brand: string | null;
+	expiryMonth: number | null;
+	expiryYear: number | null;
 }
+
+export type PaymentMethodType = 'card' | 'sepa-debit' | 'bank-transfer';
 
 export interface PaymentResponse {
 	clientSecret: string | null;
@@ -93,7 +96,7 @@ export interface Signup {
 	plan: Plan | null;
 	oneTimeAmount: number | null;
 	expectedTotal: number;
-	byTransfer: boolean;
+	method: PaymentMethodType;
 }
 
 export interface SignupFormAccountResponse {
@@ -114,9 +117,11 @@ export interface SponsorshipResponse {
 	paidUntil: string | null;
 	scheduledPlan: Plan | null;
 	collection: Collection | null;
+	isDebitSent: boolean;
+	requestedPlan: Plan | null;
 }
 
-export type SponsorshipStatus = 'started' | 'active' | 'overdue' | 'cancelled' | 'ended' | 'abandoned';
+export type SponsorshipStatus = 'started' | 'pending' | 'active' | 'overdue' | 'cancelled' | 'ended' | 'abandoned';
 
 export type Tier = 'individual-developer' | 'small-team' | 'bronze-company' | 'silver-company' | 'gold-company';
 

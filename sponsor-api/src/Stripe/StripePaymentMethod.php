@@ -7,11 +7,16 @@ use Stripe\PaymentMethod as StripeObject;
 
 final readonly class StripePaymentMethod
 {
-    /** @return ?PaymentMethod null when it is not a card */
+    /** @return ?PaymentMethod null for what we do not offer */
     public static function fromStripe(StripeObject $method): ?PaymentMethod
     {
-        $card = $method->card;
+        $card = $method->type === 'card' ? $method->card : null;
+        $debit = $method->type === 'sepa_debit' ? $method->sepa_debit : null;
 
-        return $card === null ? null : PaymentMethod::card($method->id, $card->brand, $card->last4, $card->exp_month, $card->exp_year);
+        return match (true) {
+            $card !== null => PaymentMethod::card($method->id, $card->brand, $card->last4, $card->exp_month, $card->exp_year),
+            $debit !== null => PaymentMethod::sepaDebit($method->id, $debit->last4 ?? ''),
+            default => null,
+        };
     }
 }

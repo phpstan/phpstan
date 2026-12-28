@@ -7,12 +7,16 @@ use App\Payment\AbandonOneTimePayment;
 use App\Sponsor\SponsorId;
 use App\Sponsorship\Collection;
 use App\Sponsorship\EndReason;
+use App\Sponsorship\EndUnpaidRenewal;
+use App\Sponsorship\Event\DebitSent;
 use App\Sponsorship\Event\OneTimeSponsorshipStarted;
 use App\Sponsorship\Event\ScheduledChangeDropped;
 use App\Sponsorship\Event\SponsorshipAbandoned;
 use App\Sponsorship\Event\SponsorshipActivated;
 use App\Sponsorship\Event\SponsorshipCancelled;
 use App\Sponsorship\Event\SponsorshipChanged;
+use App\Sponsorship\Event\SponsorshipChangeFailed;
+use App\Sponsorship\Event\SponsorshipChangeRequested;
 use App\Sponsorship\Event\SponsorshipChangeScheduled;
 use App\Sponsorship\Event\SponsorshipEnded;
 use App\Sponsorship\Event\SponsorshipFellOverdue;
@@ -42,6 +46,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(CheckRenewalVat::class)]
 #[CoversClass(SyncTransfer::class)]
 #[CoversClass(AbandonOneTimePayment::class)]
+#[CoversClass(EndUnpaidRenewal::class)]
 #[UsesNamespace('App\Sponsorship')]
 final class PortalSponsorshipTest extends TestCase
 {
@@ -109,6 +114,20 @@ final class PortalSponsorshipTest extends TestCase
         yield 'cancelled' => [self::row(SponsorshipStatus::Active, $february), new SponsorshipCancelled($february, Initiator::Sponsor), self::row(SponsorshipStatus::Cancelled, $february)];
         yield 'resumed' => [self::row(SponsorshipStatus::Cancelled, $february), new SponsorshipResumed($february), self::row(SponsorshipStatus::Active, $february)];
         yield 'ended' => [self::row(SponsorshipStatus::Overdue, $february), new SponsorshipEnded(EndReason::NotPaid), self::row(SponsorshipStatus::Ended, $february)];
+        $upgrading = self::pending(SponsorshipStatus::Active, $february, self::gold());
+        yield 'first debit sent' => [self::row(SponsorshipStatus::Started), new DebitSent(), self::pending(SponsorshipStatus::Pending)];
+        yield 'first debit arrived' => [self::pending(SponsorshipStatus::Pending), new SponsorshipActivated($next), self::row(SponsorshipStatus::Active, $march)];
+        yield 'upgrade requested' => [
+            self::row(SponsorshipStatus::Active, $february),
+            new SponsorshipChangeRequested(self::bronze(), self::gold()),
+            self::pending(SponsorshipStatus::Active, $february, self::gold(), false),
+        ];
+        yield 'upgrade paid' => [
+            $upgrading,
+            new SponsorshipChanged(self::gold(), $next, Initiator::Sponsor),
+            new PortalSponsorship(self::ID, self::SPONSOR_ID, self::gold(), 500_00, SponsorshipStatus::Active, $march),
+        ];
+        yield 'upgrade failed' => [$upgrading, new SponsorshipChangeFailed(), self::row(SponsorshipStatus::Active, $february)];
         yield 'an event the portal does not show' => [self::row(SponsorshipStatus::Started), new StripeSubscriptionLinked('sub_1'), self::row(SponsorshipStatus::Started)];
     }
 
@@ -121,14 +140,15 @@ final class PortalSponsorshipTest extends TestCase
         self::assertEquals(new CheckRenewalVat(self::ID), $row->vatCheck());
         self::assertEquals(new SyncTransfer(self::ID), $row->transferSync());
         self::assertEquals(new AbandonOneTimePayment(self::ID), $row->abandonment());
+        self::assertEquals(new EndUnpaidRenewal(self::ID), $row->unpaidEnd());
     }
 
     public function testResponse(): void
     {
         $paidUntil = new DateTimeImmutable('2027-02-01T00:00:00Z');
-        $row = new PortalSponsorship(self::ID, self::SPONSOR_ID, self::bronze(), 100_00, SponsorshipStatus::Active, $paidUntil, self::gold(), Collection::Stripe);
+        $row = new PortalSponsorship(self::ID, self::SPONSOR_ID, self::bronze(), 100_00, SponsorshipStatus::Active, $paidUntil, self::gold(), Collection::Stripe, true, self::silver());
 
-        self::assertEquals(new SponsorshipResponse(self::bronze(), 100_00, SponsorshipStatus::Active, $paidUntil, self::gold(), Collection::Stripe), $row->toResponse());
+        self::assertEquals(new SponsorshipResponse(self::bronze(), 100_00, SponsorshipStatus::Active, $paidUntil, self::gold(), Collection::Stripe, true, self::silver()), $row->toResponse());
     }
 
     public function testRenewsWithin(): void
@@ -161,6 +181,16 @@ final class PortalSponsorshipTest extends TestCase
     private static function row(SponsorshipStatus $status, ?DateTimeImmutable $paidUntil = null, ?Plan $scheduledPlan = null): PortalSponsorship
     {
         return new PortalSponsorship(self::ID, self::SPONSOR_ID, self::bronze(), 100_00, $status, $paidUntil, $scheduledPlan);
+    }
+
+    private static function pending(SponsorshipStatus $status, ?DateTimeImmutable $paidUntil = null, ?Plan $requestedPlan = null, bool $isDebitSent = true): PortalSponsorship
+    {
+        return new PortalSponsorship(self::ID, self::SPONSOR_ID, self::bronze(), 100_00, $status, $paidUntil, isDebitSent: $isDebitSent, requestedPlan: $requestedPlan);
+    }
+
+    private static function silver(): Plan
+    {
+        return TestPlan::of(Tier::SilverCompany, Frequency::Monthly);
     }
 
     private static function bronze(): Plan

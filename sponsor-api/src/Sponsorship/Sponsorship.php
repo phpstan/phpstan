@@ -3,6 +3,7 @@
 namespace App\Sponsorship;
 
 use App\Sponsor\SponsorId;
+use App\Sponsorship\Event\DebitSent;
 use App\Sponsorship\Event\FakturoidGeneratorLinked;
 use App\Sponsorship\Event\OneTimeSponsorshipStarted;
 use App\Sponsorship\Event\OverdueResolved;
@@ -43,6 +44,8 @@ final class Sponsorship extends BasicAggregateRoot
     public const int MAXIMUM_AMOUNT = 100_000_00;
     /** Stripe cannot charge less than €0.50. */
     private const int MINIMUM_UPGRADE_AMOUNT = 1_00;
+    /** A debit has to arrive or fail before the renewal, which would otherwise charge the new price already. */
+    private const string DEBIT_TAKES = '14 days';
 
     #[Id]
     private SponsorshipId $id;
@@ -50,6 +53,8 @@ final class Sponsorship extends BasicAggregateRoot
     private SponsorId $sponsorId;
 
     private SponsorshipStatus $status;
+
+    private bool $isDebitSent = false;
 
     /** Null for a one-time sponsorship. */
     private ?Plan $plan = null;
@@ -212,6 +217,18 @@ final class Sponsorship extends BasicAggregateRoot
         }
     }
 
+    public function debitSent(): void
+    {
+        if (!$this->isDebitSent && $this->status->allows(DebitSent::class)) {
+            $this->recordThat(new DebitSent());
+        }
+    }
+
+    public function isDebitSent(): bool
+    {
+        return $this->isDebitSent;
+    }
+
     public function firstPaymentAbandoned(): void
     {
         if ($this->status->allows(SponsorshipAbandoned::class)) {
@@ -223,9 +240,12 @@ final class Sponsorship extends BasicAggregateRoot
      * An upgrade is charged now. Anything else waits for the renewal, and so does an upgrade that would cost next to nothing.
      *
      * It replaces an earlier upgrade that was not paid. One paid by bank transfer starts at once.
+     *
+     * @param bool $byDebit whether a SEPA debit will pay for it
      */
-    public function change(Plan $new, DateTimeImmutable $now): void
+    public function change(Plan $new, DateTimeImmutable $now, bool $byDebit = false): void
     {
+        $this->assertNoDebitSent();
         if (!$this->status->allows(SponsorshipChangeRequested::class) || $this->plan === null || $this->paidUntil === null) {
             throw new SponsorshipRefused('Only an active monthly or annual sponsorship can be changed.');
         }
@@ -243,9 +263,13 @@ final class Sponsorship extends BasicAggregateRoot
             throw new SponsorshipRefused('The first invoice has not been issued yet.');
         }
 
+        if ($byDebit && !SepaDebit::pays($new)) {
+            throw new SponsorshipRefused('A SEPA debit pays only for annual sponsorships up to its limit.');
+        }
+
         self::assertOffered($new);
         $this->changePaymentFailed();
-        if ($this->plan->isUpgradeTo($new) && self::isWorthCharging($this->plan, $new, $now, $this->paidUntil)) {
+        if ($this->plan->isUpgradeTo($new) && self::isWorthCharging($this->plan, $new, $now, $this->paidUntil, $byDebit)) {
             if ($this->scheduledPlan !== null) {
                 $this->recordThat(new ScheduledChangeDropped());
             }
@@ -262,11 +286,17 @@ final class Sponsorship extends BasicAggregateRoot
         $this->recordThat(new SponsorshipChangeScheduled($new, $this->paidUntil));
     }
 
-    private static function isWorthCharging(Plan $from, Plan $to, DateTimeImmutable $now, DateTimeImmutable $paidUntil): bool
+    private static function isWorthCharging(Plan $from, Plan $to, DateTimeImmutable $now, DateTimeImmutable $paidUntil, bool $byDebit): bool
     {
         // this is less than what a move to annual costs, but even that is always enough
-        return $now <= $paidUntil->modify('-1 day')
+        return $now <= $paidUntil->modify('-' . ($byDebit ? self::DEBIT_TAKES : '1 day'))
             && TransferUpgrade::of($from, $to, $now, $paidUntil)->netAmount >= self::MINIMUM_UPGRADE_AMOUNT;
+    }
+
+    /** What the sponsor pays for now. Null for a one-time sponsorship. */
+    public function plan(): ?Plan
+    {
+        return $this->plan;
     }
 
     /** The upgrade whose payment is not finished. */
@@ -329,6 +359,10 @@ final class Sponsorship extends BasicAggregateRoot
 
         if (!$this->status->allows(SponsorshipCancelled::class) || $this->paidUntil === null) {
             throw new SponsorshipRefused('Only a running monthly or annual sponsorship can be cancelled.');
+        }
+
+        if ($by === Initiator::Sponsor) {
+            $this->assertNoDebitSent();
         }
 
         if ($this->isPaidByTransfer()) {
@@ -399,10 +433,24 @@ final class Sponsorship extends BasicAggregateRoot
         return $this->paidUntil !== null && $now >= ($this->isPaidByTransfer() ? $this->paidUntil->modify('-2 hours') : $this->paidUntil);
     }
 
+    /** Whether Stripe has an invoice that waits for its payment, and that already says the VAT. */
+    public function isPaymentDue(DateTimeImmutable $now): bool
+    {
+        return $this->isDebitSent || $this->isRenewing($now);
+    }
+
     private static function assertOffered(Plan $plan): void
     {
         if (!$plan->isOffered()) {
             throw new SponsorshipRefused('This amount does not belong to the tier.');
+        }
+    }
+
+    /** Stripe can neither stop a debit nor change what it pays for. */
+    private function assertNoDebitSent(): void
+    {
+        if ($this->isDebitSent) {
+            throw new SponsorshipRefused('A payment is on its way.');
         }
     }
 
@@ -456,6 +504,7 @@ final class Sponsorship extends BasicAggregateRoot
     protected function applyActivated(SponsorshipActivated $event): void
     {
         $this->status = $this->status->after($event);
+        $this->isDebitSent = SponsorshipStatus::isDebitSentAfter($event, $this->isDebitSent);
         $this->paidUntil = $event->period?->end;
     }
 
@@ -463,6 +512,7 @@ final class Sponsorship extends BasicAggregateRoot
     protected function applyRenewed(SponsorshipRenewed $event): void
     {
         $this->status = $this->status->after($event);
+        $this->isDebitSent = SponsorshipStatus::isDebitSentAfter($event, $this->isDebitSent);
         $this->paidUntil = $event->period->end;
     }
 
@@ -477,6 +527,7 @@ final class Sponsorship extends BasicAggregateRoot
     protected function applyChanged(SponsorshipChanged $event): void
     {
         $this->status = $this->status->after($event);
+        $this->isDebitSent = SponsorshipStatus::isDebitSentAfter($event, $this->isDebitSent);
         // a change at the renewal is in the invoice for the next year
         if ($this->isPaidByTransfer() && $this->plan !== null && !$this->isRenewedBy($event->period)) {
             $upgrade = TransferUpgrade::of($this->plan, $event->plan, $event->period->start, $event->period->end);
@@ -493,6 +544,7 @@ final class Sponsorship extends BasicAggregateRoot
     protected function applyChangeFailed(SponsorshipChangeFailed $event): void
     {
         $this->status = $this->status->after($event);
+        $this->isDebitSent = SponsorshipStatus::isDebitSentAfter($event, $this->isDebitSent);
         $this->requestedPlan = null;
     }
 
@@ -521,9 +573,11 @@ final class Sponsorship extends BasicAggregateRoot
     protected function applyEnded(SponsorshipEnded $event): void
     {
         $this->status = $this->status->after($event);
+        $this->isDebitSent = SponsorshipStatus::isDebitSentAfter($event, $this->isDebitSent);
         $this->endReason = $event->reason;
     }
 
+    #[Apply(DebitSent::class)]
     #[Apply(OverdueResolved::class)]
     #[Apply(SponsorshipAbandoned::class)]
     #[Apply(SponsorshipFellOverdue::class)]
@@ -531,5 +585,6 @@ final class Sponsorship extends BasicAggregateRoot
     protected function applyTransition(object $event): void
     {
         $this->status = $this->status->after($event);
+        $this->isDebitSent = SponsorshipStatus::isDebitSentAfter($event, $this->isDebitSent);
     }
 }

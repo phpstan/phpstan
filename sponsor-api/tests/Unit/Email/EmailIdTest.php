@@ -24,6 +24,17 @@ final class EmailIdTest extends TestCase
         self::assertSame('payment-fakturoid-42-43', EmailId::ofPayment(PaymentId::ofFakturoidInvoice(42), 43)->toString());
     }
 
+    public function testDebitIsAnnouncedOnce(): void
+    {
+        self::assertSame('debit-in_1', EmailId::ofDebit(PaymentId::fromString('in_1'))->toString());
+    }
+
+    public function testEachFailedDebitIsReportedOnce(): void
+    {
+        self::assertSame('payment-failed-in_1-py_1', EmailId::ofFailure(PaymentId::fromString('in_1'), 'py_1')->toString());
+        self::assertSame('payment-failed-in_1', EmailId::ofFailure(PaymentId::fromString('in_1'), null)->toString());
+    }
+
     public function testEachTransferNoticeIsSentOnceForEachProformaInvoice(): void
     {
         self::assertSame('transfer-overdue-fakturoid-42', EmailId::ofTransfer(PaymentId::ofFakturoidInvoice(42), TransferNotice::Overdue)->toString());

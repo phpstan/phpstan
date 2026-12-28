@@ -6,7 +6,6 @@ use App\Sponsor\Event\BillingDetailsChanged;
 use App\Sponsor\Event\CardUpdatedByBank;
 use App\Sponsor\Event\EmailChanged;
 use App\Sponsor\Event\EmailChangeRequested;
-use App\Sponsor\Event\MandateRevoked;
 use App\Sponsor\Event\PaymentMethodChanged;
 use App\Sponsor\Event\SponsorErased;
 use App\Sponsor\Event\SponsorRegistered;
@@ -43,9 +42,6 @@ final class Sponsor extends BasicAggregateRoot
     private ?string $stripeCustomerId = null;
 
     private ?PaymentMethod $paymentMethod = null;
-
-    /** Null once the mandate is revoked, and for cards. */
-    private ?string $validMandate = null;
 
     private ?EmailChangeRequested $emailChange = null;
 
@@ -134,7 +130,7 @@ final class Sponsor extends BasicAggregateRoot
         $this->recordThat(new EmailChanged($detailsId));
     }
 
-    /** Null before the first payment by card. */
+    /** Null before the first payment through Stripe. */
     public function paymentMethod(): ?PaymentMethod
     {
         return $this->paymentMethod;
@@ -156,13 +152,6 @@ final class Sponsor extends BasicAggregateRoot
         $known = [$this->paymentMethod->lastFour, $this->paymentMethod->expiryMonth, $this->paymentMethod->expiryYear];
         if ($known !== [$card->lastFour, $card->expiryMonth, $card->expiryYear]) {
             $this->recordThat(new CardUpdatedByBank($card));
-        }
-    }
-
-    public function mandateRevoked(string $mandateReference): void
-    {
-        if ($this->validMandate === $mandateReference) {
-            $this->recordThat(new MandateRevoked($mandateReference));
         }
     }
 
@@ -226,7 +215,6 @@ final class Sponsor extends BasicAggregateRoot
     protected function applyPaymentMethodChanged(PaymentMethodChanged $event): void
     {
         $this->paymentMethod = $event->paymentMethod;
-        $this->validMandate = $event->paymentMethod->mandateReference;
     }
 
     #[Apply]
@@ -235,17 +223,10 @@ final class Sponsor extends BasicAggregateRoot
         $this->paymentMethod = $event->card;
     }
 
-    #[Apply(MandateRevoked::class)]
-    protected function applyMandateRevoked(): void
-    {
-        $this->validMandate = null;
-    }
-
     #[Apply(SponsorErased::class)]
     protected function applyErased(): void
     {
         $this->erased = true;
         $this->emailChange = null;
-        $this->validMandate = null;
     }
 }

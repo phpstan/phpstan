@@ -19,6 +19,8 @@ services:
     Stripe\StripeClient:
         arguments:
             - api_key: '%env(STRIPE_SECRET_KEY)%'
+              # Stripe refuses a request while another one changes the same object
+              max_network_retries: 3
 
     Patchlevel\EventSourcing\Store\StreamStore: '@Patchlevel\EventSourcing\Store\Store'
 

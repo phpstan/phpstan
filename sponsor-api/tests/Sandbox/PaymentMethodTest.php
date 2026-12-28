@@ -51,7 +51,7 @@ final class PaymentMethodTest extends WebTestCase
         $sponsorship->send('customer.subscription.updated', $sponsorship->subscription());
         self::assertSame(['active', 'visa', '4242'], $this->account());
         $this->client->request('PUT', '/sponsorship/payment-method');
-        self::assertResponseStatusCodeSame(422, 'no card was saved yet');
+        self::assertResponseStatusCodeSame(422, 'nothing was saved yet');
 
         // nothing is due, and this card will be declined later
         $this->saveCard('pm_card_chargeCustomerFail', null);

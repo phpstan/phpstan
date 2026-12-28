@@ -145,9 +145,21 @@ The committed screenshots come from CI, because text is rendered differently els
 - `PortalInvoice` is one row per payment, filled from the `payment-` and the `invoice-` stream in any order, because a rebuild reads one stream after another. The portal lists it once it is paid and has a number.
 - `InvoicePdfController` sends the PDF from our storage to its sponsor only. Bref needs `BREF_BINARY_RESPONSES=1` for it.
 
-## The card
+## The payment method
 
-`PaymentMethodHandler` makes the card that the browser saved the default one of the Stripe subscription, and pays for an overdue renewal with it. Paying an invoice with another card does not change the default by itself. `StripeSubscriptionChangedHandler` records which card pays, also after a signup and after a change in the Dashboard.
+`PaymentMethodHandler` makes the card or the IBAN that the browser saved the default one of the Stripe subscription, and pays for an overdue renewal with it. Paying an invoice in another way does not change the default by itself. `StripeSubscriptionChangedHandler` records which one pays, also after a signup and after a change in the Dashboard.
+
+## SEPA Direct Debit
+
+Annual sponsorships can be paid by debit in the countries of `SepaDebit`, up to its limit. A debit takes days to arrive or fail, and nothing can stop it or change what it pays for. `DebitSent` marks that time, in which the sponsor can neither change nor cancel.
+
+- **We send the debits of renewals and upgrades ourselves**, with `auto_advance` off. When a debit that Stripe sent by itself fails, Stripe cancels the subscription within seconds, and the sponsor could not pay in another way. `StripeRenewalClient::collectDebit()` does it once the VAT of the drafted renewal is set.
+- A first debit that fails abandons the sponsorship. A failed one for an upgrade brings back the old plan, which Stripe has already replaced (`GiveUpDebitHandler`).
+- A failed renewal is overdue until the sponsor pays in the portal. `app:renewals:end-unpaid` runs every day and ends the sponsorship after 30 days, unless Stripe still tries to charge a card.
+- An upgrade in the last 14 days waits for the renewal, because the debit might not arrive in time.
+- When a debit arrives, Stripe makes its account the default again. `StripePaymentMethodClient::useFor()` turns that off for a sponsor who chose another one in the meantime.
+
+`tests/Sandbox/DebitTest.php` goes through that. Stripe's test IBANs answer within half a minute, in real time even on a test clock.
 
 ## The form and the portal
 

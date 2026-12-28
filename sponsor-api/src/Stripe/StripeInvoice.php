@@ -2,7 +2,10 @@
 
 namespace App\Stripe;
 
+use App\Email\SendDebitEmail;
+use App\Email\SendPaymentFailedEmail;
 use App\Invoicing\IssueInvoice;
+use App\Payment\GiveUpDebit;
 use App\Payment\PaymentId;
 use App\Payment\PaymentMethodType;
 use App\Payment\PaymentPurpose;
@@ -25,6 +28,8 @@ final readonly class StripeInvoice
     /**
      * @param positive-int $attempt how many times Stripe has tried to collect it
      * @param ?string $failure why the last attempt failed
+     * @param bool $isDebitSent whether a SEPA debit is on its way
+     * @param ?string $failedDebitId when the last attempt was a SEPA debit
      * @param ?DateTimeImmutable $paidAt set once it is paid, together with $paidBy
      * @param ?string $chargeId null when we marked it as paid outside Stripe
      */
@@ -42,6 +47,8 @@ final readonly class StripeInvoice
         public ?DateTimeImmutable $nextAttempt,
         public ?string $failure,
         public bool $needsConfirmation,
+        public bool $isDebitSent,
+        private ?string $failedDebitId,
         public ?DateTimeImmutable $paidAt,
         public ?PaymentMethodType $paidBy,
         public ?string $chargeId,
@@ -95,7 +102,12 @@ final readonly class StripeInvoice
             $invoice->next_payment_attempt === null ? null : self::time($invoice->next_payment_attempt),
             $error === null ? null : self::failure($error),
             $payment?->status === PaymentIntent::STATUS_REQUIRES_ACTION,
+            // cards never take so long that an invoice would say it
+            $payment?->status === PaymentIntent::STATUS_PROCESSING,
+            $payment?->status === PaymentIntent::STATUS_REQUIRES_PAYMENT_METHOD ? self::debitId($payment->latest_charge) : null,
             match (true) {
+                // it was charged days before
+                self::debitId($charge) !== null && $invoice->status_transitions->paid_at !== null => self::time($invoice->status_transitions->paid_at),
                 $charge !== null => self::time($charge->created),
                 $paidOutsideAt !== null => self::time($paidOutsideAt),
                 default => null,
@@ -111,9 +123,28 @@ final readonly class StripeInvoice
     }
 
     /** What to do once the state of the invoice is recorded. */
-    public function nextMessage(): ?IssueInvoice
+    public function nextMessage(): IssueInvoice | SendDebitEmail | GiveUpDebit | SendPaymentFailedEmail | null
     {
-        return $this->status === StripeInvoiceStatus::Paid ? new IssueInvoice($this->id->toString()) : null;
+        $id = $this->id->toString();
+        if ($this->status === StripeInvoiceStatus::Paid) {
+            return new IssueInvoice($id);
+        }
+
+        if ($this->status !== StripeInvoiceStatus::Open) {
+            return null;
+        }
+
+        return match (true) {
+            $this->isDebitSent => $this->purpose === PaymentPurpose::FirstPeriod ? new SendDebitEmail($id) : null,
+            $this->purpose === PaymentPurpose::Renewal => $this->failure !== null ? new SendPaymentFailedEmail($id, $this->failedDebitId) : null,
+            $this->failedDebitId !== null => new GiveUpDebit($id, $this->failedDebitId),
+            default => null,
+        };
+    }
+
+    private static function debitId(Charge | string | null $charge): ?string
+    {
+        return $charge instanceof Charge && $charge->payment_method_details?->type === 'sepa_debit' ? $charge->id : null;
     }
 
     /** The one for the latest period. The negative ones are the unused time of the previous plan. The first of more changes is the last one. */

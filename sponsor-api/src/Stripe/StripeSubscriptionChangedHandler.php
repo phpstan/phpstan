@@ -21,7 +21,7 @@ use Stripe\Subscription;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\MessageBusInterface;
 
-/** Notices when we cancel, resume or change a sponsorship in the Stripe Dashboard, and which card pays for it. */
+/** Notices when we cancel, resume or change a sponsorship in the Stripe Dashboard, and what pays for it. */
 #[AsMessageHandler]
 final readonly class StripeSubscriptionChangedHandler
 {
@@ -56,7 +56,7 @@ final readonly class StripeSubscriptionChangedHandler
             return;
         }
 
-        $this->recordCard($id, $subscription->default_payment_method);
+        $this->recordPaymentMethod($id, $subscription->default_payment_method);
         $cancelledBy = StripeCatalog::cancelledBy($subscription);
         $now = $this->clock->now();
         $item = $subscription->items->first() ?? throw new RuntimeException('The subscription is empty.');
@@ -77,18 +77,18 @@ final readonly class StripeSubscriptionChangedHandler
         $this->bus->dispatch(new SendEndingEmail($message->sponsorshipId));
     }
 
-    private function recordCard(SponsorshipId $id, PaymentMethod | string | null $method): void
+    private function recordPaymentMethod(SponsorshipId $id, PaymentMethod | string | null $default): void
     {
-        $card = $method instanceof PaymentMethod ? StripePaymentMethod::fromStripe($method) : null;
-        if ($card === null) {
+        $method = $default instanceof PaymentMethod ? StripePaymentMethod::fromStripe($default) : null;
+        if ($method === null) {
             return;
         }
 
         $sponsorId = $this->sponsorships->load($id)->sponsorId();
-        $this->transaction->run(function () use ($sponsorId, $card): void {
+        $this->transaction->run(function () use ($sponsorId, $method): void {
             $sponsor = $this->sponsors->load($sponsorId);
-            $sponsor->paymentMethodChanged($card);
-            $sponsor->cardUpdatedByBank($card);
+            $sponsor->paymentMethodChanged($method);
+            $sponsor->cardUpdatedByBank($method);
             $this->sponsors->save($sponsor);
         });
     }

@@ -4,9 +4,9 @@ import {BillingFields} from './BillingFields';
 import {PlanAmount} from './PlanAmount';
 import {sponsorFormTemplate} from './SponsorForm';
 import {callSponsorApi, statusOf, tooManyEmails} from './sponsorApi';
-import type {Signup, SignupFormResponse} from './sponsorApiTypes';
+import type {PaymentMethodType, Signup, SignupFormResponse} from './sponsorApiTypes';
 import {loadStripeJs, mountPayment, paymentAppearance, paymentParameters} from './sponsorPayment';
-import {allowsTransfer, formatPrice, Frequency, maximumAmount, minimumAmount, oneTimeAmount, Price, price, Tier, tiers} from './sponsorPrices';
+import {formatPrice, Frequency, maximumAmount, minimumAmount, oneTimeAmount, paymentMethods, Price, price, Tier, tiers} from './sponsorPrices';
 
 export type Step = 1 | 2 | 3 | 4;
 
@@ -31,7 +31,7 @@ export class SponsorFormViewModel extends ko.Component {
 	/** Whether to say that a second monthly or annual sponsorship is not possible. */
 	readonly alreadySponsors = ko.observable(false);
 
-	readonly method = ko.observable<'card' | 'transfer'>('card');
+	readonly method = ko.observable<PaymentMethodType>('card');
 	readonly isPaymentReady = ko.observable(false);
 	readonly isPaying = ko.observable(false);
 	readonly error = ko.observable<string | null>(null);
@@ -47,7 +47,9 @@ export class SponsorFormViewModel extends ko.Component {
 	private confirmation: {id: string; email: string} | null = null;
 	private stripe: Stripe | null = null;
 	private elements: StripeElements | null = null;
-	/** The unpaid signup, so that a declined card does not create another one. */
+	/** What the fields of Stripe are for. Null before they are shown. */
+	private shownMethod: PaymentMethodType | null = null;
+	/** The unpaid signup, so that a declined payment does not create another one. */
 	private signup: {content: string; clientSecret: string} | null = null;
 
 	constructor() {
@@ -81,6 +83,10 @@ export class SponsorFormViewModel extends ko.Component {
 		this.subscribe(this.step, (step) => setTimeout(() => document.getElementById(step === 3 ? 'sponsor-code' : 'sponsor-form-heading')?.focus()));
 		this.subscribe(ko.pureComputed(() => `${this.frequency()} ${this.tier().id}`), () => this.alreadySponsors(false));
 		this.subscribe(ko.pureComputed(() => `${this.amount.input()} ${this.customAmount()}`), () => this.error(null));
+		this.subscribe(this.method, () => {
+			this.error(null);
+			void this.showFields();
+		});
 		this.subscribe(this.isPaid, () => setTimeout(() => document.getElementById('sponsor-form-heading')?.focus()));
 
 		// a 3D Secure page that could not open inside this one sends the visitor back here
@@ -95,8 +101,7 @@ export class SponsorFormViewModel extends ko.Component {
 
 	back(): void {
 		this.error(null);
-		this.elements = null;
-		this.isPaymentReady(false);
+		this.hideFields();
 		this.step(this.step() > 2 ? 2 : 1);
 	}
 
@@ -173,18 +178,35 @@ export class SponsorFormViewModel extends ko.Component {
 		}
 	}
 
-	allowsTransfer(): boolean {
-		return allowsTransfer(this.tier(), this.frequency(), this.billing.country() ?? '');
+	paymentMethods(): PaymentMethodType[] {
+		return paymentMethods(this.tier(), this.frequency(), this.netAmount(), this.billing.country() ?? '');
 	}
 
 	private async showPayment(): Promise<void> {
 		this.error(null);
 		this.method('card');
 		this.step(4);
+		await this.showFields();
+	}
+
+	private hideFields(): void {
+		this.elements = null;
+		this.shownMethod = null;
+		this.isPaymentReady(false);
+	}
+
+	private async showFields(): Promise<void> {
+		const method = this.method();
+		if (this.step() !== 4 || method === 'bank-transfer' || method === this.shownMethod) {
+			return;
+		}
+
+		this.hideFields();
+		this.shownMethod = method;
 		try {
 			this.stripe ??= await loadStripeJs((await this.loadSetup()).stripePublishableKey);
-			// the visitor may have gone back while Stripe.js was loading
-			if (this.step() !== 4) {
+			// the visitor may have gone back or chosen another method while Stripe.js was loading
+			if (this.step() !== 4 || method !== this.shownMethod) {
 				return;
 			}
 
@@ -192,13 +214,14 @@ export class SponsorFormViewModel extends ko.Component {
 				mode: this.frequency() === 'once' ? 'payment' : 'subscription',
 				amount: this.totalCents(),
 				currency: 'eur',
-				allowedPaymentMethodTypes: ['card'],
+				allowedPaymentMethodTypes: [method === 'sepa-debit' ? 'sepa_debit' : 'card'],
 				appearance: paymentAppearance(),
 			});
 			mountPayment(this.elements, () => this.isPaymentReady(true), () => this.error(genericError));
 		} catch (e) {
 			// eslint-disable-next-line no-console -- report the failure, the page shows a generic error
 			console.error(e);
+			this.shownMethod = null;
 			this.error(genericError);
 		}
 	}
@@ -211,7 +234,7 @@ export class SponsorFormViewModel extends ko.Component {
 		this.isPaying(true);
 		this.error(null);
 		try {
-			if (this.method() === 'transfer') {
+			if (this.method() === 'bank-transfer') {
 				await callSponsorApi('POST /sponsorships', this.signupData());
 				this.isPaid(true);
 				return;
@@ -253,11 +276,11 @@ export class SponsorFormViewModel extends ko.Component {
 			plan: frequency === 'once' ? null : {tier: this.tier().id, frequency, price: this.netAmount() * 100},
 			oneTimeAmount: frequency === 'once' ? this.netAmount() * 100 : null,
 			expectedTotal: this.totalCents(),
-			byTransfer: this.method() === 'transfer',
+			method: this.method(),
 		};
 	}
 
-	/** Starts a sponsorship paid by card. */
+	/** Starts a sponsorship paid through Stripe. */
 	private async signUp(): Promise<string> {
 		const data = this.signupData();
 		const content = JSON.stringify(data);

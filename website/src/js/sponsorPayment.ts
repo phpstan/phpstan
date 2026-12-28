@@ -1,7 +1,7 @@
 import {Appearance, ConfirmPaymentData, loadStripe, Stripe, StripeElements} from '@stripe/stripe-js';
 import type {BillingDetails} from './sponsorApiTypes';
 
-// Stripe's card fields, in the form on /sponsor and in /sponsor/manage.
+// Stripe's fields for a card or an IBAN, in the form on /sponsor and in /sponsor/manage.
 
 export async function loadStripeJs(publishableKey: string): Promise<Stripe> {
 	const stripe = await loadStripe(publishableKey);
@@ -17,7 +17,7 @@ export function paymentAppearance(): Appearance {
 	return {theme: isDark ? 'night' : 'stripe', variables: {colorPrimary: isDark ? '#a3b3ff' : '#4f39f6'}};
 }
 
-/** Into the element #sponsor-payment. */
+/** Into the element #sponsor-payment, instead of what is there. */
 export function mountPayment(elements: StripeElements, ready: () => void, failed: () => void): void {
 	const payment = elements.create('payment', {
 		fields: {billingDetails: 'never'},
@@ -26,6 +26,7 @@ export function mountPayment(elements: StripeElements, ready: () => void, failed
 	});
 	payment.on('ready', ready);
 	payment.on('loaderror', failed);
+	document.getElementById('sponsor-payment')?.replaceChildren();
 	payment.mount('#sponsor-payment');
 }
 

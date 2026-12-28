@@ -20,6 +20,17 @@ final readonly class EmailId implements AggregateRootId
         return new self(sprintf('payment-%s-%d', $paymentId->toString(), $fakturoidId));
     }
 
+    public static function ofDebit(PaymentId $paymentId): self
+    {
+        return new self('debit-' . $paymentId->toString());
+    }
+
+    /** One for each refused debit. A card that Stripe goes on charging is mentioned once. */
+    public static function ofFailure(PaymentId $paymentId, ?string $debitId): self
+    {
+        return new self('payment-failed-' . $paymentId->toString() . ($debitId === null ? '' : '-' . $debitId));
+    }
+
     public static function ofTransfer(PaymentId $paymentId, TransferNotice $notice): self
     {
         return new self('transfer-' . $notice->value . '-' . $paymentId->toString());

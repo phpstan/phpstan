@@ -91,6 +91,18 @@ function sponsorshipPanel(vm: SponsorPortalViewModel, sponsorship: SponsorshipRe
 	}
 
 	const plan = sponsorship.plan!;
+	if (sponsorship.isDebitSent) {
+		const requested = sponsorship.requestedPlan;
+		return (
+			<div class={panel}>
+				<p class="text-lg font-semibold">{tierName(plan)}</p>
+				<p class="mt-1 text-sm text-gray-600">{`${cents(sponsorship.netPrice)} ${per(plan.frequency)}`}</p>
+				{requested === null ? null : <p class="mt-1 text-sm text-gray-600">{`Changes to ${tierName(requested)}, ${cents(requested.price)} ${per(requested.frequency)}, once your payment arrives`}</p>}
+				<p class="mt-1 text-sm font-medium text-gray-900">Payment pending. It can take up to two weeks.</p>
+			</div>
+		);
+	}
+
 	const day = formatDay(sponsorship.paidUntil!);
 	const next = sponsorship.scheduledPlan;
 	const isTransfer = sponsorship.collection === 'bank-transfer';
@@ -117,7 +129,7 @@ function sponsorshipPanel(vm: SponsorPortalViewModel, sponsorship: SponsorshipRe
 }
 
 function cancelPanel(vm: SponsorPortalViewModel, sponsorship: SponsorshipResponse): JSX.Element {
-	// a renewal that a card has not paid is not waited for
+	// a renewal that Stripe has not collected is not waited for
 	const endsToday = sponsorship.collection === 'stripe' && new Date(sponsorship.paidUntil!) <= new Date();
 	return (
 		<div class={panel}>
@@ -144,12 +156,18 @@ function billingPanels(vm: SponsorPortalViewModel, {billing, paymentMethod}: Acc
 	);
 }
 
-function paymentMethodPanel(vm: SponsorPortalViewModel, card: PaymentMethodResponse | null): JSX.Element {
+function methodName({type, lastFour, brand, expiryMonth, expiryYear}: PaymentMethodResponse): string {
+	return type === 'sepa-debit'
+		? `SEPA Direct Debit, IBAN ending ${lastFour}`
+		: `${cardBrands[brand ?? ''] ?? 'Card'} ending ${lastFour}, expires ${String(expiryMonth).padStart(2, '0')}/${expiryYear}`;
+}
+
+function paymentMethodPanel(vm: SponsorPortalViewModel, method: PaymentMethodResponse | null): JSX.Element {
 	return (
 		<div class={panel}>
-			<h3 class="text-lg font-semibold">Card</h3>
-			{card === null ? null : <p class="mt-1 text-sm text-gray-600">{`${cardBrands[card.brand] ?? 'Card'} ending ${card.lastFour}, expires ${String(card.expiryMonth).padStart(2, '0')}/${card.expiryYear}`}</p>}
-			<button type="button" class={`mt-4 ${smallButton}`} aria-label="Change card" ko-click={() => vm.editPaymentMethod()}>Change</button>
+			<h3 class="text-lg font-semibold">Payment method</h3>
+			{method === null ? null : <p class="mt-1 text-sm text-gray-600">{methodName(method)}</p>}
+			<button type="button" class={`mt-4 ${smallButton}`} aria-label="Change payment method" ko-click={() => vm.editPaymentMethod()}>Change</button>
 		</div>
 	);
 }
@@ -169,16 +187,16 @@ function emailForm(vm: SponsorPortalViewModel, email: ko.Observable<string>): JS
 function paymentMethodForm(vm: SponsorPortalViewModel, change: PaymentMethodChange): JSX.Element {
 	return (
 		<form class={panel} ko-submit={() => void change.submit()}>
-			<h3 class="mb-4 text-lg font-semibold" ko-text={ko.pureComputed(() => change.due() === null ? 'Change card' : 'Pay with a new card')}></h3>
+			<h3 class="mb-4 text-lg font-semibold" ko-text={ko.pureComputed(() => change.due() === null ? 'Change payment method' : 'Pay for your sponsorship')}></h3>
 			{when(() => !change.isReady() && change.error() === null, () => <div class="mx-auto w-8 h-8 my-6"><div class="spinner"></div></div>)}
-			{/* Stripe.js injects the card fields */}
+			{/* Stripe.js injects its fields */}
 			<div id="sponsor-payment"></div>
 			{errorMessage(change.error)}
 			<button
 				type="submit"
 				class={button}
 				ko-enable={ko.pureComputed(() => change.isReady() && !change.isBusy())}
-				ko-text={ko.pureComputed(() => change.due() === null ? 'Save Card' : `Pay ${cents(change.due()!)}`)}
+				ko-text={ko.pureComputed(() => change.due() === null ? 'Save' : `Pay ${cents(change.due()!)}`)}
 			>
 			</button>
 			<button type="button" class={`mt-3 text-sm text-gray-700 ${link}`} ko-disable={change.isBusy} ko-click={() => vm.paymentMethod(null)}>Close</button>
@@ -237,7 +255,7 @@ function changePanel(vm: SponsorPortalViewModel, change: SponsorshipChange): JSX
 			<h3 class="mb-4 text-lg font-semibold">Change sponsorship</h3>
 			{when(() => !change.needsCard(), () => (
 				<div>
-					{change.isTransfer ? null : frequencyButtons(['monthly', 'annual'], change.frequency)}
+					{change.isAnnualOnly ? null : frequencyButtons(['monthly', 'annual'], change.frequency)}
 					{tierOptions(change.tier, change.frequency, change.amount, change.isTransfer ? tiers.filter(transferPays) : tiers)}
 				</div>
 			))}
@@ -265,7 +283,7 @@ function changeSummary(change: SponsorshipChange, {now, renewal}: ChangePricesRe
 	return (
 		<form ko-submit={() => void (change.needsCard() ? change.payWithCard() : change.confirm())}>
 			<div class={`mt-5 ${panel}`}>
-				{/* Stripe.js injects the card fields */}
+				{/* Stripe.js injects its fields */}
 				<div id="sponsor-payment" class="mb-5 empty:hidden"></div>
 				<dl class="text-sm">
 					{summaryRow(`${change.tier().name} until ${formatDay(now.paidUntil)}`, cents(now.price.net + now.unused))}

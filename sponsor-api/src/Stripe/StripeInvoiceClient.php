@@ -2,11 +2,15 @@
 
 namespace App\Stripe;
 
+use App\Payment\Debit;
 use App\Payment\PaymentId;
 use App\Sponsorship\SponsorshipId;
+use RuntimeException;
+use Stripe\Charge;
 use Stripe\Invoice;
 use Stripe\PaymentIntent;
 use Stripe\StripeClient;
+use Stripe\StripeObject;
 
 final readonly class StripeInvoiceClient
 {
@@ -16,7 +20,11 @@ final readonly class StripeInvoiceClient
 
     public function find(string $id): StripeInvoice
     {
-        $invoice = $this->stripe->invoices->retrieve($id);
+        return StripeInvoice::fromStripe($this->stripe->invoices->retrieve($id), $this->payment($id));
+    }
+
+    private function payment(string $id): ?PaymentIntent
+    {
         $payment = null;
         $payments = $this->stripe->invoicePayments->all(['invoice' => $id, 'expand' => ['data.payment.payment_intent.latest_charge']]);
         foreach ($payments as $invoicePayment) {
@@ -25,7 +33,46 @@ final readonly class StripeInvoiceClient
             }
         }
 
-        return StripeInvoice::fromStripe($invoice, $payment instanceof PaymentIntent ? $payment : null);
+        return $payment instanceof PaymentIntent ? $payment : null;
+    }
+
+    /** @return ?string the ID of the invoice that the payment is for, null when it is not ours */
+    public function findOurs(string $paymentIntentId): ?string
+    {
+        $payments = $this->stripe->invoicePayments->all([
+            'payment' => ['type' => 'payment_intent', 'payment_intent' => $paymentIntentId],
+            'expand' => ['data.invoice'],
+        ]);
+        foreach ($payments as $invoicePayment) {
+            $invoice = $invoicePayment->invoice;
+            if ($invoice instanceof Invoice && StripeCatalog::isOurs(StripeCatalog::invoiceMetadata($invoice))) {
+                return $invoice->id;
+            }
+        }
+
+        return null;
+    }
+
+    public function void(string $id): void
+    {
+        if ($this->stripe->invoices->retrieve($id)->status === Invoice::STATUS_OPEN) {
+            $this->stripe->invoices->voidInvoice($id);
+        }
+    }
+
+    public function debit(PaymentId $id): Debit
+    {
+        $charge = $this->payment($id->toString())?->latest_charge;
+        $debit = $charge instanceof Charge ? $charge->payment_method_details['sepa_debit'] ?? null : null;
+        $lastFour = $debit instanceof StripeObject ? $debit['last4'] : null;
+        $mandateId = $debit instanceof StripeObject ? $debit['mandate'] : null;
+        $mandate = is_string($mandateId) ? $this->stripe->mandates->retrieve($mandateId)->payment_method_details['sepa_debit'] ?? null : null;
+        $reference = $mandate instanceof StripeObject ? $mandate['reference'] : null;
+        if (!is_string($lastFour) || !is_string($reference)) {
+            throw new RuntimeException(sprintf('Invoice %s is not paid by a SEPA debit.', $id->toString()));
+        }
+
+        return new Debit($lastFour, $reference);
     }
 
     /**

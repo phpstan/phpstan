@@ -87,7 +87,7 @@ final readonly class BillingHandler
     private function assertNothingToPay(SponsorshipId $id): void
     {
         $this->changes->stopUnpaidUpgrade($id);
-        if ($this->sponsorships->load($id)->isRenewing($this->clock->now())) {
+        if ($this->sponsorships->load($id)->isPaymentDue($this->clock->now())) {
             throw new SponsorRefused('The country and the VAT ID cannot change while a payment is due.');
         }
     }

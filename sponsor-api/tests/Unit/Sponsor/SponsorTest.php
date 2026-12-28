@@ -6,7 +6,6 @@ use App\Sponsor\Event\BillingDetailsChanged;
 use App\Sponsor\Event\CardUpdatedByBank;
 use App\Sponsor\Event\EmailChanged;
 use App\Sponsor\Event\EmailChangeRequested;
-use App\Sponsor\Event\MandateRevoked;
 use App\Sponsor\Event\PaymentMethodChanged;
 use App\Sponsor\Event\SponsorErased;
 use App\Sponsor\Event\SponsorRegistered;
@@ -32,7 +31,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(CardUpdatedByBank::class)]
 #[CoversClass(EmailChangeRequested::class)]
 #[CoversClass(EmailChanged::class)]
-#[CoversClass(MandateRevoked::class)]
 #[CoversClass(PaymentMethodChanged::class)]
 #[CoversClass(SponsorErased::class)]
 #[CoversClass(SponsorRegistered::class)]
@@ -228,18 +226,6 @@ final class SponsorTest extends AggregateRootTestCase
             ->then();
     }
 
-    public function testRevokesTheCurrentMandateOnce(): void
-    {
-        $this
-            ->given(self::registered(), new PaymentMethodChanged(self::sepa()))
-            ->when(static function (Sponsor $sponsor): void {
-                $sponsor->mandateRevoked('OLDER');
-                $sponsor->mandateRevoked('MANDATE');
-                $sponsor->mandateRevoked('MANDATE');
-            })
-            ->then(new MandateRevoked('MANDATE'));
-    }
-
     public function testErasesOnceAndRecordsNothingAfterwards(): void
     {
         $this
@@ -251,7 +237,6 @@ final class SponsorTest extends AggregateRootTestCase
                 $sponsor->paymentMethodChanged(self::card());
                 $sponsor->cardUpdatedByBank(self::card());
                 $sponsor->cardUpdatedByBank(PaymentMethod::card('pm_2', 'visa', '1881', 4, 2031));
-                $sponsor->mandateRevoked('MANDATE');
             })
             ->then(new SponsorErased(self::now()));
     }
@@ -289,7 +274,7 @@ final class SponsorTest extends AggregateRootTestCase
 
     private static function sepa(): PaymentMethod
     {
-        return PaymentMethod::sepaDebit('pm_2', '3000', 'MANDATE');
+        return PaymentMethod::sepaDebit('pm_2', '3000');
     }
 
     private static function id(): SponsorId

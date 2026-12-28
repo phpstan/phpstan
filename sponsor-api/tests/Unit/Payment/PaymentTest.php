@@ -87,16 +87,30 @@ final class PaymentTest extends AggregateRootTestCase
 
     public function testSepaDebitIsProcessedOnceAndSucceedsOnce(): void
     {
-        $expectedOn = new DateTimeImmutable('2027-01-11T00:00:00Z');
+        $paidAt = new DateTimeImmutable('2027-01-11T00:00:00Z');
         $this
             ->given(self::requested())
-            ->when(static function (Payment $payment) use ($expectedOn): void {
-                $payment->processing($expectedOn);
-                $payment->processing($expectedOn);
-                $payment->succeeded($expectedOn, PaymentMethodType::SepaDebit, 'py_1');
-                $payment->succeeded($expectedOn, PaymentMethodType::SepaDebit, 'py_1');
+            ->when(static function (Payment $payment) use ($paidAt): void {
+                $payment->processing();
+                $payment->processing();
+                $payment->succeeded($paidAt, PaymentMethodType::SepaDebit, 'py_1');
+                $payment->succeeded($paidAt, PaymentMethodType::SepaDebit, 'py_1');
             })
-            ->then(new PaymentProcessing($expectedOn), new PaymentSucceeded($expectedOn, PaymentMethodType::SepaDebit, 'py_1'));
+            ->then(new PaymentProcessing(), new PaymentSucceeded($paidAt, PaymentMethodType::SepaDebit, 'py_1'));
+    }
+
+    /** Stripe does not count the attempts that the sponsor makes in the portal. */
+    public function testEachDebitFailsOnce(): void
+    {
+        $this
+            ->given(self::requested(), new PaymentFailed(1, 'card_declined', null))
+            ->when(static function (Payment $payment): void {
+                $payment->processing();
+                self::assertTrue($payment->failed(1, 'generic_decline', null));
+                self::assertFalse($payment->failed(1, 'generic_decline', null));
+                $payment->processing();
+            })
+            ->then(new PaymentProcessing(), new PaymentFailed(1, 'generic_decline', null), new PaymentProcessing());
     }
 
     public function testEachAttemptFailsOnce(): void
@@ -119,7 +133,7 @@ final class PaymentTest extends AggregateRootTestCase
             ->given(...self::succeeded())
             ->when(static function (Payment $payment): void {
                 $payment->confirmationRequested();
-                $payment->processing(null);
+                $payment->processing();
                 $payment->failed(1, 'card_declined', null);
                 $payment->abandoned();
             })

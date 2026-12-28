@@ -49,5 +49,7 @@ final readonly class StripeRenewalDraftedHandler
         if (!$this->stripe->setVat($message->invoiceId, $this->sponsors->load($sponsorId)->vatTreatment($now))) {
             $this->logger->error('Invoice {invoice} was finalized before its VAT was checked.', ['invoice' => $message->invoiceId]);
         }
+
+        $this->stripe->collectDebit($message->invoiceId);
     }
 }

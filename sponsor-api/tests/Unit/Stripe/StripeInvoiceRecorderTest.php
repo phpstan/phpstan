@@ -5,6 +5,7 @@ namespace App\Tests\Unit\Stripe;
 use App\Payment\Event\PaymentAbandoned;
 use App\Payment\Event\PaymentConfirmationRequested;
 use App\Payment\Event\PaymentFailed;
+use App\Payment\Event\PaymentProcessing;
 use App\Payment\Event\PaymentRequested;
 use App\Payment\Event\PaymentSucceeded;
 use App\Payment\Payment;
@@ -12,6 +13,7 @@ use App\Payment\PaymentId;
 use App\Payment\PaymentMethodType;
 use App\Payment\PaymentPurpose;
 use App\Sponsor\SponsorId;
+use App\Sponsorship\Event\DebitSent;
 use App\Sponsorship\Event\SponsorshipAbandoned;
 use App\Sponsorship\Event\SponsorshipActivated;
 use App\Sponsorship\Event\SponsorshipChanged;
@@ -143,6 +145,21 @@ final class StripeInvoiceRecorderTest extends TestCase
         self::assertCount(2, $events);
         self::assertEquals(new PaymentConfirmationRequested(), $events[1]);
         self::assertSame([], $sponsorship->releaseEvents());
+    }
+
+    public function testDebitIsOnItsWay(): void
+    {
+        $sponsorship = $this->sponsorship();
+        $sent = $this->invoice(['status' => 'open'], ['status' => 'processing']);
+        $payment = $this->record($sent, null, $sponsorship);
+
+        $events = $payment->releaseEvents();
+        self::assertCount(2, $events);
+        self::assertEquals(new PaymentProcessing(), $events[1]);
+        self::assertEquals([new DebitSent()], $sponsorship->releaseEvents());
+
+        $this->record($sent, $payment, $sponsorship);
+        self::assertSame([[], []], [$payment->releaseEvents(), $sponsorship->releaseEvents()], 'the same debit again');
     }
 
     public function testOpenInvoiceIsOnlyRequested(): void

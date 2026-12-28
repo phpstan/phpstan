@@ -3,7 +3,7 @@ import type {Stripe, StripeElements} from '@stripe/stripe-js';
 import {PlanAmount} from './PlanAmount';
 import {callSponsorApi, statusOf} from './sponsorApi';
 import type {BillingDetails, ChangePricesResponse, Frequency, Plan, SponsorshipResponse} from './sponsorApiTypes';
-import {Tier, tiers} from './sponsorPrices';
+import {formatPrice, maximumDebit, Tier, tiers} from './sponsorPrices';
 
 const genericError = 'Something went wrong. Please try again, or write to sponsor@phpstan.org.';
 
@@ -24,6 +24,7 @@ export class SponsorshipChange {
 	readonly isPaymentReady = ko.observable(false);
 
 	readonly isTransfer: boolean;
+	readonly isAnnualOnly: boolean;
 
 	private stripe: Stripe | null = null;
 	private elements: StripeElements | null = null;
@@ -34,11 +35,13 @@ export class SponsorshipChange {
 	 */
 	constructor(
 		readonly sponsorship: SponsorshipResponse,
+		private readonly isDebit: boolean,
 		private readonly billing: BillingDetails,
 		private readonly reload: () => Promise<SponsorshipResponse | null>,
 		private readonly done: (message: string) => void,
 	) {
 		this.isTransfer = sponsorship.collection === 'bank-transfer';
+		this.isAnnualOnly = this.isTransfer || isDebit;
 		const plan = sponsorship.plan!;
 		this.frequency = ko.observable(plan.frequency);
 		this.tier = ko.observable(tiers.find((tier) => tier.id === plan.tier)!);
@@ -73,6 +76,11 @@ export class SponsorshipChange {
 			return;
 		}
 
+		if (this.isDebit && this.amount.value() > maximumDebit) {
+			this.error(`SEPA Direct Debit pays up to ${formatPrice(maximumDebit)} a year. For more, change your payment method to a card first.`);
+			return;
+		}
+
 		const plan = this.plan();
 		try {
 			const prices = await callSponsorApi(`GET /sponsorship/change/${plan.tier}/${plan.frequency}/${plan.price}`);
@@ -103,7 +111,11 @@ export class SponsorshipChange {
 				return;
 			}
 
-			await this.reload();
+			if ((await this.reload())?.isDebitSent) {
+				this.done('Thank you! Your sponsorship changes once your payment arrives.');
+				return;
+			}
+
 			this.done(prices.now === null ? 'Change scheduled.' : `Thank you! We’ll email you ${this.isTransfer ? 'a proforma' : 'the'} invoice.`);
 		});
 	}

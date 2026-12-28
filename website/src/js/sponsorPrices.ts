@@ -1,7 +1,7 @@
 // The prices and VAT rules of sponsor-api (Tier, Frequency and VatTreatment).
 // The API refuses a signup whose total differs from its own.
 
-import type {Frequency as RecurringFrequency, Tier as TierId, ViesAnswer} from './sponsorApiTypes';
+import type {Frequency as RecurringFrequency, PaymentMethodType, Tier as TierId, ViesAnswer} from './sponsorApiTypes';
 
 export type Frequency = RecurringFrequency | 'once';
 export type ViesState = ViesAnswer | 'none' | 'checking';
@@ -56,8 +56,20 @@ export function transferPays(tier: Tier): boolean {
 	return tier.monthlyPrice >= 100;
 }
 
-export function allowsTransfer(tier: Tier, frequency: Frequency, country: string): boolean {
-	return frequency === 'annual' && transferPays(tier) && (hasVatId(country) || otherSepaCountries.has(country));
+/** As App\Sponsorship\SepaDebit. In euros for one payment, without VAT. */
+export const maximumDebit = 8264;
+const debitCountries = new Set(['AT', 'BE', 'DE', 'ES', 'FR', 'IT', 'NL']);
+
+/** @param net euros for one payment */
+export function paymentMethods(tier: Tier, frequency: Frequency, net: number, country: string): PaymentMethodType[] {
+	const methods: PaymentMethodType[] = ['card'];
+	if (frequency === 'annual' && net <= maximumDebit && debitCountries.has(country)) {
+		methods.push('sepa-debit');
+	}
+	if (frequency === 'annual' && transferPays(tier) && (hasVatId(country) || otherSepaCountries.has(country))) {
+		methods.push('bank-transfer');
+	}
+	return methods;
 }
 
 export interface Price {

@@ -11,7 +11,7 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
-/** The card that pays for the running sponsorship. */
+/** The card or the IBAN that pays for the running sponsorship. */
 #[AsController]
 final readonly class PaymentMethodController
 {
@@ -28,7 +28,7 @@ final readonly class PaymentMethodController
         return $this->handler->start($sponsor->id);
     }
 
-    /** Called once Stripe has saved the card. */
+    /** Called once Stripe has saved it. */
     #[Route('/sponsorship/payment-method', name: 'payment_method_use', methods: ['PUT'])]
     #[Serialize]
     public function use(Request $request, #[CurrentUser] SignedInSponsor $sponsor): PaymentResponse

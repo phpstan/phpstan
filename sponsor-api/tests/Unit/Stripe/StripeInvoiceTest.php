@@ -2,7 +2,10 @@
 
 namespace App\Tests\Unit\Stripe;
 
+use App\Email\SendDebitEmail;
+use App\Email\SendPaymentFailedEmail;
 use App\Invoicing\IssueInvoice;
+use App\Payment\GiveUpDebit;
 use App\Payment\PaymentMethodType;
 use App\Payment\PaymentPurpose;
 use App\Sponsorship\Period;
@@ -24,7 +27,10 @@ use ValueError;
 
 /** The arrays are cut from what the sandbox returned. */
 #[CoversClass(StripeInvoice::class)]
+#[CoversClass(GiveUpDebit::class)]
 #[CoversClass(IssueInvoice::class)]
+#[CoversClass(SendDebitEmail::class)]
+#[CoversClass(SendPaymentFailedEmail::class)]
 #[UsesClass(StripeCatalog::class)]
 #[UsesClass(Price::class)]
 #[UsesClass(VatTreatment::class)]
@@ -67,7 +73,7 @@ final class StripeInvoiceTest extends TestCase
                 'metadata' => self::metadata(VatTreatment::OutsideEuropeanUnion),
                 'lines' => ['object' => 'list', 'data' => [self::line('sponsorship-one-time')]],
             ]),
-            self::payment(['latest_charge' => ['object' => 'charge', 'id' => 'ch_2', 'created' => 1798450443, 'payment_method_details' => ['type' => 'sepa_debit']]]),
+            self::payment(),
         );
 
         self::assertSame(self::SPONSORSHIP, $invoice->sponsorshipId->toString());
@@ -75,7 +81,62 @@ final class StripeInvoiceTest extends TestCase
         self::assertNull($invoice->tier);
         self::assertSame([123_00, 123_00], [$invoice->netAmount, $invoice->totalAmount]);
         self::assertNull($invoice->period);
+    }
+
+    /** The debit was sent nine days before it arrived. */
+    public function testPaidByDebit(): void
+    {
+        $invoice = StripeInvoice::fromStripe(self::invoice(['status_transitions' => ['paid_at' => 1799228788]]), self::debit('succeeded'));
+
+        self::assertEquals(new DateTimeImmutable('2027-01-06T09:46:28Z'), $invoice->paidAt);
         self::assertSame(PaymentMethodType::SepaDebit, $invoice->paidBy);
+        self::assertSame('py_1', $invoice->chargeId);
+        self::assertFalse($invoice->isDebitSent);
+        self::assertEquals(new IssueInvoice('in_1'), $invoice->nextMessage());
+    }
+
+    #[DataProvider('debits')]
+    public function testDebit(string $billingReason, string $status, bool $isSent, ?object $nextMessage): void
+    {
+        $invoice = StripeInvoice::fromStripe(self::invoice(['billing_reason' => $billingReason, 'status' => 'open']), self::debit($status));
+
+        self::assertSame($isSent, $invoice->isDebitSent);
+        self::assertNull($invoice->paidAt);
+        self::assertEquals($nextMessage, $invoice->nextMessage());
+    }
+
+    /** @return iterable<string, array{string, string, bool, ?object}> */
+    public static function debits(): iterable
+    {
+        yield 'first sent' => ['subscription_create', 'processing', true, new SendDebitEmail('in_1')];
+        yield 'first failed' => ['subscription_create', 'requires_payment_method', false, new GiveUpDebit('in_1', 'py_1')];
+        yield 'upgrade sent' => ['subscription_update', 'processing', true, null];
+        yield 'upgrade failed' => ['subscription_update', 'requires_payment_method', false, new GiveUpDebit('in_1', 'py_1')];
+        yield 'renewal sent' => ['subscription_cycle', 'processing', true, null];
+        yield 'renewal failed' => ['subscription_cycle', 'requires_payment_method', false, new SendPaymentFailedEmail('in_1', 'py_1')];
+    }
+
+    public function testVoidedAfterAFailedDebit(): void
+    {
+        self::assertNull(StripeInvoice::fromStripe(self::invoice(['status' => 'void']), self::debit('requires_payment_method'))->nextMessage());
+    }
+
+    /** The visitor tries another card in the form. */
+    public function testFirstCardDeclined(): void
+    {
+        $invoice = StripeInvoice::fromStripe(self::invoice(['status' => 'open']), self::payment([
+            'status' => 'requires_payment_method',
+            'last_payment_error' => ['code' => 'card_declined'],
+        ]));
+
+        self::assertNull($invoice->nextMessage());
+    }
+
+    public function testRenewalWaitsForItsFirstAttempt(): void
+    {
+        $invoice = StripeInvoice::fromStripe(self::invoice(['billing_reason' => 'subscription_cycle', 'status' => 'open']), self::payment(['status' => 'requires_payment_method', 'latest_charge' => null]));
+
+        self::assertNull($invoice->nextMessage());
     }
 
     /** Small Team to Bronze in the middle of January. */
@@ -157,7 +218,7 @@ final class StripeInvoiceTest extends TestCase
         self::assertNull($invoice->paidAt);
         self::assertNull($invoice->paidBy);
         self::assertNull($invoice->chargeId, 'the charge of the failed attempt');
-        self::assertNull($invoice->nextMessage());
+        self::assertEquals(new SendPaymentFailedEmail('in_1', null), $invoice->nextMessage());
     }
 
     /** @return iterable<array{array<string, string>, string}> */
@@ -233,6 +294,7 @@ final class StripeInvoiceTest extends TestCase
             'amount_paid' => 36_30,
             'attempt_count' => 1,
             'next_payment_attempt' => null,
+            'status_transitions' => ['paid_at' => null],
             'metadata' => [],
             'parent' => ['type' => 'subscription_details', 'subscription_details' => ['metadata' => self::metadata(VatTreatment::Czech), 'subscription' => 'sub_1']],
             'lines' => ['object' => 'list', 'data' => [self::line('sponsorship-small-team')]],
@@ -248,6 +310,15 @@ final class StripeInvoiceTest extends TestCase
             'status' => 'succeeded',
             'last_payment_error' => null,
             'latest_charge' => ['object' => 'charge', 'id' => 'ch_1', 'created' => 1798451188, 'payment_method_details' => ['type' => 'card']],
+        ]);
+    }
+
+    private static function debit(string $status): PaymentIntent
+    {
+        return self::payment([
+            'status' => $status,
+            'last_payment_error' => $status === 'requires_payment_method' ? ['code' => 'payment_intent_payment_attempt_failed'] : null,
+            'latest_charge' => ['object' => 'charge', 'id' => 'py_1', 'created' => 1798451188, 'payment_method_details' => ['type' => 'sepa_debit']],
         ]);
     }
 

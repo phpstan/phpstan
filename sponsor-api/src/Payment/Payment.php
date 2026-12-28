@@ -87,10 +87,10 @@ final class Payment extends BasicAggregateRoot
         }
     }
 
-    public function processing(?DateTimeImmutable $expectedOn): void
+    public function processing(): void
     {
         if ($this->isOpen() && $this->status !== PaymentStatus::Processing) {
-            $this->recordThat(new PaymentProcessing($expectedOn));
+            $this->recordThat(new PaymentProcessing());
         }
     }
 
@@ -115,12 +115,12 @@ final class Payment extends BasicAggregateRoot
     }
 
     /**
-     * @param positive-int $attempt how many times Stripe has tried to collect the invoice
+     * @param positive-int $attempt how many times Stripe has tried to collect the invoice, without the attempts that we asked for
      * @return bool whether we did not know about it yet
      */
     public function failed(int $attempt, string $reason, ?DateTimeImmutable $nextAttempt): bool
     {
-        if (!$this->isOpen() || $attempt <= $this->lastFailedAttempt) {
+        if (!$this->isOpen() || ($attempt <= $this->lastFailedAttempt && $this->status !== PaymentStatus::Processing)) {
             return false;
         }
 

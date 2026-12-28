@@ -35,7 +35,7 @@ final readonly class StripeSignupClient
     }
 
     /** @return array{string, string} the ID of the subscription, and the client secret of its first payment */
-    public function createSubscription(SponsorshipId $id, string $customerId, Plan $plan, VatTreatment $treatment): array
+    public function createSubscription(SponsorshipId $id, string $customerId, Plan $plan, VatTreatment $treatment, bool $byDebit): array
     {
         $subscription = $this->stripe->subscriptions->create([
             'customer' => $customerId,
@@ -43,7 +43,7 @@ final readonly class StripeSignupClient
             'default_tax_rates' => $this->taxRates->ids($treatment),
             'payment_behavior' => 'default_incomplete',
             'payment_settings' => [
-                'payment_method_types' => ['card'],
+                'payment_method_types' => [$byDebit ? 'sepa_debit' : 'card'],
                 'save_default_payment_method' => 'on_subscription',
             ],
             'metadata' => $this->metadata($id, $treatment),

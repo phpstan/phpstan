@@ -122,7 +122,10 @@ final class CancellationTest extends WebTestCase
             ['started', 'stripe_subscription_linked', 'activated', ...($status === 'open' ? ['fell_overdue'] : []), 'ended: cancelled'],
             self::events(),
         );
-        self::assertSame(['Thank you for sponsoring PHPStan', 'Your PHPStan sponsorship has ended'], self::subjects());
+        self::assertSame(
+            ['Thank you for sponsoring PHPStan', ...($status === 'open' ? ['Your payment to PHPStan failed'] : []), 'Your PHPStan sponsorship has ended'],
+            self::subjects(),
+        );
         FakturoidTestAccount::connect()->takeInvoices($sponsorship->firstInvoice->id);
     }
 

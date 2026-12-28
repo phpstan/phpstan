@@ -8,12 +8,18 @@ framework:
             App\Access\SendEmailChangeLink: async
             App\Access\SendOldAddressNotice: async
             App\Access\SendSignInLink: async
+            App\Email\SendDebitEmail: async
             App\Email\SendEndingEmail: async
             App\Email\SendPaymentEmail: async
+            App\Email\SendPaymentFailedEmail: async
             App\Email\SendTransferEmail: async
             App\Invoicing\IssueInvoice: async
             App\Invoicing\SyncTransfer: async
+            App\Payment\AbandonOneTimePayment: async
+            App\Payment\GiveUpDebit: async
+            App\Sponsorship\EndUnpaidRenewal: async
             App\Stripe\StripeInvoiceChanged: async
+            App\Stripe\StripePaymentChanged: async
             App\Stripe\StripeRenewalDrafted: async
             App\Stripe\StripeSubscriptionChanged: async
             App\Stripe\StripeSubscriptionEnded: async

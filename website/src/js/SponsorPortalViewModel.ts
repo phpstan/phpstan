@@ -42,7 +42,7 @@ export class SponsorPortalViewModel extends ko.Component {
 		super();
 
 		this.sponsorship = ko.pureComputed(() => this.account()?.sponsorships
-			.find((sponsorship) => sponsorship.plan !== null && ['active', 'overdue', 'cancelled'].includes(sponsorship.status)) ?? null);
+			.find((sponsorship) => sponsorship.plan !== null && ['pending', 'active', 'overdue', 'cancelled'].includes(sponsorship.status)) ?? null);
 
 		this.isEditing = ko.pureComputed(() => this.billing() !== null || this.newEmail() !== null || this.paymentMethod() !== null);
 
@@ -130,7 +130,7 @@ export class SponsorPortalViewModel extends ko.Component {
 
 	startChange(sponsorship: SponsorshipResponse): void {
 		this.message(null);
-		this.change(new SponsorshipChange(sponsorship, this.account()!.billing, () => this.load(), (message) => {
+		this.change(new SponsorshipChange(sponsorship, this.account()!.paymentMethod?.type === 'sepa-debit', this.account()!.billing, () => this.load(), (message) => {
 			this.change(null);
 			this.message(message);
 		}));

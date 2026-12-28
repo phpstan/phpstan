@@ -51,6 +51,9 @@ final readonly class StripeInvoiceRecorder
             }
         } elseif ($invoice->status === StripeInvoiceStatus::Uncollectible) {
             $payment->abandoned();
+        } elseif ($invoice->isDebitSent) {
+            $payment->processing();
+            $sponsorship->debitSent();
         } elseif ($invoice->needsConfirmation) {
             $payment->confirmationRequested();
         } elseif ($invoice->failure !== null) {

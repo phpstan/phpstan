@@ -8,6 +8,8 @@ use App\Sponsorship\Event\OneTimeSponsorshipStarted;
 use App\Sponsorship\Event\ScheduledChangeDropped;
 use App\Sponsorship\Event\SponsorshipActivated;
 use App\Sponsorship\Event\SponsorshipChanged;
+use App\Sponsorship\Event\SponsorshipChangeFailed;
+use App\Sponsorship\Event\SponsorshipChangeRequested;
 use App\Sponsorship\Event\SponsorshipChangeScheduled;
 use App\Sponsorship\Event\SponsorshipRenewed;
 use App\Sponsorship\Event\SponsorshipStarted;
@@ -27,6 +29,8 @@ final readonly class PortalSponsorship
         public ?DateTimeImmutable $paidUntil = null,
         public ?Plan $scheduledPlan = null,
         public ?Collection $collection = null,
+        public bool $isDebitSent = false,
+        public ?Plan $requestedPlan = null,
     )
     {
     }
@@ -69,9 +73,23 @@ final readonly class PortalSponsorship
         return new AbandonOneTimePayment($this->id);
     }
 
+    public function unpaidEnd(): EndUnpaidRenewal
+    {
+        return new EndUnpaidRenewal($this->id);
+    }
+
     public function toResponse(): SponsorshipResponse
     {
-        return new SponsorshipResponse($this->plan, $this->netPrice, $this->status, $this->paidUntil, $this->scheduledPlan, $this->collection);
+        return new SponsorshipResponse(
+            $this->plan,
+            $this->netPrice,
+            $this->status,
+            $this->paidUntil,
+            $this->scheduledPlan,
+            $this->collection,
+            $this->isDebitSent,
+            $this->requestedPlan,
+        );
     }
 
     public function transferSync(): SyncTransfer
@@ -94,7 +112,10 @@ final readonly class PortalSponsorship
             return null;
         }
 
-        $row = clone($row, ['status' => $row->status->after($event)]);
+        $row = clone($row, [
+            'status' => $row->status->after($event),
+            'isDebitSent' => SponsorshipStatus::isDebitSentAfter($event, $row->isDebitSent),
+        ]);
 
         return match ($event::class) {
             SponsorshipActivated::class => clone($row, ['paidUntil' => $event->period?->end]),
@@ -104,7 +125,10 @@ final readonly class PortalSponsorship
                 'netPrice' => $event->plan->price,
                 'paidUntil' => $event->period->end,
                 'scheduledPlan' => null,
+                'requestedPlan' => null,
             ]),
+            SponsorshipChangeRequested::class => clone($row, ['requestedPlan' => $event->to]),
+            SponsorshipChangeFailed::class => clone($row, ['requestedPlan' => null]),
             SponsorshipChangeScheduled::class => clone($row, ['scheduledPlan' => $event->plan]),
             ScheduledChangeDropped::class => clone($row, ['scheduledPlan' => null]),
             default => $row,

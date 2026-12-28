@@ -7,7 +7,7 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Ramsey\Uuid\Uuid;
 
-/** @phpstan-type Row array{id: string, sponsor_id: string, tier: ?string, frequency: ?string, net_price: int, status: string, paid_until: ?string, scheduled_tier: ?string, scheduled_frequency: ?string, scheduled_price: ?int, collection: ?string} */
+/** @phpstan-type Row array{id: string, sponsor_id: string, tier: ?string, frequency: ?string, net_price: int, status: string, paid_until: ?string, scheduled_tier: ?string, scheduled_frequency: ?string, scheduled_price: ?int, collection: ?string, is_debit_sent: ?bool, requested_tier: ?string, requested_frequency: ?string, requested_price: ?int} */
 final readonly class PortalSponsorshipRepository
 {
     public function __construct(private Connection $connection)
@@ -60,6 +60,18 @@ final readonly class PortalSponsorshipRepository
         return array_map($this->hydrate(...), $rows);
     }
 
+    /** @return list<PortalSponsorship> the ones whose renewal by Stripe was due before this time and is not paid */
+    public function findOverdue(DateTimeImmutable $before): array
+    {
+        /** @var list<Row> $rows */
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT * FROM portal_sponsorship WHERE status = ? AND collection = ? AND paid_until < ?',
+            [SponsorshipStatus::Overdue->value, Collection::Stripe->value, $before->format(DATE_ATOM)],
+        );
+
+        return array_map($this->hydrate(...), $rows);
+    }
+
     /** @return list<PortalSponsorship> the running sponsorships paid by bank transfer */
     public function findTransfers(): array
     {
@@ -86,6 +98,10 @@ final readonly class PortalSponsorshipRepository
             'scheduled_frequency' => $sponsorship->scheduledPlan?->frequency->value,
             'scheduled_price' => $sponsorship->scheduledPlan?->price,
             'collection' => $sponsorship->collection?->value,
+            'is_debit_sent' => $sponsorship->isDebitSent ? 'true' : 'false',
+            'requested_tier' => $sponsorship->requestedPlan?->tier->value,
+            'requested_frequency' => $sponsorship->requestedPlan?->frequency->value,
+            'requested_price' => $sponsorship->requestedPlan?->price,
         ];
         if ($this->connection->update('portal_sponsorship', $row, ['id' => $sponsorship->id]) === 0) {
             $this->connection->insert('portal_sponsorship', $row);
@@ -109,6 +125,8 @@ final readonly class PortalSponsorshipRepository
             $row['paid_until'] === null ? null : new DateTimeImmutable($row['paid_until']),
             $this->plan($row['scheduled_tier'], $row['scheduled_frequency'], $row['scheduled_price']),
             $row['collection'] === null ? null : Collection::from($row['collection']),
+            $row['is_debit_sent'] === true,
+            $this->plan($row['requested_tier'], $row['requested_frequency'], $row['requested_price']),
         );
     }
 

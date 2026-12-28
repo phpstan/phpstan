@@ -2,6 +2,7 @@
 
 namespace App\Sponsorship;
 
+use App\Sponsorship\Event\DebitSent;
 use App\Sponsorship\Event\FakturoidGeneratorLinked;
 use App\Sponsorship\Event\OverdueResolved;
 use App\Sponsorship\Event\ScheduledChangeDropped;
@@ -25,6 +26,8 @@ enum SponsorshipStatus: string
 {
     /** The form was submitted and the first payment has not arrived. */
     case Started = 'started';
+    /** The SEPA debit for the first period is on its way. */
+    case Pending = 'pending';
     case Active = 'active';
     /** A renewal payment failed, or a bank transfer did not arrive in time. */
     case Overdue = 'overdue';
@@ -38,6 +41,11 @@ enum SponsorshipStatus: string
     private const array TRANSITIONS = [
         self::Started->value => [
             StripeSubscriptionLinked::class => self::Started,
+            DebitSent::class => self::Pending,
+            SponsorshipActivated::class => self::Active,
+            SponsorshipAbandoned::class => self::Abandoned,
+        ],
+        self::Pending->value => [
             SponsorshipActivated::class => self::Active,
             SponsorshipAbandoned::class => self::Abandoned,
         ],
@@ -46,6 +54,7 @@ enum SponsorshipStatus: string
             UpgradeInvoiced::class => self::Active,
             SponsorshipRenewed::class => self::Active,
             SponsorshipChangeRequested::class => self::Active,
+            DebitSent::class => self::Active,
             SponsorshipChanged::class => self::Active,
             SponsorshipChangeFailed::class => self::Active,
             SponsorshipChangeScheduled::class => self::Active,
@@ -60,6 +69,7 @@ enum SponsorshipStatus: string
             OverdueResolved::class => self::Active,
             SponsorshipRenewed::class => self::Active,
             SponsorshipFellOverdue::class => self::Overdue,
+            DebitSent::class => self::Overdue,
             SponsorshipChanged::class => self::Overdue,
             SponsorshipChangeFailed::class => self::Overdue,
             ScheduledChangeDropped::class => self::Overdue,
@@ -87,12 +97,28 @@ enum SponsorshipStatus: string
         return isset(self::TRANSITIONS[$this->value][$event]);
     }
 
-    /** Whether the sponsor has it now. There is at most one such monthly or annual sponsorship. */
+    /** Whether the sponsor has it now or is about to. There is at most one such monthly or annual sponsorship. */
     public function isRunning(): bool
     {
         return match ($this) {
-            self::Active, self::Overdue, self::Cancelled => true,
+            self::Pending, self::Active, self::Overdue, self::Cancelled => true,
             self::Started, self::Ended, self::Abandoned => false,
+        };
+    }
+
+    /** Whether a SEPA debit is on its way after the event. */
+    public static function isDebitSentAfter(object $event, bool $before): bool
+    {
+        return match ($event::class) {
+            DebitSent::class => true,
+            SponsorshipActivated::class,
+            SponsorshipAbandoned::class,
+            SponsorshipRenewed::class,
+            SponsorshipFellOverdue::class,
+            SponsorshipChanged::class,
+            SponsorshipChangeFailed::class,
+            SponsorshipEnded::class => false,
+            default => $before,
         };
     }
 

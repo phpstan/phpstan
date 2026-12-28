@@ -8,6 +8,7 @@ use App\Sponsorship\UpgradePrice;
 use App\Vat\VatTreatment;
 use DateTimeImmutable;
 use RuntimeException;
+use Stripe\Exception\CardException;
 use Stripe\Invoice;
 use Stripe\StripeClient;
 use Stripe\Subscription;
@@ -29,11 +30,13 @@ final readonly class StripeChangeClient
     }
 
     /**
-     * The subscription changes once this is paid. Until then it keeps the old plan, and Stripe gives up after 23 hours.
+     * The subscription changes once this is paid by card. Until then it keeps the old plan, and Stripe gives up after
+     * 23 hours. It does not wait for a SEPA debit, so undoUpgrade() has to follow when that fails. We send the debit,
+     * because Stripe cancels the subscription when one that it sent by itself fails.
      *
      * @return array{string, string} the ID of the invoice, and the client secret of its payment
      */
-    public function upgrade(string $subscriptionId, Plan $new, VatTreatment $treatment, DateTimeImmutable $now): array
+    public function upgrade(string $subscriptionId, Plan $new, VatTreatment $treatment, DateTimeImmutable $now, bool $byDebit): array
     {
         $subscription = $this->stripe->subscriptions->retrieve($subscriptionId);
         $this->releaseSchedule($subscription);
@@ -44,17 +47,34 @@ final readonly class StripeChangeClient
             'metadata' => [StripeCatalog::VAT_TREATMENT => $treatment->value],
         ]);
         $invoice = $this->stripe->subscriptions->update($subscriptionId, self::upgradeParameters($subscription, $new, $now) + [
-            'payment_behavior' => 'pending_if_incomplete',
+            'payment_behavior' => $byDebit ? 'default_incomplete' : 'pending_if_incomplete',
             'expand' => ['latest_invoice.confirmation_secret'],
         ])->latest_invoice;
         if (!$invoice instanceof Invoice) {
             throw new RuntimeException('Stripe did not return the invoice of the change.');
         }
 
+        if ($byDebit) {
+            try {
+                $this->stripe->invoices->pay($invoice->id, ['off_session' => true]);
+            } catch (CardException) {
+                // the state of the invoice says it
+            }
+        }
+
         return [
             $invoice->id,
             $invoice->confirmation_secret->client_secret ?? throw new RuntimeException('Stripe did not return a client secret.'),
         ];
+    }
+
+    public function undoUpgrade(string $subscriptionId, Plan $previous): void
+    {
+        $item = $this->stripe->subscriptions->retrieve($subscriptionId)->items->first() ?? throw new RuntimeException('The subscription is empty.');
+        $this->stripe->subscriptions->update($subscriptionId, [
+            'items' => [['id' => $item->id] + StripeCatalog::item($previous)],
+            'proration_behavior' => 'none',
+        ]);
     }
 
     /**

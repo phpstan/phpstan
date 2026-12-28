@@ -3,15 +3,18 @@
 namespace App\Tests\Email;
 
 use App\Email\ConfirmationEmail;
+use App\Email\DebitEmail;
 use App\Email\EndingEmail;
 use App\Email\NewAddressEmail;
 use App\Email\OldAddressEmail;
 use App\Email\PaymentEmail;
+use App\Email\PaymentFailedEmail;
 use App\Email\SendTransferEmail;
 use App\Email\SignInEmail;
 use App\Email\TransferEmail;
 use App\Email\TransferNotice;
 use App\Email\VatNoticeEmail;
+use App\Payment\Debit;
 use App\Payment\Event\PaymentRequested;
 use App\Payment\PaymentId;
 use App\Payment\PaymentPurpose;
@@ -61,6 +64,13 @@ final class SampleEmailsTest extends KernelTestCase
         yield 'cancelled' => [self::ending('cancelled', null)];
         yield 'ended' => [self::ending('ended', EndReason::Cancelled)];
         yield 'ended-unpaid' => [self::ending('ended-unpaid', EndReason::NotPaid)];
+        yield 'debit' => [DebitEmail::create(self::billing('debit'), self::requested(PaymentPurpose::FirstPeriod, Tier::SmallTeam, 435_60), new Debit('3000', 'NXDSYREGC9PSMKWY'))];
+        foreach ([PaymentPurpose::FirstPeriod, PaymentPurpose::Renewal, PaymentPurpose::Change] as $purpose) {
+            $name = 'payment-failed-' . $purpose->value;
+
+            yield $name => [PaymentFailedEmail::create(self::billing($name), self::requested($purpose, Tier::SmallTeam, 435_60))];
+        }
+
         yield 'transfer' => [self::transfer('transfer', TransferNotice::Issued)];
         yield 'transfer-overdue' => [self::transfer('transfer-overdue', TransferNotice::Overdue)];
         yield 'vat-notice' => [self::vatNotice('vat-notice', ViesAnswer::NotRegistered)];

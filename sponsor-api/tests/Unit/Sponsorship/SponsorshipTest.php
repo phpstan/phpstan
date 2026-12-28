@@ -6,6 +6,7 @@ use App\Sponsor\SponsorId;
 use App\Sponsorship\Collection;
 use App\Sponsorship\Ending;
 use App\Sponsorship\EndReason;
+use App\Sponsorship\Event\DebitSent;
 use App\Sponsorship\Event\OneTimeSponsorshipStarted;
 use App\Sponsorship\Event\ScheduledChangeDropped;
 use App\Sponsorship\Event\SponsorshipAbandoned;
@@ -25,6 +26,7 @@ use App\Sponsorship\Frequency;
 use App\Sponsorship\Initiator;
 use App\Sponsorship\Period;
 use App\Sponsorship\Plan;
+use App\Sponsorship\SepaDebit;
 use App\Sponsorship\Sponsorship;
 use App\Sponsorship\SponsorshipId;
 use App\Sponsorship\SponsorshipRefused;
@@ -42,6 +44,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(Sponsorship::class)]
 #[CoversClass(Ending::class)]
+#[CoversClass(DebitSent::class)]
 #[CoversClass(OneTimeSponsorshipStarted::class)]
 #[CoversClass(SponsorshipActivated::class)]
 #[CoversClass(SponsorshipCancelled::class)]
@@ -57,6 +60,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(Period::class)]
 #[UsesClass(Frequency::class)]
 #[UsesClass(Plan::class)]
+#[UsesClass(SepaDebit::class)]
 #[UsesClass(SponsorshipStatus::class)]
 #[UsesClass(Tier::class)]
 #[UsesClass(TransferUpgrade::class)]
@@ -390,6 +394,123 @@ final class SponsorshipTest extends AggregateRootTestCase
         yield 'cancelled' => [self::cancelled(), self::gold()];
         yield 'one-time' => [self::paidOneTime(), self::gold()];
         yield 'the current plan' => [self::active(), self::bronze()];
+    }
+
+    public function testDebitIsSentOnceUntilItFails(): void
+    {
+        $this
+            ->given(...self::active())
+            ->when(static function (Sponsorship $sponsorship): void {
+                $sponsorship->debitSent();
+                $sponsorship->debitSent();
+                $sponsorship->renewalFailed(null);
+                $sponsorship->debitSent();
+            })
+            ->then(new DebitSent(), new SponsorshipFellOverdue(null), new DebitSent());
+    }
+
+    /** @param list<object> $given */
+    #[DataProvider('debits')]
+    public function testKnowsWhetherADebitIsOnItsWay(array $given, bool $expected): void
+    {
+        $this
+            ->given(...$given)
+            ->when(static function (Sponsorship $sponsorship) use ($expected): void {
+                self::assertSame($expected, $sponsorship->isDebitSent());
+                self::assertSame($expected, $sponsorship->isPaymentDue(self::midJanuary()));
+            })
+            ->then();
+    }
+
+    /** @return iterable<string, array{list<object>, bool}> */
+    public static function debits(): iterable
+    {
+        $upgrade = [...self::active(), new SponsorshipChangeRequested(self::bronze(), self::gold()), new DebitSent()];
+
+        yield 'none' => [self::active(), false];
+        yield 'first' => [[self::started(), new DebitSent()], true];
+        yield 'first, while the subscription is linked' => [[self::started(), new StripeSubscriptionLinked('sub_1'), new DebitSent()], true];
+        yield 'first arrived' => [[self::started(), new DebitSent(), new SponsorshipActivated(self::january())], false];
+        yield 'first failed' => [[self::started(), new DebitSent(), new SponsorshipAbandoned()], false];
+        yield 'renewal arrived' => [[...self::active(), new DebitSent(), new SponsorshipRenewed(self::february())], false];
+        yield 'renewal failed' => [[...self::active(), new DebitSent(), new SponsorshipFellOverdue(null)], false];
+        yield 'upgrade' => [$upgrade, true];
+        yield 'cancelled in the Dashboard meanwhile' => [[...$upgrade, new SponsorshipCancelled(self::january()->end, Initiator::PHPStan), new SponsorshipResumed(self::january()->end)], true];
+        yield 'upgrade arrived' => [[...$upgrade, new SponsorshipChanged(self::gold(), self::january(), Initiator::Sponsor)], false];
+        yield 'upgrade failed' => [[...$upgrade, new SponsorshipChangeFailed()], false];
+        yield 'ended' => [[...$upgrade, new SponsorshipEnded(EndReason::Cancelled)], false];
+    }
+
+    public function testPaymentIsDueFromTheRenewal(): void
+    {
+        $this
+            ->given(...self::active())
+            ->when(static function (Sponsorship $sponsorship): void {
+                self::assertFalse($sponsorship->isPaymentDue(self::january()->end->modify('-1 second')));
+                self::assertTrue($sponsorship->isPaymentDue(self::january()->end));
+            })
+            ->then();
+    }
+
+    public function testSponsorCannotChangeWhatADebitPaysFor(): void
+    {
+        $this
+            ->given(...self::active(), ...[new DebitSent()])
+            ->when(static fn (Sponsorship $sponsorship) => $sponsorship->change(self::smallTeam(), self::midJanuary()))
+            ->expectsException(SponsorshipRefused::class);
+    }
+
+    public function testSponsorCannotCancelWhileADebitIsOnItsWay(): void
+    {
+        $this
+            ->given(...self::active(), ...[new DebitSent()])
+            ->when(static fn (Sponsorship $sponsorship) => $sponsorship->cancel(Initiator::Sponsor, self::midJanuary()))
+            ->expectsException(SponsorshipRefused::class);
+    }
+
+    public function testWeCanCancelWhileADebitIsOnItsWay(): void
+    {
+        $this
+            ->given(...self::active(), ...[new DebitSent()])
+            ->when(static fn (Sponsorship $sponsorship) => $sponsorship->cancellationReported(Initiator::PHPStan, self::midJanuary()))
+            ->then(new SponsorshipCancelled(self::january()->end, Initiator::PHPStan));
+    }
+
+    public function testDebitPaysOnlyForAnnualSponsorships(): void
+    {
+        $this
+            ->given(...self::active())
+            ->when(static fn (Sponsorship $sponsorship) => $sponsorship->change(self::gold(), self::midJanuary(), true))
+            ->expectsException(SponsorshipRefused::class);
+    }
+
+    /** A card pays for the same upgrade until the last day. */
+    public function testUpgradeByDebitWaitsForTheRenewalInTheLastTwoWeeks(): void
+    {
+        $year = new Period(new DateTimeImmutable('2027-01-01T00:00:00Z'), new DateTimeImmutable('2028-01-01T00:00:00Z'));
+        $bronze = TestPlan::of(Tier::BronzeCompany, Frequency::Annual);
+        $silver = self::silverAnnually();
+        $this
+            ->given(new SponsorshipStarted(self::id(), self::sponsorId(), $bronze, Collection::Stripe), new SponsorshipActivated($year))
+            ->when(static function (Sponsorship $sponsorship) use ($silver): void {
+                $sponsorship->change($silver, new DateTimeImmutable('2027-12-18T00:00:01Z'), true);
+                $sponsorship->change($silver, new DateTimeImmutable('2027-12-18T00:00:00Z'), true);
+            })
+            ->then(
+                new SponsorshipChangeScheduled($silver, $year->end),
+                new ScheduledChangeDropped(),
+                new SponsorshipChangeRequested($bronze, $silver),
+            );
+    }
+
+    public function testKnowsItsPlan(): void
+    {
+        $this
+            ->given(...self::active())
+            ->when(static function (Sponsorship $sponsorship): void {
+                self::assertEquals(self::bronze(), $sponsorship->plan());
+            })
+            ->then();
     }
 
     public function testRecordsAChangeWeMadeInStripe(): void

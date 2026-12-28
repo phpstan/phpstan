@@ -246,7 +246,7 @@ final class TransferTest extends WebTestCase
             'plan' => ['tier' => 'bronze-company', 'frequency' => 'annual', 'price' => 1200_00],
             'oneTimeAmount' => null,
             'expectedTotal' => 1200_00,
-            'byTransfer' => true,
+            'method' => 'bank-transfer',
         ]);
         self::assertResponseStatusCodeSame(201);
         self::assertSame('{"clientSecret":null}', $client->getResponse()->getContent());

@@ -11,6 +11,8 @@ final readonly class SponsorshipResponse
      * @param int $netPrice euro cents
      * @param ?Plan $scheduledPlan starts at the renewal
      * @param ?Collection $collection null for a one-time sponsorship
+     * @param bool $isDebitSent whether a SEPA debit is on its way
+     * @param ?Plan $requestedPlan starts once its payment arrives
      */
     public function __construct(
         public ?Plan $plan,
@@ -19,6 +21,8 @@ final readonly class SponsorshipResponse
         public ?DateTimeImmutable $paidUntil,
         public ?Plan $scheduledPlan,
         public ?Collection $collection,
+        public bool $isDebitSent,
+        public ?Plan $requestedPlan,
     )
     {
     }
