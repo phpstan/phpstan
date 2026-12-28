@@ -1,0 +1,17 @@
+import { expect, test } from '@playwright/test'
+
+// What Mailpit received from `vendor/bin/phpunit --testsuite=Email`. The recipient is the name of the sample.
+const samples = ['payment', 'payment-renewal', 'payment-one-time']
+
+for (const sample of samples) {
+	for (const width of [320, 600, 1024]) {
+		for (const colorScheme of ['light', 'dark'] as const) {
+			test(`${sample} at ${width}px, ${colorScheme}`, async ({ page }) => {
+				await page.setViewportSize({ width, height: 600 })
+				await page.emulateMedia({ colorScheme })
+				await page.goto(`/view/latest.html?query=${encodeURIComponent(`to:"${sample}@example.com"`)}`)
+				await expect(page).toHaveScreenshot(`${sample}-${width}-${colorScheme}.png`, { fullPage: true })
+			})
+		}
+	}
+}

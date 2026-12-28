@@ -1,0 +1,6 @@
+@import "@maizzle/tailwindcss" source(none);
+
+@theme {
+	/* blue-600 of phpstan.org */
+	--color-brand: #2563eb;
+}

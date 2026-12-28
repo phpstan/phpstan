@@ -2,6 +2,7 @@
 
 namespace App\Tests\Unit\Invoicing;
 
+use App\Email\SendPaymentEmail;
 use App\Invoicing\Event\DocumentPdfStored;
 use App\Invoicing\Event\InvoiceIssued;
 use App\Invoicing\Event\InvoiceNumberShared;
@@ -11,12 +12,14 @@ use App\Invoicing\Invoice;
 use App\Invoicing\InvoiceTask;
 use App\Payment\PaymentId;
 use App\Vat\VatTreatment;
+use LogicException;
 use Patchlevel\EventSourcing\Aggregate\AggregateRoot;
 use Patchlevel\EventSourcing\PhpUnit\Test\AggregateRootTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Invoice::class)]
 #[CoversClass(FakturoidInvoice::class)]
+#[CoversClass(SendPaymentEmail::class)]
 #[CoversClass(DocumentPdfStored::class)]
 #[CoversClass(InvoiceIssued::class)]
 #[CoversClass(InvoiceNumberShared::class)]
@@ -49,8 +52,17 @@ final class InvoiceTest extends AggregateRootTestCase
                 self::assertSame(InvoiceTask::StorePdf, $invoice->nextTask());
                 $invoice->pdfStored('in_1.pdf');
                 self::assertNull($invoice->nextTask());
+                self::assertEquals(new SendPaymentEmail('in_1', '2027-0001', 'in_1.pdf'), $invoice->nextMessage());
             })
             ->then(new InvoiceSettled('2027-01-01'), new InvoiceNumberShared('2027-0001'), new DocumentPdfStored(42, 'in_1.pdf'));
+    }
+
+    public function testNothingFollowsBeforeThePdf(): void
+    {
+        $this
+            ->given(self::issued())
+            ->when(static fn (Invoice $invoice) => $invoice->nextMessage())
+            ->expectsException(LogicException::class);
     }
 
     public function testNothingIsRecordedTwice(): void

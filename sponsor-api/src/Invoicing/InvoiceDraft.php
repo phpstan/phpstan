@@ -6,7 +6,6 @@ use App\Payment\Event\PaymentRequested;
 use App\Payment\Event\PaymentSucceeded;
 use App\Payment\PaymentMethodType;
 use App\Vat\VatTreatment;
-use DateTimeImmutable;
 use DateTimeZone;
 
 /** What we ask Fakturoid to put on the invoice of a payment that arrived. Labelled as PHPStan Pro labels its invoices. */
@@ -78,16 +77,6 @@ final readonly class InvoiceDraft
             return 'One-time PHPStan Sponsorship';
         }
 
-        return sprintf(
-            'PHPStan Sponsorship: %s, %s - %s',
-            $this->payment->tier->label(),
-            self::day($this->payment->period->start),
-            self::day($this->payment->period->end),
-        );
-    }
-
-    private static function day(DateTimeImmutable $time): string
-    {
-        return $time->format('F jS, Y');
+        return sprintf('PHPStan Sponsorship: %s, %s', $this->payment->tier->label(), $this->payment->period->toString());
     }
 }

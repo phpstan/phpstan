@@ -3,6 +3,9 @@
 /build
 /config/reference.php
 /config/schema.json
+/emails/node_modules
+/emails/visual-tests/test-results
 /node_modules
+/templates/emails
 /var
 /vendor

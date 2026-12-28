@@ -11,6 +11,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
+use Symfony\Component\Mime\Email;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /** Signs up as the form does and pays with Stripe's test card. Only VIES is replaced, and the webhook is sent by the test. */
@@ -70,12 +71,14 @@ final class PaidSignupTest extends WebTestCase
                 'HTTP_STRIPE_SIGNATURE' => WebhookSignature::generateSignatureHeader($payload, 'whsec_missing'),
             ], content: $payload);
             self::assertResponseStatusCodeSame(204, 'delivery ' . $delivery);
+            // the log of sent emails is not reset between the requests
+            self::assertEmailCount(1);
         }
 
         self::assertSame(
             [
                 'payment.requested', 'payment.succeeded', 'sponsorship.activated',
-                'invoice.issued', 'invoice.settled', 'invoice.number_shared', 'invoice.pdf_stored',
+                'invoice.issued', 'invoice.settled', 'invoice.number_shared', 'invoice.pdf_stored', 'email.sent',
             ],
             array_slice($connection->fetchFirstColumn('SELECT event_name FROM event_store ORDER BY id'), count($events)),
         );
@@ -98,7 +101,12 @@ final class PaidSignupTest extends WebTestCase
         );
         self::assertSame($invoice['number'], $stripe->invoices->retrieve($stripeInvoice->id)->metadata['fakturoid_number'] ?? null);
         $storage = self::getContainer()->get('invoices.storage');
-        self::assertStringStartsWith('%PDF-', $storage->read($stripeInvoice->id . '.pdf'));
+        $pdf = $storage->read($stripeInvoice->id . '.pdf');
+        self::assertStringStartsWith('%PDF-', $pdf);
+        $email = self::getMailerMessage();
+        self::assertInstanceOf(Email::class, $email);
+        self::assertEmailAddressContains($email, 'To', 'test@example.com');
+        self::assertSame($pdf, $email->getAttachments()[0]->getBody());
 
         $stripe->customers->delete($payment->customer);
     }

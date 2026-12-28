@@ -8,6 +8,7 @@ when@dev: &local
         env(STRIPE_SECRET_KEY): 'sk_test_missing'
         env(STRIPE_PUBLISHABLE_KEY): 'pk_test_missing'
         env(STRIPE_WEBHOOK_SECRET): 'whsec_missing'
+        env(MAILER_DSN): 'null://null'
         env(MESSENGER_TRANSPORT_DSN): 'sync://'
         env(FAKTUROID_ACCOUNT): 'missing'
         env(FAKTUROID_CLIENT_ID): 'missing'

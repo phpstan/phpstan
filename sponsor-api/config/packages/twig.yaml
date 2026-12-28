@@ -1,0 +1,4 @@
+twig:
+    strict_variables: true
+    globals:
+        manage_url: 'https://phpstan.org/sponsor/manage'

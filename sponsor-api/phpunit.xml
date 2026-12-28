@@ -13,6 +13,10 @@
         <testsuite name="Sandbox">
             <directory>tests/Sandbox</directory>
         </testsuite>
+        <!-- Sends every email to MAILER_DSN, needs the templates built in emails/ -->
+        <testsuite name="Email">
+            <directory>tests/Email</directory>
+        </testsuite>
     </testsuites>
     <php>
         <env name="APP_ENV" value="test"/>

@@ -14,6 +14,7 @@ use Patchlevel\EventSourcing\Repository\Repository;
 use Patchlevel\EventSourcing\Repository\RepositoryManager;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
  * Goes on where an interrupted attempt stopped.
@@ -39,6 +40,7 @@ final readonly class IssueInvoiceHandler
         private FakturoidClient $fakturoid,
         private StripeInvoiceClient $stripe,
         private FilesystemOperator $invoicesStorage,
+        private MessageBusInterface $bus,
         #[Autowire(env: 'int:FAKTUROID_BANK_ACCOUNT_ID')]
         private int $bankAccountId,
     )
@@ -71,6 +73,8 @@ final readonly class IssueInvoiceHandler
             });
             $invoice = $this->invoices->load($id);
         }
+
+        $this->bus->dispatch($invoice->nextMessage());
     }
 
     private function issue(Payment $payment, InvoiceDraft $draft): void

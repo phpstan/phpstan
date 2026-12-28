@@ -19,6 +19,7 @@ use PHPUnit\Framework\Attributes\UsesNamespace;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(InvoiceDraft::class)]
+#[CoversClass(Period::class)]
 #[UsesNamespace('App')]
 final class InvoiceDraftTest extends TestCase
 {

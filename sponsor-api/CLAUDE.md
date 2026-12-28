@@ -55,6 +55,18 @@ When one step has to follow another, its handler dispatches the next message aft
 
 `IssueInvoiceHandler` runs once a payment arrived. It issues the Fakturoid invoice, marks it as paid, writes its number to the Stripe invoice for the payout report of PHPStan Pro, and saves the PDF to `invoices.storage` (S3 in production, `var/invoices` elsewhere). `Invoice::nextTask()` says where to go on after an interruption. Fakturoid accepts two invoices with the same `custom_id`, so messages about one payment must never run at the same time.
 
+## Emails
+
+`emails/` is a Maizzle project that builds the Twig templates in `templates/emails`, which are not committed. A pure class such as `PaymentEmail` decides the content, its handler sends it. `EmailId` is made of what the email is about, so that repeating a message does not send it again. Add every new email to `tests/Email/SampleEmailsTest.php` and `emails/visual-tests/emails.spec.ts`.
+
+```sh
+cd emails && npm ci && npm run build
+MAILER_DSN=smtp://127.0.0.1:1025 vendor/bin/phpunit --testsuite=Email     # to a running Mailpit
+npm run test:visual                                                      # in emails/
+```
+
+The committed screenshots come from CI, because fonts differ elsewhere. When an email changes, take them from the `email-screenshots` artifact of the failed `Emails` job.
+
 ## The form
 
 `website/src/js/SponsorForm*` is the form on /sponsor. It is in the page only when the website is built with `SPONSOR_API_URL`. To try it, run the API on port 8000 with `STRIPE_SECRET_KEY` and `STRIPE_PUBLISHABLE_KEY` of a sandbox, then in `website/`:

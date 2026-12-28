@@ -2,12 +2,14 @@
 
 namespace App\Invoicing;
 
+use App\Email\SendPaymentEmail;
 use App\Invoicing\Event\DocumentPdfStored;
 use App\Invoicing\Event\InvoiceIssued;
 use App\Invoicing\Event\InvoiceNumberShared;
 use App\Invoicing\Event\InvoiceSettled;
 use App\Payment\PaymentId;
 use App\Vat\VatTreatment;
+use LogicException;
 use Patchlevel\EventSourcing\Aggregate\BasicAggregateRoot;
 use Patchlevel\EventSourcing\Attribute\Aggregate;
 use Patchlevel\EventSourcing\Attribute\Apply;
@@ -28,7 +30,7 @@ final class Invoice extends BasicAggregateRoot
 
     private bool $numberShared = false;
 
-    private bool $pdfStored = false;
+    private ?string $pdfPath = null;
 
     /** @param list<string> $tags */
     public static function issue(PaymentId $paymentId, FakturoidInvoice $issued, VatTreatment $vatTreatment, array $tags): self
@@ -55,9 +57,15 @@ final class Invoice extends BasicAggregateRoot
         return match (true) {
             !$this->settled => InvoiceTask::Settle,
             !$this->numberShared => InvoiceTask::ShareNumber,
-            !$this->pdfStored => InvoiceTask::StorePdf,
+            $this->pdfPath === null => InvoiceTask::StorePdf,
             default => null,
         };
+    }
+
+    /** What to do once nothing is left to do about the invoice. */
+    public function nextMessage(): SendPaymentEmail
+    {
+        return new SendPaymentEmail($this->id->toString(), $this->number, $this->pdfPath ?? throw new LogicException('Store the PDF first.'));
     }
 
     public function settled(string $paidOn): void
@@ -76,7 +84,7 @@ final class Invoice extends BasicAggregateRoot
 
     public function pdfStored(string $path): void
     {
-        if (!$this->pdfStored) {
+        if ($this->pdfPath === null) {
             $this->recordThat(new DocumentPdfStored($this->fakturoidId, $path));
         }
     }
@@ -101,9 +109,9 @@ final class Invoice extends BasicAggregateRoot
         $this->numberShared = true;
     }
 
-    #[Apply(DocumentPdfStored::class)]
-    protected function applyPdfStored(): void
+    #[Apply]
+    protected function applyPdfStored(DocumentPdfStored $event): void
     {
-        $this->pdfStored = true;
+        $this->pdfPath = $event->path;
     }
 }

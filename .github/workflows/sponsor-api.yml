@@ -223,6 +223,83 @@ jobs:
       - name: "Tests"
         run: "vendor/bin/phpunit --testsuite=Integration --filter=SavingEventsTest"
 
+  emails:
+    name: "Emails"
+    runs-on: "ubuntu-latest"
+    timeout-minutes: 15
+    env:
+      APP_ENV: "test"
+      MAILER_DSN: "smtp://127.0.0.1:1025"
+
+    services:
+      mailpit:
+        image: "axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721"
+        ports:
+          - 1025:1025
+          - 8025:8025
+
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "Install PHP"
+        uses: "shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962" # 2.40.0
+        with:
+          coverage: "none"
+          php-version: "8.5"
+          extensions: pdo_pgsql
+          ini-file: development
+
+      - uses: "ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda" # v4.0.0
+        with:
+          working-directory: "sponsor-api"
+
+      - name: "Install Node"
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: sponsor-api/emails/package-lock.json
+
+      - name: "Install dependencies"
+        working-directory: ./sponsor-api/emails
+        run: "npm ci"
+
+      - name: "Install Playwright browser"
+        working-directory: ./sponsor-api/emails
+        run: "npx playwright install --with-deps chromium"
+
+      - name: "Build templates"
+        working-directory: ./sponsor-api/emails
+        run: "npm run build"
+
+      - name: "Send every email to Mailpit"
+        run: "vendor/bin/phpunit --testsuite=Email"
+
+      - name: "Compare screenshots"
+        working-directory: ./sponsor-api/emails
+        run: "npm run test:visual"
+
+      - name: "Take new screenshots"
+        if: failure()
+        working-directory: ./sponsor-api/emails
+        run: "npm run test:visual -- --update-snapshots=all"
+
+      - name: "Upload new screenshots"
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: email-screenshots
+          path: sponsor-api/emails/visual-tests/__screenshots__/
+          retention-days: 7
+
   infra:
     name: "Infrastructure"
     runs-on: "ubuntu-latest"

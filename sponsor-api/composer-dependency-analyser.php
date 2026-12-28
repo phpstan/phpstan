@@ -21,5 +21,7 @@ return new Configuration()
         'symfony/runtime',
         // config/*.yaml
         'league/flysystem-async-aws-s3',
+        // MAILER_DSN in production
+        'symfony/postmark-mailer',
         'symfony/yaml',
     ], [ErrorType::UNUSED_DEPENDENCY]);
