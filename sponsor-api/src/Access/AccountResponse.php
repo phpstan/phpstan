@@ -3,6 +3,7 @@
 namespace App\Access;
 
 use App\Invoicing\InvoiceResponse;
+use App\Listing\ListingResponse;
 use App\Sponsor\BillingDetails;
 use App\Sponsor\PaymentMethodResponse;
 use App\Sponsorship\SponsorshipResponse;
@@ -14,7 +15,13 @@ final readonly class AccountResponse
      * @param list<SponsorshipResponse> $sponsorships the oldest first
      * @param list<InvoiceResponse> $invoices the latest first
      */
-    public function __construct(public BillingDetails $billing, public ?PaymentMethodResponse $paymentMethod, public array $sponsorships, public array $invoices)
+    public function __construct(
+        public BillingDetails $billing,
+        public ?PaymentMethodResponse $paymentMethod,
+        public array $sponsorships,
+        public array $invoices,
+        public ListingResponse $listing,
+    )
     {
     }
 }

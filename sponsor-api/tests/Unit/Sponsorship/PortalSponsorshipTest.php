@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SyncTransfer::class)]
 #[CoversClass(AbandonOneTimePayment::class)]
 #[CoversClass(EndUnpaidRenewal::class)]
+#[CoversClass(Tier::class)]
 #[UsesNamespace('App\Sponsorship')]
 final class PortalSponsorshipTest extends TestCase
 {
@@ -73,6 +74,25 @@ final class PortalSponsorshipTest extends TestCase
         self::assertTrue(new PortalSponsorship(self::ID, self::SPONSOR_ID, self::bronze(), 100_00, SponsorshipStatus::Active)->isRunningPlan());
         self::assertFalse(new PortalSponsorship(self::ID, self::SPONSOR_ID, self::bronze(), 100_00, SponsorshipStatus::Ended)->isRunningPlan());
         self::assertFalse(new PortalSponsorship(self::ID, self::SPONSOR_ID, null, 50_00, SponsorshipStatus::Active)->isRunningPlan());
+    }
+
+    #[DataProvider('logos')]
+    public function testIncludesLogo(?Tier $tier, SponsorshipStatus $status, bool $expected): void
+    {
+        $plan = $tier === null ? null : TestPlan::of($tier, Frequency::Monthly);
+
+        self::assertSame($expected, new PortalSponsorship(self::ID, self::SPONSOR_ID, $plan, 500_00, $status)->includesLogo());
+    }
+
+    /** @return iterable<string, array{?Tier, SponsorshipStatus, bool}> */
+    public static function logos(): iterable
+    {
+        yield 'the lowest tier with a logo' => [Tier::BronzeCompany, SponsorshipStatus::Active, true];
+        yield 'the highest tier' => [Tier::GoldCompany, SponsorshipStatus::Active, true];
+        yield 'a tier without a logo' => [Tier::SmallTeam, SponsorshipStatus::Active, false];
+        yield 'one-time' => [null, SponsorshipStatus::Active, false];
+        yield 'just paid' => [Tier::BronzeCompany, SponsorshipStatus::Started, true];
+        yield 'ended' => [Tier::BronzeCompany, SponsorshipStatus::Ended, false];
     }
 
     public function testIgnoresEventsBeforeTheStart(): void

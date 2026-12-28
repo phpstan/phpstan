@@ -1,10 +1,12 @@
 import ko from '@tko/build.reference';
 import {BillingFields} from './BillingFields';
 import {PaymentMethodChange} from './PaymentMethodChange';
-import {formatDay, formatRenewal, sponsorPortalTemplate} from './SponsorPortal';
+import {SponsorListing} from './SponsorListing';
+import {formatRenewal, sponsorPortalTemplate} from './SponsorPortal';
 import {SponsorshipChange} from './SponsorshipChange';
 import {callSponsorApi, statusOf, tooManyEmails} from './sponsorApi';
 import type {AccountResponse, BillingDetails, SponsorshipResponse} from './sponsorApiTypes';
+import {formatDay} from './sponsorComponents';
 
 const genericError = 'Something went wrong. Please try again, or write to sponsor@phpstan.org.';
 /** What a link to confirm a new address starts with. */
@@ -33,6 +35,8 @@ export class SponsorPortalViewModel extends ko.Component {
 	readonly newEmail = ko.observable<ko.Observable<string> | null>(null);
 	/** Null while the payment method is not being changed. */
 	readonly paymentMethod = ko.observable<PaymentMethodChange | null>(null);
+	/** Null without a sponsorship. */
+	readonly listing = ko.observable<SponsorListing | null>(null);
 	readonly isEditing: ko.PureComputed<boolean>;
 
 	/** The monthly or annual sponsorship. There is one at most. */
@@ -92,7 +96,10 @@ export class SponsorPortalViewModel extends ko.Component {
 
 	private async load(): Promise<SponsorshipResponse | null> {
 		try {
-			this.account(await callSponsorApi('GET /account'));
+			const account = await callSponsorApi('GET /account');
+			this.account(account);
+			const plan = this.sponsorship()?.plan;
+			this.listing(plan ? new SponsorListing(account.listing, plan.tier, account.billing.name) : null);
 			this.error(null);
 			this.state('signed-in');
 		} catch (e) {
@@ -110,6 +117,7 @@ export class SponsorPortalViewModel extends ko.Component {
 		this.stopEditing();
 		this.tab('sponsorship');
 		this.account(null);
+		this.listing(null);
 		this.state('signed-out');
 	}
 

@@ -1,6 +1,6 @@
 import ko from '@tko/build.reference';
 import type {SponsorFormViewModel} from './SponsorFormViewModel';
-import {billingFields, choiceButtons, frequencyButtons, option, summaryRow, tierOptions} from './sponsorComponents';
+import {alert, billingFields, choiceButtons, frequencyButtons, listingPanels, option, summaryRow, tierOptions} from './sponsorComponents';
 import {formatPrice, oneTimeAmount} from './sponsorPrices';
 import {button, input, label as labelClass, link, panel} from './sponsorStyles';
 import {when} from './tsx';
@@ -20,6 +20,7 @@ export function sponsorFormTemplate(vm: SponsorFormViewModel): JSX.Element {
 					{when(() => vm.method() === 'bank-transfer', () => <p class="mt-1 text-sm">Your sponsorship is active. We’ve sent the proforma invoice to <span ko-text={vm.billing.email}></span>.</p>)}
 				</div>
 			))}
+			{when(() => vm.listing() !== null, () => <div class="mt-4">{listingPanels(vm.listing()!)}</div>)}
 			{when(() => !vm.isPaid(), () => (
 				<div>
 					<ol class="flex flex-wrap gap-x-5 gap-y-1 my-5 text-sm text-gray-600">
@@ -43,7 +44,7 @@ function tierStep(vm: SponsorFormViewModel): JSX.Element {
 			{frequencyButtons(['monthly', 'annual', 'once'], vm.frequency)}
 			{when(() => vm.frequency() !== 'once', () => tierOptions(vm.tier, vm.frequency, vm.amount))}
 			{when(() => vm.frequency() === 'once', () => oneTimeOptions(vm))}
-			{errorMessage(vm)}
+			{alert(vm.error)}
 			{when(() => vm.alreadySponsors(), () => <div class="mt-4 rounded-md bg-red-50 p-4 text-sm font-medium text-red-800" role="alert">You already have a sponsorship. <a class={link} href="/sponsor/manage">Manage it</a></div>)}
 			<button type="submit" class={button}>Continue</button>
 			<p class="mt-6 text-sm text-gray-600">Already paying for GitHub? Sponsor through <a class={link} href="https://github.com/sponsors/phpstan">GitHub Sponsors</a> instead.</p>
@@ -71,7 +72,7 @@ function billingStep(vm: SponsorFormViewModel): JSX.Element {
 		<form ko-submit={() => vm.confirmBilling()}>
 			<div class={panel}>
 				{billingFields(vm.billing, true)}
-				{errorMessage(vm)}
+				{alert(vm.error)}
 				<button type="submit" class={button} ko-disable={vm.isBusy} ko-text={ko.pureComputed(() => vm.billing.isWaitingForVies() ? 'Checking VAT ID…' : 'Continue')}></button>
 			</div>
 			{backButton(vm)}
@@ -86,7 +87,7 @@ function emailStep(vm: SponsorFormViewModel): JSX.Element {
 				<p id="sponsor-code-sent" class="mb-4 break-words">We’ve sent an email to <strong ko-text={vm.billing.email}></strong>. Enter the code from it.</p>
 				<label for="sponsor-code" class={labelClass}>Code</label>
 				<input type="text" id="sponsor-code" autocomplete="one-time-code" aria-describedby="sponsor-code-sent" class={input} ko-attr={{required: 'required', inputmode: 'numeric', maxlength: 6}} ko-textInput={vm.code} />
-				{errorMessage(vm)}
+				{alert(vm.error)}
 				<button type="submit" class={button} ko-disable={vm.isBusy}>Continue</button>
 			</div>
 			<div class="flex gap-5">
@@ -119,7 +120,7 @@ function paymentStep(vm: SponsorFormViewModel): JSX.Element {
 						<dd>{formatPrice(total) + period}</dd>
 					</div>
 				</dl>
-				{errorMessage(vm)}
+				{alert(vm.error)}
 				<button type="submit" class={button} ko-enable={ko.pureComputed(() => (vm.method() === 'bank-transfer' || vm.isPaymentReady()) && !vm.isPaying())} ko-text={ko.pureComputed(() => payLabel(vm, `Pay ${formatPrice(total)}${period}`))}></button>
 			</div>
 			{backButton(vm)}
@@ -133,10 +134,6 @@ function payLabel(vm: SponsorFormViewModel, payNow: string): string {
 	}
 
 	return vm.isPaying() ? 'Paying…' : payNow;
-}
-
-function errorMessage(vm: SponsorFormViewModel): ko.PureComputed<JSX.Element | null> {
-	return when(() => vm.error() !== null, () => <div class="mt-4 rounded-md bg-red-50 p-4 text-sm font-medium text-red-800" role="alert" ko-text={vm.error}></div>);
 }
 
 function backButton(vm: SponsorFormViewModel): JSX.Element {

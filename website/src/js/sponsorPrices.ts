@@ -51,6 +51,11 @@ export function needsVies(country: string, vatId: string): boolean {
 /** In SEPA besides the EU. */
 const otherSepaCountries = new Set('AD AL CH GB IS LI MC MD ME MK NO RS SM VA'.split(' '));
 
+/** As App\Sponsorship\Tier::includesLogo(). */
+export function includesLogo(tier: TierId): boolean {
+	return tiers.find(({id}) => id === tier)!.monthlyPrice >= 100;
+}
+
 /** As App\Sponsorship\BankTransfer. */
 export function transferPays(tier: Tier): boolean {
 	return tier.monthlyPrice >= 100;

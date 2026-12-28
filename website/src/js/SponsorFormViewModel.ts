@@ -2,6 +2,7 @@ import ko from '@tko/build.reference';
 import type {Stripe, StripeElements} from '@stripe/stripe-js';
 import {BillingFields} from './BillingFields';
 import {PlanAmount} from './PlanAmount';
+import {SponsorListing} from './SponsorListing';
 import {sponsorFormTemplate} from './SponsorForm';
 import {callSponsorApi, statusOf, tooManyEmails} from './sponsorApi';
 import type {PaymentMethodType, Signup, SignupFormResponse} from './sponsorApiTypes';
@@ -36,6 +37,8 @@ export class SponsorFormViewModel extends ko.Component {
 	readonly isPaying = ko.observable(false);
 	readonly error = ko.observable<string | null>(null);
 	readonly isPaid = ko.observable(false);
+	/** Shown after paying for a monthly or annual sponsorship. */
+	readonly listing = ko.observable<SponsorListing | null>(null);
 
 	readonly netAmount: ko.PureComputed<number>;
 	readonly price: ko.PureComputed<Price>;
@@ -80,14 +83,19 @@ export class SponsorFormViewModel extends ko.Component {
 		});
 
 		// the button that had the focus is gone, and the next step starts above it
-		this.subscribe(this.step, (step) => setTimeout(() => document.getElementById(step === 3 ? 'sponsor-code' : 'sponsor-form-heading')?.focus()));
+		this.subscribe(this.step, (step) => setTimeout(() => {
+			showHeading();
+			if (step === 3) {
+				document.getElementById('sponsor-code')?.focus({preventScroll: true});
+			}
+		}));
 		this.subscribe(ko.pureComputed(() => `${this.frequency()} ${this.tier().id}`), () => this.alreadySponsors(false));
 		this.subscribe(ko.pureComputed(() => `${this.amount.input()} ${this.customAmount()}`), () => this.error(null));
 		this.subscribe(this.method, () => {
 			this.error(null);
 			void this.showFields();
 		});
-		this.subscribe(this.isPaid, () => setTimeout(() => document.getElementById('sponsor-form-heading')?.focus()));
+		this.subscribe(this.isPaid, () => setTimeout(showHeading));
 
 		// a 3D Secure page that could not open inside this one sends the visitor back here
 		if (new URLSearchParams(window.location.search).get('redirect_status') === 'succeeded') {
@@ -236,7 +244,7 @@ export class SponsorFormViewModel extends ko.Component {
 		try {
 			if (this.method() === 'bank-transfer') {
 				await callSponsorApi('POST /sponsorships', this.signupData());
-				this.isPaid(true);
+				this.paid();
 				return;
 			}
 
@@ -261,11 +269,22 @@ export class SponsorFormViewModel extends ko.Component {
 				return;
 			}
 
-			this.isPaid(true);
+			this.paid();
 		} catch (e) {
 			this.signupFailed(e);
 		} finally {
 			this.isPaying(false);
+		}
+	}
+
+	private paid(): void {
+		this.isPaid(true);
+		if (this.frequency() !== 'once') {
+			callSponsorApi('GET /account').then(({listing}) => {
+				this.listing(new SponsorListing(listing, this.tier().id, this.billing.name()));
+			}).catch(() => {
+				// the portal asks for it too
+			});
 		}
 	}
 
@@ -333,4 +352,10 @@ export class SponsorFormViewModel extends ko.Component {
 
 		return this.setup;
 	}
+}
+
+function showHeading(): void {
+	const heading = document.getElementById('sponsor-form-heading');
+	heading?.scrollIntoView();
+	heading?.focus({preventScroll: true});
 }

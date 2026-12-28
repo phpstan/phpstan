@@ -33,6 +33,12 @@ enum Tier: string
         };
     }
 
+    /** In the README and on the homepage. */
+    public function includesLogo(): bool
+    {
+        return $this->monthlyPrice() >= self::BronzeCompany->monthlyPrice();
+    }
+
     public function next(): ?self
     {
         return array_find(self::cases(), fn (self $tier) => $tier->monthlyPrice() > $this->monthlyPrice());

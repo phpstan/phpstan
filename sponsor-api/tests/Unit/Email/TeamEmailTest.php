@@ -4,6 +4,8 @@ namespace App\Tests\Unit\Email;
 
 use App\Email\SendDisputeEmail;
 use App\Email\TeamEmail;
+use App\Listing\ListingDetails;
+use App\Listing\Logo;
 use App\Payment\Event\PaymentRequested;
 use App\Payment\PaymentId;
 use App\Payment\PaymentPurpose;
@@ -41,6 +43,15 @@ final class TeamEmailTest extends TestCase
         self::assertSame($text, $email->getTextBody());
     }
 
+    public function testLogoIsAttached(): void
+    {
+        $logo = Logo::fromBase64(base64_encode('<svg/> <svg>'));
+        $attachments = TeamEmail::logo(self::billing(), Tier::GoldCompany, null, $logo)->getAttachments();
+
+        self::assertCount(1, $attachments);
+        self::assertSame(['logo.svg', '<svg/> <svg>'], [$attachments[0]->getFilename(), $attachments[0]->getBody()]);
+    }
+
     /** @return iterable<string, array{Closure(): Email, string, string}> */
     public static function emails(): iterable
     {
@@ -75,6 +86,22 @@ final class TeamEmailTest extends TestCase
             'Disputed payment: Beispiel GmbH, €435.60',
             "Reason: fraudulent\nAnswer in Stripe: https://dashboard.stripe.com/payments/pi_1\n",
         ];
+        yield 'logo' => [static fn () => self::logo(null), 'Logo: Beispiel GmbH, Gold Company Sponsor', "Email: billing@example.com\n"];
+        yield 'logo of a listed sponsor' => [
+            static fn () => self::logo(new ListingDetails('Beispiel', 'https://beispiel.example')),
+            'Logo: Beispiel GmbH, Gold Company Sponsor',
+            "Name: Beispiel\nLink: https://beispiel.example\nEmail: billing@example.com\n",
+        ];
+        yield 'logo without a link' => [
+            static fn () => self::logo(new ListingDetails('Beispiel', null)),
+            'Logo: Beispiel GmbH, Gold Company Sponsor',
+            "Name: Beispiel\nLink: none\nEmail: billing@example.com\n",
+        ];
+    }
+
+    private static function logo(?ListingDetails $listing): Email
+    {
+        return TeamEmail::logo(self::billing(), Tier::GoldCompany, $listing, Logo::fromBase64(base64_encode('<svg>')));
     }
 
     private static function ending(?EndReason $reason): Email

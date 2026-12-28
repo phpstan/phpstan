@@ -1,0 +1,43 @@
+#!/usr/bin/env php
+<?php declare(strict_types = 1);
+
+// Writes what GET /backers returns between the direct-* markers of BACKERS.md. .github/workflows/sponsors.yml runs it
+// every day with the PHP of the runner, so it needs neither PHP 8.5 nor Composer.
+// Usage: curl -fsS https://.../backers | bin/update-backers BACKERS.md
+
+$path = $_SERVER['argv'][1];
+$markers = [
+    'gold-company' => '<!-- direct-gold -->',
+    'silver-company' => '<!-- direct-silver -->',
+    'bronze-company' => '<!-- direct-bronze -->',
+    'small-team' => '<!-- direct-small -->',
+    'individual-developer' => '<!-- direct-indi -->',
+];
+
+// sponsors choose these, and a new line would end the HTML in Markdown
+$escape = static fn (string $text): string => htmlspecialchars(trim(preg_replace('/[\s\p{C}]+/u', ' ', $text)), ENT_QUOTES | ENT_HTML5);
+
+$items = array_fill_keys(array_keys($markers), '');
+foreach (json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR)['backers'] as ['tier' => $tier, 'name' => $name, 'url' => $url]) {
+    if (!isset($items[$tier])) {
+        throw new RuntimeException('Unknown tier ' . $tier);
+    }
+
+    if ($url !== null && preg_match('~^https?://~i', $url) !== 1) {
+        throw new RuntimeException('Not a link: ' . $url);
+    }
+
+    $items[$tier] .= sprintf("<li>%s</li>\n", $url === null ? $escape($name) : sprintf('<a href="%s">%s</a>', $escape($url), $escape($name)));
+}
+
+$file = file_get_contents($path);
+foreach ($markers as $tier => $marker) {
+    $parts = explode($marker, $file);
+    if (count($parts) !== 3) {
+        throw new RuntimeException(sprintf('%s has to be in %s twice.', $marker, $path));
+    }
+
+    $file = $parts[0] . $marker . $items[$tier] . $marker . $parts[2];
+}
+
+file_put_contents($path, $file);

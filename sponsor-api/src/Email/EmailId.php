@@ -2,8 +2,10 @@
 
 namespace App\Email;
 
+use App\Listing\Logo;
 use App\Payment\PaymentId;
 use App\Sponsor\PaymentMethod;
+use App\Sponsor\SponsorId;
 use App\Sponsorship\Ending;
 use App\Sponsorship\ScheduledChange;
 use App\Sponsorship\SponsorshipId;
@@ -87,5 +89,11 @@ final readonly class EmailId implements AggregateRootId
     public static function ofDispute(string $disputeId): self
     {
         return new self('team-dispute-' . $disputeId);
+    }
+
+    /** One for each file. */
+    public static function ofLogo(SponsorId $sponsorId, Logo $logo): self
+    {
+        return new self(sprintf('team-logo-%s-%s', $sponsorId->toString(), $logo->hash()));
     }
 }

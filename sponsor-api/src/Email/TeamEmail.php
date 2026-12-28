@@ -2,10 +2,13 @@
 
 namespace App\Email;
 
+use App\Listing\ListingDetails;
+use App\Listing\Logo;
 use App\Payment\Event\PaymentRequested;
 use App\Sponsor\BillingDetails;
 use App\Sponsorship\Ending;
 use App\Sponsorship\EndReason;
+use App\Sponsorship\Tier;
 use App\Vat\Price;
 use DateTimeImmutable;
 use Symfony\Component\Mime\Address;
@@ -48,6 +51,14 @@ final readonly class TeamEmail
                 $dispute->paymentIntentId,
             ),
         );
+    }
+
+    public static function logo(BillingDetails $billing, Tier $tier, ?ListingDetails $listing, Logo $logo): Email
+    {
+        return self::create(
+            sprintf('Logo: %s, %s', $billing->name, $tier->label()),
+            sprintf("%sEmail: %s\n", $listing === null ? '' : sprintf("Name: %s\nLink: %s\n", $listing->name, $listing->url ?? 'none'), $billing->email),
+        )->attach($logo->content, 'logo.' . $logo->extension);
     }
 
     private static function create(string $subject, string $text): Email

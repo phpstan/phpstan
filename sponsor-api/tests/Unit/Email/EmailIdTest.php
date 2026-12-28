@@ -4,8 +4,10 @@ namespace App\Tests\Unit\Email;
 
 use App\Email\EmailId;
 use App\Email\TransferNotice;
+use App\Listing\Logo;
 use App\Payment\PaymentId;
 use App\Sponsor\PaymentMethod;
+use App\Sponsor\SponsorId;
 use App\Sponsorship\Ending;
 use App\Sponsorship\EndReason;
 use App\Sponsorship\Frequency;
@@ -21,6 +23,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(EmailId::class)]
 #[CoversClass(PaymentId::class)]
 #[UsesClass(Ending::class)]
+#[UsesClass(Logo::class)]
 #[UsesClass(PaymentMethod::class)]
 #[UsesClass(Plan::class)]
 #[UsesClass(ScheduledChange::class)]
@@ -99,5 +102,9 @@ final class EmailIdTest extends TestCase
         self::assertSame('team-new-01941f29-7c00-7000-8000-000000000001', EmailId::ofNewSponsorship($id)->toString());
         self::assertSame('team-ending-01941f29-7c00-7000-8000-000000000001-cancelled-2', EmailId::ofTeamEnding($id, $ending)->toString());
         self::assertSame('team-dispute-dp_1', EmailId::ofDispute('dp_1')->toString());
+        self::assertSame(
+            'team-logo-01941f29-7c00-7000-8000-000000000002-' . hash('sha256', '<svg>'),
+            EmailId::ofLogo(SponsorId::fromString('01941f29-7c00-7000-8000-000000000002'), Logo::fromBase64(base64_encode('<svg>')))->toString(),
+        );
     }
 }

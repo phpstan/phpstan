@@ -1,8 +1,9 @@
 import ko from '@tko/build.reference';
 import type {BillingFields} from './BillingFields';
 import type {PlanAmount} from './PlanAmount';
-import {formatPrice, Frequency, hasVatId, highestPrice, lowestPrice, Tier, tiers} from './sponsorPrices';
-import {input, label as labelClass, link} from './sponsorStyles';
+import type {SponsorListing} from './SponsorListing';
+import {formatPrice, Frequency, hasVatId, highestPrice, includesLogo, lowestPrice, Tier, tiers} from './sponsorPrices';
+import {input, label as labelClass, link, panel, smallButton} from './sponsorStyles';
 import {when} from './tsx';
 
 // Parts shared by the form on /sponsor and by /sponsor/manage.
@@ -142,6 +143,55 @@ function viesState(fields: BillingFields): ko.PureComputed<JSX.Element | null> {
 				return null;
 		}
 	});
+}
+
+export function listingPanels(listing: SponsorListing): JSX.Element {
+	return (
+		<div class="grid gap-4">
+			<form class={panel} ko-submit={() => void listing.save()}>
+				<h3 class="text-lg font-semibold">Your name in <a class={link} href="https://github.com/phpstan/phpstan/blob/HEAD/BACKERS.md">BACKERS.md</a></h3>
+				<div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+					<div>
+						<label for="sponsor-listing-name" class={labelClass}>Name</label>
+						<input type="text" id="sponsor-listing-name" class={input} ko-attr={{required: 'required', maxlength: 100}} ko-textInput={listing.name} />
+					</div>
+					<div>
+						<label for="sponsor-listing-url" class={labelClass}>Link (optional)</label>
+						<input type="text" id="sponsor-listing-url" autocomplete="url" class={input} ko-attr={{inputmode: 'url', maxlength: 500}} ko-textInput={listing.url} />
+					</div>
+				</div>
+				{alert(listing.error)}
+				{when(() => listing.message() !== null, () => <p class="mt-4 text-sm text-green-700" role="status" ko-text={listing.message}></p>)}
+				<div class="mt-4 flex gap-2">
+					<button type="submit" class={smallButton} ko-disable={listing.isBusy} ko-text={ko.pureComputed(() => listing.isListed() ? 'Save' : 'Add My Name')}></button>
+					{when(listing.isListed, () => <button type="button" class={smallButton} ko-disable={listing.isBusy} ko-click={() => void listing.remove()}>Remove</button>)}
+				</div>
+			</form>
+			{includesLogo(listing.tier) ? logoPanel(listing) : null}
+		</div>
+	);
+}
+
+function logoPanel(listing: SponsorListing): JSX.Element {
+	return (
+		<form class={panel} ko-submit={(form) => void listing.sendLogo(form)}>
+			<h3 class="text-lg font-semibold">Your logo</h3>
+			{when(() => listing.logoSentAt() !== null, () => <p class="mt-1 text-sm text-green-700" role="status">{`Received on ${formatDay(listing.logoSentAt()!)}. We’ll add it to the README and the homepage.`}</p>)}
+			<label for="sponsor-logo" class={`mt-4 ${labelClass}`}>SVG or PNG, up to 2 MB</label>
+			<input type="file" id="sponsor-logo" class="block w-full text-sm text-gray-700 file:mr-3 file:rounded-md file:border file:border-solid file:border-gray-300 file:bg-white file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-50" ko-attr={{required: 'required', accept: '.svg,.png,image/svg+xml,image/png'}} />
+			{alert(listing.logoError)}
+			<button type="submit" class={`mt-4 ${smallButton}`} ko-disable={listing.isBusy} ko-text={ko.pureComputed(() => listing.logoSentAt() === null ? 'Send Logo' : 'Replace Logo')}></button>
+		</form>
+	);
+}
+
+export function alert(error: ko.Observable<string | null>): ko.PureComputed<JSX.Element | null> {
+	return when(() => error() !== null, () => <div class="mt-4 rounded-md bg-red-50 p-4 text-sm font-medium text-red-800" role="alert" ko-text={error}></div>);
+}
+
+/** @param time with or without the time of the day; a day is the same everywhere */
+export function formatDay(time: string): string {
+	return new Date(time).toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric', timeZone: time.includes('T') ? undefined : 'UTC'});
 }
 
 function textField(id: string, label: string, value: ko.Observable<string>, autocomplete: string, className = '', type = 'text'): JSX.Element {

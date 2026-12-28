@@ -93,8 +93,8 @@ assert($router instanceof RouterInterface);
 
 $endpoints = [];
 foreach ($router->getRouteCollection() as $route) {
-    // Stripe calls it, not the website
-    if ($route->getPath() === '/stripe/webhook') {
+    // Stripe and .github/workflows/sponsors.yml call these, not the website
+    if (in_array($route->getPath(), ['/stripe/webhook', '/backers'], true)) {
         continue;
     }
 

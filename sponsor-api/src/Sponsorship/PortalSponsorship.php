@@ -62,6 +62,14 @@ final readonly class PortalSponsorship
         return $this->plan !== null && $this->status->isRunning();
     }
 
+    /** The logo may come before we hear about the first payment. */
+    public function includesLogo(): bool
+    {
+        return $this->plan !== null
+            && $this->plan->tier->includesLogo()
+            && ($this->status === SponsorshipStatus::Started || $this->status->isRunning());
+    }
+
     public function renewalCheck(): CheckRenewal
     {
         return new CheckRenewal($this->id);

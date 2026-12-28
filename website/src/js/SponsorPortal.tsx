@@ -5,7 +5,7 @@ import countries from './data/countries.json';
 import type {SponsorPortalViewModel, Tab} from './SponsorPortalViewModel';
 import {invoicePdfUrl} from './sponsorApi';
 import type {AccountResponse, BillingDetails, PaymentMethodResponse, ChangePricesResponse, Frequency, InvoiceResponse, Plan, Price, SponsorshipResponse} from './sponsorApiTypes';
-import {billingFields, frequencyButtons, summaryRow, tierOptions} from './sponsorComponents';
+import {alert, billingFields, formatDay, frequencyButtons, listingPanels, summaryRow, tierOptions} from './sponsorComponents';
 import {formatPrice, tiers, transferPays} from './sponsorPrices';
 import type {SponsorshipChange} from './SponsorshipChange';
 import {button, dangerButton, input, label, link, panel, smallButton} from './sponsorStyles';
@@ -26,6 +26,7 @@ export function sponsorPortalTemplate(vm: SponsorPortalViewModel): JSX.Element {
 			{when(() => vm.state() === 'signed-out', () => signInForm(vm))}
 			{when(() => vm.state() === 'link-sent', () => <div class="rounded-md bg-green-50 p-4 text-green-800" role="status">Check your email for a sign-in link.</div>)}
 			{when(() => vm.state() === 'signed-in' && vm.tab() === 'sponsorship' && vm.change() === null && !vm.isCancelling(), () => sponsorshipPanel(vm, vm.sponsorship()))}
+			{when(() => vm.listing() !== null && vm.tab() === 'sponsorship' && vm.change() === null && !vm.isCancelling(), () => <div class="mt-4">{listingPanels(vm.listing()!)}</div>)}
 			{when(() => vm.change() !== null, () => changePanel(vm, vm.change()!))}
 			{when(() => vm.isCancelling() && vm.sponsorship() !== null, () => cancelPanel(vm, vm.sponsorship()!))}
 			{when(() => vm.account() !== null && vm.tab() === 'billing' && !vm.isEditing(), () => billingPanels(vm, vm.account()!))}
@@ -174,7 +175,7 @@ function paymentMethodForm(vm: SponsorPortalViewModel, change: PaymentMethodChan
 			{when(() => !change.isReady() && change.error() === null, () => <div class="mx-auto w-8 h-8 my-6"><div class="spinner"></div></div>)}
 			{/* Stripe.js injects its fields */}
 			<div id="sponsor-payment"></div>
-			{errorMessage(change.error)}
+			{alert(change.error)}
 			<button
 				type="submit"
 				class={button}
@@ -244,7 +245,7 @@ function changePanel(vm: SponsorPortalViewModel, change: SponsorshipChange): JSX
 			))}
 			{when(() => !change.isCurrentPlan() && change.prices() === null && change.error() === null, () => <div class="mx-auto w-8 h-8 my-6"><div class="spinner"></div></div>)}
 			{when(() => change.prices() !== null, () => changeSummary(change, change.prices()!))}
-			{when(() => change.prices() === null, () => <div>{errorMessage(change.error)}</div>)}
+			{when(() => change.prices() === null, () => <div>{alert(change.error)}</div>)}
 			<button type="button" class={`mt-3 text-sm text-gray-700 ${link}`} ko-disable={change.isBusy} ko-click={() => vm.change(null)}>Close</button>
 		</div>
 	);
@@ -257,7 +258,7 @@ function changeSummary(change: SponsorshipChange, {now, renewal}: ChangePricesRe
 		return (
 			<form ko-submit={() => void change.confirm()}>
 				<p class="mt-5 text-sm text-gray-600">{`${renewalPrice}${withVat(renewal.vat)} from ${day}`}</p>
-				{errorMessage(change.error)}
+				{alert(change.error)}
 				<button type="submit" class={button} ko-disable={change.isBusy}>{`Change on ${day}`}</button>
 			</form>
 		);
@@ -279,7 +280,7 @@ function changeSummary(change: SponsorshipChange, {now, renewal}: ChangePricesRe
 				</dl>
 				{change.isTransfer ? <p class="mt-3 text-sm text-gray-600">We’ll email you a proforma invoice. It’s due in 14 days.</p> : null}
 				<p class="mt-3 text-sm text-gray-600">{`Then ${renewalPrice}${withVat(renewal.vat)} from ${formatDay(now.paidUntil)}`}</p>
-				{errorMessage(change.error)}
+				{alert(change.error)}
 				<button
 					type="submit"
 					class={button}
@@ -290,10 +291,6 @@ function changeSummary(change: SponsorshipChange, {now, renewal}: ChangePricesRe
 			</div>
 		</form>
 	);
-}
-
-function errorMessage(error: ko.Observable<string | null>): ko.PureComputed<JSX.Element | null> {
-	return when(() => error() !== null, () => <div class="mt-4 rounded-md bg-red-50 p-4 text-sm font-medium text-red-800" role="alert" ko-text={error}></div>);
 }
 
 function cents(amount: number): string {
@@ -310,11 +307,6 @@ function withVat(vat: number): string {
 
 function tierName(plan: Plan): string {
 	return tiers.find((tier) => tier.id === plan.tier)!.name;
-}
-
-/** @param time with or without the time of the day; a day is the same everywhere */
-export function formatDay(time: string): string {
-	return new Date(time).toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric', timeZone: time.includes('T') ? undefined : 'UTC'});
 }
 
 export function formatRenewal(sponsorship: SponsorshipResponse, {total, vat}: Price): string {

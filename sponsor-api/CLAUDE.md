@@ -122,7 +122,7 @@ An annual sponsorship from Bronze up can be paid by bank transfer in the SEPA co
 
 ## Emails
 
-`TeamEmail` tells us in plain text about new, cancelled and ended sponsorships, and about disputes to answer.
+`TeamEmail` tells us in plain text about new, cancelled and ended sponsorships, about disputes to answer, and about logos to place.
 
 `emails/` is a Maizzle project that builds the Twig templates in `templates/emails`, which are not committed. A pure class such as `PaymentEmail` decides the content, its handler sends it. `EmailId` is made of what the email is about, so that repeating a message does not send it again. Add every new email to `tests/Email/SampleEmailsTest.php` and `emails/visual-tests/emails.spec.ts`.
 
@@ -176,6 +176,14 @@ We refund in the Stripe Dashboard. `StripeMoneyReturnedHandler` loads all refund
 - The refund of a debit that is still on its way is recorded after the debit arrives.
 
 `tests/Sandbox/ReturnTest.php` goes through that.
+
+## BACKERS.md and logos
+
+Nobody is listed before they say under which name, after paying on /sponsor or in the portal (`ListingHandler`). The name and the link are personal data, so `ListingNameChanged` points to a row of `listing_details`.
+
+- `GET /backers` is public. It lists the sponsors with a running monthly or annual sponsorship, so whoever stops paying disappears by themselves.
+- `.github/workflows/sponsors.yml` passes its answer to `bin/update-backers` every day, once the repository variable `SPONSOR_API_URL` is set. The script escapes what the sponsors wrote and fills the `direct-*` markers of `BACKERS.md`. It has to run without Composer and on an older PHP.
+- A logo (`Logo`) is only emailed to us, and we place it by hand. We do not store it. An SVG may contain scripts, so look at it before publishing it, and only use it in `<img>`.
 
 ## The form and the portal
 

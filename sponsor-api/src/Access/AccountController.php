@@ -3,6 +3,7 @@
 namespace App\Access;
 
 use App\Invoicing\PortalInvoiceRepository;
+use App\Listing\ListingHandler;
 use App\Sponsor\PersonalDataRepository;
 use App\Sponsor\Sponsor;
 use App\Sponsorship\PortalSponsorship;
@@ -26,6 +27,7 @@ final readonly class AccountController
         private PersonalDataRepository $personalData,
         private PortalSponsorshipRepository $sponsorships,
         private PortalInvoiceRepository $invoices,
+        private ListingHandler $listings,
     )
     {
         $this->sponsors = $repositories->get(Sponsor::class);
@@ -42,6 +44,7 @@ final readonly class AccountController
             $details->paymentMethod()?->toResponse(),
             array_map(static fn (PortalSponsorship $sponsorship) => $sponsorship->toResponse(), $this->sponsorships->findBySponsor($sponsor->id)),
             $this->invoices->findBySponsor($sponsor->id),
+            $this->listings->show($sponsor->id),
         );
     }
 }

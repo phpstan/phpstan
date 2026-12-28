@@ -5,6 +5,7 @@ export interface AccountResponse {
 	paymentMethod: PaymentMethodResponse | null;
 	sponsorships: SponsorshipResponse[];
 	invoices: InvoiceResponse[];
+	listing: ListingResponse;
 }
 
 export interface BillingDetails {
@@ -55,6 +56,20 @@ export interface InvoiceResponse {
 	total: number;
 	hasPdf: boolean;
 	isCreditNote: boolean;
+}
+
+export interface ListingDetails {
+	name: string;
+	url: string | null;
+}
+
+export interface ListingResponse {
+	details: ListingDetails | null;
+	logoSentAt: string | null;
+}
+
+export interface LogoPayload {
+	content: string;
 }
 
 export interface PaymentMethodFormResponse {
@@ -136,6 +151,7 @@ export interface VatIdResponse {
 export type ViesAnswer = 'registered' | 'not-registered' | 'unavailable';
 
 export interface SponsorApi {
+	'DELETE /account/listing': {request: undefined; response: undefined};
 	'DELETE /session': {request: undefined; response: undefined};
 	'DELETE /sponsorship/cancellation': {request: undefined; response: undefined};
 	'DELETE /sponsorship/change': {request: undefined; response: undefined};
@@ -145,6 +161,7 @@ export interface SponsorApi {
 	[path: `GET /sponsorship/change/${string}/${string}/${string}`]: {request: undefined; response: ChangePricesResponse};
 	[path: `GET /vat-ids/${string}/${string}`]: {request: undefined; response: VatIdResponse};
 	'POST /account/email': {request: EmailPayload; response: undefined};
+	'POST /account/logo': {request: LogoPayload; response: undefined};
 	'POST /email-confirmations': {request: EmailPayload; response: EmailConfirmationResponse};
 	[path: `POST /email-confirmations/${string}`]: {request: ConfirmEmailPayload; response: undefined};
 	'POST /session': {request: SignInPayload; response: undefined};
@@ -155,5 +172,6 @@ export interface SponsorApi {
 	'POST /sponsorships': {request: Signup; response: PaymentResponse};
 	'PUT /account/billing': {request: BillingDetails; response: BillingSavedResponse};
 	'PUT /account/email': {request: SignInPayload; response: undefined};
+	'PUT /account/listing': {request: ListingDetails; response: undefined};
 	'PUT /sponsorship/payment-method': {request: undefined; response: PaymentResponse};
 }
