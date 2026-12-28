@@ -20,7 +20,7 @@ Direct sponsorships for phpstan.org/sponsor: a Symfony app for AWS Lambda, event
 
 ## Aurora DSQL
 
-`src/Infrastructure/Dsql` is our own DBAL driver. It does not generate schemas, so write migrations in SQL: one DDL statement each `addSql()`, and `CREATE INDEX ASYNC` on DSQL. After migrating, run `app:database:wait-for-indexes`.
+`src/Infrastructure/Dsql` is our own DBAL driver. It does not generate schemas, so write migrations in SQL: one DDL statement each `addSql()`, `CREATE INDEX ASYNC` on DSQL, and `isTransactional()` returning false, because DSQL allows one DDL statement in a transaction. After migrating, run `app:database:wait-for-indexes`.
 
 The `test` environment uses PostgreSQL. The `dsql` environment runs the same integration tests on a real cluster.
 

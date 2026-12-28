@@ -13,6 +13,11 @@ final class Version20261228080000 extends AbstractMigration
         return 'The event store, as StreamDoctrineDbalStore::configureSchema() defines it';
     }
 
+    public function isTransactional(): bool
+    {
+        return false;
+    }
+
     public function up(Schema $schema): void
     {
         // Aurora DSQL builds indexes in the background only

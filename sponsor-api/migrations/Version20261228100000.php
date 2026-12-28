@@ -13,6 +13,11 @@ final class Version20261228100000 extends AbstractMigration
         return 'Personal data, which events only point to';
     }
 
+    public function isTransactional(): bool
+    {
+        return false;
+    }
+
     public function up(Schema $schema): void
     {
         $async = $this->platform instanceof DsqlPlatform ? 'ASYNC' : '';

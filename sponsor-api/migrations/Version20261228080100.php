@@ -13,6 +13,11 @@ final class Version20261228080100 extends AbstractMigration
         return 'The sponsorships shown in the portal';
     }
 
+    public function isTransactional(): bool
+    {
+        return false;
+    }
+
     public function up(Schema $schema): void
     {
         $async = $this->platform instanceof DsqlPlatform ? 'ASYNC' : '';
