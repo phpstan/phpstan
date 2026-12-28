@@ -11,6 +11,7 @@ use App\Payment\Event\PaymentFailed;
 use App\Payment\Event\PaymentProcessing;
 use App\Payment\Event\PaymentRefunded;
 use App\Payment\Event\PaymentRequested;
+use App\Payment\Event\PaymentReverted;
 use App\Payment\Event\PaymentSucceeded;
 use App\Payment\Event\RefundFailed;
 use App\Payment\Payment;
@@ -137,6 +138,33 @@ final class PaymentTest extends AggregateRootTestCase
                 $payment->succeeded($paidAt, PaymentMethodType::Card, 'ch_1');
             })
             ->then(new PaymentAbandoned(), new PaymentSucceeded($paidAt, PaymentMethodType::Card, 'ch_1'));
+    }
+
+    public function testTransferIsReverted(): void
+    {
+        $paidOn = new DateTimeImmutable('2027-01-05T00:00:00Z');
+        $this
+            ->given(self::requested())
+            ->when(static function (Payment $payment) use ($paidOn): void {
+                $payment->notPaidAfterAll();
+                $payment->succeeded($paidOn, PaymentMethodType::BankTransfer, null);
+                $payment->notPaidAfterAll();
+                $payment->notPaidAfterAll();
+                $payment->succeeded($paidOn, PaymentMethodType::BankTransfer, null);
+            })
+            ->then(
+                new PaymentSucceeded($paidOn, PaymentMethodType::BankTransfer, null),
+                new PaymentReverted(),
+                new PaymentSucceeded($paidOn, PaymentMethodType::BankTransfer, null),
+            );
+    }
+
+    public function testHasNoReceiptAfterItIsReverted(): void
+    {
+        $this
+            ->given(...self::succeeded(), ...[new PaymentReverted()])
+            ->when(static fn (Payment $payment) => $payment->receipt())
+            ->expectsException(PaymentNotSucceededYet::class);
     }
 
     public function testEachRefundIsRecordedAndFailsOnce(): void

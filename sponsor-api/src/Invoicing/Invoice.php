@@ -51,7 +51,13 @@ final class Invoice extends BasicAggregateRoot
         return $this->number;
     }
 
-    /** The PDF comes after the settlement, because it shows the invoice as paid. */
+    /** Null until we have it. */
+    public function pdfPath(): ?string
+    {
+        return $this->pdfPath;
+    }
+
+    /** What to do about an invoice paid through Stripe. The PDF comes after the settlement, because it shows the invoice as paid. */
     public function nextTask(): ?InvoiceTask
     {
         return match (true) {

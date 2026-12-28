@@ -3,7 +3,9 @@
 namespace App\Sponsorship;
 
 use App\Sponsor\SponsorId;
+use App\Sponsorship\Event\FakturoidGeneratorLinked;
 use App\Sponsorship\Event\OneTimeSponsorshipStarted;
+use App\Sponsorship\Event\OverdueResolved;
 use App\Sponsorship\Event\ScheduledChangeDropped;
 use App\Sponsorship\Event\SponsorshipAbandoned;
 use App\Sponsorship\Event\SponsorshipActivated;
@@ -18,7 +20,9 @@ use App\Sponsorship\Event\SponsorshipRenewed;
 use App\Sponsorship\Event\SponsorshipResumed;
 use App\Sponsorship\Event\SponsorshipStarted;
 use App\Sponsorship\Event\StripeSubscriptionLinked;
+use App\Sponsorship\Event\UpgradeInvoiced;
 use DateTimeImmutable;
+use DateTimeZone;
 use LogicException;
 use Patchlevel\EventSourcing\Aggregate\BasicAggregateRoot;
 use Patchlevel\EventSourcing\Attribute\Aggregate;
@@ -26,8 +30,8 @@ use Patchlevel\EventSourcing\Attribute\Apply;
 use Patchlevel\EventSourcing\Attribute\Id;
 
 /**
- * What a sponsor asks for is refused with SponsorshipRefused when the state does not allow it. What Stripe reports has
- * already happened: when we know it, or it no longer matters, nothing is recorded. Webhooks repeat and arrive late.
+ * What a sponsor asks for is refused with SponsorshipRefused when the state does not allow it. What Stripe and Fakturoid
+ * report has already happened: when we know it, or it no longer matters, nothing is recorded. Webhooks repeat and arrive late.
  *
  * SponsorshipStatus holds the allowed transitions. Every event passes through it when it is recorded and when it is read.
  */
@@ -47,7 +51,12 @@ final class Sponsorship extends BasicAggregateRoot
     /** Null for a one-time sponsorship. */
     private ?Plan $plan = null;
 
+    /** Null for a one-time sponsorship. */
+    private ?Collection $collection = null;
+
     private ?string $stripeSubscriptionId = null;
+
+    private ?int $fakturoidGeneratorId = null;
 
     private ?DateTimeImmutable $paidUntil = null;
 
@@ -57,10 +66,28 @@ final class Sponsorship extends BasicAggregateRoot
     /** The change waiting for the next renewal. */
     private ?Plan $scheduledPlan = null;
 
+    /** @var array<string, TransferUpgrade> by the reference of the invoice that has to be issued */
+    private array $uninvoicedUpgrades = [];
+
     public static function start(SponsorshipId $id, SponsorId $sponsorId, Plan $plan): self
     {
         $self = new self();
-        $self->recordThat(new SponsorshipStarted($id, $sponsorId, $plan, $plan->price()));
+        $self->recordThat(new SponsorshipStarted($id, $sponsorId, $plan, $plan->price(), Collection::Stripe));
+
+        return $self;
+    }
+
+    /** Runs from the start, because the sponsor gets the invoice only now. */
+    public static function startByTransfer(SponsorshipId $id, SponsorId $sponsorId, Plan $plan, string $country, DateTimeImmutable $now): self
+    {
+        if (!BankTransfer::isAvailable($plan, $country)) {
+            throw new SponsorshipRefused('This sponsorship cannot be paid by bank transfer.');
+        }
+
+        $self = new self();
+        $self->recordThat(new SponsorshipStarted($id, $sponsorId, $plan, $plan->price(), Collection::BankTransfer));
+        $today = new DateTimeImmutable($now->setTimezone(new DateTimeZone('Europe/Prague'))->format('Y-m-d'), new DateTimeZone('UTC'));
+        $self->recordThat(new SponsorshipActivated(Period::yearFrom($today)));
 
         return $self;
     }
@@ -100,6 +127,54 @@ final class Sponsorship extends BasicAggregateRoot
         $this->recordThat(new StripeSubscriptionLinked($stripeSubscriptionId));
     }
 
+    public function isPaidByTransfer(): bool
+    {
+        return $this->collection === Collection::BankTransfer;
+    }
+
+    /** Null until Fakturoid is asked for it. */
+    public function fakturoidGeneratorId(): ?int
+    {
+        return $this->fakturoidGeneratorId;
+    }
+
+    public function linkFakturoidGenerator(int $id): void
+    {
+        if ($this->fakturoidGeneratorId === null) {
+            $this->recordThat(new FakturoidGeneratorLinked($id));
+        }
+    }
+
+    /** @return array<string, TransferUpgrade> by the reference of the invoice */
+    public function uninvoicedUpgrades(): array
+    {
+        return $this->uninvoicedUpgrades;
+    }
+
+    public function upgradeInvoiced(string $reference): void
+    {
+        if (isset($this->uninvoicedUpgrades[$reference])) {
+            $this->recordThat(new UpgradeInvoiced($reference));
+        }
+    }
+
+    /** Whether the period is after the one that runs now. */
+    public function isRenewedBy(Period $period): bool
+    {
+        return $period->start >= $this->paidUntil;
+    }
+
+    /** @param bool $isOverdue whether any invoice for a bank transfer is overdue */
+    public function transfersChecked(bool $isOverdue): void
+    {
+        $isKnown = $this->status->allows(OverdueResolved::class);
+        if ($isOverdue && !$isKnown && $this->status->allows(SponsorshipFellOverdue::class)) {
+            $this->recordThat(new SponsorshipFellOverdue(null));
+        } elseif (!$isOverdue && $isKnown) {
+            $this->recordThat(new OverdueResolved());
+        }
+    }
+
     public function oneTimePaymentArrived(): void
     {
         if ($this->status->allows(SponsorshipActivated::class)) {
@@ -107,12 +182,12 @@ final class Sponsorship extends BasicAggregateRoot
         }
     }
 
-    /** The payment for the first period or for a renewal arrived. */
+    /** The payment for the first period or for a renewal arrived, or the next invoice for a bank transfer was issued. */
     public function periodPaid(Period $period): void
     {
         if ($this->status->allows(SponsorshipActivated::class)) {
             $this->recordThat(new SponsorshipActivated($period));
-        } elseif ($this->status->allows(SponsorshipRenewed::class) && $period->start >= $this->paidUntil) {
+        } elseif ($this->status->allows(SponsorshipRenewed::class) && $this->isRenewedBy($period)) {
             if ($this->scheduledPlan !== null) {
                 $this->recordThat(new SponsorshipChanged($this->scheduledPlan, $this->scheduledPlan->price(), $period, Initiator::Sponsor));
             }
@@ -139,7 +214,7 @@ final class Sponsorship extends BasicAggregateRoot
      * An upgrade is charged now. Anything else waits for the renewal, and so does an upgrade on the last day, which could
      * cost less than the €0.50 that Stripe can charge.
      *
-     * It replaces an earlier upgrade that was not paid.
+     * It replaces an earlier upgrade that was not paid. One paid by bank transfer starts at once.
      */
     public function change(Plan $new, DateTimeImmutable $now): void
     {
@@ -152,13 +227,25 @@ final class Sponsorship extends BasicAggregateRoot
             throw new SponsorshipRefused('This is already the current plan.');
         }
 
+        if ($this->isPaidByTransfer() && !BankTransfer::pays($new)) {
+            throw new SponsorshipRefused('A bank transfer pays only for the annual sponsorship of a company.');
+        }
+
+        if ($this->isPaidByTransfer() && $this->fakturoidGeneratorId === null) {
+            throw new SponsorshipRefused('The first invoice has not been issued yet.');
+        }
+
         $this->changePaymentFailed();
         if ($this->plan->isUpgradeTo($new) && $now <= $this->paidUntil->modify('-1 day')) {
             if ($this->scheduledPlan !== null) {
                 $this->recordThat(new ScheduledChangeDropped());
             }
 
-            $this->recordThat(new SponsorshipChangeRequested($this->plan, $new, $new->price()));
+            $this->recordThat(
+                $this->isPaidByTransfer()
+                    ? new SponsorshipChanged($new, $new->price(), TransferUpgrade::of($this->plan, $new, $now, $this->paidUntil)->period, Initiator::Sponsor)
+                    : new SponsorshipChangeRequested($this->plan, $new, $new->price()),
+            );
 
             return;
         }
@@ -248,10 +335,10 @@ final class Sponsorship extends BasicAggregateRoot
         }
     }
 
-    /** Stripe drafts the invoice an hour before charging it, and by then its price is given. */
+    /** Stripe drafts the invoice an hour before charging it, and by then its price is given. Fakturoid issues it at midnight in Prague. */
     private function assertNotRenewing(DateTimeImmutable $now): void
     {
-        if ($this->paidUntil !== null && $now >= $this->paidUntil) {
+        if ($this->paidUntil !== null && $now >= ($this->isPaidByTransfer() ? $this->paidUntil->modify('-2 hours') : $this->paidUntil)) {
             throw new SponsorshipRefused('The sponsorship is being renewed right now.');
         }
     }
@@ -262,6 +349,7 @@ final class Sponsorship extends BasicAggregateRoot
         $this->id = $event->id;
         $this->sponsorId = $event->sponsorId;
         $this->plan = $event->plan;
+        $this->collection = $event->collection;
         $this->status = SponsorshipStatus::Started;
     }
 
@@ -278,6 +366,20 @@ final class Sponsorship extends BasicAggregateRoot
     {
         $this->status = $this->status->after($event);
         $this->stripeSubscriptionId = $event->stripeSubscriptionId;
+    }
+
+    #[Apply]
+    protected function applyFakturoidGeneratorLinked(FakturoidGeneratorLinked $event): void
+    {
+        $this->status = $this->status->after($event);
+        $this->fakturoidGeneratorId = $event->fakturoidGeneratorId;
+    }
+
+    #[Apply]
+    protected function applyUpgradeInvoiced(UpgradeInvoiced $event): void
+    {
+        $this->status = $this->status->after($event);
+        unset($this->uninvoicedUpgrades[$event->reference]);
     }
 
     #[Apply]
@@ -305,6 +407,12 @@ final class Sponsorship extends BasicAggregateRoot
     protected function applyChanged(SponsorshipChanged $event): void
     {
         $this->status = $this->status->after($event);
+        // a change at the renewal is in the invoice for the next year
+        if ($this->isPaidByTransfer() && $this->plan !== null && !$this->isRenewedBy($event->period)) {
+            $upgrade = TransferUpgrade::of($this->plan, $event->plan, $event->period->start, $event->period->end);
+            $this->uninvoicedUpgrades[$upgrade->reference($this->id)] = $upgrade;
+        }
+
         $this->plan = $event->plan;
         $this->paidUntil = $event->period->end;
         $this->requestedPlan = null;
@@ -332,6 +440,7 @@ final class Sponsorship extends BasicAggregateRoot
         $this->scheduledPlan = null;
     }
 
+    #[Apply(OverdueResolved::class)]
     #[Apply(SponsorshipAbandoned::class)]
     #[Apply(SponsorshipCancelled::class)]
     #[Apply(SponsorshipEnded::class)]

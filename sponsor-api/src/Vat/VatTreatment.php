@@ -2,6 +2,8 @@
 
 namespace App\Vat;
 
+use UnexpectedValueException;
+
 /** How a sponsorship is taxed. It decides the VAT rate, and how the invoice is labelled in Fakturoid. */
 enum VatTreatment: string
 {
@@ -55,6 +57,19 @@ enum VatTreatment: string
             self::Czech, self::EuropeanUnion => self::CZECH_RATE,
             self::ReverseCharge, self::OutsideEuropeanUnion => 0,
         };
+    }
+
+    /** @param list<string> $tags of a Fakturoid invoice, which may have others too */
+    public static function fromInvoiceTags(array $tags): self
+    {
+        // before the EU without it, whose tag it has too
+        foreach ([self::ReverseCharge, self::Czech, self::EuropeanUnion, self::OutsideEuropeanUnion] as $treatment) {
+            if (array_diff($treatment->invoiceTags(), $tags) === []) {
+                return $treatment;
+            }
+        }
+
+        throw new UnexpectedValueException('The tags do not say how the invoice is taxed.');
     }
 
     /** @return non-empty-list<string> the tags of the Fakturoid invoice, the same as PHPStan Pro uses */

@@ -6,4 +6,5 @@ enum PaymentMethodType: string
 {
     case Card = 'card';
     case SepaDebit = 'sepa-debit';
+    case BankTransfer = 'bank-transfer';
 }

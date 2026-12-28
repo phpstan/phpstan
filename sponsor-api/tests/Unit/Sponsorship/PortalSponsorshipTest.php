@@ -2,7 +2,9 @@
 
 namespace App\Tests\Unit\Sponsorship;
 
+use App\Invoicing\SyncTransfer;
 use App\Sponsor\SponsorId;
+use App\Sponsorship\Collection;
 use App\Sponsorship\EndReason;
 use App\Sponsorship\Event\OneTimeSponsorshipStarted;
 use App\Sponsorship\Event\ScheduledChangeDropped;
@@ -27,6 +29,7 @@ use App\Sponsorship\SponsorshipStatus;
 use App\Sponsorship\Tier;
 use App\Vat\CheckRenewalVat;
 use DateTimeImmutable;
+use LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesNamespace;
@@ -34,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(PortalSponsorship::class)]
 #[CoversClass(CheckRenewalVat::class)]
+#[CoversClass(SyncTransfer::class)]
 #[UsesNamespace('App\Sponsorship')]
 final class PortalSponsorshipTest extends TestCase
 {
@@ -46,8 +50,8 @@ final class PortalSponsorshipTest extends TestCase
         $sponsorId = SponsorId::fromString(self::SPONSOR_ID);
 
         self::assertEquals(
-            new PortalSponsorship(self::ID, self::SPONSOR_ID, self::bronze(), 100_00, SponsorshipStatus::Started),
-            PortalSponsorship::project(null, new SponsorshipStarted($id, $sponsorId, self::bronze(), 100_00)),
+            new PortalSponsorship(self::ID, self::SPONSOR_ID, self::bronze(), 100_00, SponsorshipStatus::Started, collection: Collection::BankTransfer),
+            PortalSponsorship::project(null, new SponsorshipStarted($id, $sponsorId, self::bronze(), 100_00, Collection::BankTransfer)),
         );
         self::assertEquals(
             new PortalSponsorship(self::ID, self::SPONSOR_ID, null, 50_00, SponsorshipStatus::Started),
@@ -110,7 +114,26 @@ final class PortalSponsorshipTest extends TestCase
 
         self::assertSame(100_00, $row->renewalPrice());
         self::assertSame(500_00, self::row(SponsorshipStatus::Active, scheduledPlan: self::gold())->renewalPrice());
+        self::assertEquals(self::bronze(), $row->renewalPlan());
+        self::assertEquals(self::gold(), self::row(SponsorshipStatus::Active, scheduledPlan: self::gold())->renewalPlan());
         self::assertEquals(new CheckRenewalVat(self::ID), $row->vatCheck());
+        self::assertEquals(new SyncTransfer(self::ID), $row->transferSync());
+    }
+
+    public function testRenewsWithin(): void
+    {
+        $row = self::row(SponsorshipStatus::Active, new DateTimeImmutable('2027-02-15T00:00:00Z'));
+
+        self::assertFalse($row->renewsWithin('14 days', new DateTimeImmutable('2027-01-31T23:59:59Z')));
+        self::assertTrue($row->renewsWithin('14 days', new DateTimeImmutable('2027-02-01T00:00:00Z')));
+        self::assertFalse(self::row(SponsorshipStatus::Started)->renewsWithin('14 days', new DateTimeImmutable('2027-02-01T00:00:00Z')));
+    }
+
+    public function testOneTimeSponsorshipIsNotRenewed(): void
+    {
+        $this->expectException(LogicException::class);
+
+        new PortalSponsorship(self::ID, self::SPONSOR_ID, null, 50_00, SponsorshipStatus::Active)->renewalPlan();
     }
 
     private static function row(SponsorshipStatus $status, ?DateTimeImmutable $paidUntil = null, ?Plan $scheduledPlan = null): PortalSponsorship

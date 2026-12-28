@@ -2,6 +2,7 @@
 
 namespace App\Sponsorship;
 
+use App\Invoicing\SyncTransfer;
 use App\Sponsorship\Event\OneTimeSponsorshipStarted;
 use App\Sponsorship\Event\ScheduledChangeDropped;
 use App\Sponsorship\Event\SponsorshipActivated;
@@ -11,6 +12,7 @@ use App\Sponsorship\Event\SponsorshipRenewed;
 use App\Sponsorship\Event\SponsorshipStarted;
 use App\Vat\CheckRenewalVat;
 use DateTimeImmutable;
+use LogicException;
 
 /** What the sponsor sees in the portal's Sponsorship tab. */
 final readonly class PortalSponsorship
@@ -23,6 +25,7 @@ final readonly class PortalSponsorship
         public SponsorshipStatus $status,
         public ?DateTimeImmutable $paidUntil = null,
         public ?Plan $scheduledPlan = null,
+        public ?Collection $collection = null,
     )
     {
     }
@@ -31,6 +34,17 @@ final readonly class PortalSponsorship
     public function renewalPrice(): int
     {
         return $this->scheduledPlan?->price() ?? $this->netPrice;
+    }
+
+    public function renewalPlan(): Plan
+    {
+        return $this->scheduledPlan ?? $this->plan ?? throw new LogicException('A one-time sponsorship is not renewed.');
+    }
+
+    /** @param string $time such as "14 days" */
+    public function renewsWithin(string $time, DateTimeImmutable $now): bool
+    {
+        return $this->paidUntil !== null && $now >= $this->paidUntil->modify('-' . $time);
     }
 
     /** One-time sponsorships never prevent another one. */
@@ -44,11 +58,16 @@ final readonly class PortalSponsorship
         return new CheckRenewalVat($this->id);
     }
 
+    public function transferSync(): SyncTransfer
+    {
+        return new SyncTransfer($this->id);
+    }
+
     /** The row after the event. Null only before the sponsorship started. */
     public static function project(?self $row, object $event): ?self
     {
         if ($event instanceof SponsorshipStarted) {
-            return new self($event->id->toString(), $event->sponsorId->toString(), $event->plan, $event->netPrice, SponsorshipStatus::Started);
+            return new self($event->id->toString(), $event->sponsorId->toString(), $event->plan, $event->netPrice, SponsorshipStatus::Started, collection: $event->collection);
         }
 
         if ($event instanceof OneTimeSponsorshipStarted) {

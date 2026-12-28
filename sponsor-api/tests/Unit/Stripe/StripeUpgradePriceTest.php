@@ -2,6 +2,7 @@
 
 namespace App\Tests\Unit\Stripe;
 
+use App\Sponsorship\UpgradePrice;
 use App\Stripe\StripeUpgradePrice;
 use App\Vat\Price;
 use App\Vat\VatTreatment;
@@ -13,6 +14,7 @@ use Stripe\Invoice;
 use UnexpectedValueException;
 
 #[CoversClass(StripeUpgradePrice::class)]
+#[CoversClass(UpgradePrice::class)]
 #[UsesClass(Price::class)]
 #[UsesClass(VatTreatment::class)]
 final class StripeUpgradePriceTest extends TestCase

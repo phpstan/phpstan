@@ -7,6 +7,7 @@ use App\Vat\ViesAnswer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use UnexpectedValueException;
 
 #[CoversClass(VatTreatment::class)]
 final class VatTreatmentTest extends TestCase
@@ -48,5 +49,26 @@ final class VatTreatmentTest extends TestCase
         self::assertFalse(VatTreatment::needsVies('SK', null));
         self::assertFalse(VatTreatment::needsVies('CZ', 'CZ12345678'));
         self::assertFalse(VatTreatment::needsVies('US', '12-3456789'));
+    }
+
+    #[DataProvider('treatments')]
+    public function testIsReadFromInvoiceTags(VatTreatment $treatment): void
+    {
+        self::assertSame($treatment, VatTreatment::fromInvoiceTags(['phpstan-sponsorship', ...$treatment->invoiceTags()]));
+    }
+
+    /** @return iterable<array{VatTreatment}> */
+    public static function treatments(): iterable
+    {
+        foreach (VatTreatment::cases() as $treatment) {
+            yield [$treatment];
+        }
+    }
+
+    public function testUnknownTags(): void
+    {
+        $this->expectException(UnexpectedValueException::class);
+
+        VatTreatment::fromInvoiceTags(['phpstan-sponsorship']);
     }
 }

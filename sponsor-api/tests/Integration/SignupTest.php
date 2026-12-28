@@ -86,6 +86,7 @@ final class SignupTest extends WebTestCase
     {
         yield 'neither plan nor amount' => [['plan' => null]];
         yield 'unknown tier' => [['plan' => ['tier' => 'platinum', 'frequency' => 'monthly']]];
+        yield 'monthly by transfer' => [['billing' => ['vatId' => null] + self::BILLING, 'expectedTotal' => 121_00, 'byTransfer' => true]];
         yield 'invalid email' => [['billing' => ['email' => 'nobody'] + self::BILLING]];
         yield 'unconfirmed email' => [['billing' => ['email' => 'other@beispiel.example', 'vatId' => null] + self::BILLING, 'expectedTotal' => 121_00]];
     }
@@ -140,6 +141,7 @@ final class SignupTest extends WebTestCase
             'plan' => ['tier' => 'bronze-company', 'frequency' => 'monthly'],
             'oneTimeAmount' => null,
             'expectedTotal' => 100_00,
+            'byTransfer' => false,
         ]);
     }
 

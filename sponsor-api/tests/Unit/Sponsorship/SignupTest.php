@@ -68,13 +68,17 @@ final class SignupTest extends TestCase
             yield "blank $field" => [self::signup($plan, null, [$field => ' ']), "billing.$field"];
         }
 
+        $silver = new Plan(Tier::SilverCompany, Frequency::Annual);
+        yield 'transfer' => [self::signup($silver, null, byTransfer: true), null];
+        yield 'one-time transfer' => [self::signup(null, 50_00, byTransfer: true), ''];
+
         $domain = '@' . str_repeat(str_repeat('a', 60) . '.', 3) . 'example';
         yield 'longest email' => [self::signup($plan, null, ['email' => str_repeat('a', 254 - strlen($domain)) . $domain]), null];
         yield 'too long email' => [self::signup($plan, null, ['email' => str_repeat('a', 255 - strlen($domain)) . $domain]), 'billing.email'];
     }
 
     /** @param array{name?: string, email?: string, street?: string, city?: string, postalCode?: string, country?: string, vatId?: string} $billing */
-    private static function signup(?Plan $plan, ?int $oneTimeAmount, array $billing = []): Signup
+    private static function signup(?Plan $plan, ?int $oneTimeAmount, array $billing = [], bool $byTransfer = false): Signup
     {
         return new Signup(new BillingDetails(
             $billing['name'] ?? 'Name',
@@ -84,6 +88,6 @@ final class SignupTest extends TestCase
             $billing['postalCode'] ?? '10115',
             $billing['country'] ?? 'DE',
             $billing['vatId'] ?? null,
-        ), $plan, $oneTimeAmount, 0);
+        ), $plan, $oneTimeAmount, 0, $byTransfer);
     }
 }

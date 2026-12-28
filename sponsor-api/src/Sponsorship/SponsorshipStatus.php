@@ -2,6 +2,8 @@
 
 namespace App\Sponsorship;
 
+use App\Sponsorship\Event\FakturoidGeneratorLinked;
+use App\Sponsorship\Event\OverdueResolved;
 use App\Sponsorship\Event\ScheduledChangeDropped;
 use App\Sponsorship\Event\SponsorshipAbandoned;
 use App\Sponsorship\Event\SponsorshipActivated;
@@ -15,6 +17,7 @@ use App\Sponsorship\Event\SponsorshipFellOverdue;
 use App\Sponsorship\Event\SponsorshipRenewed;
 use App\Sponsorship\Event\SponsorshipResumed;
 use App\Sponsorship\Event\StripeSubscriptionLinked;
+use App\Sponsorship\Event\UpgradeInvoiced;
 use LogicException;
 
 /** The state machine of a sponsorship. */
@@ -23,7 +26,7 @@ enum SponsorshipStatus: string
     /** The form was submitted and the first payment has not arrived. */
     case Started = 'started';
     case Active = 'active';
-    /** A renewal payment failed. */
+    /** A renewal payment failed, or a bank transfer did not arrive in time. */
     case Overdue = 'overdue';
     /** Runs until the end of the paid period. */
     case Cancelled = 'cancelled';
@@ -39,6 +42,8 @@ enum SponsorshipStatus: string
             SponsorshipAbandoned::class => self::Abandoned,
         ],
         self::Active->value => [
+            FakturoidGeneratorLinked::class => self::Active,
+            UpgradeInvoiced::class => self::Active,
             SponsorshipRenewed::class => self::Active,
             SponsorshipChangeRequested::class => self::Active,
             SponsorshipChanged::class => self::Active,
@@ -50,6 +55,9 @@ enum SponsorshipStatus: string
             SponsorshipEnded::class => self::Ended,
         ],
         self::Overdue->value => [
+            FakturoidGeneratorLinked::class => self::Overdue,
+            UpgradeInvoiced::class => self::Overdue,
+            OverdueResolved::class => self::Active,
             SponsorshipRenewed::class => self::Active,
             SponsorshipFellOverdue::class => self::Overdue,
             SponsorshipChanged::class => self::Overdue,
@@ -60,6 +68,9 @@ enum SponsorshipStatus: string
         ],
         self::Cancelled->value => [
             SponsorshipResumed::class => self::Active,
+            // the first year is invoiced even when it is cancelled at once
+            FakturoidGeneratorLinked::class => self::Cancelled,
+            UpgradeInvoiced::class => self::Cancelled,
             // a payment that was on its way when the sponsor cancelled
             SponsorshipRenewed::class => self::Cancelled,
             SponsorshipChanged::class => self::Cancelled,

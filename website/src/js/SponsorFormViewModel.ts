@@ -4,7 +4,7 @@ import countries from './data/countries.json';
 import {sponsorFormTemplate} from './SponsorForm';
 import {BillingDetails, callSponsorApi, statusOf, tooManyEmails} from './sponsorApi';
 import {loadStripeJs, mountPayment, paymentAppearance, paymentParameters} from './sponsorPayment';
-import {Frequency, hasVatId, maximumAmount, minimumAmount, needsVies, oneTimeAmount, Price, price, Tier, tiers, ViesState} from './sponsorPrices';
+import {allowsTransfer, Frequency, hasVatId, maximumAmount, minimumAmount, needsVies, oneTimeAmount, Price, price, Tier, tiers, ViesState} from './sponsorPrices';
 
 export type Step = 1 | 2 | 3 | 4;
 
@@ -45,6 +45,7 @@ export class SponsorFormViewModel extends ko.Component {
 	/** Whether to say that a second monthly or annual sponsorship is not possible. */
 	readonly alreadySponsors = ko.observable(false);
 
+	readonly method = ko.observable<'card' | 'transfer'>('card');
 	readonly isPaymentReady = ko.observable(false);
 	readonly isPaying = ko.observable(false);
 	readonly error = ko.observable<string | null>(null);
@@ -247,8 +248,13 @@ export class SponsorFormViewModel extends ko.Component {
 		};
 	}
 
+	allowsTransfer(): boolean {
+		return allowsTransfer(this.tier(), this.frequency(), this.country() ?? '');
+	}
+
 	private async showPayment(): Promise<void> {
 		this.error(null);
+		this.method('card');
 		this.step(4);
 		try {
 			this.stripe ??= await loadStripeJs((await this.loadSetup()).stripePublishableKey);
@@ -273,13 +279,23 @@ export class SponsorFormViewModel extends ko.Component {
 	}
 
 	async pay(): Promise<void> {
-		if (this.stripe === null || this.elements === null || this.isPaying()) {
+		if (this.isPaying()) {
 			return;
 		}
 
 		this.isPaying(true);
 		this.error(null);
 		try {
+			if (this.method() === 'transfer') {
+				await callSponsorApi('POST', '/sponsorships', this.signupData());
+				this.isPaid(true);
+				return;
+			}
+
+			if (this.stripe === null || this.elements === null) {
+				return;
+			}
+
 			const {error: invalid} = await this.elements.submit();
 			if (invalid !== undefined) {
 				// Stripe shows it next to the field
@@ -305,14 +321,20 @@ export class SponsorFormViewModel extends ko.Component {
 		}
 	}
 
-	private async signUp(): Promise<string> {
+	private signupData(): object {
 		const isOneTime = this.frequency() === 'once';
-		const data = {
+		return {
 			billing: this.billing(),
 			plan: isOneTime ? null : {tier: this.tier().id, frequency: this.frequency()},
 			oneTimeAmount: isOneTime ? this.netAmount() * 100 : null,
 			expectedTotal: this.totalCents(),
+			byTransfer: this.method() === 'transfer',
 		};
+	}
+
+	/** Starts a sponsorship paid by card. */
+	private async signUp(): Promise<string> {
+		const data = this.signupData();
 		const content = JSON.stringify(data);
 		if (this.signup?.content !== content) {
 			const {clientSecret} = await callSponsorApi<{clientSecret: string}>('POST', '/sponsorships', data);

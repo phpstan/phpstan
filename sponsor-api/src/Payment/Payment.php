@@ -11,6 +11,7 @@ use App\Payment\Event\PaymentFailed;
 use App\Payment\Event\PaymentProcessing;
 use App\Payment\Event\PaymentRefunded;
 use App\Payment\Event\PaymentRequested;
+use App\Payment\Event\PaymentReverted;
 use App\Payment\Event\PaymentSucceeded;
 use App\Payment\Event\RefundFailed;
 use App\Sponsor\SponsorId;
@@ -26,7 +27,7 @@ use Patchlevel\EventSourcing\Attribute\Apply;
 use Patchlevel\EventSourcing\Attribute\Id;
 
 /**
- * One Stripe invoice. Everything here already happened in Stripe, so nothing is refused: a fact we know, or one that a
+ * One invoice in Stripe, or in Fakturoid for a bank transfer. Everything here already happened there, so nothing is refused: a fact we know, or one that a
  * later fact replaced, is not recorded again.
  */
 #[Aggregate('payment')]
@@ -94,7 +95,7 @@ final class Payment extends BasicAggregateRoot
     }
 
     /** @return bool whether we did not know about it yet */
-    public function succeeded(DateTimeImmutable $paidAt, PaymentMethodType $method, string $stripeChargeId): bool
+    public function succeeded(DateTimeImmutable $paidAt, PaymentMethodType $method, ?string $stripeChargeId): bool
     {
         if ($this->status === PaymentStatus::Succeeded) {
             return false;
@@ -103,6 +104,14 @@ final class Payment extends BasicAggregateRoot
         $this->recordThat(new PaymentSucceeded($paidAt, $method, $stripeChargeId));
 
         return true;
+    }
+
+    /** The transfer that was matched to the invoice belonged elsewhere. */
+    public function notPaidAfterAll(): void
+    {
+        if ($this->status === PaymentStatus::Succeeded) {
+            $this->recordThat(new PaymentReverted());
+        }
     }
 
     /**
@@ -212,6 +221,13 @@ final class Payment extends BasicAggregateRoot
     {
         $this->success = $event;
         $this->status = PaymentStatus::Succeeded;
+    }
+
+    #[Apply(PaymentReverted::class)]
+    protected function applyReverted(): void
+    {
+        $this->success = null;
+        $this->status = PaymentStatus::Requested;
     }
 
     /** The next attempt may need a confirmation again. */

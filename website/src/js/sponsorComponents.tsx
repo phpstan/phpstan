@@ -6,30 +6,34 @@ import {formatPrice, Frequency, Tier, tiers} from './sponsorPrices';
 const frequencyNames: Record<Frequency, string> = {monthly: 'Monthly', annual: 'Annual', once: 'One-time'};
 
 export function frequencyButtons(frequencies: Frequency[], selected: ko.Observable<Frequency>): JSX.Element {
+	return choiceButtons('Frequency', frequencies, frequencyNames, selected);
+}
+
+export function choiceButtons<T extends string>(label: string, values: T[], names: Record<T, string>, selected: ko.Observable<T>): JSX.Element {
 	return (
-		<div class="inline-flex rounded-lg border border-gray-300 bg-white p-1 mb-4" role="group" aria-label="Frequency">
-			{frequencies.map((frequency) => (
+		<div class="inline-flex rounded-lg border border-gray-300 bg-white p-1 mb-4" role="group" aria-label={label}>
+			{values.map((value) => (
 				<button
 					type="button"
 					class="rounded-md px-3.5 py-1.5 text-sm font-medium"
 					ko-css={{
-						'bg-indigo-600 text-white': ko.pureComputed(() => selected() === frequency),
-						'text-gray-600 hover:text-gray-900': ko.pureComputed(() => selected() !== frequency),
+						'bg-indigo-600 text-white': ko.pureComputed(() => selected() === value),
+						'text-gray-600 hover:text-gray-900': ko.pureComputed(() => selected() !== value),
 					}}
-					ko-attr={{'aria-pressed': ko.pureComputed(() => String(selected() === frequency))}}
-					ko-click={() => selected(frequency)}
+					ko-attr={{'aria-pressed': ko.pureComputed(() => String(selected() === value))}}
+					ko-click={() => selected(value)}
 				>
-					{frequencyNames[frequency]}
+					{names[value]}
 				</button>
 			))}
 		</div>
 	);
 }
 
-export function tierOptions(selected: ko.Observable<Tier>, frequency: ko.Observable<Frequency>): JSX.Element {
+export function tierOptions(selected: ko.Observable<Tier>, frequency: ko.Observable<Frequency>, offered: Tier[] = tiers): JSX.Element {
 	return (
 		<div class="grid gap-3">
-			{tiers.map((tier) => option(
+			{offered.map((tier) => option(
 				() => selected() === tier,
 				() => selected(tier),
 				tier.name,

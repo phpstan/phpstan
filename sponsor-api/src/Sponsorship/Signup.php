@@ -8,6 +8,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 /** The submitted form: either a plan or a one-time amount. */
 #[Assert\Expression('(this.plan === null) !== (this.oneTimeAmount === null)', message: 'Choose either a plan or a one-time amount.')]
+#[Assert\Expression('!this.byTransfer or this.plan !== null', message: 'A one-time sponsorship cannot be paid by bank transfer.')]
 final readonly class Signup
 {
     /**
@@ -22,6 +23,7 @@ final readonly class Signup
         #[Assert\DivisibleBy(100)]
         public ?int $oneTimeAmount,
         public int $expectedTotal,
+        public bool $byTransfer,
     )
     {
     }

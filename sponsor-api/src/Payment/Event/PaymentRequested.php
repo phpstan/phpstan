@@ -11,7 +11,7 @@ use App\Sponsorship\Tier;
 use App\Vat\VatTreatment;
 use Patchlevel\EventSourcing\Attribute\Event;
 
-/** Stripe has the invoice ready. Amounts are in euro cents. */
+/** Stripe or Fakturoid has the invoice ready. Amounts are in euro cents. */
 #[Event('payment.requested')]
 final readonly class PaymentRequested
 {

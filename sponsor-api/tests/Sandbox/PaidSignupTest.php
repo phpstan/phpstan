@@ -42,6 +42,7 @@ final class PaidSignupTest extends WebTestCase
             'plan' => $plan,
             'oneTimeAmount' => $amount,
             'expectedTotal' => $total,
+            'byTransfer' => false,
         ]);
         self::assertResponseStatusCodeSame(201);
         $body = json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
@@ -117,7 +118,7 @@ final class PaidSignupTest extends WebTestCase
         $client->getCookieJar()->set(self::createAccount(new BillingDetails(...$billing))->session);
 
         foreach (['Street 1', 'Street 2'] as $street) {
-            $client->jsonRequest('POST', '/sponsorships', ['billing' => ['street' => $street] + $billing, 'plan' => null, 'oneTimeAmount' => 50_00, 'expectedTotal' => 50_00]);
+            $client->jsonRequest('POST', '/sponsorships', ['billing' => ['street' => $street] + $billing, 'plan' => null, 'oneTimeAmount' => 50_00, 'expectedTotal' => 50_00, 'byTransfer' => false]);
             self::assertResponseStatusCodeSame(201);
         }
 

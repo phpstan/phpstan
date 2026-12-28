@@ -34,6 +34,8 @@ export class SponsorshipChange {
 	readonly needsCard = ko.observable(false);
 	readonly isPaymentReady = ko.observable(false);
 
+	readonly isTransfer: boolean;
+
 	private readonly selection: ko.PureComputed<string>;
 	private stripe: Stripe | null = null;
 	private elements: StripeElements | null = null;
@@ -48,6 +50,7 @@ export class SponsorshipChange {
 		private readonly reload: () => Promise<Sponsorship | null>,
 		private readonly done: (message: string) => void,
 	) {
+		this.isTransfer = sponsorship.collection === 'bank-transfer';
 		this.frequency = ko.observable<Frequency>(sponsorship.frequency ?? 'monthly');
 		this.tier = ko.observable(tiers.find((tier) => tier.id === sponsorship.tier)!);
 		this.selection = ko.pureComputed(() => `${this.tier().id}/${this.frequency()}`);

@@ -43,6 +43,8 @@ vendor/bin/phpcs
 
 The account is shared with PHPStan Pro. Everything we create there carries `StripeCatalog::METADATA`. Prices come from `Tier`, never from Stripe. Which payment methods a sponsorship accepts is decided in `StripeSignupClient` and shown by the form.
 
+The local webhook forwarder must not run during the `Sandbox` tests: the API behind it uses the same database and would handle the same payments.
+
 ## Webhooks
 
 `StripeWebhookController` checks the signature, drops what is not ours and queues a message that holds only an ID. The handler loads the current object from Stripe, because webhooks repeat and arrive in any order, and a pure `*Recorder` brings our aggregates in line with it. A fact that an aggregate already knows records no event, so handling a message again is always safe. Keep it that way: there is no list of handled events.
@@ -81,6 +83,19 @@ VIES has to confirm a VAT ID before every payment without VAT. A confirmation co
 ## Invoices
 
 `IssueInvoiceHandler` runs once a payment arrived. It issues the Fakturoid invoice, marks it as paid, writes its number to the Stripe invoice for the payout report of PHPStan Pro, and saves the PDF to `invoices.storage` (S3 in production, `var/invoices` elsewhere). `Invoice::nextTask()` says where to go on after an interruption. Fakturoid accepts two invoices with the same `custom_id`, so messages about one payment must never run at the same time.
+
+## Bank transfers
+
+An annual sponsorship from Bronze up can be paid by bank transfer in the SEPA countries (`BankTransfer`). Stripe never hears about it. The sponsorship is active at once, and a recurring generator in Fakturoid issues an invoice every year.
+
+- `SyncTransferHandler` does everything: it creates the generator, issues the extra invoice for an upgrade, records what happened to the invoices, sends the emails, and tells the generator about another tier or VAT. It runs after each change in the portal, and `app:transfers:sync` runs it for every running transfer once a day. Repeating it changes nothing, but two must not run for one sponsorship at the same time.
+- Every yearly invoice copies the `custom_id` of its generator, which is the ID of the sponsorship. The one for an upgrade has `TransferUpgrade::reference()`. The payment is named after the invoice in Fakturoid.
+- The tags of an invoice say its tier and VAT, and the sync reads them back. Do not rename them.
+- An unpaid invoice makes the sponsorship overdue but never ends it. We end it by deleting the generator in Fakturoid.
+- An invoice of a VAT payer cannot be cancelled in Fakturoid. Marking it as uncollectible or issuing a correction stops the reminders.
+- Fakturoid would repeat last year's VAT, so in the 14 days before each invoice the sync asks VIES and updates the generator.
+
+`tests/Sandbox/TransferTest.php` goes through all that. The test account allows one recurring generator, so no other test may create one.
 
 ## Emails
 

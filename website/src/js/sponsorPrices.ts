@@ -34,6 +34,18 @@ export function needsVies(country: string, vatId: string): boolean {
 	return otherEuCountries.has(country) && vatId.trim() !== '';
 }
 
+/** In SEPA besides the EU. */
+const otherSepaCountries = new Set('AD AL CH GB IS LI MC MD ME MK NO RS SM VA'.split(' '));
+
+/** As App\Sponsorship\BankTransfer. */
+export function transferPays(tier: Tier): boolean {
+	return tier.monthlyPrice >= 100;
+}
+
+export function allowsTransfer(tier: Tier, frequency: Frequency, country: string): boolean {
+	return frequency === 'annual' && transferPays(tier) && (hasVatId(country) || otherSepaCountries.has(country));
+}
+
 export interface Price {
 	net: number;
 	vat: number;

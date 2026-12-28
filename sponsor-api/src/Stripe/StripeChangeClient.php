@@ -4,6 +4,7 @@ namespace App\Stripe;
 
 use App\Sponsorship\Period;
 use App\Sponsorship\Plan;
+use App\Sponsorship\UpgradePrice;
 use App\Vat\VatTreatment;
 use DateTimeImmutable;
 use RuntimeException;
@@ -19,7 +20,7 @@ final readonly class StripeChangeClient
     {
     }
 
-    public function upgradePrice(string $subscriptionId, Plan $new, VatTreatment $treatment, DateTimeImmutable $now): StripeUpgradePrice
+    public function upgradePrice(string $subscriptionId, Plan $new, VatTreatment $treatment, DateTimeImmutable $now): UpgradePrice
     {
         return StripeUpgradePrice::fromStripe($this->stripe->invoices->createPreview([
             'subscription' => $subscriptionId,

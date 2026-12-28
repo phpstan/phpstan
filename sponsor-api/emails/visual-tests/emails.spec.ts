@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 // What Mailpit received from `vendor/bin/phpunit --testsuite=Email`. The recipient is the name of the sample.
-const samples = ['confirmation', 'sign-in', 'sign-in-from-form', 'payment', 'payment-renewal', 'payment-change', 'payment-one-time', 'vat-notice', 'vat-notice-unanswered']
+const samples = ['confirmation', 'sign-in', 'sign-in-from-form', 'payment', 'payment-renewal', 'payment-change', 'payment-one-time', 'transfer', 'transfer-overdue', 'vat-notice', 'vat-notice-unanswered']
 
 for (const sample of samples) {
 	for (const width of [320, 600, 1024]) {

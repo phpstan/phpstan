@@ -3,6 +3,7 @@
 namespace App\Sponsorship;
 
 use App\Infrastructure\Database\Transaction;
+use App\Invoicing\SyncTransfer;
 use App\Sponsor\BillingDetails;
 use App\Sponsor\PersonalDataId;
 use App\Sponsor\PersonalDataRepository;
@@ -18,6 +19,7 @@ use App\Vat\ViesClient;
 use Patchlevel\EventSourcing\Repository\Repository;
 use Patchlevel\EventSourcing\Repository\RepositoryManager;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Messenger\MessageBusInterface;
 
 final readonly class SignupHandler
 {
@@ -34,6 +36,7 @@ final readonly class SignupHandler
         private Transaction $transaction,
         private ViesClient $vies,
         private StripeSignupClient $stripe,
+        private MessageBusInterface $bus,
         private ClockInterface $clock,
     )
     {
@@ -41,8 +44,8 @@ final readonly class SignupHandler
         $this->sponsorships = $repositories->get(Sponsorship::class);
     }
 
-    /** @return string the client secret with which the browser confirms the payment */
-    public function handle(SponsorId $sponsorId, Signup $signup): string
+    /** @return ?string the client secret with which the browser confirms the payment, null for a bank transfer */
+    public function handle(SponsorId $sponsorId, Signup $signup): ?string
     {
         if ($signup->plan !== null && $this->portal->hasRunningPlan($sponsorId)) {
             throw new SponsorshipRefused('The sponsor already has a running sponsorship.');
@@ -79,11 +82,19 @@ final readonly class SignupHandler
 
             $this->sponsors->save($sponsor);
             $this->sponsorships->save(
-                $signup->plan !== null
-                    ? Sponsorship::start($sponsorshipId, $sponsorId, $signup->plan)
-                    : Sponsorship::startOneTime($sponsorshipId, $sponsorId, $net),
+                match (true) {
+                    $signup->plan === null => Sponsorship::startOneTime($sponsorshipId, $sponsorId, $net),
+                    $signup->byTransfer => Sponsorship::startByTransfer($sponsorshipId, $sponsorId, $signup->plan, $signup->billing->country, $checkedAt),
+                    default => Sponsorship::start($sponsorshipId, $sponsorId, $signup->plan),
+                },
             );
         });
+
+        if ($signup->byTransfer) {
+            $this->bus->dispatch(new SyncTransfer($sponsorshipId->toString()));
+
+            return null;
+        }
 
         $customerId = $this->stripeCustomer($sponsorId, $billing);
         if ($signup->plan === null) {

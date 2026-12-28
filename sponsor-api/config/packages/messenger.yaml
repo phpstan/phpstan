@@ -7,7 +7,9 @@ framework:
             App\Access\SendConfirmationEmail: async
             App\Access\SendSignInLink: async
             App\Email\SendPaymentEmail: async
+            App\Email\SendTransferEmail: async
             App\Invoicing\IssueInvoice: async
+            App\Invoicing\SyncTransfer: async
             App\Stripe\StripeInvoiceChanged: async
             App\Stripe\StripeRenewalDrafted: async
             App\Stripe\StripeSubscriptionEnded: async

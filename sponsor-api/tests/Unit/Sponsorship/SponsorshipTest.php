@@ -3,6 +3,7 @@
 namespace App\Tests\Unit\Sponsorship;
 
 use App\Sponsor\SponsorId;
+use App\Sponsorship\Collection;
 use App\Sponsorship\EndReason;
 use App\Sponsorship\Event\OneTimeSponsorshipStarted;
 use App\Sponsorship\Event\ScheduledChangeDropped;
@@ -69,7 +70,7 @@ final class SponsorshipTest extends AggregateRootTestCase
     {
         $this
             ->when(static fn () => Sponsorship::start(self::id(), self::sponsorId(), self::silverAnnually()))
-            ->then(new SponsorshipStarted(self::id(), self::sponsorId(), self::silverAnnually(), 3_600_00));
+            ->then(new SponsorshipStarted(self::id(), self::sponsorId(), self::silverAnnually(), 3_600_00, Collection::Stripe));
     }
 
     public function testStartsAOneTimeSponsorshipOfTheSmallestAmount(): void
@@ -509,7 +510,7 @@ final class SponsorshipTest extends AggregateRootTestCase
 
     private static function started(): SponsorshipStarted
     {
-        return new SponsorshipStarted(self::id(), self::sponsorId(), self::bronze(), 100_00);
+        return new SponsorshipStarted(self::id(), self::sponsorId(), self::bronze(), 100_00, Collection::Stripe);
     }
 
     private static function id(): SponsorshipId
@@ -574,7 +575,7 @@ final class SponsorshipTest extends AggregateRootTestCase
         $id = SponsorshipId::fromString(self::ID);
         $sponsorId = SponsorId::fromString(self::SPONSOR_ID);
 
-        yield [new SponsorshipStarted($id, $sponsorId, new Plan(Tier::SmallTeam, Frequency::Monthly), 30_00)];
+        yield [new SponsorshipStarted($id, $sponsorId, new Plan(Tier::SmallTeam, Frequency::Monthly), 30_00, Collection::Stripe)];
         yield [new OneTimeSponsorshipStarted($id, $sponsorId, 5_00)];
     }
 

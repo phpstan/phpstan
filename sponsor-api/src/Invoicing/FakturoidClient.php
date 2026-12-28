@@ -4,6 +4,7 @@ namespace App\Invoicing;
 
 use App\Payment\PaymentId;
 use App\Sponsor\SponsorId;
+use App\Sponsorship\SponsorshipId;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
@@ -11,6 +12,8 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 
 /**
+ * @phpstan-import-type Json from TransferInvoice
+ *
  * Subjects and invoices carry our ID as custom_id, by which an earlier attempt that died halfway is found.
  *
  * Fakturoid refuses a second subject with the same custom_id, but not a second invoice.
@@ -65,6 +68,54 @@ final readonly class FakturoidClient
         return new FakturoidInvoice($invoice['id'], $invoice['number']);
     }
 
+    /** @return list<TransferInvoice> the invoices for a sponsorship paid by bank transfer, the oldest first */
+    public function transferInvoices(SponsorId $sponsorId, SponsorshipId $sponsorshipId): array
+    {
+        /** @var list<array{id: int}> $subjects */
+        $subjects = $this->request('GET', 'subjects.json', ['query' => ['custom_id' => $sponsorId->toString()]])->toArray();
+        if ($subjects === []) {
+            return [];
+        }
+
+        // Fakturoid returns the latest 40, which are at least two dozen years
+        /** @var list<Json> $invoices */
+        $invoices = $this->request('GET', 'invoices.json', ['query' => ['subject_id' => $subjects[0]['id'], 'document_type' => 'invoice']])->toArray();
+        usort($invoices, static fn (array $a, array $b) => $a['id'] <=> $b['id']);
+
+        return array_values(array_filter(array_map(
+            static fn (array $invoice) => TransferInvoice::fromFakturoid($invoice, $sponsorshipId),
+            $invoices,
+        )));
+    }
+
+    /** @return ?FakturoidGenerator null when we deleted it there */
+    public function findGenerator(int $id): ?FakturoidGenerator
+    {
+        $response = $this->send('GET', sprintf('recurring_generators/%d.json', $id));
+
+        return $response->getStatusCode() === 404 ? null : self::generator($this->assertAccepted($response)->toArray());
+    }
+
+    /**
+     * Creates it unless an earlier attempt that died halfway did.
+     *
+     * @param array<string, mixed> $body
+     */
+    public function createGenerator(SponsorshipId $sponsorshipId, int $subjectId, array $body): FakturoidGenerator
+    {
+        // Fakturoid ignores a custom_id here
+        $generators = $this->request('GET', 'recurring_generators.json', ['query' => ['subject_id' => $subjectId]])->toArray();
+        $generator = array_find($generators, static fn (mixed $generator) => is_array($generator) && $generator['custom_id'] === $sponsorshipId->toString());
+
+        return self::generator(is_array($generator) ? $generator : $this->request('POST', 'recurring_generators.json', ['json' => $body])->toArray());
+    }
+
+    /** @param array<string, mixed> $body */
+    public function updateGenerator(int $id, array $body): void
+    {
+        $this->request('PATCH', sprintf('recurring_generators/%d.json', $id), ['json' => $body]);
+    }
+
     public function settleInvoice(int $id, string $paidOn): void
     {
         /** @var array{status: string} $invoice */
@@ -92,12 +143,32 @@ final readonly class FakturoidClient
     /** @param array<string, mixed> $options */
     private function request(string $method, string $path, array $options = []): ResponseInterface
     {
-        $response = $this->fakturoidClient->request($method, sprintf('accounts/%s/%s', $this->account, $path), $options + ['auth_bearer' => $this->token()]);
+        return $this->assertAccepted($this->send($method, $path, $options));
+    }
+
+    /** @param array<string, mixed> $options */
+    private function send(string $method, string $path, array $options = []): ResponseInterface
+    {
+        return $this->fakturoidClient->request($method, sprintf('accounts/%s/%s', $this->account, $path), $options + ['auth_bearer' => $this->token()]);
+    }
+
+    private function assertAccepted(ResponseInterface $response): ResponseInterface
+    {
         if ($response->getStatusCode() >= 400) {
-            throw new FakturoidRequestFailed(sprintf('%s %s: %d %s', $method, $path, $response->getStatusCode(), $response->getContent(false)));
+            /** @var string $url */
+            $url = $response->getInfo('url');
+
+            throw new FakturoidRequestFailed(sprintf('%s: %d %s', $url, $response->getStatusCode(), $response->getContent(false)));
         }
 
         return $response;
+    }
+
+    /** @param array<mixed> $json */
+    private static function generator(array $json): FakturoidGenerator
+    {
+        /** @var array{id: int, tags: list<string>, lines: array{array{id: int}}} $json */
+        return new FakturoidGenerator($json['id'], $json['lines'][0]['id'], $json['tags']);
     }
 
     private function token(): string

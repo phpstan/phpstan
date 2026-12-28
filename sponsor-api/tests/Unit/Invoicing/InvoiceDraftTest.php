@@ -3,6 +3,7 @@
 namespace App\Tests\Unit\Invoicing;
 
 use App\Invoicing\InvoiceDraft;
+use App\Invoicing\InvoiceFields;
 use App\Payment\Event\PaymentRequested;
 use App\Payment\Event\PaymentSucceeded;
 use App\Payment\PaymentId;
@@ -19,6 +20,7 @@ use PHPUnit\Framework\Attributes\UsesNamespace;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(InvoiceDraft::class)]
+#[CoversClass(InvoiceFields::class)]
 #[CoversClass(Period::class)]
 #[UsesNamespace('App')]
 final class InvoiceDraftTest extends TestCase
@@ -36,13 +38,15 @@ final class InvoiceDraftTest extends TestCase
         self::assertSame(['phpstan-sponsorship', 'gold-company', 'customer-eu', 'reverse-charge'], $draft->tags);
         self::assertSame([
             'custom_id' => 'in_1',
+            'issued_on' => '2027-01-01',
+            'taxable_fulfillment_due' => '2027-01-01',
+            'due' => 0,
+            'payment_method' => 'card',
+            'hide_bank_account' => true,
             'subject_id' => 7,
             'bank_account_id' => 8,
             'currency' => 'EUR',
             'language' => 'en',
-            'issued_on' => '2027-01-01',
-            'taxable_fulfillment_due' => '2027-01-01',
-            'due' => 0,
             'lines' => [[
                 'name' => 'PHPStan Sponsorship: Gold Company Sponsor, December 31st, 2026 - December 31st, 2027',
                 'quantity' => 1,
@@ -54,8 +58,6 @@ final class InvoiceDraftTest extends TestCase
             'supply_code' => 3,
             'oss' => 'disabled',
             'note' => 'Invoice has already been paid. Invoice is in the reverse charge mode. The buyer is obligated to fill in the VAT amounts and pay the tax.',
-            'payment_method' => 'card',
-            'hide_bank_account' => true,
             'tags' => ['phpstan-sponsorship', 'gold-company', 'customer-eu', 'reverse-charge'],
         ], $draft->body(7, 8));
     }

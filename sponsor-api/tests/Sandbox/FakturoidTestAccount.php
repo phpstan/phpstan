@@ -6,7 +6,11 @@ use RuntimeException;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-/** Looks at what the app did in the Fakturoid test account, and cleans up. */
+/**
+ * Looks at what the app did in the Fakturoid test account, does there what we would do by hand, and cleans up.
+ *
+ * @phpstan-type TransferJson array{id: int, subject_id: int, custom_id: ?string, status: string, subtotal: numeric-string, total: numeric-string, issued_on: string, tags: list<string>, lines: list<array{name: string}>}
+ */
 final readonly class FakturoidTestAccount
 {
     private function __construct(private HttpClientInterface $client)
@@ -39,6 +43,69 @@ final readonly class FakturoidTestAccount
         }
 
         return $invoices;
+    }
+
+    /** An interrupted run may have left its generator behind, and the plan of the test account allows one. */
+    public function deleteGenerators(): void
+    {
+        foreach ($this->get('recurring_generators.json') as $generator) {
+            if (is_array($generator) && is_int($generator['id']) && is_string($generator['name']) && str_starts_with($generator['name'], 'PHPStan Sponsorship ')) {
+                $this->deleteGenerator($generator['id']);
+            }
+        }
+    }
+
+    public function deleteGenerator(int $id): void
+    {
+        $this->client->request('DELETE', sprintf('recurring_generators/%d.json', $id))->getContent();
+    }
+
+    /** @return array<mixed> */
+    public function generator(int $id): array
+    {
+        return $this->get(sprintf('recurring_generators/%d.json', $id));
+    }
+
+    /** @return list<TransferJson> of our test sponsors, the oldest first */
+    public function transferInvoices(string $sponsorshipId): array
+    {
+        /** @var list<TransferJson> $invoices */
+        $invoices = $this->get('invoices.json');
+
+        return array_reverse(array_values(array_filter($invoices, static fn (array $invoice) => str_starts_with($invoice['custom_id'] ?? '', $sponsorshipId))));
+    }
+
+    /** @param array<string, mixed> $body */
+    public function createInvoice(array $body): void
+    {
+        $this->client->request('POST', 'invoices.json', ['json' => $body])->getContent();
+    }
+
+    /** @param array<string, mixed> $body */
+    public function changeInvoice(int $id, array $body): void
+    {
+        $this->client->request('PATCH', sprintf('invoices/%d.json', $id), ['json' => $body])->getContent();
+    }
+
+    public function payInvoice(int $id, string $paidOn): void
+    {
+        $this->client->request('POST', sprintf('invoices/%d/payments.json', $id), ['json' => ['paid_on' => $paidOn]])->getContent();
+    }
+
+    public function removePayment(int $id): void
+    {
+        $payments = $this->get(sprintf('invoices/%d.json', $id))['payments'] ?? [];
+        foreach (is_array($payments) ? $payments : [] as $payment) {
+            if (is_array($payment) && is_int($payment['id'])) {
+                $this->client->request('DELETE', sprintf('invoices/%d/payments/%d.json', $id, $payment['id']))->getContent();
+            }
+        }
+    }
+
+    /** @return array<mixed> */
+    private function get(string $path): array
+    {
+        return $this->client->request('GET', $path)->toArray();
     }
 
     private static function env(string $name): string

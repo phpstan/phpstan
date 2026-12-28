@@ -3,6 +3,8 @@
 namespace App\Tests\Unit\Sponsorship;
 
 use App\Sponsorship\EndReason;
+use App\Sponsorship\Event\FakturoidGeneratorLinked;
+use App\Sponsorship\Event\OverdueResolved;
 use App\Sponsorship\Event\ScheduledChangeDropped;
 use App\Sponsorship\Event\SponsorshipAbandoned;
 use App\Sponsorship\Event\SponsorshipActivated;
@@ -16,6 +18,7 @@ use App\Sponsorship\Event\SponsorshipFellOverdue;
 use App\Sponsorship\Event\SponsorshipRenewed;
 use App\Sponsorship\Event\SponsorshipResumed;
 use App\Sponsorship\Event\StripeSubscriptionLinked;
+use App\Sponsorship\Event\UpgradeInvoiced;
 use App\Sponsorship\Frequency;
 use App\Sponsorship\Initiator;
 use App\Sponsorship\Period;
@@ -71,6 +74,9 @@ final class SponsorshipStatusTest extends TestCase
         // after each event, by the status before it: started, active, overdue, cancelled, ended, abandoned
         $table = [
             [new StripeSubscriptionLinked('sub_1'), [$s, null, null, null, null, null]],
+            [new FakturoidGeneratorLinked(1), [null, $a, $o, $c, null, null]],
+            [new UpgradeInvoiced('x'), [null, $a, $o, $c, null, null]],
+            [new OverdueResolved(), [null, null, $a, null, null, null]],
             [new SponsorshipActivated($period), [$a, null, null, null, null, null]],
             [new SponsorshipAbandoned(), [$x, null, null, null, null, null]],
             [new SponsorshipRenewed($period), [null, $a, $a, $c, null, null]],

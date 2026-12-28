@@ -18,6 +18,11 @@ final readonly class EmailId implements AggregateRootId
         return new self('payment-' . $paymentId->toString());
     }
 
+    public static function ofTransfer(PaymentId $paymentId, TransferNotice $notice): self
+    {
+        return new self('transfer-' . $notice->value . '-' . $paymentId->toString());
+    }
+
     /** One for each renewal. */
     public static function ofVatNotice(SponsorshipId $sponsorshipId, DateTimeImmutable $renewsOn): self
     {

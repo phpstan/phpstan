@@ -5,7 +5,7 @@ namespace App\Sponsorship\Event;
 use App\Sponsorship\Period;
 use Patchlevel\EventSourcing\Attribute\Event;
 
-/** The first payment arrived. A one-time payment covers no period. */
+/** The first payment arrived, or it will arrive by bank transfer. A one-time payment covers no period. */
 #[Event('sponsorship.activated')]
 final readonly class SponsorshipActivated
 {

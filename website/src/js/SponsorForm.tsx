@@ -1,6 +1,6 @@
 import ko from '@tko/build.reference';
 import type {SponsorFormViewModel} from './SponsorFormViewModel';
-import {frequencyButtons, option, summaryRow, tierOptions} from './sponsorComponents';
+import {choiceButtons, frequencyButtons, option, summaryRow, tierOptions} from './sponsorComponents';
 import {formatPrice, hasVatId, oneTimeAmount} from './sponsorPrices';
 import {button, input, label as labelClass, link, panel} from './sponsorStyles';
 import {when} from './tsx';
@@ -16,6 +16,7 @@ export function sponsorFormTemplate(vm: SponsorFormViewModel): JSX.Element {
 			{when(vm.isPaid, () => (
 				<div class="mt-6 rounded-md bg-green-50 p-4 text-green-800" role="status">
 					<h4 class="text-lg font-medium">Thank you for sponsoring PHPStan!</h4>
+					{when(() => vm.method() === 'transfer', () => <p class="mt-1 text-sm">Your sponsorship is active. We’ve sent the invoice to <span ko-text={vm.email}></span>.</p>)}
 				</div>
 			))}
 			{when(() => !vm.isPaid(), () => (
@@ -145,9 +146,11 @@ function paymentStep(vm: SponsorFormViewModel): JSX.Element {
 	return (
 		<form ko-submit={() => void vm.pay()}>
 			<div class={panel}>
-				{when(() => !vm.isPaymentReady() && vm.error() === null, () => <div class="mx-auto w-8 h-8 my-6"><div class="spinner"></div></div>)}
+				{vm.allowsTransfer() ? choiceButtons('Payment method', ['card', 'transfer'], {card: 'Card', transfer: 'Bank transfer'}, vm.method) : null}
+				{when(() => vm.method() === 'card' && !vm.isPaymentReady() && vm.error() === null, () => <div class="mx-auto w-8 h-8 my-6"><div class="spinner"></div></div>)}
 				{/* Stripe.js injects the card fields */}
-				<div id="sponsor-payment"></div>
+				<div id="sponsor-payment" ko-visible={ko.pureComputed(() => vm.method() === 'card')}></div>
+				{when(() => vm.method() === 'transfer', () => <p class="text-sm text-gray-700">We’ll email the invoice to <span ko-text={vm.email}></span>. It’s due in 14 days.</p>)}
 				<dl class="mt-5 border-t border-gray-200 pt-4 text-sm">
 					{summaryRow(frequency === 'once' ? 'One-time Sponsorship' : vm.tier().name, formatPrice(net))}
 					{vatLabel === null ? null : summaryRow(vatLabel, formatPrice(vat))}
@@ -157,11 +160,19 @@ function paymentStep(vm: SponsorFormViewModel): JSX.Element {
 					</div>
 				</dl>
 				{errorMessage(vm)}
-				<button type="submit" class={button} ko-enable={ko.pureComputed(() => vm.isPaymentReady() && !vm.isPaying())} ko-text={ko.pureComputed(() => vm.isPaying() ? 'Paying…' : `Pay ${formatPrice(total)}${period}`)}></button>
+				<button type="submit" class={button} ko-enable={ko.pureComputed(() => (vm.method() === 'transfer' || vm.isPaymentReady()) && !vm.isPaying())} ko-text={ko.pureComputed(() => payLabel(vm, `Pay ${formatPrice(total)}${period}`))}></button>
 			</div>
 			{backButton(vm)}
 		</form>
 	);
+}
+
+function payLabel(vm: SponsorFormViewModel, payByCard: string): string {
+	if (vm.method() === 'transfer') {
+		return vm.isPaying() ? 'Starting…' : 'Start Sponsorship';
+	}
+
+	return vm.isPaying() ? 'Paying…' : payByCard;
 }
 
 function textField(id: string, label: string, value: ko.Observable<string>, autocomplete: string, className = '', type = 'text'): JSX.Element {

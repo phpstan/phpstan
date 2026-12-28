@@ -3,6 +3,7 @@
 namespace App\Sponsorship\Event;
 
 use App\Sponsor\SponsorId;
+use App\Sponsorship\Collection;
 use App\Sponsorship\Plan;
 use App\Sponsorship\SponsorshipId;
 use Patchlevel\EventSourcing\Attribute\Event;
@@ -16,6 +17,7 @@ final readonly class SponsorshipStarted
         public SponsorId $sponsorId,
         public Plan $plan,
         public int $netPrice,
+        public Collection $collection,
     )
     {
     }

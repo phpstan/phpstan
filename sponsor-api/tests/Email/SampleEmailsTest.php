@@ -4,7 +4,10 @@ namespace App\Tests\Email;
 
 use App\Email\ConfirmationEmail;
 use App\Email\PaymentEmail;
+use App\Email\SendTransferEmail;
 use App\Email\SignInEmail;
+use App\Email\TransferEmail;
+use App\Email\TransferNotice;
 use App\Email\VatNoticeEmail;
 use App\Payment\Event\PaymentRequested;
 use App\Payment\PaymentId;
@@ -23,13 +26,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Mailer\Transport\TransportInterface;
+use Symfony\Component\Mime\Email;
 
 /** Sends every email to MAILER_DSN. The screenshots in emails/visual-tests are taken of what Mailpit received, found by the recipient. */
 #[CoversNothing]
 final class SampleEmailsTest extends KernelTestCase
 {
     #[DataProvider('emails')]
-    public function testSend(TemplatedEmail $email): void
+    public function testSend(Email $email): void
     {
         $sent = self::getContainer()->get(TransportInterface::class)->send($email);
 
@@ -37,7 +41,7 @@ final class SampleEmailsTest extends KernelTestCase
         self::assertStringNotContainsString('{{', $sent->toString());
     }
 
-    /** @return iterable<string, array{TemplatedEmail}> */
+    /** @return iterable<string, array{Email}> */
     public static function emails(): iterable
     {
         yield 'confirmation' => [ConfirmationEmail::create('confirmation@example.com', '482913')];
@@ -47,6 +51,8 @@ final class SampleEmailsTest extends KernelTestCase
         yield 'payment-renewal' => [self::payment('payment-renewal', PaymentPurpose::Renewal, Tier::SmallTeam, 36_30)];
         yield 'payment-change' => [self::payment('payment-change', PaymentPurpose::Change, Tier::BronzeCompany, 45_08)];
         yield 'payment-one-time' => [self::payment('payment-one-time', PaymentPurpose::OneTime, null, 60_50)];
+        yield 'transfer' => [self::transfer('transfer', TransferNotice::Issued)];
+        yield 'transfer-overdue' => [self::transfer('transfer-overdue', TransferNotice::Overdue)];
         yield 'vat-notice' => [self::vatNotice('vat-notice', ViesAnswer::NotRegistered)];
         yield 'vat-notice-unanswered' => [self::vatNotice('vat-notice-unanswered', ViesAnswer::Unavailable)];
     }
@@ -61,23 +67,38 @@ final class SampleEmailsTest extends KernelTestCase
         );
     }
 
+    private static function transfer(string $name, TransferNotice $notice): Email
+    {
+        return TransferEmail::create(
+            self::billing($name),
+            self::requested(PaymentPurpose::FirstPeriod, Tier::BronzeCompany, 1452_00),
+            new SendTransferEmail($notice, 'fakturoid-1', '2027-0001', '', '2027-01-15', 'CZ65 0800 0000 1920 0014 5399', 'GIBACZPX', '20270001', ''),
+            '%PDF-',
+        );
+    }
+
     private static function payment(string $name, PaymentPurpose $purpose, ?Tier $tier, int $total): TemplatedEmail
     {
-        return PaymentEmail::create(
-            new BillingDetails('Beispiel & Söhne GmbH', $name . '@example.com', 'Hauptstraße 1', 'Berlin', '10115', 'DE', null),
-            new PaymentRequested(
-                PaymentId::fromString('in_1'),
-                SponsorId::generate(),
-                SponsorshipId::generate(),
-                $purpose,
-                $tier,
-                $total,
-                $total,
-                VatTreatment::EuropeanUnion,
-                $tier === null ? null : new Period(new DateTimeImmutable('2027-01-01T00:00:00Z'), new DateTimeImmutable('2028-01-01T00:00:00Z')),
-            ),
-            '2027-0001',
-            '%PDF-',
+        return PaymentEmail::create(self::billing($name), self::requested($purpose, $tier, $total), '2027-0001', '%PDF-');
+    }
+
+    private static function billing(string $name): BillingDetails
+    {
+        return new BillingDetails('Beispiel & Söhne GmbH', $name . '@example.com', 'Hauptstraße 1', 'Berlin', '10115', 'DE', null);
+    }
+
+    private static function requested(PaymentPurpose $purpose, ?Tier $tier, int $total): PaymentRequested
+    {
+        return new PaymentRequested(
+            PaymentId::fromString('in_1'),
+            SponsorId::generate(),
+            SponsorshipId::generate(),
+            $purpose,
+            $tier,
+            $total,
+            $total,
+            VatTreatment::EuropeanUnion,
+            $tier === null ? null : new Period(new DateTimeImmutable('2027-01-01T00:00:00Z'), new DateTimeImmutable('2028-01-01T00:00:00Z')),
         );
     }
 }

@@ -9,6 +9,8 @@ export interface Sponsorship {
 	frequency: Exclude<Frequency, 'once'> | null;
 	/** In cents. */
 	netPrice: number;
+	/** Null for a one-time sponsorship. */
+	collection: 'stripe' | 'bank-transfer' | null;
 	status: 'started' | 'active' | 'overdue' | 'cancelled' | 'ended' | 'abandoned';
 	paidUntil: string | null;
 	/** Starts at the renewal. */

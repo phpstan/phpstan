@@ -6,7 +6,7 @@ use App\Sponsor\SponsorId;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 
-/** @phpstan-type Row array{id: string, sponsor_id: string, tier: ?string, frequency: ?string, net_price: int, status: string, paid_until: ?string, scheduled_tier: ?string, scheduled_frequency: ?string} */
+/** @phpstan-type Row array{id: string, sponsor_id: string, tier: ?string, frequency: ?string, net_price: int, status: string, paid_until: ?string, scheduled_tier: ?string, scheduled_frequency: ?string, collection: ?string} */
 final readonly class PortalSponsorshipRepository
 {
     public function __construct(private Connection $connection)
@@ -46,6 +46,18 @@ final readonly class PortalSponsorshipRepository
         return array_map($this->hydrate(...), $rows);
     }
 
+    /** @return list<PortalSponsorship> the running sponsorships paid by bank transfer */
+    public function findTransfers(): array
+    {
+        /** @var list<Row> $rows */
+        $rows = $this->connection->fetchAllAssociative('SELECT * FROM portal_sponsorship WHERE collection = ?', [Collection::BankTransfer->value]);
+
+        return array_values(array_filter(
+            array_map($this->hydrate(...), $rows),
+            static fn (PortalSponsorship $sponsorship) => $sponsorship->isRunningPlan(),
+        ));
+    }
+
     public function save(PortalSponsorship $sponsorship): void
     {
         $row = [
@@ -58,6 +70,7 @@ final readonly class PortalSponsorshipRepository
             'paid_until' => $sponsorship->paidUntil?->format(DATE_ATOM),
             'scheduled_tier' => $sponsorship->scheduledPlan?->tier->value,
             'scheduled_frequency' => $sponsorship->scheduledPlan?->frequency->value,
+            'collection' => $sponsorship->collection?->value,
         ];
         if ($this->connection->update('portal_sponsorship', $row, ['id' => $sponsorship->id]) === 0) {
             $this->connection->insert('portal_sponsorship', $row);
@@ -80,6 +93,7 @@ final readonly class PortalSponsorshipRepository
             SponsorshipStatus::from($row['status']),
             $row['paid_until'] === null ? null : new DateTimeImmutable($row['paid_until']),
             $this->plan($row['scheduled_tier'], $row['scheduled_frequency']),
+            $row['collection'] === null ? null : Collection::from($row['collection']),
         );
     }
 

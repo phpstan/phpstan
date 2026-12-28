@@ -3,13 +3,13 @@
 namespace App\Sponsorship;
 
 use App\Infrastructure\Database\Transaction;
+use App\Invoicing\SyncTransfer;
 use App\Sponsor\Sponsor;
 use App\Sponsor\SponsorId;
 use App\Stripe\StripeChangeClient;
 use App\Stripe\StripeInvoiceChanged;
 use App\Stripe\StripeInvoiceChangedHandler;
 use App\Stripe\StripeRenewalClient;
-use App\Stripe\StripeUpgradePrice;
 use App\Vat\Price;
 use App\Vat\VatIdCheckHandler;
 use App\Vat\VatTreatment;
@@ -18,6 +18,7 @@ use DateTimeImmutable;
 use Patchlevel\EventSourcing\Repository\Repository;
 use Patchlevel\EventSourcing\Repository\RepositoryManager;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Messenger\MessageBusInterface;
 
 /** Changes the tier or the frequency of the running sponsorship. */
 final readonly class ChangeHandler
@@ -36,6 +37,7 @@ final readonly class ChangeHandler
         private StripeChangeClient $stripe,
         private StripeRenewalClient $renewals,
         private StripeInvoiceChangedHandler $invoiceChanged,
+        private MessageBusInterface $bus,
         private ClockInterface $clock,
     )
     {
@@ -43,7 +45,7 @@ final readonly class ChangeHandler
         $this->sponsorships = $repositories->get(Sponsorship::class);
     }
 
-    /** @return array{?StripeUpgradePrice, Price} what is paid now, null when the change waits for the renewal, and what each renewal costs */
+    /** @return array{?UpgradePrice, Price} what is paid now, null when the change waits for the renewal, and what each renewal costs */
     public function prices(SponsorId $sponsorId, Plan $new): array
     {
         $now = $this->clock->now();
@@ -52,6 +54,11 @@ final readonly class ChangeHandler
         $sponsorship->change($new, $now);
         $this->vatIds->handle($sponsorId, $now);
         $renewal = Price::of($new->price(), $this->sponsors->load($sponsorId)->vatTreatment($now));
+        $transfer = array_find($sponsorship->uninvoicedUpgrades(), static fn (TransferUpgrade $upgrade) => $upgrade->plan->equals($new));
+        if ($transfer !== null) {
+            return [$transfer->price($this->sponsors->load($sponsorId)->vatTreatment($now)), $renewal];
+        }
+
         if ($sponsorship->requestedPlan() === null) {
             return [null, $renewal];
         }
@@ -75,7 +82,15 @@ final readonly class ChangeHandler
         }
 
         $now = $this->clock->now();
-        $subscriptionId = $this->sponsorships->load($id)->stripeSubscriptionId();
+        $sponsorship = $this->sponsorships->load($id);
+        if ($sponsorship->isPaidByTransfer()) {
+            $this->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->change($new, $now));
+            $this->bus->dispatch(new SyncTransfer($id->toString()));
+
+            return null;
+        }
+
+        $subscriptionId = $sponsorship->stripeSubscriptionId();
         if ($upgrade === null) {
             $this->stripe->schedule($subscriptionId, $new);
             $this->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->change($new, $now));
@@ -98,8 +113,14 @@ final readonly class ChangeHandler
         $now = $this->clock->now();
         $sponsorship = $this->sponsorships->load($id);
         $sponsorship->dropScheduledChange($now);
-        $this->stripe->unschedule($sponsorship->stripeSubscriptionId());
+        if (!$sponsorship->isPaidByTransfer()) {
+            $this->stripe->unschedule($sponsorship->stripeSubscriptionId());
+        }
+
         $this->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->dropScheduledChange($now));
+        if ($sponsorship->isPaidByTransfer()) {
+            $this->bus->dispatch(new SyncTransfer($id->toString()));
+        }
     }
 
     private function upgradeVat(SponsorId $sponsorId, string $subscriptionId, DateTimeImmutable $now): VatTreatment

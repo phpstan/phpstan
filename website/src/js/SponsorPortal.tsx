@@ -1,7 +1,7 @@
 import ko from '@tko/build.reference';
 import type {Sponsorship, SponsorPortalViewModel} from './SponsorPortalViewModel';
 import {frequencyButtons, summaryRow, tierOptions} from './sponsorComponents';
-import {formatPrice, Frequency, tiers} from './sponsorPrices';
+import {formatPrice, Frequency, tiers, transferPays} from './sponsorPrices';
 import {ChangePrices, SponsorshipChange} from './SponsorshipChange';
 import {button, input, label, link, panel, smallButton} from './sponsorStyles';
 import {when} from './tsx';
@@ -47,15 +47,17 @@ function sponsorshipPanel(vm: SponsorPortalViewModel, sponsorship: Sponsorship |
 
 	const day = formatDay(sponsorship.paidUntil!);
 	const next = sponsorship.scheduledPlan;
+	const isTransfer = sponsorship.collection === 'bank-transfer';
 	return (
 		<div class={panel}>
 			<p class="text-lg font-semibold">{tierName(sponsorship.tier!)}</p>
 			<p class="mt-1 text-sm text-gray-600">{`${cents(sponsorship.netPrice)} ${per(sponsorship.frequency!)}`}</p>
 			<p class="mt-1 text-sm text-gray-600">
 				{next === null
-					? `${{overdue: 'Payment due since', cancelled: 'Ends on'}[sponsorship.status as string] ?? 'Renews on'} ${day}`
+					? `${{overdue: isTransfer ? 'Renews on' : 'Payment due since', cancelled: 'Ends on'}[sponsorship.status as string] ?? 'Renews on'} ${day}`
 					: `Changes to ${tierName(next.tier)}, ${cents(planPrice(next.tier, next.frequency))} ${per(next.frequency)}, on ${day}`}
 			</p>
+			{isTransfer && sponsorship.status === 'overdue' ? <p class="mt-1 text-sm font-medium text-red-700">Invoice overdue</p> : null}
 			{sponsorship.status !== 'active'
 				? null
 				: (
@@ -74,8 +76,8 @@ function changePanel(vm: SponsorPortalViewModel, change: SponsorshipChange): JSX
 			<h3 class="mb-4 text-lg font-semibold">Change sponsorship</h3>
 			{when(() => !change.needsCard(), () => (
 				<div>
-					{frequencyButtons(['monthly', 'annual'], change.frequency)}
-					{tierOptions(change.tier, change.frequency)}
+					{change.isTransfer ? null : frequencyButtons(['monthly', 'annual'], change.frequency)}
+					{tierOptions(change.tier, change.frequency, change.isTransfer ? tiers.filter(transferPays) : tiers)}
 				</div>
 			))}
 			{when(() => !change.isCurrentPlan() && change.prices() === null && change.error() === null, () => <div class="mx-auto w-8 h-8 my-6"><div class="spinner"></div></div>)}
@@ -109,17 +111,18 @@ function changeSummary(change: SponsorshipChange, {now, renewal}: ChangePrices):
 					{summaryRow(`Unused ${tierName(change.sponsorship.tier!)}`, `−${cents(now.unused)}`)}
 					{now.vat === 0 ? null : summaryRow('VAT 21 %', cents(now.vat))}
 					<div class="mt-2 flex justify-between gap-4 border-t border-gray-200 pt-3 text-base font-semibold">
-						<dt>Total today</dt>
+						<dt>{change.isTransfer ? 'Total' : 'Total today'}</dt>
 						<dd>{cents(now.total)}</dd>
 					</div>
 				</dl>
+				{change.isTransfer ? <p class="mt-3 text-sm text-gray-600">We’ll email you the invoice. It’s due in 14 days.</p> : null}
 				<p class="mt-3 text-sm text-gray-600">{`Then ${renewalPrice}${withVat(renewal.vat)} from ${formatDay(now.paidUntil)}`}</p>
 				{changeError(change)}
 				<button
 					type="submit"
 					class={button}
 					ko-enable={ko.pureComputed(() => !change.isBusy() && (!change.needsCard() || change.isPaymentReady()))}
-					ko-text={ko.pureComputed(() => change.isBusy() ? 'Paying…' : `Pay ${cents(now.total)}`)}
+					ko-text={ko.pureComputed(() => change.isTransfer ? 'Change Sponsorship' : change.isBusy() ? 'Paying…' : `Pay ${cents(now.total)}`)}
 				>
 				</button>
 			</div>

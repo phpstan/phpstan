@@ -44,6 +44,7 @@ final class InvoiceTest extends AggregateRootTestCase
         $this
             ->given(self::issued())
             ->when(static function (Invoice $invoice): void {
+                self::assertNull($invoice->pdfPath());
                 self::assertSame([42, '2027-0001'], [$invoice->fakturoidId(), $invoice->number()]);
                 self::assertSame(InvoiceTask::Settle, $invoice->nextTask());
                 $invoice->settled('2027-01-01');
@@ -52,6 +53,7 @@ final class InvoiceTest extends AggregateRootTestCase
                 self::assertSame(InvoiceTask::StorePdf, $invoice->nextTask());
                 $invoice->pdfStored('in_1.pdf');
                 self::assertNull($invoice->nextTask());
+                self::assertSame('in_1.pdf', $invoice->pdfPath());
                 self::assertEquals(new SendPaymentEmail('in_1', '2027-0001', 'in_1.pdf'), $invoice->nextMessage());
             })
             ->then(new InvoiceSettled('2027-01-01'), new InvoiceNumberShared('2027-0001'), new DocumentPdfStored(42, 'in_1.pdf'));
