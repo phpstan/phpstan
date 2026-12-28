@@ -31,7 +31,7 @@ composer install
 bin/console doctrine:migrations:migrate -n           # APP_ENV=test
 vendor/bin/phpunit                                   # DATABASE_* point to PostgreSQL
 vendor/bin/phpunit --testsuite=Unit --coverage-clover=build/coverage.xml && bin/check-coverage build/coverage.xml
-vendor/bin/infection --threads=max
+vendor/bin/infection --threads=max                  # after cache:warmup, as PHPStan below
 vendor/bin/phpunit --testsuite=Stripe                # pays in the Stripe sandbox of STRIPE_SECRET_KEY, after app:stripe:set-up
 APP_ENV=test bin/console cache:warmup && vendor/bin/phpstan   # also finds dead code
 vendor/bin/composer-dependency-analyser

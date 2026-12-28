@@ -61,9 +61,15 @@ jobs:
         if: "!cancelled()"
         run: "vendor/bin/composer-dependency-analyser"
 
+      - name: "Container for PHPStan"
+        if: "!cancelled()"
+        run: "bin/console cache:warmup"
+        env:
+          APP_ENV: "test"
+
       - name: "PHPStan"
         if: "!cancelled()"
-        run: "APP_ENV=test bin/console cache:warmup && vendor/bin/phpstan"
+        run: "vendor/bin/phpstan"
 
       - name: "Coding standard"
         if: "!cancelled()"
@@ -103,6 +109,11 @@ jobs:
 
       - name: "Coverage"
         run: "vendor/bin/phpunit --testsuite=Unit --coverage-clover=build/coverage.xml && bin/check-coverage build/coverage.xml"
+
+      - name: "Container for PHPStan"
+        run: "bin/console cache:warmup"
+        env:
+          APP_ENV: "test"
 
       - name: "Infection"
         run: "vendor/bin/infection --threads=max --no-progress --show-mutations=max"
