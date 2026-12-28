@@ -3,6 +3,7 @@
 namespace App\Tests\Unit\Invoicing;
 
 use App\Email\SendPaymentEmail;
+use App\Invoicing\Event\CreditNoteIssued;
 use App\Invoicing\Event\DocumentPdfStored;
 use App\Invoicing\Event\InvoiceIssued;
 use App\Invoicing\Event\InvoiceNumberShared;
@@ -11,6 +12,7 @@ use App\Invoicing\FakturoidInvoice;
 use App\Invoicing\Invoice;
 use App\Invoicing\InvoiceTask;
 use App\Payment\PaymentId;
+use App\Sponsor\SponsorId;
 use App\Vat\VatTreatment;
 use LogicException;
 use Patchlevel\EventSourcing\Aggregate\AggregateRoot;
@@ -20,6 +22,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Invoice::class)]
 #[CoversClass(FakturoidInvoice::class)]
 #[CoversClass(SendPaymentEmail::class)]
+#[CoversClass(CreditNoteIssued::class)]
 #[CoversClass(DocumentPdfStored::class)]
 #[CoversClass(InvoiceIssued::class)]
 #[CoversClass(InvoiceNumberShared::class)]
@@ -92,6 +95,25 @@ final class InvoiceTest extends AggregateRootTestCase
                 self::assertEquals(new SendPaymentEmail('in_1', 43, '2027-0002', 'in_1-43.pdf'), $invoice->nextMessage());
             })
             ->then(new InvoiceIssued(PaymentId::fromString('in_1'), 43, '2027-0002', VatTreatment::EuropeanUnion, ['customer-eu']), new DocumentPdfStored(43, 'in_1-43.pdf'));
+    }
+
+    public function testEachReturnHasOneCreditNote(): void
+    {
+        $sponsorId = SponsorId::generate();
+        $first = new CreditNoteIssued($sponsorId, 're_1', 50, '2027-0002', 20_00, '2027-02-01', 're_1.pdf');
+        $second = new CreditNoteIssued($sponsorId, 're_2', 51, '2027-0003', 30_00, '2027-02-02', 're_2.pdf');
+        $this
+            ->given(self::issued())
+            ->when(static function (Invoice $invoice) use ($sponsorId, $first, $second): void {
+                self::assertFalse($invoice->isCorrected());
+                self::assertNull($invoice->creditNote('re_1'));
+                $invoice->creditNoteIssued($first);
+                self::assertTrue($invoice->isCorrected());
+                $invoice->creditNoteIssued(new CreditNoteIssued($sponsorId, 're_1', 99, '2027-0099', 20_00, '2027-02-01', 're_1.pdf'));
+                $invoice->creditNoteIssued($second);
+                self::assertEquals([$first, $second], [$invoice->creditNote('re_1'), $invoice->creditNote('re_2')]);
+            })
+            ->then($first, $second);
     }
 
     private static function issued(): InvoiceIssued

@@ -44,10 +44,7 @@ final readonly class InvoiceDraft
             'issued_on' => $this->paidOn,
             'taxable_fulfillment_due' => $this->paidOn,
             'due' => 0,
-            'payment_method' => match ($this->method) {
-                PaymentMethodType::Card => 'card',
-                PaymentMethodType::SepaDebit, PaymentMethodType::BankTransfer => 'bank',
-            },
+            'payment_method' => $this->method->onInvoice(),
             'hide_bank_account' => true,
         ] + InvoiceFields::of($subjectId, $bankAccountId, $this->line(), $this->payment->netAmount, $this->payment->vatTreatment, $this->tags, self::PAID);
     }

@@ -3,6 +3,7 @@
 namespace App\Tests\Email;
 
 use App\Email\ConfirmationEmail;
+use App\Email\CreditNoteEmail;
 use App\Email\DebitEmail;
 use App\Email\EndingEmail;
 use App\Email\NewAddressEmail;
@@ -14,6 +15,7 @@ use App\Email\SignInEmail;
 use App\Email\TransferEmail;
 use App\Email\TransferNotice;
 use App\Email\VatNoticeEmail;
+use App\Invoicing\Event\CreditNoteIssued;
 use App\Payment\Debit;
 use App\Payment\Event\PaymentRequested;
 use App\Payment\PaymentId;
@@ -64,6 +66,7 @@ final class SampleEmailsTest extends KernelTestCase
         yield 'cancelled' => [self::ending('cancelled', null)];
         yield 'ended' => [self::ending('ended', EndReason::Cancelled)];
         yield 'ended-unpaid' => [self::ending('ended-unpaid', EndReason::NotPaid)];
+        yield 'ended-disputed' => [self::ending('ended-disputed', EndReason::DisputeLost)];
         yield 'debit' => [DebitEmail::create(self::billing('debit'), self::requested(PaymentPurpose::FirstPeriod, Tier::SmallTeam, 435_60), new Debit('3000', 'NXDSYREGC9PSMKWY'))];
         foreach ([PaymentPurpose::FirstPeriod, PaymentPurpose::Renewal, PaymentPurpose::Change] as $purpose) {
             $name = 'payment-failed-' . $purpose->value;
@@ -71,6 +74,8 @@ final class SampleEmailsTest extends KernelTestCase
             yield $name => [PaymentFailedEmail::create(self::billing($name), self::requested($purpose, Tier::SmallTeam, 435_60))];
         }
 
+        yield 'credit-note' => [self::creditNote('credit-note', false)];
+        yield 'credit-note-dispute' => [self::creditNote('credit-note-dispute', true)];
         yield 'transfer' => [self::transfer('transfer', TransferNotice::Issued)];
         yield 'transfer-overdue' => [self::transfer('transfer-overdue', TransferNotice::Overdue)];
         yield 'vat-notice' => [self::vatNotice('vat-notice', ViesAnswer::NotRegistered)];
@@ -98,6 +103,20 @@ final class SampleEmailsTest extends KernelTestCase
             self::billing($name),
             self::requested(PaymentPurpose::FirstPeriod, Tier::BronzeCompany, 1452_00),
             new SendTransferEmail($notice, 'fakturoid-1', '1-2027-0001', '', '2027-01-15', 'CZ65 0800 0000 1920 0014 5399', 'GIBACZPX', '20270001', ''),
+            '%PDF-',
+        );
+    }
+
+    private static function creditNote(string $name, bool $isDispute): TemplatedEmail
+    {
+        $payment = self::requested(PaymentPurpose::FirstPeriod, Tier::SmallTeam, 435_60);
+
+        return CreditNoteEmail::create(
+            self::billing($name),
+            $payment,
+            '2027-0001',
+            new CreditNoteIssued($payment->sponsorId, 're_1', 2, '2027-0002', 435_60, '2027-02-01', ''),
+            $isDispute,
             '%PDF-',
         );
     }

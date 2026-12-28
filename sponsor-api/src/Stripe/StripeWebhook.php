@@ -3,9 +3,11 @@
 namespace App\Stripe;
 
 use App\Sponsorship\EndReason;
+use Stripe\Dispute;
 use Stripe\Event;
 use Stripe\Invoice;
 use Stripe\PaymentIntent;
+use Stripe\Refund;
 use Stripe\Subscription;
 
 /** Turns Stripe's event into our message. PHPStan Pro uses the same account, so most events are not about sponsorships. */
@@ -23,10 +25,15 @@ final readonly class StripeWebhook
         Event::CUSTOMER_SUBSCRIPTION_UPDATED,
         Event::CUSTOMER_SUBSCRIPTION_DELETED,
         Event::PAYMENT_INTENT_PROCESSING,
+        Event::REFUND_CREATED,
+        Event::REFUND_UPDATED,
+        Event::REFUND_FAILED,
+        Event::CHARGE_DISPUTE_CREATED,
+        Event::CHARGE_DISPUTE_CLOSED,
     ];
 
-    /** @return StripeInvoiceChanged|StripePaymentChanged|StripeRenewalDrafted|StripeSubscriptionChanged|StripeSubscriptionEnded|null null when the event is of no interest to us */
-    public static function message(Event $event): StripeInvoiceChanged | StripePaymentChanged | StripeRenewalDrafted | StripeSubscriptionChanged | StripeSubscriptionEnded | null
+    /** @return StripeInvoiceChanged|StripeMoneyReturned|StripePaymentChanged|StripeRenewalDrafted|StripeSubscriptionChanged|StripeSubscriptionEnded|null null when the event is of no interest to us */
+    public static function message(Event $event): StripeInvoiceChanged | StripeMoneyReturned | StripePaymentChanged | StripeRenewalDrafted | StripeSubscriptionChanged | StripeSubscriptionEnded | null
     {
         if (!in_array($event->type, self::EVENTS, true)) {
             return null;
@@ -39,6 +46,12 @@ final readonly class StripeWebhook
 
         if ($object instanceof PaymentIntent) {
             return new StripePaymentChanged($object->id);
+        }
+
+        if ($object instanceof Refund || $object instanceof Dispute) {
+            $payment = $object->payment_intent;
+
+            return $payment === null ? null : new StripeMoneyReturned(is_string($payment) ? $payment : $payment->id);
         }
 
         return $object instanceof Subscription ? self::subscriptionMessage($event->type, $object) : null;

@@ -52,6 +52,9 @@ final class Payment extends BasicAggregateRoot
     /** @var array<string, bool> Stripe dispute ID => whether it is still open */
     private array $disputes = [];
 
+    /** @var array<string, MoneyReturned> by the ID of the refund or the dispute in Stripe */
+    private array $returned = [];
+
     public static function request(
         PaymentId $id,
         SponsorId $sponsorId,
@@ -73,6 +76,11 @@ final class Payment extends BasicAggregateRoot
     public function details(): PaymentRequested
     {
         return $this->request;
+    }
+
+    public function isSucceeded(): bool
+    {
+        return $this->status === PaymentStatus::Succeeded;
     }
 
     public function receipt(): PaymentSucceeded
@@ -141,20 +149,34 @@ final class Payment extends BasicAggregateRoot
         return true;
     }
 
-    public function refunded(string $stripeRefundId, int $amount): void
+    public function refunded(string $stripeRefundId, int $amount, DateTimeImmutable $now): void
     {
         $this->assertSucceeded();
         if (!isset($this->refunds[$stripeRefundId])) {
-            $this->recordThat(new PaymentRefunded($stripeRefundId, $amount));
+            $this->recordThat(new PaymentRefunded($stripeRefundId, $amount, $now));
         }
     }
 
-    public function refundFailed(string $stripeRefundId): void
+    /**
+     * Stripe gave us the money back, and we have to return it in another way.
+     *
+     * @return bool whether we did not know about it yet
+     */
+    public function refundFailed(string $stripeRefundId): bool
     {
-        $valid = $this->refunds[$stripeRefundId] ?? throw new LogicException('Record the refund before its failure.');
-        if ($valid) {
-            $this->recordThat(new RefundFailed($stripeRefundId));
+        if (($this->refunds[$stripeRefundId] ?? false) === false) {
+            return false;
         }
+
+        $this->recordThat(new RefundFailed($stripeRefundId));
+
+        return true;
+    }
+
+    /** @return array<string, MoneyReturned> by the ID of the refund or the dispute in Stripe. Each needs a credit note. */
+    public function returned(): array
+    {
+        return $this->returned;
     }
 
     public function disputed(string $stripeDisputeId, int $amount, string $reason): void
@@ -172,10 +194,10 @@ final class Payment extends BasicAggregateRoot
         }
     }
 
-    public function disputeLost(string $stripeDisputeId): void
+    public function disputeLost(string $stripeDisputeId, int $amount, DateTimeImmutable $now): void
     {
         if ($this->isDisputeOpen($stripeDisputeId)) {
-            $this->recordThat(new DisputeLost($stripeDisputeId));
+            $this->recordThat(new DisputeLost($stripeDisputeId, $amount, $now));
         }
     }
 
@@ -249,6 +271,7 @@ final class Payment extends BasicAggregateRoot
     protected function applyRefunded(PaymentRefunded $event): void
     {
         $this->refunds[$event->stripeRefundId] = true;
+        $this->returned[$event->stripeRefundId] = new MoneyReturned($event->amount, $event->refundedAt, false);
     }
 
     #[Apply]
@@ -273,5 +296,6 @@ final class Payment extends BasicAggregateRoot
     protected function applyDisputeLost(DisputeLost $event): void
     {
         $this->disputes[$event->stripeDisputeId] = false;
+        $this->returned[$event->stripeDisputeId] = new MoneyReturned($event->amount, $event->lostAt, true);
     }
 }

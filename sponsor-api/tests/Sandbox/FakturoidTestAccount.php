@@ -31,10 +31,10 @@ final readonly class FakturoidTestAccount
         ));
     }
 
-    /** @return list<array{id: int, subject_id: int, status: string, currency: string, total: numeric-string, number: string, tags: list<string>}> the invoices of a payment, which are deleted */
+    /** @return list<array{id: int, document_type: string, subject_id: int, status: string, currency: string, total: numeric-string, number: string, tags: list<string>}> the invoices of a payment, which are deleted */
     public function takeInvoices(string $paymentId): array
     {
-        /** @var list<array{id: int, subject_id: int, status: string, currency: string, total: numeric-string, number: string, tags: list<string>}> $invoices */
+        /** @var list<array{id: int, document_type: string, subject_id: int, status: string, currency: string, total: numeric-string, number: string, tags: list<string>}> $invoices */
         $invoices = $this->client->request('GET', 'invoices.json', ['query' => ['custom_id' => $paymentId]])->toArray();
         foreach ($invoices as $invoice) {
             $this->client->request('DELETE', sprintf('invoices/%d.json', $invoice['id']))->getContent();

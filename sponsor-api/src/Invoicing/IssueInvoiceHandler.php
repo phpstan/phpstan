@@ -81,7 +81,7 @@ final readonly class IssueInvoiceHandler
     {
         $request = $payment->details();
         $sponsor = $this->sponsors->load($request->sponsorId);
-        $issued = $this->fakturoid->findInvoice($request->id);
+        $issued = $this->fakturoid->findInvoice($request->id->toString());
         if ($issued === null) {
             $billing = $this->personalData->billingDetails($sponsor->detailsId());
             $subjectId = $this->fakturoid->saveSubject($request->sponsorId, SubjectDraft::body($request->sponsorId, $billing, $request->vatTreatment));

@@ -9,7 +9,7 @@ use Stripe\Subscription;
 
 final readonly class StripeCancellationClient
 {
-    public function __construct(private StripeClient $stripe)
+    public function __construct(private StripeClient $stripe, private StripeInvoiceClient $invoices)
     {
     }
 
@@ -47,7 +47,8 @@ final readonly class StripeCancellationClient
             $invoice = $this->stripe->invoices->finalizeInvoice($invoice->id, ['auto_advance' => false]);
         }
 
-        if ($invoice->status === Invoice::STATUS_OPEN) {
+        // nothing can stop a debit that is on its way
+        if ($invoice->status === Invoice::STATUS_OPEN && !$this->invoices->find($invoice->id)->isDebitSent) {
             $this->stripe->invoices->voidInvoice($invoice->id);
         }
 

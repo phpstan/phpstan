@@ -3,6 +3,7 @@
 namespace App\Invoicing;
 
 use App\Infrastructure\Projection\Projector;
+use App\Invoicing\Event\CreditNoteIssued;
 use Patchlevel\EventSourcing\Message\Message;
 use Patchlevel\EventSourcing\Store\Header\StreamNameHeader;
 
@@ -20,8 +21,11 @@ final readonly class PortalInvoiceProjector implements Projector
     {
         $stream = $message->header(StreamNameHeader::class)->streamName;
         $id = $this->idIn($stream, self::PAYMENT_PREFIX) ?? $this->idIn($stream, self::INVOICE_PREFIX);
-        if ($id !== null) {
-            $this->repository->save(($this->repository->find($id) ?? new PortalInvoice($id))->after($message->event()));
+        $event = $message->event();
+        if ($id !== null && $event instanceof CreditNoteIssued) {
+            $this->repository->save(PortalInvoice::ofCreditNote($id, $event));
+        } elseif ($id !== null) {
+            $this->repository->save(($this->repository->find($id) ?? new PortalInvoice($id))->after($event));
         }
     }
 

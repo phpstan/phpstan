@@ -12,6 +12,8 @@ final readonly class TestDebit
 {
     public const string ARRIVES = 'DE89370400440532013000';
     public const string FAILS = 'DE62370400440532013001';
+    /** Arrives, and the bank takes it back about a minute later. */
+    public const string IS_DISPUTED = 'DE35370400440532013002';
 
     /**
      * What the browser confirms a payment or a setup with.

@@ -54,6 +54,7 @@ export interface InvoiceResponse {
 	paidOn: string;
 	total: number;
 	hasPdf: boolean;
+	isCreditNote: boolean;
 }
 
 export interface PaymentMethodFormResponse {

@@ -2,7 +2,6 @@
 
 namespace App\Invoicing;
 
-use App\Payment\PaymentId;
 use App\Sponsor\SponsorId;
 use App\Sponsorship\SponsorshipId;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -51,10 +50,11 @@ final readonly class FakturoidClient
         return $subject['id'];
     }
 
-    public function findInvoice(PaymentId $paymentId): ?FakturoidInvoice
+    /** @param string $customId of the payment, or of the refund or the dispute that a credit note is for */
+    public function findInvoice(string $customId): ?FakturoidInvoice
     {
         /** @var list<array{id: int, number: string}> $invoices */
-        $invoices = $this->request('GET', 'invoices.json', ['query' => ['custom_id' => $paymentId->toString()]])->toArray();
+        $invoices = $this->request('GET', 'invoices.json', ['query' => ['custom_id' => $customId]])->toArray();
 
         return $invoices === [] ? null : new FakturoidInvoice($invoices[0]['id'], $invoices[0]['number']);
     }

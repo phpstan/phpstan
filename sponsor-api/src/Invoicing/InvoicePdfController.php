@@ -26,7 +26,7 @@ final readonly class InvoicePdfController
 
         return new Response($this->invoicesStorage->read($invoice['pdf_path']), headers: [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, sprintf('PHPStan-invoice-%s.pdf', $invoice['number'])),
+            'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, sprintf('PHPStan-%s-%s.pdf', $invoice['is_credit_note'] ? 'credit-note' : 'invoice', $invoice['number'])),
             'Cache-Control' => 'private, no-store',
         ]);
     }

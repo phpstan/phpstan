@@ -13,36 +13,43 @@ final readonly class PortalInvoiceRepository
     {
     }
 
-    public function find(string $paymentId): ?PortalInvoice
+    public function find(string $id): ?PortalInvoice
     {
-        /** @var array{payment_id: string, sponsor_id: ?string, total: ?int, paid_on: ?string, number: ?string, pdf_path: ?string}|false $row */
-        $row = $this->connection->fetchAssociative('SELECT * FROM portal_invoice WHERE payment_id = ?', [$paymentId]);
+        /** @var array{id: string, sponsor_id: ?string, total: ?int, paid_on: ?string, number: ?string, pdf_path: ?string, credited_payment_id: ?string}|false $row */
+        $row = $this->connection->fetchAssociative('SELECT * FROM portal_invoice WHERE id = ?', [$id]);
 
-        return $row === false ? null : new PortalInvoice($row['payment_id'], $row['sponsor_id'], $row['total'], $row['paid_on'], $row['number'], $row['pdf_path']);
+        return $row === false ? null : new PortalInvoice($row['id'], $row['sponsor_id'], $row['total'], $row['paid_on'], $row['number'], $row['pdf_path'], $row['credited_payment_id']);
     }
 
     /** @return list<InvoiceResponse> the latest first */
     public function findBySponsor(SponsorId $sponsorId): array
     {
-        /** @var list<array{payment_id: string, number: string, paid_on: string, total: int, pdf_path: ?string}> $rows */
+        /** @var list<array{id: string, number: string, paid_on: string, total: int, pdf_path: ?string, credited_payment_id: ?string}> $rows */
         $rows = $this->connection->fetchAllAssociative(
             'SELECT * FROM portal_invoice WHERE ' . self::LISTED . ' ORDER BY paid_on DESC, number DESC',
             [$sponsorId->toString()],
         );
 
         return array_map(
-            static fn (array $row) => new InvoiceResponse($row['payment_id'], $row['number'], $row['paid_on'], $row['total'], $row['pdf_path'] !== null),
+            static fn (array $row) => new InvoiceResponse(
+                $row['id'],
+                $row['number'],
+                $row['paid_on'],
+                $row['total'],
+                $row['pdf_path'] !== null,
+                $row['credited_payment_id'] !== null,
+            ),
             $rows,
         );
     }
 
-    /** @return ?array{number: string, pdf_path: string} null when the sponsor has no such invoice, or we do not have its PDF yet */
-    public function findPdf(SponsorId $sponsorId, string $paymentId): ?array
+    /** @return ?array{number: string, pdf_path: string, is_credit_note: bool} null when the sponsor has no such invoice, or we do not have its PDF yet */
+    public function findPdf(SponsorId $sponsorId, string $id): ?array
     {
-        /** @var array{number: string, pdf_path: string}|false $row */
+        /** @var array{number: string, pdf_path: string, is_credit_note: bool}|false $row */
         $row = $this->connection->fetchAssociative(
-            'SELECT number, pdf_path FROM portal_invoice WHERE ' . self::LISTED . ' AND payment_id = ? AND pdf_path IS NOT NULL',
-            [$sponsorId->toString(), $paymentId],
+            'SELECT number, pdf_path, credited_payment_id IS NOT NULL AS is_credit_note FROM portal_invoice WHERE ' . self::LISTED . ' AND id = ? AND pdf_path IS NOT NULL',
+            [$sponsorId->toString(), $id],
         );
 
         return $row === false ? null : $row;
@@ -51,25 +58,27 @@ final readonly class PortalInvoiceRepository
     public function save(PortalInvoice $invoice): void
     {
         $row = [
-            'payment_id' => $invoice->paymentId,
+            'id' => $invoice->id,
             'sponsor_id' => $invoice->sponsorId,
             'total' => $invoice->total,
             'paid_on' => $invoice->paidOn,
             'number' => $invoice->number,
             'pdf_path' => $invoice->pdfPath,
+            'credited_payment_id' => $invoice->creditedPaymentId,
         ];
-        if ($this->connection->update('portal_invoice', $row, ['payment_id' => $invoice->paymentId]) === 0) {
+        if ($this->connection->update('portal_invoice', $row, ['id' => $invoice->id]) === 0) {
             $this->connection->insert('portal_invoice', $row);
         }
     }
 
     public function forgetPayment(string $paymentId): void
     {
-        $this->connection->update('portal_invoice', ['sponsor_id' => null, 'total' => null, 'paid_on' => null], ['payment_id' => $paymentId]);
+        $this->connection->update('portal_invoice', ['sponsor_id' => null, 'total' => null, 'paid_on' => null], ['id' => $paymentId]);
     }
 
     public function forgetInvoice(string $paymentId): void
     {
-        $this->connection->update('portal_invoice', ['number' => null, 'pdf_path' => null], ['payment_id' => $paymentId]);
+        $this->connection->update('portal_invoice', ['number' => null, 'pdf_path' => null], ['id' => $paymentId]);
+        $this->connection->delete('portal_invoice', ['credited_payment_id' => $paymentId]);
     }
 }

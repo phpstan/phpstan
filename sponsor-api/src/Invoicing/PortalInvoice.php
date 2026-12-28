@@ -2,6 +2,7 @@
 
 namespace App\Invoicing;
 
+use App\Invoicing\Event\CreditNoteIssued;
 use App\Invoicing\Event\DocumentPdfStored;
 use App\Invoicing\Event\InvoiceIssued;
 use App\Payment\Event\PaymentRequested;
@@ -10,25 +11,33 @@ use App\Payment\Event\PaymentSucceeded;
 use DateTimeZone;
 
 /**
- * A row of the portal's Invoices tab. The payment and its invoice are two streams, and a rebuild may read either first.
+ * A row of the portal's Invoices tab: the invoice of a payment, or a credit note. The payment and its invoice are two streams, and a rebuild may read either first.
  *
  * The portal lists it once it is paid and has a number.
  */
 final readonly class PortalInvoice
 {
     /**
-     * @param ?int $total euro cents
+     * @param string $id of the payment, or of the refund or the dispute that a credit note is for
+     * @param ?int $total euro cents, negative on a credit note
      * @param ?string $paidOn the day in Prague, as YYYY-MM-DD
+     * @param ?string $creditedPaymentId set on a credit note
      */
     public function __construct(
-        public string $paymentId,
+        public string $id,
         public ?string $sponsorId = null,
         public ?int $total = null,
         public ?string $paidOn = null,
         public ?string $number = null,
         public ?string $pdfPath = null,
+        public ?string $creditedPaymentId = null,
     )
     {
+    }
+
+    public static function ofCreditNote(string $paymentId, CreditNoteIssued $event): self
+    {
+        return new self($event->reversalId, $event->sponsorId->toString(), -$event->amount, $event->issuedOn, $event->number, $event->pdfPath, $paymentId);
     }
 
     public function after(object $event): self

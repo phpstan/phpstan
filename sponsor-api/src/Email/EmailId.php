@@ -31,6 +31,12 @@ final readonly class EmailId implements AggregateRootId
         return new self('payment-failed-' . $paymentId->toString() . ($debitId === null ? '' : '-' . $debitId));
     }
 
+    /** One for each refund or lost dispute. */
+    public static function ofCreditNote(string $reversalId): self
+    {
+        return new self('credit-note-' . $reversalId);
+    }
+
     public static function ofTransfer(PaymentId $paymentId, TransferNotice $notice): self
     {
         return new self('transfer-' . $notice->value . '-' . $paymentId->toString());

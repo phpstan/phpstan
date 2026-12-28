@@ -29,6 +29,7 @@ final readonly class EndingEmail
                 'title' => $title,
                 'has_ended' => $ending->reason !== null,
                 'is_unpaid' => $ending->reason === EndReason::NotPaid,
+                'is_returned' => $ending->reason === EndReason::DisputeLost,
                 'rows' => $rows,
             ]);
     }

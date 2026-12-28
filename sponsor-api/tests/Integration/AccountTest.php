@@ -3,6 +3,7 @@
 namespace App\Tests\Integration;
 
 use App\Infrastructure\Database\Transaction;
+use App\Invoicing\Event\CreditNoteIssued;
 use App\Invoicing\FakturoidInvoice;
 use App\Invoicing\Invoice;
 use App\Payment\Payment;
@@ -367,7 +368,11 @@ final class AccountTest extends WebTestCase
         $paid = self::savePayment(SponsorId::fromString($sponsorId), true);
         $unpaid = self::savePayment(SponsorId::fromString($sponsorId), false);
         $foreign = self::savePayment(SponsorId::generate(), true);
-        $invoices = [['id' => $paid, 'number' => '2026-0001', 'paidOn' => '2026-12-28', 'total' => 60_50, 'hasPdf' => true]];
+        $creditNote = 're_' . substr($paid, 3);
+        $invoices = [
+            ['id' => $creditNote, 'number' => '2026-0002', 'paidOn' => '2026-12-29', 'total' => -20_00, 'hasPdf' => true, 'isCreditNote' => true],
+            ['id' => $paid, 'number' => '2026-0001', 'paidOn' => '2026-12-28', 'total' => 60_50, 'hasPdf' => true, 'isCreditNote' => false],
+        ];
 
         self::assertSame($invoices, $this->get('/account')['invoices']);
         self::assertNotNull(self::$kernel);
@@ -379,8 +384,11 @@ final class AccountTest extends WebTestCase
         self::assertResponseHeaderSame('Content-Type', 'application/pdf');
         self::assertResponseHeaderSame('Content-Disposition', 'attachment; filename=PHPStan-invoice-2026-0001.pdf');
         self::assertSame('PDF of ' . $paid, $this->client->getResponse()->getContent());
+        $this->client->request('GET', sprintf('/invoices/%s/pdf', $creditNote));
+        self::assertResponseHeaderSame('Content-Disposition', 'attachment; filename=PHPStan-credit-note-2026-0002.pdf');
+        self::assertSame('PDF of ' . $creditNote, $this->client->getResponse()->getContent());
 
-        foreach ([$unpaid, $foreign, 'in_unknown'] as $id) {
+        foreach ([$unpaid, $foreign, 're_' . substr($foreign, 3), 'in_unknown'] as $id) {
             $this->client->request('GET', sprintf('/invoices/%s/pdf', $id));
             self::assertResponseStatusCodeSame(404, $id);
         }
@@ -400,13 +408,17 @@ final class AccountTest extends WebTestCase
                 $payment->succeeded(new DateTimeImmutable('2026-12-28T12:00:00Z'), PaymentMethodType::Card, null);
                 $invoice = Invoice::issue($id, new FakturoidInvoice(1, '2026-0001'), VatTreatment::Czech, []);
                 $invoice->pdfStored($id->toString() . '.pdf');
+                $creditNote = 're_' . substr($id->toString(), 3);
+                $invoice->creditNoteIssued(new CreditNoteIssued($sponsorId, $creditNote, 2, '2026-0002', 20_00, '2026-12-29', $creditNote . '.pdf'));
                 $repositories->get(Invoice::class)->save($invoice);
             }
 
             $repositories->get(Payment::class)->save($payment);
         });
         if ($isPaid) {
-            self::getContainer()->get('invoices.storage')->write($id->toString() . '.pdf', 'PDF of ' . $id->toString());
+            foreach ([$id->toString(), 're_' . substr($id->toString(), 3)] as $document) {
+                self::getContainer()->get('invoices.storage')->write($document . '.pdf', 'PDF of ' . $document);
+            }
         }
 
         return $id->toString();

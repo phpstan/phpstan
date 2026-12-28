@@ -94,5 +94,5 @@ export function price(net: number, country: string, vies: ViesState): Price {
 }
 
 export function formatPrice(euros: number): string {
-	return '€' + euros.toLocaleString('en-US', {minimumFractionDigits: Number.isInteger(euros) ? 0 : 2, maximumFractionDigits: 2});
+	return (euros < 0 ? '-€' : '€') + Math.abs(euros).toLocaleString('en-US', {minimumFractionDigits: Number.isInteger(euros) ? 0 : 2, maximumFractionDigits: 2});
 }

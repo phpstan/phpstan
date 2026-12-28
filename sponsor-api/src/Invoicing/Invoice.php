@@ -3,6 +3,7 @@
 namespace App\Invoicing;
 
 use App\Email\SendPaymentEmail;
+use App\Invoicing\Event\CreditNoteIssued;
 use App\Invoicing\Event\DocumentPdfStored;
 use App\Invoicing\Event\InvoiceIssued;
 use App\Invoicing\Event\InvoiceNumberShared;
@@ -31,6 +32,9 @@ final class Invoice extends BasicAggregateRoot
     private bool $numberShared = false;
 
     private ?string $pdfPath = null;
+
+    /** @var array<string, CreditNoteIssued> by the ID of the refund or the dispute in Stripe */
+    private array $creditNotes = [];
 
     /** @param list<string> $tags */
     public static function issue(PaymentId $paymentId, FakturoidInvoice $issued, VatTreatment $vatTreatment, array $tags): self
@@ -107,6 +111,25 @@ final class Invoice extends BasicAggregateRoot
         }
     }
 
+    /** @param string $reversalId of the refund or the dispute in Stripe */
+    public function creditNote(string $reversalId): ?CreditNoteIssued
+    {
+        return $this->creditNotes[$reversalId] ?? null;
+    }
+
+    /** Fakturoid corrects an invoice only once. */
+    public function isCorrected(): bool
+    {
+        return $this->creditNotes !== [];
+    }
+
+    public function creditNoteIssued(CreditNoteIssued $creditNote): void
+    {
+        if (!isset($this->creditNotes[$creditNote->reversalId])) {
+            $this->recordThat($creditNote);
+        }
+    }
+
     #[Apply]
     protected function applyIssued(InvoiceIssued $event): void
     {
@@ -132,5 +155,11 @@ final class Invoice extends BasicAggregateRoot
     protected function applyPdfStored(DocumentPdfStored $event): void
     {
         $this->pdfPath = $event->path;
+    }
+
+    #[Apply]
+    protected function applyCreditNoteIssued(CreditNoteIssued $event): void
+    {
+        $this->creditNotes[$event->reversalId] = $event;
     }
 }

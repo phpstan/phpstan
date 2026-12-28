@@ -235,12 +235,12 @@ function invoiceTable(invoices: InvoiceResponse[]): JSX.Element {
 					<tr><th>Paid on</th><th>Number</th><th>Total</th><th>File</th></tr>
 				</thead>
 				<tbody class="divide-y divide-gray-200">
-					{invoices.map(({id, number, paidOn, total, hasPdf}) => (
+					{invoices.map(({id, number, paidOn, total, hasPdf, isCreditNote}) => (
 						<tr>
 							<td class="py-2 pr-3">{formatDay(paidOn)}</td>
-							<td class="py-2 pr-3">{number}</td>
+							<td class="py-2 pr-3">{number}{isCreditNote ? <span class="block text-gray-600">Credit note</span> : null}</td>
 							<td class="py-2 pr-3 text-right">{cents(total)}</td>
-							<td class="py-2 text-right">{hasPdf ? <a class={link} href={invoicePdfUrl(id)} aria-label={`Download invoice ${number}`}>PDF</a> : null}</td>
+							<td class="py-2 text-right">{hasPdf ? <a class={link} href={invoicePdfUrl(id)} aria-label={`Download ${isCreditNote ? 'credit note' : 'invoice'} ${number}`}>PDF</a> : null}</td>
 						</tr>
 					))}
 				</tbody>

@@ -14,6 +14,7 @@ use App\Payment\Event\PaymentRequested;
 use App\Payment\Event\PaymentReverted;
 use App\Payment\Event\PaymentSucceeded;
 use App\Payment\Event\RefundFailed;
+use App\Payment\MoneyReturned;
 use App\Payment\Payment;
 use App\Payment\PaymentId;
 use App\Payment\PaymentMethodType;
@@ -32,6 +33,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(Payment::class)]
+#[CoversClass(MoneyReturned::class)]
 #[CoversClass(DisputeLost::class)]
 #[CoversClass(DisputeWon::class)]
 #[CoversClass(PaymentDisputed::class)]
@@ -186,29 +188,29 @@ final class PaymentTest extends AggregateRootTestCase
         $this
             ->given(...self::succeeded())
             ->when(static function (Payment $payment): void {
-                $payment->refunded('re_1', 20_00);
-                $payment->refunded('re_2', 101_00);
-                $payment->refundFailed('re_1');
-                $payment->refundFailed('re_1');
-                $payment->refunded('re_1', 20_00);
+                $now = new DateTimeImmutable('2027-02-01T00:00:00Z');
+                self::assertSame([], $payment->returned());
+                $payment->refunded('re_1', 20_00, $now);
+                $payment->refunded('re_2', 101_00, $now);
+                self::assertTrue($payment->refundFailed('re_1'));
+                self::assertFalse($payment->refundFailed('re_1'));
+                self::assertFalse($payment->refundFailed('re_3'), 'it never succeeded');
+                $payment->refunded('re_1', 20_00, $now);
+                self::assertEquals(['re_1' => new MoneyReturned(20_00, $now, false), 're_2' => new MoneyReturned(101_00, $now, false)], $payment->returned());
             })
-            ->then(new PaymentRefunded('re_1', 20_00), new PaymentRefunded('re_2', 101_00), new RefundFailed('re_1'));
+            ->then(
+                new PaymentRefunded('re_1', 20_00, new DateTimeImmutable('2027-02-01T00:00:00Z')),
+                new PaymentRefunded('re_2', 101_00, new DateTimeImmutable('2027-02-01T00:00:00Z')),
+                new RefundFailed('re_1'),
+            );
     }
 
     public function testRefundWaitsForThePayment(): void
     {
         $this
             ->given(self::requested())
-            ->when(static fn (Payment $payment) => $payment->refunded('re_1', 20_00))
+            ->when(static fn (Payment $payment) => $payment->refunded('re_1', 20_00, new DateTimeImmutable('2027-02-01T00:00:00Z')))
             ->expectsException(PaymentNotSucceededYet::class);
-    }
-
-    public function testFailureOfUnknownRefund(): void
-    {
-        $this
-            ->given(...self::succeeded())
-            ->when(static fn (Payment $payment) => $payment->refundFailed('re_1'))
-            ->expectsException(LogicException::class);
     }
 
     public function testEachDisputeHasOneResult(): void
@@ -216,20 +218,24 @@ final class PaymentTest extends AggregateRootTestCase
         $this
             ->given(...self::succeeded())
             ->when(static function (Payment $payment): void {
+                $now = new DateTimeImmutable('2027-02-01T00:00:00Z');
                 $payment->disputed('dp_1', 121_00, 'fraudulent');
                 $payment->disputed('dp_1', 121_00, 'fraudulent');
                 $payment->disputeWon('dp_1');
-                $payment->disputeLost('dp_1');
+                $payment->disputeLost('dp_1', 121_00, $now);
+                self::assertSame([], $payment->returned());
                 $payment->disputed('dp_2', 50_00, 'debit_not_authorized');
-                $payment->disputeLost('dp_2');
+                // the bank may take back less than it asked for
+                $payment->disputeLost('dp_2', 40_00, $now);
                 $payment->disputeWon('dp_2');
                 $payment->disputed('dp_2', 50_00, 'debit_not_authorized');
+                self::assertEquals(['dp_2' => new MoneyReturned(40_00, $now, true)], $payment->returned());
             })
             ->then(
                 new PaymentDisputed('dp_1', 121_00, 'fraudulent'),
                 new DisputeWon('dp_1'),
                 new PaymentDisputed('dp_2', 50_00, 'debit_not_authorized'),
-                new DisputeLost('dp_2'),
+                new DisputeLost('dp_2', 40_00, new DateTimeImmutable('2027-02-01T00:00:00Z')),
             );
     }
 
@@ -245,7 +251,7 @@ final class PaymentTest extends AggregateRootTestCase
     {
         $this
             ->given(...self::succeeded())
-            ->when(static fn (Payment $payment) => $payment->disputeLost('dp_1'))
+            ->when(static fn (Payment $payment) => $payment->disputeLost('dp_1', 121_00, new DateTimeImmutable('2027-02-01T00:00:00Z')))
             ->expectsException(LogicException::class);
     }
 
@@ -264,6 +270,7 @@ final class PaymentTest extends AggregateRootTestCase
             ->when(static function (Payment $payment) use ($requested, $succeeded): void {
                 self::assertEquals($requested, $payment->details());
                 self::assertEquals($succeeded, $payment->receipt());
+                self::assertTrue($payment->isSucceeded());
             })
             ->then();
     }

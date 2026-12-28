@@ -7,8 +7,10 @@ use App\Payment\PaymentId;
 use App\Sponsorship\SponsorshipId;
 use RuntimeException;
 use Stripe\Charge;
+use Stripe\Dispute;
 use Stripe\Invoice;
 use Stripe\PaymentIntent;
+use Stripe\Refund;
 use Stripe\StripeClient;
 use Stripe\StripeObject;
 
@@ -51,6 +53,18 @@ final readonly class StripeInvoiceClient
         }
 
         return null;
+    }
+
+    /** @return list<Refund> */
+    public function refunds(string $paymentIntentId): array
+    {
+        return iterator_to_array($this->stripe->refunds->all(['payment_intent' => $paymentIntentId])->autoPagingIterator(), false);
+    }
+
+    /** @return list<Dispute> */
+    public function disputes(string $paymentIntentId): array
+    {
+        return iterator_to_array($this->stripe->disputes->all(['payment_intent' => $paymentIntentId])->autoPagingIterator(), false);
     }
 
     public function void(string $id): void

@@ -5,6 +5,7 @@ namespace App\Tests\Unit\Stripe;
 use App\Sponsorship\EndReason;
 use App\Stripe\StripeCatalog;
 use App\Stripe\StripeInvoiceChanged;
+use App\Stripe\StripeMoneyReturned;
 use App\Stripe\StripePaymentChanged;
 use App\Stripe\StripeRenewalDrafted;
 use App\Stripe\StripeSubscriptionChanged;
@@ -18,6 +19,7 @@ use Stripe\Event;
 
 #[CoversClass(StripeWebhook::class)]
 #[CoversClass(StripeInvoiceChanged::class)]
+#[CoversClass(StripeMoneyReturned::class)]
 #[CoversClass(StripePaymentChanged::class)]
 #[CoversClass(StripeRenewalDrafted::class)]
 #[CoversClass(StripeSubscriptionChanged::class)]
@@ -33,7 +35,7 @@ final class StripeWebhookTest extends TestCase
 
     /** @param array<string, mixed> $object */
     #[DataProvider('events')]
-    public function testMessage(string $type, array $object, StripeInvoiceChanged | StripePaymentChanged | StripeRenewalDrafted | StripeSubscriptionChanged | StripeSubscriptionEnded | null $message): void
+    public function testMessage(string $type, array $object, StripeInvoiceChanged | StripeMoneyReturned | StripePaymentChanged | StripeRenewalDrafted | StripeSubscriptionChanged | StripeSubscriptionEnded | null $message): void
     {
         self::assertEquals($message, StripeWebhook::message(Event::constructFrom([
             'object' => 'event',
@@ -42,7 +44,7 @@ final class StripeWebhookTest extends TestCase
         ])));
     }
 
-    /** @return iterable<string, array{string, array<string, mixed>, StripeInvoiceChanged|StripePaymentChanged|StripeRenewalDrafted|StripeSubscriptionChanged|StripeSubscriptionEnded|null}> */
+    /** @return iterable<string, array{string, array<string, mixed>, StripeInvoiceChanged|StripeMoneyReturned|StripePaymentChanged|StripeRenewalDrafted|StripeSubscriptionChanged|StripeSubscriptionEnded|null}> */
     public static function events(): iterable
     {
         $ofSubscription = ['parent' => ['subscription_details' => ['metadata' => self::OURS]]] + self::INVOICE;
@@ -68,6 +70,15 @@ final class StripeWebhookTest extends TestCase
         ];
 
         yield 'debit sent' => ['payment_intent.processing', ['object' => 'payment_intent', 'id' => 'pi_1'], new StripePaymentChanged('pi_1')];
+        foreach (['refund.created', 'refund.updated', 'refund.failed'] as $type) {
+            yield $type => [$type, ['object' => 'refund', 'id' => 're_1', 'payment_intent' => 'pi_1'], new StripeMoneyReturned('pi_1')];
+        }
+
+        foreach (['charge.dispute.created', 'charge.dispute.closed'] as $type) {
+            yield $type => [$type, ['object' => 'dispute', 'id' => 'dp_1', 'payment_intent' => ['object' => 'payment_intent', 'id' => 'pi_1']], new StripeMoneyReturned('pi_1')];
+        }
+
+        yield 'refund without a payment' => ['refund.created', ['object' => 'refund', 'id' => 're_1', 'payment_intent' => null], null];
 
         yield 'not subscribed to' => ['invoice.updated', $ofSubscription, null];
         yield 'nothing to pay' => ['invoice.paid', ['total' => 0] + $ofSubscription, null];

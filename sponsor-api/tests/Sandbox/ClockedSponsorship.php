@@ -18,8 +18,10 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Patchlevel\EventSourcing\Repository\RepositoryManager;
 use PHPUnit\Framework\Assert;
+use Stripe\Dispute;
 use Stripe\Invoice;
 use Stripe\PaymentIntent;
+use Stripe\Refund;
 use Stripe\StripeClient;
 use Stripe\Subscription;
 use Stripe\WebhookSignature;
@@ -178,7 +180,7 @@ final readonly class ClockedSponsorship
         return $payment;
     }
 
-    public function send(string $type, Invoice | PaymentIntent | Subscription $object): void
+    public function send(string $type, Dispute | Invoice | PaymentIntent | Refund | Subscription $object): void
     {
         $payload = json_encode(['object' => 'event', 'type' => $type, 'data' => ['object' => $object]], JSON_THROW_ON_ERROR);
         $this->client->request('POST', '/stripe/webhook', server: [

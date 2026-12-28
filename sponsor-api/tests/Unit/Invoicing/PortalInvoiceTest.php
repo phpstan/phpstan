@@ -2,6 +2,7 @@
 
 namespace App\Tests\Unit\Invoicing;
 
+use App\Invoicing\Event\CreditNoteIssued;
 use App\Invoicing\Event\DocumentPdfStored;
 use App\Invoicing\Event\InvoiceIssued;
 use App\Invoicing\Event\InvoiceSettled;
@@ -65,6 +66,16 @@ final class PortalInvoiceTest extends TestCase
         self::assertEquals(
             new PortalInvoice('fakturoid-1', self::SPONSOR_ID, 1452_00, null, '2026-0002', null),
             $reverted->after(new InvoiceIssued(PaymentId::ofFakturoidInvoice(1), 3, '2026-0002', VatTreatment::Czech, [])),
+        );
+    }
+
+    public function testCreditNoteIsNegative(): void
+    {
+        $creditNote = new CreditNoteIssued(SponsorId::fromString(self::SPONSOR_ID), 're_1', 50, '2027-0002', 20_00, '2027-02-01', 're_1.pdf');
+
+        self::assertEquals(
+            new PortalInvoice('re_1', self::SPONSOR_ID, -20_00, '2027-02-01', '2027-0002', 're_1.pdf', 'in_1'),
+            PortalInvoice::ofCreditNote('in_1', $creditNote),
         );
     }
 

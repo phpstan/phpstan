@@ -142,7 +142,7 @@ The committed screenshots come from CI, because text is rendered differently els
 - **The country and the VAT ID cannot change while a card payment is due.** Stripe has already put the VAT on that invoice, and ours takes the current details when it is issued.
 - `EmailChangeController` sends a link to the new address, and the old one stays in use until the link is opened. An address with another account gets the "You already have an account" email, and the API answers the same.
 - `AccountRepository::save()` keeps an address with its current owner without an error, because a rebuild goes through old addresses too. Whoever records the event checks `find()` in the same transaction.
-- `PortalInvoice` is one row per payment, filled from the `payment-` and the `invoice-` stream in any order, because a rebuild reads one stream after another. The portal lists it once it is paid and has a number.
+- `PortalInvoice` is one row per payment or credit note. The row of a payment is filled from the `payment-` and the `invoice-` stream in any order, because a rebuild reads one stream after another. The portal lists it once it is paid and has a number.
 - `InvoicePdfController` sends the PDF from our storage to its sponsor only. Bref needs `BREF_BINARY_RESPONSES=1` for it.
 
 ## The payment method
@@ -160,6 +160,17 @@ Annual sponsorships can be paid by debit in the countries of `SepaDebit`, up to 
 - When a debit arrives, Stripe makes its account the default again. `StripePaymentMethodClient::useFor()` turns that off for a sponsor who chose another one in the meantime.
 
 `tests/Sandbox/DebitTest.php` goes through that. Stripe's test IBANs answer within half a minute, in real time even on a test clock.
+
+## Refunds and disputes
+
+We refund in the Stripe Dashboard. `StripeMoneyReturnedHandler` loads all refunds and disputes of the payment and records them.
+
+- Every refund and every lost dispute gets a credit note, whose `custom_id` is the ID of the refund or the dispute. Fakturoid corrects an invoice only once, so the second one is an ordinary invoice with a negative amount.
+- A refund keeps the sponsorship running. A lost dispute ends it and its subscription. Banks return a SEPA debit without a dispute that we could win, so Stripe reports it as lost right away.
+- A refund that fails after it succeeded is logged as an error, because we have to return the money in another way. Its credit note stays.
+- The refund of a debit that is still on its way is recorded after the debit arrives.
+
+`tests/Sandbox/ReturnTest.php` goes through that.
 
 ## The form and the portal
 
