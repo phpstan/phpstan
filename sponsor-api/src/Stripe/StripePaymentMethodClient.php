@@ -64,7 +64,8 @@ final readonly class StripePaymentMethodClient
     public function pay(string $invoiceId, string $methodId): ?string
     {
         try {
-            $this->stripe->invoices->pay($invoiceId, ['payment_method' => $methodId, 'off_session' => false]);
+            // off-session, because the sponsor has just confirmed this card, and most banks then do not ask again
+            $this->stripe->invoices->pay($invoiceId, ['payment_method' => $methodId, 'off_session' => true]);
 
             return null;
         } catch (CardException) {
