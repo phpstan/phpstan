@@ -1,0 +1,8 @@
+framework:
+    messenger:
+        transports:
+            # sync:// outside production, which handles a message where it is dispatched
+            async: '%env(MESSENGER_TRANSPORT_DSN)%'
+        routing:
+            App\Stripe\StripeInvoiceChanged: async
+            App\Stripe\StripeSubscriptionEnded: async

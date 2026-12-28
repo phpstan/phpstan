@@ -1,0 +1,235 @@
+<?php declare(strict_types = 1);
+
+namespace App\Tests\Unit\Stripe;
+
+use App\Payment\Event\PaymentAbandoned;
+use App\Payment\Event\PaymentConfirmationRequested;
+use App\Payment\Event\PaymentFailed;
+use App\Payment\Event\PaymentRequested;
+use App\Payment\Event\PaymentSucceeded;
+use App\Payment\Payment;
+use App\Payment\PaymentId;
+use App\Payment\PaymentMethodType;
+use App\Payment\PaymentPurpose;
+use App\Sponsor\SponsorId;
+use App\Sponsorship\Event\SponsorshipAbandoned;
+use App\Sponsorship\Event\SponsorshipActivated;
+use App\Sponsorship\Event\SponsorshipFellOverdue;
+use App\Sponsorship\Event\SponsorshipRenewed;
+use App\Sponsorship\Frequency;
+use App\Sponsorship\Period;
+use App\Sponsorship\Plan;
+use App\Sponsorship\Sponsorship;
+use App\Sponsorship\SponsorshipId;
+use App\Sponsorship\Tier;
+use App\Stripe\StripeCatalog;
+use App\Stripe\StripeInvoice;
+use App\Stripe\StripeInvoiceRecorder;
+use App\Vat\VatTreatment;
+use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesNamespace;
+use PHPUnit\Framework\TestCase;
+use Stripe\Invoice;
+use Stripe\PaymentIntent;
+
+#[CoversClass(StripeInvoiceRecorder::class)]
+#[UsesNamespace('App')]
+final class StripeInvoiceRecorderTest extends TestCase
+{
+    private const int JANUARY = 1798761600;
+    private const int FEBRUARY = 1801440000;
+    private const int MARCH = 1803859200;
+
+    private const array DECLINED = ['status' => 'requires_payment_method', 'last_payment_error' => ['decline_code' => 'insufficient_funds']];
+
+    private SponsorId $sponsorId;
+
+    private SponsorshipId $sponsorshipId;
+
+    protected function setUp(): void
+    {
+        $this->sponsorId = SponsorId::fromString('01941f29-7c00-7000-8000-000000000002');
+        $this->sponsorshipId = SponsorshipId::fromString('01941f29-7c00-7000-8000-000000000001');
+    }
+
+    public function testFirstPeriodPaid(): void
+    {
+        $sponsorship = $this->sponsorship();
+        $payment = $this->record($this->invoice(), null, $sponsorship);
+
+        self::assertEquals([
+            new PaymentRequested(
+                PaymentId::fromString('in_1'),
+                $this->sponsorId,
+                $this->sponsorshipId,
+                PaymentPurpose::FirstPeriod,
+                30_00,
+                36_30,
+                VatTreatment::Czech,
+                self::period(self::JANUARY, self::FEBRUARY),
+            ),
+            new PaymentSucceeded(new DateTimeImmutable('2027-01-01T00:00:05Z'), PaymentMethodType::Card, 'ch_1'),
+        ], $payment->releaseEvents());
+        self::assertEquals([new SponsorshipActivated(self::period(self::JANUARY, self::FEBRUARY))], $sponsorship->releaseEvents());
+    }
+
+    public function testRepeatedWebhookRecordsNothing(): void
+    {
+        $sponsorship = $this->sponsorship();
+        $payment = $this->record($this->invoice(), null, $sponsorship);
+        $payment->releaseEvents();
+        $sponsorship->releaseEvents();
+
+        self::assertSame($payment, $this->record($this->invoice(), $payment, $sponsorship));
+        self::assertSame([], $payment->releaseEvents());
+        self::assertSame([], $sponsorship->releaseEvents());
+    }
+
+    public function testOneTimePaid(): void
+    {
+        $sponsorship = Sponsorship::startOneTime($this->sponsorshipId, $this->sponsorId, 30_00);
+        $sponsorship->releaseEvents();
+        $this->record($this->invoice(['billing_reason' => 'manual']), null, $sponsorship);
+
+        self::assertEquals([new SponsorshipActivated(null)], $sponsorship->releaseEvents());
+    }
+
+    public function testRenewalFailsAndIsPaidLater(): void
+    {
+        $sponsorship = $this->activeSponsorship();
+        $renewal = ['id' => 'in_2', 'billing_reason' => 'subscription_cycle', 'lines' => self::lines(self::FEBRUARY, self::MARCH)];
+        $failed = $this->invoice($renewal + ['status' => 'open', 'next_payment_attempt' => self::FEBRUARY + 86400], self::DECLINED);
+        $payment = $this->record($failed, null, $sponsorship);
+
+        $nextAttempt = new DateTimeImmutable('2027-02-02T00:00:00Z');
+        self::assertEquals(new PaymentFailed(1, 'insufficient_funds', $nextAttempt), $payment->releaseEvents()[1]);
+        self::assertEquals([new SponsorshipFellOverdue($nextAttempt)], $sponsorship->releaseEvents());
+
+        $this->record($failed, $payment, $sponsorship);
+        self::assertSame([], $sponsorship->releaseEvents(), 'the same failure again');
+
+        $this->record($this->invoice($renewal), $payment, $sponsorship);
+        self::assertEquals([new SponsorshipRenewed(self::period(self::FEBRUARY, self::MARCH))], $sponsorship->releaseEvents());
+
+        $this->record($failed, $payment, $sponsorship);
+        self::assertSame([], $sponsorship->releaseEvents(), 'a failure loaded before the payment and saved after it');
+    }
+
+    public function testFailedFirstPaymentIsNotOverdue(): void
+    {
+        $sponsorship = $this->sponsorship();
+        $payment = $this->record($this->invoice(['status' => 'open'], self::DECLINED), null, $sponsorship);
+
+        self::assertEquals(new PaymentFailed(1, 'insufficient_funds', null), $payment->releaseEvents()[1]);
+        self::assertSame([], $sponsorship->releaseEvents());
+    }
+
+    /** The error of the previous attempt stays on the payment while the bank asks for a confirmation. */
+    public function testConfirmation(): void
+    {
+        $sponsorship = $this->sponsorship();
+        $payment = $this->record(
+            $this->invoice(['status' => 'open'], ['status' => 'requires_action'] + self::DECLINED),
+            null,
+            $sponsorship,
+        );
+
+        $events = $payment->releaseEvents();
+        self::assertCount(2, $events);
+        self::assertEquals(new PaymentConfirmationRequested(), $events[1]);
+        self::assertSame([], $sponsorship->releaseEvents());
+    }
+
+    public function testOpenInvoiceIsOnlyRequested(): void
+    {
+        $sponsorship = $this->sponsorship();
+        $payment = $this->record($this->invoice(['status' => 'open'], ['status' => 'requires_payment_method']), null, $sponsorship);
+
+        self::assertCount(1, $payment->releaseEvents());
+        self::assertSame([], $sponsorship->releaseEvents());
+    }
+
+    public function testVoidedFirstInvoiceAbandonsTheSponsorship(): void
+    {
+        $sponsorship = $this->sponsorship();
+        $payment = $this->record($this->invoice(['status' => 'void'], self::DECLINED), null, $sponsorship);
+
+        self::assertEquals(new PaymentAbandoned(), $payment->releaseEvents()[1]);
+        self::assertEquals([new SponsorshipAbandoned()], $sponsorship->releaseEvents());
+    }
+
+    /** It can still be paid. */
+    public function testWrittenOffFirstInvoiceKeepsTheSponsorship(): void
+    {
+        $sponsorship = $this->sponsorship();
+        $payment = $this->record($this->invoice(['status' => 'uncollectible'], self::DECLINED), null, $sponsorship);
+
+        $events = $payment->releaseEvents();
+        self::assertCount(2, $events);
+        self::assertEquals(new PaymentAbandoned(), $events[1]);
+        self::assertSame([], $sponsorship->releaseEvents());
+    }
+
+    private function sponsorship(): Sponsorship
+    {
+        $sponsorship = Sponsorship::start($this->sponsorshipId, $this->sponsorId, new Plan(Tier::SmallTeam, Frequency::Monthly));
+        $sponsorship->releaseEvents();
+
+        return $sponsorship;
+    }
+
+    private function activeSponsorship(): Sponsorship
+    {
+        $sponsorship = $this->sponsorship();
+        $sponsorship->periodPaid(self::period(self::JANUARY, self::FEBRUARY));
+        $sponsorship->releaseEvents();
+
+        return $sponsorship;
+    }
+
+    private function record(StripeInvoice $invoice, ?Payment $payment, Sponsorship $sponsorship): Payment
+    {
+        return StripeInvoiceRecorder::record($invoice, $payment, $sponsorship, $sponsorship->sponsorId());
+    }
+
+    /**
+     * @param array<string, mixed> $invoice
+     * @param array<string, mixed> $payment
+     */
+    private function invoice(array $invoice = [], array $payment = []): StripeInvoice
+    {
+        return StripeInvoice::fromStripe(
+            Invoice::constructFrom($invoice + [
+                'object' => 'invoice',
+                'id' => 'in_1',
+                'billing_reason' => 'subscription_create',
+                'status' => 'paid',
+                'total' => 36_30,
+                'total_excluding_tax' => 30_00,
+                'attempt_count' => 1,
+                'next_payment_attempt' => null,
+                'metadata' => ['sponsorship_id' => $this->sponsorshipId->toString(), 'vat_treatment' => 'czech'] + StripeCatalog::METADATA,
+                'parent' => null,
+                'lines' => self::lines(self::JANUARY, self::FEBRUARY),
+            ]),
+            PaymentIntent::constructFrom($payment + [
+                'object' => 'payment_intent',
+                'status' => 'succeeded',
+                'last_payment_error' => null,
+                'latest_charge' => ['object' => 'charge', 'id' => 'ch_1', 'created' => self::JANUARY + 5, 'payment_method_details' => ['type' => 'card']],
+            ]),
+        );
+    }
+
+    /** @return array<string, mixed> */
+    private static function lines(int $start, int $end): array
+    {
+        return ['object' => 'list', 'data' => [['object' => 'line_item', 'period' => ['start' => $start, 'end' => $end]]]];
+    }
+
+    private static function period(int $start, int $end): Period
+    {
+        return new Period(new DateTimeImmutable('@' . $start), new DateTimeImmutable('@' . $end));
+    }
+}

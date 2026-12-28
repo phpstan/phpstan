@@ -6,6 +6,7 @@ use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Stripe\StripeClient;
+use Stripe\WebhookSignature;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
@@ -59,6 +60,20 @@ final class PaidSignupTest extends WebTestCase
             self::assertSame('active', $subscription->status);
             self::assertNotNull($subscription->default_payment_method);
         }
+
+        $invoices = $stripe->invoices->all(['customer' => $payment->customer]);
+        $payload = json_encode(['object' => 'event', 'type' => 'invoice.paid', 'data' => ['object' => $invoices->first()]], JSON_THROW_ON_ERROR);
+        foreach ([1, 2] as $delivery) {
+            $client->request('POST', '/stripe/webhook', server: [
+                'HTTP_STRIPE_SIGNATURE' => WebhookSignature::generateSignatureHeader($payload, 'whsec_missing'),
+            ], content: $payload);
+            self::assertResponseStatusCodeSame(204, 'delivery ' . $delivery);
+        }
+
+        self::assertSame(
+            ['payment.requested', 'payment.succeeded', 'sponsorship.activated'],
+            array_slice($connection->fetchFirstColumn('SELECT event_name FROM event_store ORDER BY id'), count($events)),
+        );
 
         $stripe->customers->delete($payment->customer);
     }

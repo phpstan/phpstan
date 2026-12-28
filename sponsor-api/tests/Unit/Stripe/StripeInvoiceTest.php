@@ -1,0 +1,185 @@
+<?php declare(strict_types = 1);
+
+namespace App\Tests\Unit\Stripe;
+
+use App\Payment\PaymentMethodType;
+use App\Payment\PaymentPurpose;
+use App\Sponsorship\Period;
+use App\Stripe\StripeCatalog;
+use App\Stripe\StripeInvoice;
+use App\Stripe\StripeInvoiceStatus;
+use App\Vat\Price;
+use App\Vat\VatTreatment;
+use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
+use Stripe\Invoice;
+use Stripe\PaymentIntent;
+use UnexpectedValueException;
+use ValueError;
+
+/** The arrays are cut from what the sandbox returned. */
+#[CoversClass(StripeInvoice::class)]
+#[UsesClass(StripeCatalog::class)]
+#[UsesClass(Price::class)]
+#[UsesClass(VatTreatment::class)]
+#[UsesClass(Period::class)]
+final class StripeInvoiceTest extends TestCase
+{
+    private const string SPONSORSHIP = '01a2bc0b-40b2-72a3-b9ca-f5aaa95630cb';
+
+    public function testPaidFirstPeriod(): void
+    {
+        $invoice = StripeInvoice::fromStripe(self::invoice(), self::payment());
+
+        self::assertSame('in_1', $invoice->id->toString());
+        self::assertSame(self::SPONSORSHIP, $invoice->sponsorshipId->toString());
+        self::assertSame(PaymentPurpose::FirstPeriod, $invoice->purpose);
+        self::assertSame([30_00, 36_30], [$invoice->netAmount, $invoice->totalAmount]);
+        self::assertSame(VatTreatment::Czech, $invoice->vatTreatment);
+        self::assertEquals(new Period(new DateTimeImmutable('2026-12-28T09:46:24Z'), new DateTimeImmutable('2027-01-28T09:46:24Z')), $invoice->period);
+        self::assertSame(StripeInvoiceStatus::Paid, $invoice->status);
+        self::assertSame(1, $invoice->attempt);
+        self::assertNull($invoice->nextAttempt);
+        self::assertNull($invoice->failure);
+        self::assertFalse($invoice->needsConfirmation);
+        self::assertEquals(new DateTimeImmutable('2026-12-28T09:46:28Z'), $invoice->paidAt);
+        self::assertSame(PaymentMethodType::Card, $invoice->paidBy);
+        self::assertSame('ch_1', $invoice->chargeId);
+    }
+
+    public function testPaidOneTimeWithoutVat(): void
+    {
+        $invoice = StripeInvoice::fromStripe(
+            self::invoice([
+                'billing_reason' => 'manual',
+                'total' => 123_00,
+                'total_excluding_tax' => 123_00,
+                'parent' => null,
+                'metadata' => self::metadata(VatTreatment::OutsideEuropeanUnion),
+            ]),
+            self::payment(['latest_charge' => ['object' => 'charge', 'id' => 'ch_2', 'created' => 1798450443, 'payment_method_details' => ['type' => 'sepa_debit']]]),
+        );
+
+        self::assertSame(self::SPONSORSHIP, $invoice->sponsorshipId->toString());
+        self::assertSame(PaymentPurpose::OneTime, $invoice->purpose);
+        self::assertSame([123_00, 123_00], [$invoice->netAmount, $invoice->totalAmount]);
+        self::assertNull($invoice->period);
+        self::assertSame(PaymentMethodType::SepaDebit, $invoice->paidBy);
+    }
+
+    /** @param array<string, string> $error */
+    #[DataProvider('errors')]
+    public function testFailedRenewal(array $error, string $failure): void
+    {
+        $invoice = StripeInvoice::fromStripe(
+            self::invoice(['billing_reason' => 'subscription_cycle', 'status' => 'open', 'attempt_count' => 2, 'next_payment_attempt' => 1798624800]),
+            self::payment(['status' => 'requires_payment_method', 'last_payment_error' => $error]),
+        );
+
+        self::assertSame(PaymentPurpose::Renewal, $invoice->purpose);
+        self::assertSame(StripeInvoiceStatus::Open, $invoice->status);
+        self::assertSame(2, $invoice->attempt);
+        self::assertEquals(new DateTimeImmutable('2026-12-30T10:00:00Z'), $invoice->nextAttempt);
+        self::assertSame($failure, $invoice->failure);
+        self::assertFalse($invoice->needsConfirmation);
+        self::assertNull($invoice->paidAt);
+        self::assertNull($invoice->paidBy);
+        self::assertNull($invoice->chargeId, 'the charge of the failed attempt');
+    }
+
+    /** @return iterable<array{array<string, string>, string}> */
+    public static function errors(): iterable
+    {
+        yield [['type' => 'card_error', 'code' => 'card_declined', 'decline_code' => 'insufficient_funds'], 'insufficient_funds'];
+        yield [['type' => 'card_error', 'code' => 'expired_card'], 'expired_card'];
+        yield [['type' => 'api_error'], 'unknown'];
+    }
+
+    public function testWaitsForConfirmation(): void
+    {
+        $invoice = StripeInvoice::fromStripe(self::invoice(['status' => 'open', 'attempt_count' => 0]), self::payment(['status' => 'requires_action']));
+
+        self::assertTrue($invoice->needsConfirmation);
+        self::assertSame(1, $invoice->attempt);
+    }
+
+    public function testFinalizedWithoutPayment(): void
+    {
+        $invoice = StripeInvoice::fromStripe(self::invoice(['status' => 'open']), null);
+
+        self::assertNull($invoice->failure);
+        self::assertFalse($invoice->needsConfirmation);
+        self::assertNull($invoice->paidAt);
+    }
+
+    /** @param array<string, mixed> $change */
+    #[DataProvider('unexpected')]
+    public function testRefusesWhatItDoesNotUnderstand(array $change, ?PaymentIntent $payment, string $message): void
+    {
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessageIsOrContains($message);
+
+        StripeInvoice::fromStripe(self::invoice($change), $payment);
+    }
+
+    /** @return iterable<array{array<string, mixed>, ?PaymentIntent, string}> */
+    public static function unexpected(): iterable
+    {
+        yield [['billing_reason' => 'subscription_update'], self::payment(), 'Invoice in_1 was created for subscription_update.'];
+        yield [['billing_reason' => null], self::payment(), 'Invoice in_1 was created for no reason.'];
+        yield [['total' => 30_00], self::payment(), 'The VAT on invoice in_1 is not 21 %.'];
+        yield [[], null, 'Invoice in_1 was paid without a charge.'];
+        yield [
+            [],
+            self::payment(['latest_charge' => ['object' => 'charge', 'id' => 'ch_1', 'created' => 1, 'payment_method_details' => ['type' => 'klarna']]]),
+            'Invoice in_1 was paid by an unknown method.',
+        ];
+        yield [['lines' => ['object' => 'list', 'data' => []]], self::payment(), 'Invoice in_1 is empty.'];
+    }
+
+    public function testRefusesUnknownVatTreatment(): void
+    {
+        $this->expectException(ValueError::class);
+
+        StripeInvoice::fromStripe(self::invoice(['parent' => null, 'metadata' => StripeCatalog::METADATA]), self::payment());
+    }
+
+    /** @param array<string, mixed> $change */
+    private static function invoice(array $change = []): Invoice
+    {
+        return Invoice::constructFrom($change + [
+            'object' => 'invoice',
+            'id' => 'in_1',
+            'billing_reason' => 'subscription_create',
+            'status' => 'paid',
+            'total' => 36_30,
+            'total_excluding_tax' => 30_00,
+            'attempt_count' => 1,
+            'next_payment_attempt' => null,
+            'metadata' => [],
+            'parent' => ['type' => 'subscription_details', 'subscription_details' => ['metadata' => self::metadata(VatTreatment::Czech), 'subscription' => 'sub_1']],
+            'lines' => ['object' => 'list', 'data' => [['object' => 'line_item', 'id' => 'il_1', 'period' => ['start' => 1798451184, 'end' => 1801129584]]]],
+        ]);
+    }
+
+    /** @param array<string, mixed> $change */
+    private static function payment(array $change = []): PaymentIntent
+    {
+        return PaymentIntent::constructFrom($change + [
+            'object' => 'payment_intent',
+            'id' => 'pi_1',
+            'status' => 'succeeded',
+            'last_payment_error' => null,
+            'latest_charge' => ['object' => 'charge', 'id' => 'ch_1', 'created' => 1798451188, 'payment_method_details' => ['type' => 'card']],
+        ]);
+    }
+
+    /** @return array<string, string> */
+    private static function metadata(VatTreatment $treatment): array
+    {
+        return StripeCatalog::METADATA + ['sponsorship_id' => self::SPONSORSHIP, 'vat_treatment' => $treatment->value];
+    }
+}

@@ -38,6 +38,8 @@ final class Sponsorship extends BasicAggregateRoot
     #[Id]
     private SponsorshipId $id;
 
+    private SponsorId $sponsorId;
+
     private SponsorshipStatus $status;
 
     /** Null for a one-time sponsorship. */
@@ -71,6 +73,11 @@ final class Sponsorship extends BasicAggregateRoot
         $self->recordThat(new OneTimeSponsorshipStarted($id, $sponsorId, $netAmount));
 
         return $self;
+    }
+
+    public function sponsorId(): SponsorId
+    {
+        return $this->sponsorId;
     }
 
     public function linkStripeSubscription(string $stripeSubscriptionId): void
@@ -228,6 +235,7 @@ final class Sponsorship extends BasicAggregateRoot
     protected function applyStarted(SponsorshipStarted $event): void
     {
         $this->id = $event->id;
+        $this->sponsorId = $event->sponsorId;
         $this->plan = $event->plan;
         $this->status = SponsorshipStatus::Started;
     }
@@ -236,6 +244,7 @@ final class Sponsorship extends BasicAggregateRoot
     protected function applyOneTimeStarted(OneTimeSponsorshipStarted $event): void
     {
         $this->id = $event->id;
+        $this->sponsorId = $event->sponsorId;
         $this->status = SponsorshipStatus::Started;
     }
 

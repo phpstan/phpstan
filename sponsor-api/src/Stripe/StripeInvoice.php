@@ -1,0 +1,117 @@
+<?php declare(strict_types = 1);
+
+namespace App\Stripe;
+
+use App\Payment\PaymentId;
+use App\Payment\PaymentMethodType;
+use App\Payment\PaymentPurpose;
+use App\Sponsorship\Period;
+use App\Sponsorship\SponsorshipId;
+use App\Vat\Price;
+use App\Vat\VatTreatment;
+use DateTimeImmutable;
+use Stripe\Charge;
+use Stripe\Invoice;
+use Stripe\PaymentIntent;
+use Stripe\StripeObject;
+use UnexpectedValueException;
+
+/** What we need to know about one of our invoices in Stripe, as it is right now. Amounts are in euro cents. */
+final readonly class StripeInvoice
+{
+    /**
+     * @param positive-int $attempt how many times Stripe has tried to collect it
+     * @param ?string $failure why the last attempt failed
+     * @param ?string $chargeId set once it is paid, together with $paidAt and $paidBy
+     */
+    private function __construct(
+        public PaymentId $id,
+        public SponsorshipId $sponsorshipId,
+        public PaymentPurpose $purpose,
+        public int $netAmount,
+        public int $totalAmount,
+        public VatTreatment $vatTreatment,
+        public ?Period $period,
+        public StripeInvoiceStatus $status,
+        public int $attempt,
+        public ?DateTimeImmutable $nextAttempt,
+        public ?string $failure,
+        public bool $needsConfirmation,
+        public ?DateTimeImmutable $paidAt,
+        public ?PaymentMethodType $paidBy,
+        public ?string $chargeId,
+    )
+    {
+    }
+
+    /** @param ?PaymentIntent $payment with the expanded latest_charge */
+    public static function fromStripe(Invoice $invoice, ?PaymentIntent $payment): self
+    {
+        $metadata = StripeCatalog::invoiceMetadata($invoice);
+        $purpose = match ($invoice->billing_reason) {
+            'manual' => PaymentPurpose::OneTime,
+            'subscription_create' => PaymentPurpose::FirstPeriod,
+            'subscription_cycle' => PaymentPurpose::Renewal,
+            default => throw new UnexpectedValueException(sprintf('Invoice %s was created for %s.', $invoice->id, $invoice->billing_reason ?? 'no reason')),
+        };
+
+        $net = $invoice->total_excluding_tax ?? $invoice->total;
+        $treatment = VatTreatment::from($metadata[StripeCatalog::VAT_TREATMENT] ?? '');
+        if (Price::of($net, $treatment)->total !== $invoice->total) {
+            throw new UnexpectedValueException(sprintf('The VAT on invoice %s is not %d %%.', $invoice->id, $treatment->rate()));
+        }
+
+        $status = StripeInvoiceStatus::from($invoice->status ?? '');
+        $charge = null;
+        if ($status === StripeInvoiceStatus::Paid) {
+            $charge = $payment?->latest_charge;
+            if (!$charge instanceof Charge) {
+                throw new UnexpectedValueException(sprintf('Invoice %s was paid without a charge.', $invoice->id));
+            }
+        }
+
+        $error = $payment?->last_payment_error;
+
+        return new self(
+            PaymentId::fromString($invoice->id),
+            SponsorshipId::fromString($metadata[StripeCatalog::SPONSORSHIP_ID] ?? ''),
+            $purpose,
+            $net,
+            $invoice->total,
+            $treatment,
+            $purpose === PaymentPurpose::OneTime ? null : self::period($invoice),
+            $status,
+            max(1, $invoice->attempt_count),
+            $invoice->next_payment_attempt === null ? null : self::time($invoice->next_payment_attempt),
+            $error === null ? null : self::failure($error),
+            $payment?->status === PaymentIntent::STATUS_REQUIRES_ACTION,
+            $charge === null ? null : self::time($charge->created),
+            match ($charge?->payment_method_details?->type) {
+                null => null,
+                'card' => PaymentMethodType::Card,
+                'sepa_debit' => PaymentMethodType::SepaDebit,
+                default => throw new UnexpectedValueException(sprintf('Invoice %s was paid by an unknown method.', $invoice->id)),
+            },
+            $charge?->id,
+        );
+    }
+
+    private static function failure(StripeObject $error): string
+    {
+        $reason = $error['decline_code'] ?? $error['code'] ?? null;
+
+        return is_string($reason) ? $reason : 'unknown';
+    }
+
+    private static function period(Invoice $invoice): Period
+    {
+        $line = $invoice->lines->first() ?? throw new UnexpectedValueException(sprintf('Invoice %s is empty.', $invoice->id));
+
+        return new Period(self::time($line->period->start), self::time($line->period->end));
+    }
+
+    private static function time(int $timestamp): DateTimeImmutable
+    {
+        return new DateTimeImmutable('@' . $timestamp);
+    }
+}

@@ -56,7 +56,7 @@ final readonly class StripeSignupClient
                 'payment_method_types' => ['card'],
                 'save_default_payment_method' => 'on_subscription',
             ],
-            'metadata' => $this->metadata($id),
+            'metadata' => $this->metadata($id, $treatment),
             'expand' => ['latest_invoice.confirmation_secret'],
         ], ['idempotency_key' => 'subscription-' . $id->toString()]);
 
@@ -78,7 +78,7 @@ final readonly class StripeSignupClient
             'auto_advance' => false,
             'default_tax_rates' => $this->taxRates->ids($treatment),
             'payment_settings' => ['payment_method_types' => ['card']],
-            'metadata' => $this->metadata($id),
+            'metadata' => $this->metadata($id, $treatment),
         ], ['idempotency_key' => 'invoice-' . $id->toString()]);
         $this->stripe->invoiceItems->create([
             'customer' => $customerId,
@@ -99,8 +99,11 @@ final readonly class StripeSignupClient
     }
 
     /** @return array<string, string> */
-    private function metadata(SponsorshipId $id): array
+    private function metadata(SponsorshipId $id, VatTreatment $treatment): array
     {
-        return StripeCatalog::METADATA + ['sponsorship_id' => $id->toString()];
+        return StripeCatalog::METADATA + [
+            StripeCatalog::SPONSORSHIP_ID => $id->toString(),
+            StripeCatalog::VAT_TREATMENT => $treatment->value,
+        ];
     }
 }

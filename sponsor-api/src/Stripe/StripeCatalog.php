@@ -3,6 +3,8 @@
 namespace App\Stripe;
 
 use App\Sponsorship\Tier;
+use Stripe\Invoice;
+use Stripe\StripeObject;
 
 /** The names under which our objects are found in the Stripe account that we share with PHPStan Pro. */
 final readonly class StripeCatalog
@@ -10,11 +12,37 @@ final readonly class StripeCatalog
     /** Marks our objects, so that webhooks can tell them from Pro's. */
     public const array METADATA = ['app' => 'phpstan-sponsors'];
 
+    public const string SPONSORSHIP_ID = 'sponsorship_id';
+
+    /** The VatTreatment that the tax rates on the subscription or invoice come from. */
+    public const string VAT_TREATMENT = 'vat_treatment';
+
     public const string ONE_TIME_PRODUCT = 'sponsorship-one-time';
 
     public static function product(Tier $tier): string
     {
         return 'sponsorship-' . $tier->value;
+    }
+
+    /** @param array<string, string> $metadata */
+    public static function isOurs(array $metadata): bool
+    {
+        return ($metadata['app'] ?? null) === self::METADATA['app'];
+    }
+
+    /** @return array<string, string> of the subscription, when the invoice belongs to one */
+    public static function invoiceMetadata(Invoice $invoice): array
+    {
+        return self::metadata($invoice->parent->subscription_details->metadata ?? $invoice->metadata);
+    }
+
+    /** @return array<string, string> */
+    public static function metadata(?StripeObject $metadata): array
+    {
+        /** @var array<string, string> $values */
+        $values = $metadata?->toArray() ?? [];
+
+        return $values;
     }
 
     /** @return non-empty-array<string, string> product ID => the name on the Stripe invoice */

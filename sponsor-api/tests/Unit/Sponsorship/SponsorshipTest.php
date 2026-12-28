@@ -462,4 +462,25 @@ final class SponsorshipTest extends AggregateRootTestCase
     {
         return new Period(new DateTimeImmutable('2027-03-01T00:00:00Z'), new DateTimeImmutable('2027-04-01T00:00:00Z'));
     }
+
+    #[DataProvider('bothKinds')]
+    public function testKnowsItsSponsor(SponsorshipStarted | OneTimeSponsorshipStarted $started): void
+    {
+        $this
+            ->given($started)
+            ->when(static function (Sponsorship $sponsorship): void {
+                self::assertSame(self::SPONSOR_ID, $sponsorship->sponsorId()->toString());
+            })
+            ->then();
+    }
+
+    /** @return iterable<array{SponsorshipStarted|OneTimeSponsorshipStarted}> */
+    public static function bothKinds(): iterable
+    {
+        $id = SponsorshipId::fromString(self::ID);
+        $sponsorId = SponsorId::fromString(self::SPONSOR_ID);
+
+        yield [new SponsorshipStarted($id, $sponsorId, new Plan(Tier::SmallTeam, Frequency::Monthly), 30_00)];
+        yield [new OneTimeSponsorshipStarted($id, $sponsorId, 5_00)];
+    }
 }

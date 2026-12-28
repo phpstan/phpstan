@@ -1,0 +1,64 @@
+<?php declare(strict_types = 1);
+
+namespace App\Tests\Unit\Stripe;
+
+use App\Sponsorship\EndReason;
+use App\Stripe\StripeCatalog;
+use App\Stripe\StripeInvoiceChanged;
+use App\Stripe\StripeSubscriptionEnded;
+use App\Stripe\StripeWebhook;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
+use Stripe\Event;
+
+#[CoversClass(StripeWebhook::class)]
+#[CoversClass(StripeInvoiceChanged::class)]
+#[CoversClass(StripeSubscriptionEnded::class)]
+#[UsesClass(StripeCatalog::class)]
+final class StripeWebhookTest extends TestCase
+{
+    private const array OURS = StripeCatalog::METADATA + ['sponsorship_id' => 'sponsorship-1'];
+
+    private const array INVOICE = ['object' => 'invoice', 'id' => 'in_1', 'metadata' => []];
+
+    private const array SUBSCRIPTION = ['object' => 'subscription', 'id' => 'sub_1', 'cancellation_details' => null, 'metadata' => self::OURS];
+
+    /** @param array<string, mixed> $object */
+    #[DataProvider('events')]
+    public function testMessage(string $type, array $object, StripeInvoiceChanged | StripeSubscriptionEnded | null $message): void
+    {
+        self::assertEquals($message, StripeWebhook::message(Event::constructFrom([
+            'object' => 'event',
+            'type' => $type,
+            'data' => ['object' => $object],
+        ])));
+    }
+
+    /** @return iterable<string, array{string, array<string, mixed>, StripeInvoiceChanged|StripeSubscriptionEnded|null}> */
+    public static function events(): iterable
+    {
+        $ofSubscription = ['parent' => ['subscription_details' => ['metadata' => self::OURS]]] + self::INVOICE;
+        foreach (['finalized', 'paid', 'payment_failed', 'payment_action_required', 'voided', 'marked_uncollectible'] as $type) {
+            yield $type => ['invoice.' . $type, $ofSubscription, new StripeInvoiceChanged('in_1')];
+        }
+
+        yield 'one-time' => ['invoice.paid', ['metadata' => self::OURS] + self::INVOICE, new StripeInvoiceChanged('in_1')];
+        yield 'cancelled' => ['customer.subscription.deleted', self::SUBSCRIPTION, new StripeSubscriptionEnded('sponsorship-1', EndReason::Cancelled)];
+        yield 'not paid' => [
+            'customer.subscription.deleted',
+            ['cancellation_details' => ['reason' => 'payment_failed']] + self::SUBSCRIPTION,
+            new StripeSubscriptionEnded('sponsorship-1', EndReason::NotPaid),
+        ];
+        yield 'disputed' => [
+            'customer.subscription.deleted',
+            ['cancellation_details' => ['reason' => 'payment_disputed']] + self::SUBSCRIPTION,
+            new StripeSubscriptionEnded('sponsorship-1', EndReason::DisputeLost),
+        ];
+
+        yield 'not subscribed to' => ['invoice.updated', $ofSubscription, null];
+        yield 'invoice of Pro' => ['invoice.paid', ['parent' => ['subscription_details' => ['metadata' => []]]] + self::INVOICE, null];
+        yield 'subscription of Pro' => ['customer.subscription.deleted', ['metadata' => ['app' => 'pro']] + self::SUBSCRIPTION, null];
+    }
+}

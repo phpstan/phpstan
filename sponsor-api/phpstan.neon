@@ -16,10 +16,10 @@ parameters:
 		containerXmlPath: var/cache/test/App_KernelTestDebugContainer.xml
 	ignoreErrors:
 		-
-			# the webhooks will use them; PHPStan then reports this entry
+			# upgrades will use Change; PHPStan then reports this entry
 			identifier: shipmonk.deadEnumCase
 			path: src/Payment/PaymentPurpose.php
-			count: 3
+			count: 1
 
 services:
 	-

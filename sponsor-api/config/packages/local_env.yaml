@@ -7,6 +7,8 @@ when@dev: &local
         env(DATABASE_USER): 'postgres'
         env(STRIPE_SECRET_KEY): 'sk_test_missing'
         env(STRIPE_PUBLISHABLE_KEY): 'pk_test_missing'
+        env(STRIPE_WEBHOOK_SECRET): 'whsec_missing'
+        env(MESSENGER_TRANSPORT_DSN): 'sync://'
 
 when@test: *local
 

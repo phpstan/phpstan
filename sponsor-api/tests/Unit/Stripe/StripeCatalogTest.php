@@ -6,6 +6,7 @@ use App\Sponsorship\Tier;
 use App\Stripe\StripeCatalog;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Stripe\Invoice;
 
 #[CoversClass(StripeCatalog::class)]
 #[CoversClass(Tier::class)]
@@ -22,5 +23,27 @@ final class StripeCatalogTest extends TestCase
             'sponsorship-silver-company' => 'PHPStan Sponsorship: Silver Company Sponsor',
             'sponsorship-gold-company' => 'PHPStan Sponsorship: Gold Company Sponsor',
         ], StripeCatalog::products());
+    }
+
+    public function testMetadataOfAnInvoice(): void
+    {
+        $subscription = StripeCatalog::METADATA + ['sponsorship_id' => 'of the subscription'];
+        $ofSubscription = Invoice::constructFrom([
+            'parent' => ['subscription_details' => ['metadata' => $subscription]],
+            'metadata' => ['sponsorship_id' => 'of the invoice'],
+        ]);
+        $oneTime = Invoice::constructFrom(['parent' => null, 'metadata' => ['app' => 'pro']]);
+        $empty = Invoice::constructFrom(['parent' => null, 'metadata' => null]);
+
+        self::assertSame($subscription, StripeCatalog::invoiceMetadata($ofSubscription));
+        self::assertSame(['app' => 'pro'], StripeCatalog::invoiceMetadata($oneTime));
+        self::assertSame([], StripeCatalog::invoiceMetadata($empty));
+    }
+
+    public function testOnlyOurObjectsAreOurs(): void
+    {
+        self::assertTrue(StripeCatalog::isOurs(['app' => 'phpstan-sponsors', 'sponsorship_id' => '1']));
+        self::assertFalse(StripeCatalog::isOurs(['app' => 'pro']));
+        self::assertFalse(StripeCatalog::isOurs([]));
     }
 }

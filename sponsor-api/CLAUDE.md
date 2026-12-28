@@ -42,6 +42,14 @@ vendor/bin/phpcs
 
 The account is shared with PHPStan Pro. Everything we create there carries `StripeCatalog::METADATA`. Prices come from `Tier`, never from Stripe. Which payment methods a sponsorship accepts is decided in `StripeSignupClient` and shown by the form.
 
+## Webhooks
+
+`StripeWebhookController` checks the signature, drops what is not ours and queues a message that holds only an ID. The handler loads the current object from Stripe, because webhooks repeat and arrive in any order, and a pure `*Recorder` brings our aggregates in line with it. A fact that an aggregate already knows records no event, so handling a message again is always safe. Keep it that way: there is no list of handled events.
+
+When one step has to follow another, its handler dispatches the next message after its own transaction, whether or not it recorded anything. A message that failed halfway is delivered again and then reaches the next step.
+
+`MESSENGER_TRANSPORT_DSN` is `sync://` outside production.
+
 ## The form
 
 `website/src/js/SponsorForm*` is the form on /sponsor. It is in the page only when the website is built with `SPONSOR_API_URL`. To try it, run the API on port 8000 with `STRIPE_SECRET_KEY` and `STRIPE_PUBLISHABLE_KEY` of a sandbox, then in `website/`:

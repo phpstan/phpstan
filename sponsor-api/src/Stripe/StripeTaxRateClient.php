@@ -25,7 +25,7 @@ final readonly class StripeTaxRateClient
     public function find(int $rate): ?string
     {
         foreach ($this->stripe->taxRates->all(['active' => true, 'limit' => 100])->autoPagingIterator() as $taxRate) {
-            if ($taxRate->percentage === (float) $rate && ($taxRate->metadata['app'] ?? null) === StripeCatalog::METADATA['app']) {
+            if ($taxRate->percentage === (float) $rate && StripeCatalog::isOurs(StripeCatalog::metadata($taxRate->metadata))) {
                 return $taxRate->id;
             }
         }

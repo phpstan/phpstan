@@ -84,12 +84,19 @@ final class Payment extends BasicAggregateRoot
         }
     }
 
-    /** @param positive-int $attempt how many times Stripe has tried to collect the invoice */
-    public function failed(int $attempt, string $reason, ?DateTimeImmutable $nextAttempt): void
+    /**
+     * @param positive-int $attempt how many times Stripe has tried to collect the invoice
+     * @return bool whether we did not know about it yet
+     */
+    public function failed(int $attempt, string $reason, ?DateTimeImmutable $nextAttempt): bool
     {
-        if ($this->isOpen() && $attempt > $this->lastFailedAttempt) {
-            $this->recordThat(new PaymentFailed($attempt, $reason, $nextAttempt));
+        if (!$this->isOpen() || $attempt <= $this->lastFailedAttempt) {
+            return false;
         }
+
+        $this->recordThat(new PaymentFailed($attempt, $reason, $nextAttempt));
+
+        return true;
     }
 
     public function abandoned(): void
