@@ -1,0 +1,48 @@
+# Sponsor API
+
+Direct sponsorships for phpstan.org/sponsor: a Symfony app for AWS Lambda, event-sourced with patchlevel/event-sourcing on Doctrine DBAL and Amazon Aurora DSQL.
+
+## Code rules
+
+- `declare(strict_types = 1)`, final classes, `readonly` where possible, SOLID. Compose instead of inheriting; only extend what a library requires (aggregates, migrations, DBAL classes).
+- Collaborators come through the constructor. No static state, container access, or work in constructors. Services create value objects, never the other way round.
+- Code is organized by domain (`src/Sponsorship`, `src/Vat`, ...), not by class type. Put a new class into the domain that owns its behavior. `src/Infrastructure` holds what no domain owns.
+- Keep business logic apart from wiring. Logic is pure: the time, VIES's answer and Stripe's data come in as arguments, DTOs and events go out.
+- Only business logic has unit tests, with 100 % coverage and 100 MSI. Wiring is excluded by the suffixes in `phpunit.xml` and `infection.json5`, and has integration tests.
+- Otherwise follow https://symfony.com/doc/current/best_practices.html.
+
+## Events
+
+- Events cannot change after launch. Never put personal data into one; refer to it by ID.
+- Save through `Transaction::run()`. Load the aggregate inside it, because the work runs again after a conflict. Never call another service inside it.
+- A projection is a pure function from a row and an event to a row. Its `Projector` runs in the same transaction as the events. `app:projections:rebuild` must give the same rows.
+- Nothing may depend on the global order of events (`event_store.id`). Aurora DSQL has no lock that would guarantee it.
+
+## Aurora DSQL
+
+`src/Infrastructure/Dsql` is our own DBAL driver. It does not generate schemas, so write migrations in SQL: one DDL statement each `addSql()`, and `CREATE INDEX ASYNC` on DSQL. After migrating, run `app:database:wait-for-indexes`.
+
+The `test` environment uses PostgreSQL. The `dsql` environment runs the same integration tests on a real cluster.
+
+## Commands
+
+```sh
+composer install
+bin/console doctrine:migrations:migrate -n           # APP_ENV=test
+vendor/bin/phpunit                                   # DATABASE_* point to PostgreSQL
+vendor/bin/phpunit --testsuite=Unit --coverage-clover=build/coverage.xml && bin/check-coverage build/coverage.xml
+vendor/bin/infection --threads=max
+vendor/bin/phpstan
+vendor/bin/phpcs
+```
+
+## Infrastructure
+
+`infra/` is an AWS CDK app in TypeScript for `eu-west-1`. It follows the conventions of `website/infra`.
+
+| Stack | Holds |
+| --- | --- |
+| `PhpstanOrgSponsorsData` | The production cluster with its daily backups, and the bucket with invoice PDFs |
+| `PhpstanOrgSponsorsTest` | The cluster and invoice bucket for tests, and the role GitHub Actions uses for them |
+
+The `dsql` CI job runs once the repository variable `SPONSORS_TEST_DATABASE_HOST` holds the `Endpoint` output of the test stack.

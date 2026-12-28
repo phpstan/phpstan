@@ -8,6 +8,7 @@
 /identifier-extractor export-ignore
 /playground-api export-ignore
 /playground-runner export-ignore
+/sponsor-api export-ignore
 /website/ export-ignore
 
 /website/** -linguist-detectable

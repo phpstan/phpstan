@@ -1,0 +1,13 @@
+includes:
+	- vendor/phpstan/phpstan/conf/bleedingEdge.neon
+
+parameters:
+	level: max
+	paths:
+		- config
+		- migrations
+		- src
+		- tests
+	excludePaths:
+		- config/reference.php (?)
+	checkMissingOverrideMethodAttribute: false

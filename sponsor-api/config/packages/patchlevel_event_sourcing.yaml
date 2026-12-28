@@ -1,0 +1,14 @@
+patchlevel_event_sourcing:
+    aggregates: '%kernel.project_dir%/src'
+    events: '%kernel.project_dir%/src'
+    connection:
+        service: doctrine.dbal.default_connection
+    store:
+        type: dbal_stream
+        options:
+            # Aurora DSQL has no advisory locks. Nothing here reads events in their global order, which the lock protects.
+            locking: false
+    event_bus:
+        enabled: true
+        type: custom
+        service: App\Infrastructure\EventStore\ProjectingEventBus

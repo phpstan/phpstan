@@ -1,0 +1,11 @@
+# Defaults of the environment variables outside production, where a missing one is an error
+when@dev: &local
+    parameters:
+        env(APP_SECRET): 'not-a-secret'
+        env(DATABASE_HOST): '127.0.0.1'
+        env(DATABASE_NAME): 'postgres'
+        env(DATABASE_USER): 'postgres'
+
+when@test: *local
+
+when@dsql: *local

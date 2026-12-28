@@ -1,0 +1,6 @@
+doctrine_migrations:
+    migrations_paths:
+        App\Migrations: '%kernel.project_dir%/migrations'
+    # Aurora DSQL accepts one DDL statement per transaction
+    transactional: false
+    enable_profiler: false

@@ -1,0 +1,24 @@
+#!/usr/bin/env php
+<?php declare(strict_types = 1);
+
+// Fails unless the unit tests cover every line of the business logic. phpunit.xml lists what counts as wiring.
+// Usage: vendor/bin/phpunit --testsuite=Unit --coverage-clover=build/coverage.xml && bin/check-coverage build/coverage.xml
+
+$report = $_SERVER['argv'][1] ?? 'build/coverage.xml';
+$xml = simplexml_load_file($report);
+if ($xml === false) {
+    exit(1);
+}
+
+$uncovered = [];
+foreach ($xml->xpath('//file/line[@type="stmt"][@count="0"]') ?? [] as $line) {
+    $file = $line->xpath('..')[0] ?? null;
+    $uncovered[] = sprintf('%s:%s', $file['name'] ?? '', $line['num'] ?? '');
+}
+
+if ($uncovered !== []) {
+    fwrite(STDERR, "Not covered by unit tests:\n" . implode("\n", $uncovered) . "\n");
+    exit(1);
+}
+
+echo "All business logic is covered.\n";

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd" bootstrap="vendor/autoload.php" cacheDirectory=".phpunit.cache" colors="true" requireCoverageMetadata="true" beStrictAboutCoverageMetadata="true" failOnRisky="true" failOnWarning="true" failOnDeprecation="true">
+    <testsuites>
+        <!-- Business logic without the framework: 100 % coverage and MSI -->
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <!-- Wiring, against the database in DATABASE_*: PostgreSQL with APP_ENV=test, Aurora DSQL with APP_ENV=dsql -->
+        <testsuite name="Integration">
+            <directory>tests/Integration</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <env name="APP_ENV" value="test"/>
+        <env name="KERNEL_CLASS" value="App\Kernel"/>
+        <env name="APP_SECRET" value="test"/>
+        <env name="DATABASE_HOST" value="127.0.0.1"/>
+        <env name="DATABASE_NAME" value="postgres"/>
+        <env name="DATABASE_USER" value="postgres"/>
+        <env name="DATABASE_PASSWORD" value="postgres"/>
+    </php>
+    <source ignoreIndirectDeprecations="true">
+        <include>
+            <directory>src</directory>
+        </include>
+        <!-- Wiring, which the integration tests cover. bin/check-coverage fails when anything else is not fully covered. -->
+        <exclude>
+            <directory>src/Infrastructure</directory>
+            <directory suffix="Command.php">src</directory>
+            <directory suffix="Projector.php">src</directory>
+            <directory suffix="Repository.php">src</directory>
+            <file>src/Kernel.php</file>
+        </exclude>
+    </source>
+</phpunit>

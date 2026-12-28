@@ -1,0 +1,9 @@
+doctrine:
+    dbal:
+        driver: pdo_pgsql
+        host: '%env(DATABASE_HOST)%'
+        port: 5432
+        server_version: '16.0'
+        dbname: '%env(DATABASE_NAME)%'
+        user: '%env(DATABASE_USER)%'
+        password: '%env(default::DATABASE_PASSWORD)%'
