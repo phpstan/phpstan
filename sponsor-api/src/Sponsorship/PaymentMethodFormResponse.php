@@ -2,7 +2,7 @@
 
 namespace App\Sponsorship;
 
-final readonly class CardFormResponse
+final readonly class PaymentMethodFormResponse
 {
     /**
      * @param string $clientSecret with which the browser saves the card in Stripe

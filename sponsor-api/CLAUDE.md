@@ -147,7 +147,7 @@ The committed screenshots come from CI, because text is rendered differently els
 
 ## The card
 
-`CardHandler` makes the card that the browser saved the default one of the Stripe subscription, and pays for an overdue renewal with it. Paying an invoice with another card does not change the default by itself. `StripeSubscriptionChangedHandler` records which card pays, also after a signup and after a change in the Dashboard.
+`PaymentMethodHandler` makes the card that the browser saved the default one of the Stripe subscription, and pays for an overdue renewal with it. Paying an invoice with another card does not change the default by itself. `StripeSubscriptionChangedHandler` records which card pays, also after a signup and after a change in the Dashboard.
 
 ## The form and the portal
 

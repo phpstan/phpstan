@@ -9,7 +9,7 @@ use Stripe\Invoice;
 use Stripe\SetupIntent;
 use Stripe\StripeClient;
 
-final readonly class StripeCardClient
+final readonly class StripePaymentMethodClient
 {
     public function __construct(private StripeClient $stripe)
     {

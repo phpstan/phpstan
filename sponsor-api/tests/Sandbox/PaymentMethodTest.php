@@ -18,7 +18,7 @@ use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 /** Replaces the card before a renewal and after a declined one. Stripe's test cards stand in for its fields in the browser. */
 #[CoversNothing]
-final class CardTest extends WebTestCase
+final class PaymentMethodTest extends WebTestCase
 {
     use ClockSensitiveTrait;
 
@@ -50,7 +50,7 @@ final class CardTest extends WebTestCase
         );
         $sponsorship->send('customer.subscription.updated', $sponsorship->subscription());
         self::assertSame(['active', 'visa', '4242'], $this->account());
-        $this->client->request('PUT', '/sponsorship/card');
+        $this->client->request('PUT', '/sponsorship/payment-method');
         self::assertResponseStatusCodeSame(422, 'no card was saved yet');
 
         // nothing is due, and this card will be declined later
@@ -94,7 +94,7 @@ final class CardTest extends WebTestCase
     }
 
     /** @return array<mixed> */
-    private function request(string $method, int $status, string $path = '/sponsorship/card'): array
+    private function request(string $method, int $status, string $path = '/sponsorship/payment-method'): array
     {
         $this->client->request($method, $path);
         self::assertResponseStatusCodeSame($status);
@@ -110,8 +110,8 @@ final class CardTest extends WebTestCase
         $account = $this->request('GET', 200, '/account');
         self::assertIsArray($account['sponsorships']);
         self::assertIsArray($account['sponsorships'][0]);
-        self::assertIsArray($account['card']);
+        self::assertIsArray($account['paymentMethod']);
 
-        return [$account['sponsorships'][0]['status'], $account['card']['brand'], $account['card']['lastFour']];
+        return [$account['sponsorships'][0]['status'], $account['paymentMethod']['brand'], $account['paymentMethod']['lastFour']];
     }
 }

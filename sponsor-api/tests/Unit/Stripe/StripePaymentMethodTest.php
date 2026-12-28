@@ -2,8 +2,8 @@
 
 namespace App\Tests\Unit\Stripe;
 
-use App\Sponsor\CardResponse;
 use App\Sponsor\PaymentMethod;
+use App\Sponsor\PaymentMethodResponse;
 use App\Stripe\StripePaymentMethod;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -22,12 +22,12 @@ final class StripePaymentMethodTest extends TestCase
         ]));
 
         self::assertEquals(PaymentMethod::card('pm_1', 'visa', '4242', 4, 2028), $card);
-        self::assertEquals(new CardResponse('visa', '4242', 4, 2028), $card?->toCardResponse());
+        self::assertEquals(new PaymentMethodResponse('visa', '4242', 4, 2028), $card?->toResponse());
     }
 
     public function testSepaDebitIsNoCard(): void
     {
         self::assertNull(StripePaymentMethod::fromStripe(StripeObject::constructFrom(['id' => 'pm_2', 'type' => 'sepa_debit', 'card' => null])));
-        self::assertNull(PaymentMethod::sepaDebit('pm_2', '3000', 'MANDATE')->toCardResponse());
+        self::assertNull(PaymentMethod::sepaDebit('pm_2', '3000', 'MANDATE')->toResponse());
     }
 }

@@ -1,6 +1,6 @@
 import ko from '@tko/build.reference';
 import {BillingFields} from './BillingFields';
-import {CardChange} from './CardChange';
+import {PaymentMethodChange} from './PaymentMethodChange';
 import {formatDay, formatRenewal, sponsorPortalTemplate} from './SponsorPortal';
 import {SponsorshipChange} from './SponsorshipChange';
 import {callSponsorApi, statusOf, tooManyEmails} from './sponsorApi';
@@ -31,8 +31,8 @@ export class SponsorPortalViewModel extends ko.Component {
 	readonly billing = ko.observable<BillingFields | null>(null);
 	/** Null while the address is not being changed. */
 	readonly newEmail = ko.observable<ko.Observable<string> | null>(null);
-	/** Null while the card is not being changed. */
-	readonly card = ko.observable<CardChange | null>(null);
+	/** Null while the payment method is not being changed. */
+	readonly paymentMethod = ko.observable<PaymentMethodChange | null>(null);
 	readonly isEditing: ko.PureComputed<boolean>;
 
 	/** The monthly or annual sponsorship. There is one at most. */
@@ -44,7 +44,7 @@ export class SponsorPortalViewModel extends ko.Component {
 		this.sponsorship = ko.pureComputed(() => this.account()?.sponsorships
 			.find((sponsorship) => sponsorship.plan !== null && ['active', 'overdue', 'cancelled'].includes(sponsorship.status)) ?? null);
 
-		this.isEditing = ko.pureComputed(() => this.billing() !== null || this.newEmail() !== null || this.card() !== null);
+		this.isEditing = ko.pureComputed(() => this.billing() !== null || this.newEmail() !== null || this.paymentMethod() !== null);
 
 		const token = window.location.hash.substring(1);
 		if (token !== '') {
@@ -125,7 +125,7 @@ export class SponsorPortalViewModel extends ko.Component {
 		this.isCancelling(false);
 		this.billing(null);
 		this.newEmail(null);
-		this.card(null);
+		this.paymentMethod(null);
 	}
 
 	startChange(sponsorship: SponsorshipResponse): void {
@@ -189,10 +189,10 @@ export class SponsorPortalViewModel extends ko.Component {
 		}, {422: 'Please check your email address.', 429: tooManyEmails});
 	}
 
-	editCard(): void {
+	editPaymentMethod(): void {
 		this.show('billing');
-		this.card(new CardChange(this.account()!.billing, () => this.load(), (message) => {
-			this.card(null);
+		this.paymentMethod(new PaymentMethodChange(this.account()!.billing, () => this.load(), (message) => {
+			this.paymentMethod(null);
 			this.message(message);
 		}));
 	}

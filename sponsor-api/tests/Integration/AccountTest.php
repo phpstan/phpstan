@@ -62,7 +62,7 @@ final class AccountTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(204);
         self::assertSame(['access.signed_in', 'sponsor.registered'], self::events());
-        self::assertSame(['billing' => self::BILLING, 'card' => null, 'sponsorships' => [], 'invoices' => []], $this->get('/account'));
+        self::assertSame(['billing' => self::BILLING, 'paymentMethod' => null, 'sponsorships' => [], 'invoices' => []], $this->get('/account'));
         self::assertSame(['billing' => self::BILLING, 'isSponsoring' => false], $this->get('/signup-form')['account']);
 
         // the code works once
@@ -319,7 +319,7 @@ final class AccountTest extends WebTestCase
     {
         foreach ([401, 422] as $status) {
             foreach (['POST', 'PUT'] as $method) {
-                $this->client->request($method, '/sponsorship/card');
+                $this->client->request($method, '/sponsorship/payment-method');
                 self::assertResponseStatusCodeSame($status);
             }
 

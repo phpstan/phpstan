@@ -13,15 +13,15 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
 /** The card that pays for the running sponsorship. */
 #[AsController]
-final readonly class CardController
+final readonly class PaymentMethodController
 {
-    public function __construct(private CardHandler $handler, private RateLimiterFactoryInterface $visitorLimiter)
+    public function __construct(private PaymentMethodHandler $handler, private RateLimiterFactoryInterface $visitorLimiter)
     {
     }
 
-    #[Route('/sponsorship/card', name: 'card_start', methods: ['POST'])]
+    #[Route('/sponsorship/payment-method', name: 'payment_method_start', methods: ['POST'])]
     #[Serialize]
-    public function start(Request $request, #[CurrentUser] SignedInSponsor $sponsor): CardFormResponse
+    public function start(Request $request, #[CurrentUser] SignedInSponsor $sponsor): PaymentMethodFormResponse
     {
         $this->visitorLimiter->create($request->getClientIp())->consume()->ensureAccepted();
 
@@ -29,7 +29,7 @@ final readonly class CardController
     }
 
     /** Called once Stripe has saved the card. */
-    #[Route('/sponsorship/card', name: 'card_use', methods: ['PUT'])]
+    #[Route('/sponsorship/payment-method', name: 'payment_method_use', methods: ['PUT'])]
     #[Serialize]
     public function use(Request $request, #[CurrentUser] SignedInSponsor $sponsor): PaymentResponse
     {

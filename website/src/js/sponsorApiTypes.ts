@@ -2,7 +2,7 @@
 
 export interface AccountResponse {
 	billing: BillingDetails;
-	card: CardResponse | null;
+	paymentMethod: PaymentMethodResponse | null;
 	sponsorships: SponsorshipResponse[];
 	invoices: InvoiceResponse[];
 }
@@ -19,18 +19,6 @@ export interface BillingDetails {
 
 export interface BillingSavedResponse {
 	renewal: Price | null;
-}
-
-export interface CardFormResponse {
-	clientSecret: string;
-	due: number | null;
-}
-
-export interface CardResponse {
-	brand: string;
-	lastFour: string;
-	expiryMonth: number;
-	expiryYear: number;
 }
 
 export interface ChangePayload {
@@ -66,6 +54,18 @@ export interface InvoiceResponse {
 	paidOn: string;
 	total: number;
 	hasPdf: boolean;
+}
+
+export interface PaymentMethodFormResponse {
+	clientSecret: string;
+	due: number | null;
+}
+
+export interface PaymentMethodResponse {
+	brand: string;
+	lastFour: string;
+	expiryMonth: number;
+	expiryYear: number;
 }
 
 export interface PaymentResponse {
@@ -147,10 +147,10 @@ export interface SponsorApi {
 	'POST /session': {request: SignInPayload; response: undefined};
 	'POST /sign-in-links': {request: EmailPayload; response: undefined};
 	'POST /sponsorship/cancellation': {request: undefined; response: undefined};
-	'POST /sponsorship/card': {request: undefined; response: CardFormResponse};
 	'POST /sponsorship/change': {request: ChangePayload; response: PaymentResponse};
+	'POST /sponsorship/payment-method': {request: undefined; response: PaymentMethodFormResponse};
 	'POST /sponsorships': {request: Signup; response: PaymentResponse};
 	'PUT /account/billing': {request: BillingDetails; response: BillingSavedResponse};
 	'PUT /account/email': {request: SignInPayload; response: undefined};
-	'PUT /sponsorship/card': {request: undefined; response: PaymentResponse};
+	'PUT /sponsorship/payment-method': {request: undefined; response: PaymentResponse};
 }

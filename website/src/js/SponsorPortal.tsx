@@ -1,10 +1,10 @@
 import ko from '@tko/build.reference';
 import type {BillingFields} from './BillingFields';
-import type {CardChange} from './CardChange';
+import type {PaymentMethodChange} from './PaymentMethodChange';
 import countries from './data/countries.json';
 import type {SponsorPortalViewModel, Tab} from './SponsorPortalViewModel';
 import {invoicePdfUrl} from './sponsorApi';
-import type {AccountResponse, BillingDetails, CardResponse, ChangePricesResponse, Frequency, InvoiceResponse, Plan, Price, SponsorshipResponse} from './sponsorApiTypes';
+import type {AccountResponse, BillingDetails, PaymentMethodResponse, ChangePricesResponse, Frequency, InvoiceResponse, Plan, Price, SponsorshipResponse} from './sponsorApiTypes';
 import {billingFields, frequencyButtons, summaryRow, tierOptions} from './sponsorComponents';
 import {formatPrice, tiers, transferPays} from './sponsorPrices';
 import type {SponsorshipChange} from './SponsorshipChange';
@@ -42,7 +42,7 @@ export function sponsorPortalTemplate(vm: SponsorPortalViewModel): JSX.Element {
 			{when(() => vm.account() !== null && vm.tab() === 'billing' && !vm.isEditing(), () => billingPanels(vm, vm.account()!))}
 			{when(() => vm.billing() !== null, () => billingForm(vm, vm.billing()!))}
 			{when(() => vm.newEmail() !== null, () => emailForm(vm, vm.newEmail()!))}
-			{when(() => vm.card() !== null, () => cardForm(vm, vm.card()!))}
+			{when(() => vm.paymentMethod() !== null, () => paymentMethodForm(vm, vm.paymentMethod()!))}
 			{when(() => vm.account() !== null && vm.tab() === 'invoices', () => invoiceTable(vm.account()!.invoices))}
 		</section>
 	);
@@ -105,7 +105,7 @@ function sponsorshipPanel(vm: SponsorPortalViewModel, sponsorship: SponsorshipRe
 			</p>
 			{isTransfer && sponsorship.status === 'overdue' ? <p class="mt-1 text-sm font-medium text-red-700">Payment overdue</p> : null}
 			<div class="mt-4 flex flex-wrap gap-2">
-				{!isTransfer && sponsorship.status === 'overdue' ? <button type="button" class={smallButton} ko-click={() => vm.editCard()}>Pay</button> : null}
+				{!isTransfer && sponsorship.status === 'overdue' ? <button type="button" class={smallButton} ko-click={() => vm.editPaymentMethod()}>Pay</button> : null}
 				{sponsorship.status === 'active' ? <button type="button" class={smallButton} ko-click={() => vm.startChange(sponsorship)}>Change</button> : null}
 				{next === null ? null : <button type="button" class={smallButton} ko-disable={vm.isBusy} ko-click={() => void vm.dropScheduledChange()}>Undo Change</button>}
 				{sponsorship.status === 'cancelled'
@@ -129,11 +129,11 @@ function cancelPanel(vm: SponsorPortalViewModel, sponsorship: SponsorshipRespons
 	);
 }
 
-function billingPanels(vm: SponsorPortalViewModel, {billing, card}: AccountResponse): JSX.Element {
+function billingPanels(vm: SponsorPortalViewModel, {billing, paymentMethod}: AccountResponse): JSX.Element {
 	const sponsorship = vm.sponsorship();
 	return (
 		<div class="grid gap-4">
-			{sponsorship?.collection === 'stripe' ? cardPanel(vm, card) : null}
+			{sponsorship?.collection === 'stripe' ? paymentMethodPanel(vm, paymentMethod) : null}
 			{billingPanel(vm, billing)}
 			<div class={panel}>
 				<h3 class="text-lg font-semibold">Email</h3>
@@ -144,12 +144,12 @@ function billingPanels(vm: SponsorPortalViewModel, {billing, card}: AccountRespo
 	);
 }
 
-function cardPanel(vm: SponsorPortalViewModel, card: CardResponse | null): JSX.Element {
+function paymentMethodPanel(vm: SponsorPortalViewModel, card: PaymentMethodResponse | null): JSX.Element {
 	return (
 		<div class={panel}>
 			<h3 class="text-lg font-semibold">Card</h3>
 			{card === null ? null : <p class="mt-1 text-sm text-gray-600">{`${cardBrands[card.brand] ?? 'Card'} ending ${card.lastFour}, expires ${String(card.expiryMonth).padStart(2, '0')}/${card.expiryYear}`}</p>}
-			<button type="button" class={`mt-4 ${smallButton}`} aria-label="Change card" ko-click={() => vm.editCard()}>Change</button>
+			<button type="button" class={`mt-4 ${smallButton}`} aria-label="Change card" ko-click={() => vm.editPaymentMethod()}>Change</button>
 		</div>
 	);
 }
@@ -166,7 +166,7 @@ function emailForm(vm: SponsorPortalViewModel, email: ko.Observable<string>): JS
 	);
 }
 
-function cardForm(vm: SponsorPortalViewModel, change: CardChange): JSX.Element {
+function paymentMethodForm(vm: SponsorPortalViewModel, change: PaymentMethodChange): JSX.Element {
 	return (
 		<form class={panel} ko-submit={() => void change.submit()}>
 			<h3 class="mb-4 text-lg font-semibold" ko-text={ko.pureComputed(() => change.due() === null ? 'Change card' : 'Pay with a new card')}></h3>
@@ -181,7 +181,7 @@ function cardForm(vm: SponsorPortalViewModel, change: CardChange): JSX.Element {
 				ko-text={ko.pureComputed(() => change.due() === null ? 'Save Card' : `Pay ${cents(change.due()!)}`)}
 			>
 			</button>
-			<button type="button" class={`mt-3 text-sm text-gray-700 ${link}`} ko-disable={change.isBusy} ko-click={() => vm.card(null)}>Close</button>
+			<button type="button" class={`mt-3 text-sm text-gray-700 ${link}`} ko-disable={change.isBusy} ko-click={() => vm.paymentMethod(null)}>Close</button>
 		</form>
 	);
 }

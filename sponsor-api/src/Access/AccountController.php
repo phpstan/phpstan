@@ -39,7 +39,7 @@ final readonly class AccountController
 
         return new AccountResponse(
             $this->personalData->billingDetails($details->detailsId()),
-            $details->paymentMethod()?->toCardResponse(),
+            $details->paymentMethod()?->toResponse(),
             array_map(static fn (PortalSponsorship $sponsorship) => $sponsorship->toResponse(), $this->sponsorships->findBySponsor($sponsor->id)),
             $this->invoices->findBySponsor($sponsor->id),
         );

@@ -7,7 +7,7 @@ const genericError = 'Something went wrong. Please try again, or write to sponso
 const declined = 'Your card was declined. Please use another one.';
 
 // Another card for the running sponsorship, being entered in /sponsor/manage. It also pays for an overdue renewal.
-export class CardChange {
+export class PaymentMethodChange {
 	/** Euro cents to pay now. */
 	readonly due = ko.observable<number | null>(null);
 	readonly isReady = ko.observable(false);
@@ -46,7 +46,7 @@ export class CardChange {
 				return;
 			}
 
-			const {clientSecret} = await callSponsorApi('PUT /sponsorship/card');
+			const {clientSecret} = await callSponsorApi('PUT /sponsorship/payment-method');
 			if (clientSecret !== null && !await this.confirmPayment(stripe, clientSecret)) {
 				// a saved card cannot be saved again
 				await this.showFields();
@@ -82,7 +82,7 @@ export class CardChange {
 	private async showFields(): Promise<void> {
 		this.isReady(false);
 		const [{clientSecret, due}, {stripePublishableKey}, {loadStripeJs, mountPayment, paymentAppearance}] = await Promise.all([
-			callSponsorApi('POST /sponsorship/card'),
+			callSponsorApi('POST /sponsorship/payment-method'),
 			callSponsorApi('GET /signup-form'),
 			import('./sponsorPayment'),
 		]);

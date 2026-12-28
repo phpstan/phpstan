@@ -3,30 +3,30 @@
 namespace App\Sponsorship;
 
 use App\Sponsor\SponsorId;
-use App\Stripe\StripeCardClient;
 use App\Stripe\StripeInvoiceChanged;
 use App\Stripe\StripeInvoiceChangedHandler;
+use App\Stripe\StripePaymentMethodClient;
 use App\Stripe\StripeSubscriptionChanged;
 use App\Stripe\StripeSubscriptionChangedHandler;
 
 /** Replaces the card of the running sponsorship, and pays for an overdue renewal with it. */
-final readonly class CardHandler
+final readonly class PaymentMethodHandler
 {
     public function __construct(
         private SponsorshipRepository $sponsorships,
-        private StripeCardClient $stripe,
+        private StripePaymentMethodClient $stripe,
         private StripeInvoiceChangedHandler $invoiceChanged,
         private StripeSubscriptionChangedHandler $subscriptionChanged,
     )
     {
     }
 
-    public function start(SponsorId $sponsorId): CardFormResponse
+    public function start(SponsorId $sponsorId): PaymentMethodFormResponse
     {
         $id = $this->sponsorships->findRunning($sponsorId);
         $subscriptionId = $this->subscriptionId($id);
 
-        return new CardFormResponse($this->stripe->createSetup($subscriptionId, $id), $this->stripe->dueRenewal($subscriptionId)?->amount_remaining);
+        return new PaymentMethodFormResponse($this->stripe->createSetup($subscriptionId, $id), $this->stripe->dueRenewal($subscriptionId)?->amount_remaining);
     }
 
     /** @return ?string the client secret when the bank wants a confirmation of the overdue payment or refused it, null when all is done */
