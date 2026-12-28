@@ -33,6 +33,7 @@ use Patchlevel\EventSourcing\Attribute\Id;
 final class Sponsorship extends BasicAggregateRoot
 {
     public const int MINIMUM_ONE_TIME_AMOUNT = 5_00;
+    public const int MAXIMUM_ONE_TIME_AMOUNT = 100_000_00;
 
     #[Id]
     private SponsorshipId $id;

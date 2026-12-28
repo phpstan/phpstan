@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd" bootstrap="vendor/autoload.php" cacheDirectory=".phpunit.cache" colors="true" requireCoverageMetadata="true" beStrictAboutCoverageMetadata="true" failOnRisky="true" failOnWarning="true" failOnDeprecation="true">
+<phpunit defaultTestSuite="Unit,Integration" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd" bootstrap="vendor/autoload.php" cacheDirectory=".phpunit.cache" colors="true" requireCoverageMetadata="true" beStrictAboutCoverageMetadata="true" failOnRisky="true" failOnWarning="true" failOnDeprecation="true">
     <testsuites>
         <!-- Business logic without the framework: 100 % coverage and MSI -->
         <testsuite name="Unit">
@@ -8,6 +8,10 @@
         <!-- Wiring, against the database in DATABASE_*: PostgreSQL with APP_ENV=test, Aurora DSQL with APP_ENV=dsql -->
         <testsuite name="Integration">
             <directory>tests/Integration</directory>
+        </testsuite>
+        <!-- Signups paid in the Stripe sandbox of STRIPE_SECRET_KEY, after app:stripe:set-up -->
+        <testsuite name="Stripe">
+            <directory>tests/Stripe</directory>
         </testsuite>
     </testsuites>
     <php>
@@ -26,7 +30,10 @@
         <!-- Wiring, which the integration tests cover. bin/check-coverage fails when anything else is not fully covered. -->
         <exclude>
             <directory>src/Infrastructure</directory>
+            <directory suffix="Client.php">src</directory>
             <directory suffix="Command.php">src</directory>
+            <directory suffix="Controller.php">src</directory>
+            <directory suffix="Handler.php">src</directory>
             <directory suffix="Projector.php">src</directory>
             <directory suffix="Repository.php">src</directory>
             <file>src/Kernel.php</file>

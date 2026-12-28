@@ -2,6 +2,17 @@ framework:
     secret: '%env(APP_SECRET)%'
     http_method_override: false
     handle_all_throwables: true
+    http_client: ~
+    exceptions:
+        App\Sponsorship\SignupPriceChanged:
+            log_level: info
+            status_code: 409
+        App\Sponsorship\SponsorshipRefused:
+            log_level: info
+            status_code: 422
+        Stripe\Exception\ApiErrorException:
+            log_level: critical
+            status_code: 502
 
 when@test: &test
     framework:

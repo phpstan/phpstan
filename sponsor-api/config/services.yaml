@@ -1,3 +1,7 @@
+parameters:
+    app.vat_id: 'CZ22514732'
+    app.vies_url: 'https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number'
+
 services:
     _defaults:
         autowire: true
@@ -8,6 +12,10 @@ services:
         exclude:
             - '../src/Infrastructure/Dsql/'
             - '../src/Kernel.php'
+
+    Stripe\StripeClient:
+        arguments:
+            - api_key: '%env(STRIPE_SECRET_KEY)%'
 
     Patchlevel\EventSourcing\Store\StreamStore: '@Patchlevel\EventSourcing\Store\Store'
 
