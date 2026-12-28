@@ -11,7 +11,7 @@ use Patchlevel\EventSourcing\Attribute\Event;
 #[Event('sponsorship.changed')]
 final readonly class SponsorshipChanged
 {
-    public function __construct(public Plan $plan, public int $netPrice, public Period $period, public Initiator $by)
+    public function __construct(public Plan $plan, public Period $period, public Initiator $by)
     {
     }
 }

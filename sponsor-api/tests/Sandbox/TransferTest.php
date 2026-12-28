@@ -109,21 +109,21 @@ final class TransferTest extends WebTestCase
         self::assertSame(['payment.reverted'], $this->newEvents());
 
         // an upgrade on the first day costs the whole difference
-        $client->request('GET', '/sponsorship/change/silver-company/annual');
+        $client->request('GET', '/sponsorship/change/silver-company/annual/400000');
         self::assertResponseIsSuccessful();
         self::assertEquals([
-            'now' => ['price' => ['net' => 2400_00, 'vat' => 0, 'total' => 2400_00], 'unused' => 1200_00, 'paidUntil' => $nextYear->format('Y-m-d') . 'T00:00:00+00:00'],
-            'renewal' => ['net' => 3600_00, 'vat' => 0, 'total' => 3600_00],
+            'now' => ['price' => ['net' => 2800_00, 'vat' => 0, 'total' => 2800_00], 'unused' => 1200_00, 'paidUntil' => $nextYear->format('Y-m-d') . 'T00:00:00+00:00'],
+            'renewal' => ['net' => 4000_00, 'vat' => 0, 'total' => 4000_00],
         ], json_decode(self::string($client->getResponse()->getContent()), true, flags: JSON_THROW_ON_ERROR));
-        $client->jsonRequest('POST', '/sponsorship/change', ['plan' => ['tier' => 'silver-company', 'frequency' => 'annual'], 'expectedTotal' => 2400_00]);
+        $client->jsonRequest('POST', '/sponsorship/change', ['plan' => ['tier' => 'silver-company', 'frequency' => 'annual', 'price' => 4000_00], 'expectedTotal' => 2800_00]);
         self::assertResponseIsSuccessful();
         self::assertSame(['sponsorship.changed', 'payment.requested', 'sponsorship.upgrade_invoiced', 'email.sent'], $this->newEvents());
         $invoices = $this->fakturoid->proformas($id);
         self::assertCount(2, $invoices);
-        self::assertSame(2400.0, (float) $invoices[1]['total']);
+        self::assertSame(2800.0, (float) $invoices[1]['total']);
         $generatorId = self::generatorId();
         $generator = $this->fakturoid->generator($generatorId);
-        self::assertSame(['3600.0', ['phpstan-sponsorship', 'silver-company', 'customer-eu', 'reverse-charge']], [$generator['subtotal'], $generator['tags']]);
+        self::assertSame(['4000.0', ['phpstan-sponsorship', 'silver-company', 'customer-eu', 'reverse-charge']], [$generator['subtotal'], $generator['tags']]);
         self::assertIsArray($generator['lines']);
         self::assertCount(1, $generator['lines']);
 
@@ -147,7 +147,7 @@ final class TransferTest extends WebTestCase
         self::assertSame(['sponsor.vat_id_checked'], $this->newEvents());
         $generator = $this->fakturoid->generator($generatorId);
         self::assertSame(
-            ['4356.0', ['phpstan-sponsorship', 'silver-company', 'customer-eu'], false],
+            ['4840.0', ['phpstan-sponsorship', 'silver-company', 'customer-eu'], false],
             [$generator['total'], $generator['tags'], $generator['transferred_tax_liability']],
         );
         $this->command('app:renewals:check-vat');
@@ -163,7 +163,7 @@ final class TransferTest extends WebTestCase
             'due' => 14,
             'currency' => 'EUR',
             'tags' => $generator['tags'],
-            'lines' => [['name' => 'Next year', 'quantity' => 1, 'unit_price' => 3600, 'vat_rate' => 21]],
+            'lines' => [['name' => 'Next year', 'quantity' => 1, 'unit_price' => 4000, 'vat_rate' => 21]],
         ]);
         $this->sync();
         self::assertSame(['payment.requested', 'sponsorship.renewed', 'email.sent'], $this->newEvents());
@@ -243,7 +243,7 @@ final class TransferTest extends WebTestCase
     {
         $client->jsonRequest('POST', '/sponsorships', [
             'billing' => self::BILLING,
-            'plan' => ['tier' => 'bronze-company', 'frequency' => 'annual'],
+            'plan' => ['tier' => 'bronze-company', 'frequency' => 'annual', 'price' => 1200_00],
             'oneTimeAmount' => null,
             'expectedTotal' => 1200_00,
             'byTransfer' => true,

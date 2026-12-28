@@ -58,7 +58,7 @@ function sponsorshipPanel(vm: SponsorPortalViewModel, sponsorship: SponsorshipRe
 			<p class="mt-1 text-sm text-gray-600">
 				{next === null
 					? `${{overdue: isTransfer ? 'Renews on' : 'Payment due since', cancelled: 'Ends on'}[sponsorship.status as string] ?? 'Renews on'} ${day}`
-					: `Changes to ${tierName(next)}, ${cents(planPrice(next))} ${per(next.frequency)}, on ${day}`}
+					: `Changes to ${tierName(next)}, ${cents(next.price)} ${per(next.frequency)}, on ${day}`}
 			</p>
 			{isTransfer && sponsorship.status === 'overdue' ? <p class="mt-1 text-sm font-medium text-red-700">Payment overdue</p> : null}
 			<div class="mt-4 flex flex-wrap gap-2">
@@ -92,7 +92,7 @@ function changePanel(vm: SponsorPortalViewModel, change: SponsorshipChange): JSX
 			{when(() => !change.needsCard(), () => (
 				<div>
 					{change.isTransfer ? null : frequencyButtons(['monthly', 'annual'], change.frequency)}
-					{tierOptions(change.tier, change.frequency, change.isTransfer ? tiers.filter(transferPays) : tiers)}
+					{tierOptions(change.tier, change.frequency, change.amount, change.isTransfer ? tiers.filter(transferPays) : tiers)}
 				</div>
 			))}
 			{when(() => !change.isCurrentPlan() && change.prices() === null && change.error() === null, () => <div class="mx-auto w-8 h-8 my-6"><div class="spinner"></div></div>)}
@@ -163,10 +163,6 @@ function withVat(vat: number): string {
 
 function tierName(plan: Plan): string {
 	return tiers.find((tier) => tier.id === plan.tier)!.name;
-}
-
-function planPrice(plan: Plan): number {
-	return tiers.find((tier) => tier.id === plan.tier)!.monthlyPrice * (plan.frequency === 'annual' ? 12 : 1) * 100;
 }
 
 function formatDay(time: string): string {

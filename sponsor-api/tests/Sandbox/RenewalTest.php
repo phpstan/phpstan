@@ -7,10 +7,10 @@ use App\Sponsor\BillingDetails;
 use App\Sponsor\PersonalDataRepository;
 use App\Sponsor\Sponsor;
 use App\Sponsorship\Frequency;
-use App\Sponsorship\Plan;
 use App\Sponsorship\Tier;
 use App\Stripe\StripeSignupClient;
 use App\Tests\TestAccount;
+use App\Tests\TestPlan;
 use App\Vat\VatTreatment;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
@@ -72,7 +72,7 @@ final class RenewalTest extends WebTestCase
             $repositories,
             $transaction,
             $account->id,
-            new Plan(Tier::SmallTeam, Frequency::Monthly),
+            TestPlan::of(Tier::SmallTeam, Frequency::Monthly),
             VatTreatment::ReverseCharge,
         );
         $periodEnd = new DateTimeImmutable('@' . ($sponsorship->subscription()->items->first()->current_period_end ?? 0));

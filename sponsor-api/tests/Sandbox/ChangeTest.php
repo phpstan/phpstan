@@ -8,6 +8,7 @@ use App\Sponsorship\Frequency;
 use App\Sponsorship\Plan;
 use App\Sponsorship\Tier;
 use App\Stripe\StripeSignupClient;
+use App\Tests\TestPlan;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -42,7 +43,7 @@ final class ChangeTest extends WebTestCase
 
     public function testUpgradesArePaidNowWithoutTheUnusedTime(): void
     {
-        $sponsorship = $this->start(new Plan(Tier::SmallTeam, Frequency::Monthly));
+        $sponsorship = $this->start(TestPlan::of(Tier::SmallTeam, Frequency::Monthly));
         $start = $sponsorship->subscription()->items->first()->current_period_start ?? 0;
         $monthEnd = $sponsorship->subscription()->items->first()->current_period_end ?? 0;
 
@@ -52,26 +53,26 @@ final class ChangeTest extends WebTestCase
         $midnight = $today->setTime(0, 0)->getTimestamp();
         $unused = ($monthEnd - $midnight) / ($monthEnd - $start);
         $credit = (int) round(30_00 * $unused);
-        $bronze = (int) round(100_00 * $unused);
+        $bronze = (int) round(150_00 * $unused);
         $net = $bronze - $credit;
         $total = $net + (int) round($net * 0.21);
         self::assertSame(
             [
                 'now' => ['price' => ['net' => $net, 'vat' => $total - $net, 'total' => $total], 'unused' => $credit, 'paidUntil' => gmdate(DATE_ATOM, $monthEnd)],
-                'renewal' => ['net' => 100_00, 'vat' => 21_00, 'total' => 121_00],
+                'renewal' => ['net' => 150_00, 'vat' => 31_50, 'total' => 181_50],
             ],
-            $this->request('GET', '/sponsorship/change/bronze-company/monthly'),
+            $this->request('GET', '/sponsorship/change/bronze-company/monthly/15000'),
         );
-        $this->client->jsonRequest('POST', '/sponsorship/change', self::change('bronze-company', 'monthly', $total - 1));
+        $this->client->jsonRequest('POST', '/sponsorship/change', self::change('bronze-company', 'monthly', 150_00, $total - 1));
         self::assertResponseStatusCodeSame(409);
 
         $sponsorship->payWith('pm_card_chargeCustomerFail');
-        $declined = $this->request('POST', '/sponsorship/change', self::change('bronze-company', 'monthly', $total));
+        $declined = $this->request('POST', '/sponsorship/change', self::change('bronze-company', 'monthly', 150_00, $total));
         self::assertIsString($declined['clientSecret']);
         self::assertSame(['small-team', 'monthly', 'active'], $this->plan());
 
         $sponsorship->payWith('pm_card_visa');
-        self::assertSame(['clientSecret' => null], $this->request('POST', '/sponsorship/change', self::change('bronze-company', 'monthly', $total)));
+        self::assertSame(['clientSecret' => null], $this->request('POST', '/sponsorship/change', self::change('bronze-company', 'monthly', 150_00, $total)));
         self::assertSame(['bronze-company', 'monthly', 'active'], $this->plan());
         [$tier, $voided] = $sponsorship->invoices();
         self::assertSame(['paid', $total], [$tier->status, $tier->amount_paid]);
@@ -87,19 +88,27 @@ final class ChangeTest extends WebTestCase
         $credit = (int) round($bronze * ($monthEnd - $midnight) / ($monthEnd - $previousMidnight));
         $net = (int) round(3_600_00 * ($yearEnd - $midnight) / ($yearEnd - $start)) - $credit;
         $total = $net + (int) round($net * 0.21);
-        self::assertSame(['clientSecret' => null], $this->request('POST', '/sponsorship/change', self::change('silver-company', 'annual', $total)));
+        self::assertSame(['clientSecret' => null], $this->request('POST', '/sponsorship/change', self::change('silver-company', 'annual', 3_600_00, $total)));
         self::assertSame(['silver-company', 'annual', 'active'], $this->plan());
         [$year] = $sponsorship->invoices();
         self::assertSame(['paid', $total], [$year->status, $year->amount_paid]);
+
+        // more for the same tier on the same day
+        $raise = (int) round(4_200_00 * ($yearEnd - $midnight) / ($yearEnd - $start)) - (int) round(3_600_00 * ($yearEnd - $midnight) / ($yearEnd - $start));
+        $raiseTotal = $raise + (int) round($raise * 0.21);
+        self::assertSame(['clientSecret' => null], $this->request('POST', '/sponsorship/change', self::change('silver-company', 'annual', 4_200_00, $raiseTotal)));
+        [$raised] = $sponsorship->invoices();
+        self::assertSame(['paid', $raiseTotal], [$raised->status, $raised->amount_paid]);
 
         // the webhooks arrive after all that
         $sponsorship->send('invoice.voided', $voided);
         $sponsorship->send('invoice.paid', $tier);
         $sponsorship->send('invoice.paid', $year);
+        $sponsorship->send('invoice.paid', $raised);
 
         $sponsorship->moveTo(new DateTimeImmutable('@' . $yearEnd)->modify('+2 hours'));
         [$renewal] = $sponsorship->invoices();
-        self::assertSame(['subscription_cycle', 'paid', 4_356_00], [$renewal->billing_reason, $renewal->status, $renewal->amount_paid]);
+        self::assertSame(['subscription_cycle', 'paid', 5_082_00], [$renewal->billing_reason, $renewal->status, $renewal->amount_paid]);
         $sponsorship->send('invoice.paid', $renewal);
 
         self::assertSame([
@@ -107,22 +116,23 @@ final class ChangeTest extends WebTestCase
             'sponsorship.change_requested', 'sponsorship.change_failed',
             'sponsorship.change_requested', 'sponsorship.changed',
             'sponsorship.change_requested', 'sponsorship.changed',
+            'sponsorship.change_requested', 'sponsorship.changed',
             'sponsorship.renewed',
         ], self::events());
-        self::assertInvoiced($sponsorship->firstInvoice, $tier, $year, $renewal);
+        self::assertInvoiced($sponsorship->firstInvoice, $tier, $year, $raised, $renewal);
     }
 
     public function testDowngradeStartsAtTheRenewal(): void
     {
-        $sponsorship = $this->start(new Plan(Tier::BronzeCompany, Frequency::Annual));
+        $sponsorship = $this->start(TestPlan::of(Tier::BronzeCompany, Frequency::Annual));
         $yearEnd = new DateTimeImmutable('@' . ($sponsorship->subscription()->items->first()->current_period_end ?? 0));
         $sponsorship->moveTo($yearEnd->modify('-355 days'));
 
         self::assertSame(
             ['now' => null, 'renewal' => ['net' => 30_00, 'vat' => 6_30, 'total' => 36_30]],
-            $this->request('GET', '/sponsorship/change/small-team/monthly'),
+            $this->request('GET', '/sponsorship/change/small-team/monthly/3000'),
         );
-        $change = self::change('small-team', 'monthly', null);
+        $change = self::change('small-team', 'monthly', 30_00, null);
         self::assertSame(['clientSecret' => null], $this->request('POST', '/sponsorship/change', $change));
         $this->client->request('DELETE', '/sponsorship/change');
         self::assertResponseStatusCodeSame(204);
@@ -198,10 +208,10 @@ final class ChangeTest extends WebTestCase
         return [$sponsorships[0]['plan']['tier'], $sponsorships[0]['plan']['frequency'], $sponsorships[0]['status']];
     }
 
-    /** @return array{plan: array{tier: string, frequency: string}, expectedTotal: ?int} */
-    private static function change(string $tier, string $frequency, ?int $expectedTotal): array
+    /** @return array{plan: array{tier: string, frequency: string, price: int}, expectedTotal: ?int} */
+    private static function change(string $tier, string $frequency, int $price, ?int $expectedTotal): array
     {
-        return ['plan' => ['tier' => $tier, 'frequency' => $frequency], 'expectedTotal' => $expectedTotal];
+        return ['plan' => ['tier' => $tier, 'frequency' => $frequency, 'price' => $price], 'expectedTotal' => $expectedTotal];
     }
 
     /** @return list<mixed> */

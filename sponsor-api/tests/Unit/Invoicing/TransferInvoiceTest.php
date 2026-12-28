@@ -20,10 +20,10 @@ use App\Sponsorship\Event\SponsorshipRenewed;
 use App\Sponsorship\Event\UpgradeInvoiced;
 use App\Sponsorship\Frequency;
 use App\Sponsorship\Period;
-use App\Sponsorship\Plan;
 use App\Sponsorship\Sponsorship;
 use App\Sponsorship\SponsorshipId;
 use App\Sponsorship\Tier;
+use App\Tests\TestPlan;
 use App\Vat\VatTreatment;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -40,7 +40,7 @@ use UnexpectedValueException;
 final class TransferInvoiceTest extends TestCase
 {
     private const string ID = '01941f29-7c00-7000-8000-000000000001';
-    private const string UPGRADE = self::ID . '-silver-company-2028-01-01';
+    private const string UPGRADE = self::ID . '-silver-company-360000-2028-01-01';
 
     /**
      * @param array<string, mixed> $change
@@ -162,7 +162,7 @@ final class TransferInvoiceTest extends TestCase
     public function testUpgrade(): void
     {
         $sponsorship = self::sponsorship();
-        $sponsorship->change(new Plan(Tier::SilverCompany, Frequency::Annual), new DateTimeImmutable('2027-04-11T00:00:00Z'));
+        $sponsorship->change(TestPlan::of(Tier::SilverCompany, Frequency::Annual), new DateTimeImmutable('2027-04-11T00:00:00Z'));
         $sponsorship->releaseEvents();
         $payment = self::record(self::invoice([
             'custom_id' => self::UPGRADE,
@@ -203,7 +203,7 @@ final class TransferInvoiceTest extends TestCase
         $sponsorship = Sponsorship::startByTransfer(
             SponsorshipId::fromString(self::ID),
             SponsorId::fromString('01941f29-7c00-7000-8000-000000000002'),
-            new Plan(Tier::BronzeCompany, Frequency::Annual),
+            TestPlan::of(Tier::BronzeCompany, Frequency::Annual),
             'DE',
             new DateTimeImmutable('2027-01-01T10:00:00Z'),
         );

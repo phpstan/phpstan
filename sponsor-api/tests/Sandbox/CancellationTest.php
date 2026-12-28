@@ -5,9 +5,9 @@ namespace App\Tests\Sandbox;
 use App\Infrastructure\Database\Transaction;
 use App\Sponsor\PersonalDataRepository;
 use App\Sponsorship\Frequency;
-use App\Sponsorship\Plan;
 use App\Sponsorship\Tier;
 use App\Stripe\StripeSignupClient;
+use App\Tests\TestPlan;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -47,7 +47,7 @@ final class CancellationTest extends WebTestCase
         $monthEnd = $sponsorship->subscription()->items->first()->current_period_end ?? 0;
 
         // Stripe refuses to cancel a subscription with a scheduled change, unless it is dropped
-        $this->client->jsonRequest('POST', '/sponsorship/change', ['plan' => ['tier' => 'individual-developer', 'frequency' => 'monthly'], 'expectedTotal' => null]);
+        $this->client->jsonRequest('POST', '/sponsorship/change', ['plan' => ['tier' => 'individual-developer', 'frequency' => 'monthly', 'price' => 5_00], 'expectedTotal' => null]);
         self::assertResponseIsSuccessful();
         $this->request('POST');
         self::assertSame([$monthEnd, null], [$sponsorship->subscription()->cancel_at, $sponsorship->subscription()->schedule]);
@@ -155,7 +155,7 @@ final class CancellationTest extends WebTestCase
             $container->get(Transaction::class),
             $container->get(PersonalDataRepository::class),
             $container->get(Connection::class),
-            new Plan(Tier::SmallTeam, Frequency::Monthly),
+            TestPlan::of(Tier::SmallTeam, Frequency::Monthly),
         );
     }
 

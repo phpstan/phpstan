@@ -70,7 +70,7 @@ final readonly class CheckRenewalVatHandler
         if (VatNotice::isDue($charged, $next, $answer, $renewsOn, $this->clock->now())) {
             $this->emails->sendOnce(EmailId::ofVatNotice($id, $renewsOn), fn () => VatNoticeEmail::create(
                 $this->personalData->billingDetails($sponsor->detailsId()),
-                Price::of($row->renewalPrice(), $next),
+                Price::of($row->renewalPlan()->price, $next),
                 $renewsOn,
                 $answer,
             ));

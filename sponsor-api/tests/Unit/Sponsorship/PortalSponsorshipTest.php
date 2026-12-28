@@ -28,6 +28,7 @@ use App\Sponsorship\SponsorshipId;
 use App\Sponsorship\SponsorshipResponse;
 use App\Sponsorship\SponsorshipStatus;
 use App\Sponsorship\Tier;
+use App\Tests\TestPlan;
 use App\Vat\CheckRenewalVat;
 use DateTimeImmutable;
 use LogicException;
@@ -52,7 +53,7 @@ final class PortalSponsorshipTest extends TestCase
 
         self::assertEquals(
             new PortalSponsorship(self::ID, self::SPONSOR_ID, self::bronze(), 100_00, SponsorshipStatus::Started, collection: Collection::BankTransfer),
-            PortalSponsorship::project(null, new SponsorshipStarted($id, $sponsorId, self::bronze(), 100_00, Collection::BankTransfer)),
+            PortalSponsorship::project(null, new SponsorshipStarted($id, $sponsorId, self::bronze(), Collection::BankTransfer)),
         );
         self::assertEquals(
             new PortalSponsorship(self::ID, self::SPONSOR_ID, null, 50_00, SponsorshipStatus::Started),
@@ -94,12 +95,12 @@ final class PortalSponsorshipTest extends TestCase
         yield 'overdue' => [self::row(SponsorshipStatus::Active, $february), new SponsorshipFellOverdue(null), self::row(SponsorshipStatus::Overdue, $february)];
         yield 'changed' => [
             self::row(SponsorshipStatus::Active, $february, self::gold()),
-            new SponsorshipChanged(self::gold(), 500_00, $next, Initiator::Sponsor),
+            new SponsorshipChanged(self::gold(), $next, Initiator::Sponsor),
             new PortalSponsorship(self::ID, self::SPONSOR_ID, self::gold(), 500_00, SponsorshipStatus::Active, $march),
         ];
         yield 'change scheduled' => [
             self::row(SponsorshipStatus::Active, $february),
-            new SponsorshipChangeScheduled(self::gold(), 500_00, $february),
+            new SponsorshipChangeScheduled(self::gold(), $february),
             self::row(SponsorshipStatus::Active, $february, self::gold()),
         ];
         yield 'change dropped' => [self::row(SponsorshipStatus::Active, $february, self::gold()), new ScheduledChangeDropped(), self::row(SponsorshipStatus::Active, $february)];
@@ -113,8 +114,6 @@ final class PortalSponsorshipTest extends TestCase
     {
         $row = self::row(SponsorshipStatus::Active);
 
-        self::assertSame(100_00, $row->renewalPrice());
-        self::assertSame(500_00, self::row(SponsorshipStatus::Active, scheduledPlan: self::gold())->renewalPrice());
         self::assertEquals(self::bronze(), $row->renewalPlan());
         self::assertEquals(self::gold(), self::row(SponsorshipStatus::Active, scheduledPlan: self::gold())->renewalPlan());
         self::assertEquals(new CheckRenewalVat(self::ID), $row->vatCheck());
@@ -163,11 +162,11 @@ final class PortalSponsorshipTest extends TestCase
 
     private static function bronze(): Plan
     {
-        return new Plan(Tier::BronzeCompany, Frequency::Monthly);
+        return TestPlan::of(Tier::BronzeCompany, Frequency::Monthly);
     }
 
     private static function gold(): Plan
     {
-        return new Plan(Tier::GoldCompany, Frequency::Monthly);
+        return TestPlan::of(Tier::GoldCompany, Frequency::Monthly);
     }
 }

@@ -45,7 +45,7 @@ final readonly class ChangeHandler
         // only asks whether it is possible, because nothing is saved
         $sponsorship->change($new, $now);
         $this->vatIds->handle($sponsorId, $now);
-        $renewal = Price::of($new->price(), $this->sponsors->load($sponsorId)->vatTreatment($now));
+        $renewal = Price::of($new->price, $this->sponsors->load($sponsorId)->vatTreatment($now));
         $transfer = array_find($sponsorship->uninvoicedUpgrades(), static fn (TransferUpgrade $upgrade) => $upgrade->plan->equals($new));
         if ($transfer !== null) {
             return new ChangePricesResponse($transfer->price($this->sponsors->load($sponsorId)->vatTreatment($now)), $renewal);

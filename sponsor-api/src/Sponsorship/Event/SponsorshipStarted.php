@@ -16,7 +16,6 @@ final readonly class SponsorshipStarted
         public SponsorshipId $id,
         public SponsorId $sponsorId,
         public Plan $plan,
-        public int $netPrice,
         public Collection $collection,
     )
     {

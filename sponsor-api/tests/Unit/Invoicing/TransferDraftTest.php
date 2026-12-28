@@ -6,10 +6,10 @@ use App\Invoicing\FakturoidGenerator;
 use App\Invoicing\InvoiceFields;
 use App\Invoicing\TransferDraft;
 use App\Sponsorship\Frequency;
-use App\Sponsorship\Plan;
 use App\Sponsorship\SponsorshipId;
 use App\Sponsorship\Tier;
 use App\Sponsorship\TransferUpgrade;
+use App\Tests\TestPlan;
 use App\Vat\VatTreatment;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -65,19 +65,20 @@ final class TransferDraftTest extends TestCase
     }
 
     /** @param list<string> $tags */
-    #[TestWith([['customer-eu', 'bronze-company', 'phpstan-sponsorship'], true], 'in any order')]
-    #[TestWith([['phpstan-sponsorship', 'bronze-company', 'customer-eu', 'reverse-charge'], false], 'other VAT')]
-    #[TestWith([['phpstan-sponsorship', 'bronze-company'], false], 'missing')]
-    public function testMatches(array $tags, bool $expected): void
+    #[TestWith([1200_00, ['customer-eu', 'bronze-company', 'phpstan-sponsorship'], true], 'in any order')]
+    #[TestWith([1200_00, ['phpstan-sponsorship', 'bronze-company', 'customer-eu', 'reverse-charge'], false], 'other VAT')]
+    #[TestWith([1200_00, ['phpstan-sponsorship', 'bronze-company'], false], 'missing')]
+    #[TestWith([1300_00, ['phpstan-sponsorship', 'bronze-company', 'customer-eu'], false], 'other amount')]
+    public function testMatches(int $netAmount, array $tags, bool $expected): void
     {
-        self::assertSame($expected, self::draft(VatTreatment::EuropeanUnion)->matches(new FakturoidGenerator(1, 2, $tags, true)));
+        self::assertSame($expected, self::draft(VatTreatment::EuropeanUnion)->matches(new FakturoidGenerator(1, 2, $netAmount, $tags, true)));
     }
 
     public function testUpgrade(): void
     {
         $upgrade = TransferUpgrade::of(
-            new Plan(Tier::BronzeCompany, Frequency::Annual),
-            new Plan(Tier::SilverCompany, Frequency::Annual),
+            TestPlan::of(Tier::BronzeCompany, Frequency::Annual),
+            TestPlan::of(Tier::SilverCompany, Frequency::Annual),
             new DateTimeImmutable('2027-04-11T00:00:00Z'),
             new DateTimeImmutable('2028-01-01T00:00:00Z'),
         );
@@ -95,6 +96,6 @@ final class TransferDraftTest extends TestCase
 
     private static function draft(VatTreatment $treatment): TransferDraft
     {
-        return new TransferDraft(Tier::BronzeCompany, 1200_00, $treatment);
+        return new TransferDraft(TestPlan::of(Tier::BronzeCompany, Frequency::Annual), $treatment);
     }
 }

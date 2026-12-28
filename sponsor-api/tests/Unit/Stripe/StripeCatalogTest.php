@@ -7,6 +7,7 @@ use App\Sponsorship\Initiator;
 use App\Sponsorship\Plan;
 use App\Sponsorship\Tier;
 use App\Stripe\StripeCatalog;
+use App\Tests\TestPlan;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -71,7 +72,7 @@ final class StripeCatalogTest extends TestCase
             'product' => 'sponsorship-small-team',
             'unit_amount' => 360_00,
             'recurring' => ['interval' => 'month', 'interval_count' => 12],
-        ]], StripeCatalog::item(new Plan(Tier::SmallTeam, Frequency::Annual)));
+        ]], StripeCatalog::item(TestPlan::of(Tier::SmallTeam, Frequency::Annual)));
     }
 
     public function testTierOfAProduct(): void

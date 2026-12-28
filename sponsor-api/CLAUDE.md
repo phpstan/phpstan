@@ -42,7 +42,7 @@ bin/generate-api-types                               # the TypeScript side of th
 
 ## Stripe
 
-The account is shared with PHPStan Pro. Everything we create there carries `StripeCatalog::METADATA`. Prices come from `Tier`, never from Stripe. Which payment methods a sponsorship accepts is decided in `StripeSignupClient` and shown by the form.
+The account is shared with PHPStan Pro. Everything we create there carries `StripeCatalog::METADATA`. Prices come from `Plan`, never from Stripe. Which payment methods a sponsorship accepts is decided in `StripeSignupClient` and shown by the form.
 
 The local webhook forwarder must not run during the `Sandbox` tests: the API behind it uses the same database and would handle the same payments.
 
@@ -76,10 +76,14 @@ VIES has to confirm a VAT ID before every payment without VAT. A confirmation co
 `Sponsorship::change()` decides what kind of change it is, and `ChangeHandler` carries it out in Stripe.
 
 - An upgrade is paid now. Stripe calculates it: the new price for the rest of the period, less the unused time of the old plan. The billing day stays, so the month that is already paid becomes the first one of a year. The time counts from midnight UTC (`Period::changeCountsFrom()`), so that the preview and the charge are the same to the cent. The plan changes once the payment arrives. Stripe forgets an unpaid upgrade after 23 hours, and the next attempt voids it.
-- Everything else starts at the renewal, through a subscription schedule. So does an upgrade on the last day. A schedule removes the VAT unless each phase repeats the tax rates, and blocks cancelling while it is attached, so `StripeRenewalClient::setVat()` releases it once the renewal is drafted.
+- Everything else starts at the renewal, through a subscription schedule. So does an upgrade on the last day, or one for less than €1, because Stripe cannot charge less than €0.50. A schedule removes the VAT unless each phase repeats the tax rates, and blocks cancelling while it is attached, so `StripeRenewalClient::setVat()` releases it once the renewal is drafted.
 - VAT may be added in the middle of a period but is removed only at a renewal (`VatTreatment::afterPayingAs()`).
 
 `tests/Sandbox/ChangeTest.php` goes through all that with a Stripe test clock, and compares what was charged with its own calculation.
+
+## Amounts
+
+`Tier::monthlyPrice()` is the lowest price of a tier. The sponsor may choose any whole amount from it up to the next tier (`Plan::isOffered()`), so the price is a part of the `Plan`, and a sponsor keeps theirs when a tier gets more expensive. More money for the same tier is an upgrade, less is a downgrade.
 
 ## Cancelling and resuming
 

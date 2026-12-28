@@ -36,7 +36,7 @@ final readonly class StripeCatalog
         return ['price_data' => [
             'currency' => 'eur',
             'product' => self::product($plan->tier),
-            'unit_amount' => $plan->price(),
+            'unit_amount' => $plan->price,
             'recurring' => ['interval' => 'month', 'interval_count' => $plan->frequency->months()],
         ]];
     }

@@ -1,15 +1,17 @@
 import ko from '@tko/build.reference';
 import type {Stripe, StripeElements} from '@stripe/stripe-js';
+import {PlanAmount} from './PlanAmount';
 import {callSponsorApi, statusOf} from './sponsorApi';
-import type {BillingDetails, ChangePricesResponse, Frequency, SponsorshipResponse} from './sponsorApiTypes';
+import type {BillingDetails, ChangePricesResponse, Frequency, Plan, SponsorshipResponse} from './sponsorApiTypes';
 import {Tier, tiers} from './sponsorPrices';
 
 const genericError = 'Something went wrong. Please try again, or write to sponsor@phpstan.org.';
 
-// A new tier or frequency of the running sponsorship, being chosen and paid in /sponsor/manage.
+// A new tier, frequency or amount of the running sponsorship, being chosen and paid in /sponsor/manage.
 export class SponsorshipChange {
 	readonly frequency: ko.Observable<Frequency>;
 	readonly tier: ko.Observable<Tier>;
+	readonly amount: PlanAmount;
 
 	/** Null until they are known, and for the current plan. */
 	readonly prices = ko.observable<ChangePricesResponse | null>(null);
@@ -23,7 +25,6 @@ export class SponsorshipChange {
 
 	readonly isTransfer: boolean;
 
-	private readonly selection: ko.PureComputed<string>;
 	private stripe: Stripe | null = null;
 	private elements: StripeElements | null = null;
 
@@ -41,12 +42,24 @@ export class SponsorshipChange {
 		const plan = sponsorship.plan!;
 		this.frequency = ko.observable(plan.frequency);
 		this.tier = ko.observable(tiers.find((tier) => tier.id === plan.tier)!);
-		this.selection = ko.pureComputed(() => `${this.tier().id}/${this.frequency()}`);
-		this.isCurrentPlan = ko.pureComputed(() => this.selection() === `${plan.tier}/${plan.frequency}`);
-		this.selection.subscribe(() => {
+		this.amount = new PlanAmount(this.tier, this.frequency, plan.price / 100);
+		this.isCurrentPlan = ko.pureComputed(() => this.isSelected(plan));
+		const selection = ko.pureComputed(() => JSON.stringify(this.plan()));
+		selection.subscribe(() => {
+			this.prices(null);
 			this.error(null);
-			void this.loadPrices();
 		});
+		// while the amount is being typed, there is nothing to ask about
+		ko.pureComputed(() => selection()).extend({rateLimit: {timeout: 400, method: 'notifyWhenChangesStop'}}).subscribe(() => void this.loadPrices());
+	}
+
+	private plan(): Plan {
+		return {tier: this.tier().id, frequency: this.frequency(), price: this.amount.value() * 100};
+	}
+
+	private isSelected(plan: Plan | null | undefined): boolean {
+		const selected = this.plan();
+		return plan?.tier === selected.tier && plan.frequency === selected.frequency && plan.price === selected.price;
 	}
 
 	private async loadPrices(): Promise<void> {
@@ -55,15 +68,20 @@ export class SponsorshipChange {
 			return;
 		}
 
-		const selection = this.selection();
+		if (this.amount.error() !== null) {
+			this.error(this.amount.error());
+			return;
+		}
+
+		const plan = this.plan();
 		try {
-			const prices = await callSponsorApi(`GET /sponsorship/change/${this.tier().id}/${this.frequency()}`);
+			const prices = await callSponsorApi(`GET /sponsorship/change/${plan.tier}/${plan.frequency}/${plan.price}`);
 			// an answer about a plan that is no longer selected is ignored
-			if (selection === this.selection()) {
+			if (this.isSelected(plan)) {
 				this.prices(prices);
 			}
 		} catch (e) {
-			if (selection === this.selection()) {
+			if (this.isSelected(plan)) {
 				this.failed(e);
 			}
 		}
@@ -77,7 +95,7 @@ export class SponsorshipChange {
 
 		await this.run(async () => {
 			const {clientSecret} = await callSponsorApi('POST /sponsorship/change', {
-				plan: {tier: this.tier().id, frequency: this.frequency()},
+				plan: this.plan(),
 				expectedTotal: prices.now?.price.total ?? null,
 			});
 			if (clientSecret !== null) {
@@ -131,8 +149,7 @@ export class SponsorshipChange {
 	/** We learn about this payment from Stripe, which takes a moment. */
 	private async paid(): Promise<void> {
 		for (let attempt = 0; attempt < 10; attempt++) {
-			const plan = (await this.reload())?.plan;
-			if (plan?.tier === this.tier().id && plan.frequency === this.frequency()) {
+			if (this.isSelected((await this.reload())?.plan)) {
 				break;
 			}
 

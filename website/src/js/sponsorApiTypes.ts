@@ -49,6 +49,7 @@ export interface PaymentResponse {
 export interface Plan {
 	tier: Tier;
 	frequency: Frequency;
+	price: number;
 }
 
 export interface Price {
@@ -111,7 +112,7 @@ export interface SponsorApi {
 	'DELETE /sponsorship/change': {request: undefined; response: undefined};
 	'GET /account': {request: undefined; response: AccountResponse};
 	'GET /signup-form': {request: undefined; response: SignupFormResponse};
-	[path: `GET /sponsorship/change/${string}/${string}`]: {request: undefined; response: ChangePricesResponse};
+	[path: `GET /sponsorship/change/${string}/${string}/${string}`]: {request: undefined; response: ChangePricesResponse};
 	[path: `GET /vat-ids/${string}/${string}`]: {request: undefined; response: VatIdResponse};
 	'POST /email-confirmations': {request: EmailPayload; response: EmailConfirmationResponse};
 	[path: `POST /email-confirmations/${string}`]: {request: ConfirmEmailPayload; response: undefined};

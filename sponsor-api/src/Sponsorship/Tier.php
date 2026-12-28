@@ -21,7 +21,7 @@ enum Tier: string
         };
     }
 
-    /** Euro cents without VAT. */
+    /** The lowest price, in euro cents without VAT. The sponsor may choose a higher one, up to the next tier. */
     public function monthlyPrice(): int
     {
         return match ($this) {
@@ -31,5 +31,10 @@ enum Tier: string
             self::SilverCompany => 300_00,
             self::GoldCompany => 500_00,
         };
+    }
+
+    public function next(): ?self
+    {
+        return array_find(self::cases(), fn (self $tier) => $tier->monthlyPrice() > $this->monthlyPrice());
     }
 }

@@ -26,6 +26,7 @@ use App\Sponsorship\Sponsorship;
 use App\Sponsorship\SponsorshipId;
 use App\Sponsorship\SponsorshipRefused;
 use App\Sponsorship\Tier;
+use App\Tests\TestPlan;
 use DateTimeImmutable;
 use Patchlevel\EventSourcing\Aggregate\AggregateRoot;
 use Patchlevel\EventSourcing\PhpUnit\Test\AggregateRootTestCase;
@@ -41,8 +42,8 @@ use PHPUnit\Framework\Attributes\UsesNamespace;
 final class TransferSponsorshipTest extends AggregateRootTestCase
 {
     private const string ID = '01941f29-7c00-7000-8000-000000000001';
-    private const string SILVER_2027 = self::ID . '-silver-company-2028-01-01';
-    private const string GOLD_2027 = self::ID . '-gold-company-2028-01-01';
+    private const string SILVER_2027 = self::ID . '-silver-company-360000-2028-01-01';
+    private const string GOLD_2027 = self::ID . '-gold-company-600000-2028-01-01';
 
     /** @return class-string<AggregateRoot> */
     protected function aggregateClass(): string
@@ -61,6 +62,13 @@ final class TransferSponsorshipTest extends AggregateRootTestCase
     {
         $this
             ->when(static fn () => Sponsorship::startByTransfer(self::id(), self::sponsorId(), self::plan(Tier::BronzeCompany), 'US', new DateTimeImmutable('2027-01-01T00:00:00Z')))
+            ->expectsException(SponsorshipRefused::class);
+    }
+
+    public function testAmountHasToBelongToTheTier(): void
+    {
+        $this
+            ->when(static fn () => Sponsorship::startByTransfer(self::id(), self::sponsorId(), new Plan(Tier::BronzeCompany, Frequency::Annual, 1199_00), 'DE', new DateTimeImmutable('2027-01-01T00:00:00Z')))
             ->expectsException(SponsorshipRefused::class);
     }
 
@@ -183,8 +191,8 @@ final class TransferSponsorshipTest extends AggregateRootTestCase
                 self::assertSame([self::GOLD_2027], array_keys($sponsorship->uninvoicedUpgrades()));
             })
             ->then(
-                new SponsorshipChanged(self::plan(Tier::SilverCompany), 3600_00, new Period(new DateTimeImmutable('2027-04-11T00:00:00Z'), self::year(2027)->end), Initiator::Sponsor),
-                new SponsorshipChanged(self::plan(Tier::GoldCompany), 6000_00, new Period($july, self::year(2027)->end), Initiator::Sponsor),
+                new SponsorshipChanged(self::plan(Tier::SilverCompany), new Period(new DateTimeImmutable('2027-04-11T00:00:00Z'), self::year(2027)->end), Initiator::Sponsor),
+                new SponsorshipChanged(self::plan(Tier::GoldCompany), new Period($july, self::year(2027)->end), Initiator::Sponsor),
                 new UpgradeInvoiced(self::SILVER_2027),
             );
     }
@@ -199,8 +207,8 @@ final class TransferSponsorshipTest extends AggregateRootTestCase
                 self::assertSame([], $sponsorship->uninvoicedUpgrades());
             })
             ->then(
-                new SponsorshipChangeScheduled(self::plan(Tier::SilverCompany), 3600_00, self::year(2027)->end),
-                new SponsorshipChanged(self::plan(Tier::SilverCompany), 3600_00, self::year(2028), Initiator::Sponsor),
+                new SponsorshipChangeScheduled(self::plan(Tier::SilverCompany), self::year(2027)->end),
+                new SponsorshipChanged(self::plan(Tier::SilverCompany), self::year(2028), Initiator::Sponsor),
                 new SponsorshipRenewed(self::year(2028)),
             );
     }
@@ -210,7 +218,7 @@ final class TransferSponsorshipTest extends AggregateRootTestCase
         $this
             ->given(...self::active())
             ->when(static fn (Sponsorship $sponsorship) => $sponsorship->change(self::plan(Tier::SilverCompany), new DateTimeImmutable('2027-12-31T21:59:59Z')))
-            ->then(new SponsorshipChangeScheduled(self::plan(Tier::SilverCompany), 3600_00, self::year(2027)->end));
+            ->then(new SponsorshipChangeScheduled(self::plan(Tier::SilverCompany), self::year(2027)->end));
     }
 
     /** @param list<object> $given */
@@ -227,8 +235,9 @@ final class TransferSponsorshipTest extends AggregateRootTestCase
     public static function refusedChanges(): iterable
     {
         yield 'midnight in Prague, in summer time at the latest' => [self::active(), self::plan(Tier::GoldCompany), '2027-12-31T22:00:00Z'];
+        yield 'an amount of the next tier' => [self::active(), new Plan(Tier::BronzeCompany, Frequency::Annual, 3600_00), '2027-04-11T00:00:00Z'];
         yield 'a tier that needs a card' => [self::active(), self::plan(Tier::SmallTeam), '2027-04-11T00:00:00Z'];
-        yield 'monthly' => [self::active(), new Plan(Tier::GoldCompany, Frequency::Monthly), '2027-04-11T00:00:00Z'];
+        yield 'monthly' => [self::active(), TestPlan::of(Tier::GoldCompany, Frequency::Monthly), '2027-04-11T00:00:00Z'];
         yield 'before the first invoice' => [[self::started(), new SponsorshipActivated(self::year(2027))], self::plan(Tier::GoldCompany), '2027-04-11T00:00:00Z'];
     }
 
@@ -252,7 +261,7 @@ final class TransferSponsorshipTest extends AggregateRootTestCase
 
     private static function started(Tier $tier = Tier::BronzeCompany): SponsorshipStarted
     {
-        return new SponsorshipStarted(self::id(), self::sponsorId(), self::plan($tier), self::plan($tier)->price(), Collection::BankTransfer);
+        return new SponsorshipStarted(self::id(), self::sponsorId(), self::plan($tier), Collection::BankTransfer);
     }
 
     private static function id(): SponsorshipId
@@ -267,7 +276,7 @@ final class TransferSponsorshipTest extends AggregateRootTestCase
 
     private static function plan(Tier $tier): Plan
     {
-        return new Plan($tier, Frequency::Annual);
+        return TestPlan::of($tier, Frequency::Annual);
     }
 
     private static function year(int $year): Period

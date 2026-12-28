@@ -2,8 +2,8 @@
 
 namespace App\Invoicing;
 
+use App\Sponsorship\Plan;
 use App\Sponsorship\SponsorshipId;
-use App\Sponsorship\Tier;
 use App\Sponsorship\TransferUpgrade;
 use App\Vat\VatTreatment;
 
@@ -12,8 +12,7 @@ final readonly class TransferDraft
 {
     private const array TO_OUR_ACCOUNT = ['due' => 14, 'payment_method' => 'bank', 'iban_visibility' => 'always'];
 
-    /** @param int $netAmount euro cents a year */
-    public function __construct(private Tier $tier, private int $netAmount, private VatTreatment $treatment)
+    public function __construct(private Plan $plan, private VatTreatment $treatment)
     {
     }
 
@@ -38,15 +37,15 @@ final readonly class TransferDraft
     public function update(int $subjectId, int $bankAccountId, ?int $lineId = null): array
     {
         // Fakturoid fills in the day on which it issues the invoice
-        $line = sprintf('PHPStan Sponsorship: %s, #d#. #m#. #y# - #d#. #m#. #y+1#', $this->tier->label());
+        $line = sprintf('PHPStan Sponsorship: %s, #d#. #m#. #y# - #d#. #m#. #y+1#', $this->plan->tier->label());
 
-        return self::TO_OUR_ACCOUNT + InvoiceFields::of($subjectId, $bankAccountId, $line, $this->netAmount, $this->treatment, $this->tags(), lineId: $lineId);
+        return self::TO_OUR_ACCOUNT + InvoiceFields::of($subjectId, $bankAccountId, $line, $this->plan->price, $this->treatment, $this->tags(), lineId: $lineId);
     }
 
-    /** The tags say everything that can change: the tier and the VAT. */
+    /** The tags say the tier and the VAT. Nothing else can change but the price. */
     public function matches(FakturoidGenerator $generator): bool
     {
-        return array_diff($this->tags(), $generator->tags) === [] && array_diff($generator->tags, $this->tags()) === [];
+        return $generator->netAmount === $this->plan->price && array_diff($this->tags(), $generator->tags) === [] && array_diff($generator->tags, $this->tags()) === [];
     }
 
     /** @return array<string, mixed> the body of POST invoices.json, for the rest of a year that started with a lower tier */
@@ -62,6 +61,6 @@ final readonly class TransferDraft
     /** @return non-empty-list<string> */
     private function tags(): array
     {
-        return InvoiceFields::tags($this->tier->value, $this->treatment);
+        return InvoiceFields::tags($this->plan->tier->value, $this->treatment);
     }
 }

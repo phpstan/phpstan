@@ -1,0 +1,32 @@
+import ko from '@tko/build.reference';
+import type {Frequency as RecurringFrequency} from './sponsorApiTypes';
+import {formatPrice, Frequency, highestPrice, lowestPrice, Tier} from './sponsorPrices';
+
+// How much the sponsor pays for the chosen tier: its price, or more, up to the next tier.
+export class PlanAmount {
+	readonly input: ko.Observable<string>;
+	/** Euros without VAT. Not a number while the input is not one. */
+	readonly value: ko.PureComputed<number>;
+	/** What to enter, null when the amount belongs to the tier. */
+	readonly error: ko.PureComputed<string | null>;
+
+	/** @param initial for the tier and frequency that are selected now */
+	constructor(tier: ko.Observable<Tier>, frequency: ko.Observable<Frequency> | ko.Observable<RecurringFrequency>, initial = lowestPrice(tier(), frequency())) {
+		this.input = ko.observable(String(initial));
+		this.value = ko.pureComputed(() => this.input().trim() === '' ? NaN : Number(this.input()));
+		this.error = ko.pureComputed(() => {
+			const lowest = lowestPrice(tier(), frequency());
+			const highest = highestPrice(tier(), frequency());
+			return Number.isInteger(this.value()) && this.value() >= lowest && this.value() <= highest
+				? null
+				: `Enter a whole amount from ${formatPrice(lowest)} to ${formatPrice(highest)}.`;
+		});
+
+		const [initialTier, initialFrequency] = [tier(), frequency()];
+		const reset = (): void => {
+			this.input(String(tier() === initialTier && frequency() === initialFrequency ? initial : lowestPrice(tier(), frequency())));
+		};
+		tier.subscribe(reset);
+		frequency.subscribe(reset);
+	}
+}

@@ -22,9 +22,9 @@ use App\Sponsorship\Event\UpgradeInvoiced;
 use App\Sponsorship\Frequency;
 use App\Sponsorship\Initiator;
 use App\Sponsorship\Period;
-use App\Sponsorship\Plan;
 use App\Sponsorship\SponsorshipStatus;
 use App\Sponsorship\Tier;
+use App\Tests\TestPlan;
 use DateTimeImmutable;
 use LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -61,7 +61,7 @@ final class SponsorshipStatusTest extends TestCase
         $start = new DateTimeImmutable('2027-01-01T00:00:00Z');
         $end = new DateTimeImmutable('2027-02-01T00:00:00Z');
         $period = new Period($start, $end);
-        $plan = new Plan(Tier::BronzeCompany, Frequency::Monthly);
+        $plan = TestPlan::of(Tier::BronzeCompany, Frequency::Monthly);
 
         $s = SponsorshipStatus::Started;
         $a = SponsorshipStatus::Active;
@@ -81,10 +81,10 @@ final class SponsorshipStatusTest extends TestCase
             [new SponsorshipAbandoned(), [$x, null, null, null, null, null]],
             [new SponsorshipRenewed($period), [null, $a, $a, $c, null, null]],
             [new SponsorshipFellOverdue(null), [null, $o, $o, null, null, null]],
-            [new SponsorshipChangeRequested($plan, $plan, 100_00), [null, $a, null, null, null, null]],
-            [new SponsorshipChanged($plan, 100_00, $period, Initiator::Sponsor), [null, $a, $o, $c, null, null]],
+            [new SponsorshipChangeRequested($plan, $plan), [null, $a, null, null, null, null]],
+            [new SponsorshipChanged($plan, $period, Initiator::Sponsor), [null, $a, $o, $c, null, null]],
             [new SponsorshipChangeFailed(), [null, $a, $o, $c, null, null]],
-            [new SponsorshipChangeScheduled($plan, 100_00, $end), [null, $a, null, null, null, null]],
+            [new SponsorshipChangeScheduled($plan, $end), [null, $a, null, null, null, null]],
             [new ScheduledChangeDropped(), [null, $a, $o, null, null, null]],
             [new SponsorshipCancelled($end, Initiator::Sponsor), [null, $c, $c, null, null, null]],
             [new SponsorshipResumed($end), [null, null, null, $a, null, null]],

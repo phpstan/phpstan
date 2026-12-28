@@ -9,7 +9,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-/** Prices are not here: each subscription and invoice carries its own, from Tier. */
+/** Prices are not here: each subscription and invoice carries its own, from Plan. */
 #[AsCommand('app:stripe:set-up', 'Creates the products and the VAT rate in the Stripe account, or updates their names')]
 final readonly class StripeSetUpCommand
 {

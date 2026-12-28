@@ -40,7 +40,7 @@ function tierStep(vm: SponsorFormViewModel): JSX.Element {
 	return (
 		<form ko-submit={() => vm.confirmTier()}>
 			{frequencyButtons(['monthly', 'annual', 'once'], vm.frequency)}
-			{when(() => vm.frequency() !== 'once', () => tierOptions(vm.tier, vm.frequency))}
+			{when(() => vm.frequency() !== 'once', () => tierOptions(vm.tier, vm.frequency, vm.amount))}
 			{when(() => vm.frequency() === 'once', () => oneTimeOptions(vm))}
 			{errorMessage(vm)}
 			{when(() => vm.alreadySponsors(), () => <div class="mt-4 rounded-md bg-red-50 p-4 text-sm font-medium text-red-800" role="alert">You already have a sponsorship. <a class={link} href="/sponsor/manage">Manage it</a></div>)}

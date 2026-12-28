@@ -9,7 +9,7 @@ use Patchlevel\EventSourcing\Attribute\Event;
 #[Event('sponsorship.change_requested')]
 final readonly class SponsorshipChangeRequested
 {
-    public function __construct(public Plan $from, public Plan $to, public int $netPrice)
+    public function __construct(public Plan $from, public Plan $to)
     {
     }
 }

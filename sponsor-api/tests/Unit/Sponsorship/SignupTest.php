@@ -7,6 +7,7 @@ use App\Sponsorship\Frequency;
 use App\Sponsorship\Plan;
 use App\Sponsorship\Signup;
 use App\Sponsorship\Tier;
+use App\Tests\TestPlan;
 use LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -22,7 +23,7 @@ final class SignupTest extends TestCase
 {
     public function testNetAmount(): void
     {
-        self::assertSame(1200_00, self::signup(new Plan(Tier::BronzeCompany, Frequency::Annual), null)->netAmount());
+        self::assertSame(1200_00, self::signup(TestPlan::of(Tier::BronzeCompany, Frequency::Annual), null)->netAmount());
         self::assertSame(75_00, self::signup(null, 75_00)->netAmount());
     }
 
@@ -46,7 +47,7 @@ final class SignupTest extends TestCase
     /** @return iterable<string, array{Signup, ?string}> */
     public static function signups(): iterable
     {
-        $plan = new Plan(Tier::SmallTeam, Frequency::Monthly);
+        $plan = TestPlan::of(Tier::SmallTeam, Frequency::Monthly);
 
         yield 'plan' => [self::signup($plan, null), null];
         yield 'neither' => [self::signup(null, null), ''];
@@ -68,7 +69,7 @@ final class SignupTest extends TestCase
             yield "blank $field" => [self::signup($plan, null, [$field => ' ']), "billing.$field"];
         }
 
-        $silver = new Plan(Tier::SilverCompany, Frequency::Annual);
+        $silver = TestPlan::of(Tier::SilverCompany, Frequency::Annual);
         yield 'transfer' => [self::signup($silver, null, byTransfer: true), null];
         yield 'one-time transfer' => [self::signup(null, 50_00, byTransfer: true), ''];
 

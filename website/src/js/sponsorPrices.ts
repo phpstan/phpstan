@@ -9,6 +9,7 @@ export type ViesState = ViesAnswer | 'none' | 'checking';
 export interface Tier {
 	id: TierId;
 	name: string;
+	/** The lowest one. */
 	monthlyPrice: number;
 	reward: string;
 }
@@ -24,6 +25,17 @@ export const tiers: Tier[] = [
 export const oneTimeAmount = 50;
 export const minimumAmount = 5;
 export const maximumAmount = 100_000;
+
+/** In euros for one payment, without VAT. */
+export function lowestPrice(tier: Tier, frequency: Frequency): number {
+	return tier.monthlyPrice * (frequency === 'annual' ? 12 : 1);
+}
+
+/** As App\Sponsorship\Plan::isOffered(). */
+export function highestPrice(tier: Tier, frequency: Frequency): number {
+	const next = tiers[tiers.indexOf(tier) + 1];
+	return next === undefined ? maximumAmount : lowestPrice(next, frequency) - 1;
+}
 
 const vatRate = 21;
 const otherEuCountries = new Set('AT BE BG CY DE DK EE ES FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK'.split(' '));

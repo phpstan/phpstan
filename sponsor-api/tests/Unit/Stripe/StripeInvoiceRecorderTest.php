@@ -21,13 +21,13 @@ use App\Sponsorship\Event\SponsorshipRenewed;
 use App\Sponsorship\Frequency;
 use App\Sponsorship\Initiator;
 use App\Sponsorship\Period;
-use App\Sponsorship\Plan;
 use App\Sponsorship\Sponsorship;
 use App\Sponsorship\SponsorshipId;
 use App\Sponsorship\Tier;
 use App\Stripe\StripeCatalog;
 use App\Stripe\StripeInvoice;
 use App\Stripe\StripeInvoiceRecorder;
+use App\Tests\TestPlan;
 use App\Vat\VatTreatment;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -178,8 +178,8 @@ final class StripeInvoiceRecorderTest extends TestCase
     public function testUpgradeStartsWhenItIsPaid(): void
     {
         $sponsorship = $this->activeSponsorship();
-        $bronze = new Plan(Tier::BronzeCompany, Frequency::Monthly);
-        $silver = new Plan(Tier::SilverCompany, Frequency::Monthly);
+        $bronze = TestPlan::of(Tier::BronzeCompany, Frequency::Monthly);
+        $silver = TestPlan::of(Tier::SilverCompany, Frequency::Monthly);
         $now = new DateTimeImmutable('2027-01-10T00:00:00Z');
         $sponsorship->change($bronze, $now);
         $upgrade = ['id' => 'in_2', 'billing_reason' => 'subscription_update'];
@@ -188,7 +188,7 @@ final class StripeInvoiceRecorderTest extends TestCase
 
         $this->record($this->invoice($upgrade), $payment, $sponsorship);
         $period = self::period(self::JANUARY, self::FEBRUARY);
-        self::assertEquals([new SponsorshipChanged($bronze, 100_00, $period, Initiator::Sponsor)], $sponsorship->releaseEvents());
+        self::assertEquals([new SponsorshipChanged($bronze, $period, Initiator::Sponsor)], $sponsorship->releaseEvents());
 
         $sponsorship->change($silver, $now);
         $sponsorship->releaseEvents();
@@ -199,7 +199,7 @@ final class StripeInvoiceRecorderTest extends TestCase
     public function testVoidedUpgradeKeepsThePlan(): void
     {
         $sponsorship = $this->activeSponsorship();
-        $bronze = new Plan(Tier::BronzeCompany, Frequency::Monthly);
+        $bronze = TestPlan::of(Tier::BronzeCompany, Frequency::Monthly);
         $now = new DateTimeImmutable('2027-01-10T00:00:00Z');
         $sponsorship->change($bronze, $now);
         $sponsorship->releaseEvents();
@@ -215,7 +215,7 @@ final class StripeInvoiceRecorderTest extends TestCase
 
     private function sponsorship(): Sponsorship
     {
-        $sponsorship = Sponsorship::start($this->sponsorshipId, $this->sponsorId, new Plan(Tier::SmallTeam, Frequency::Monthly));
+        $sponsorship = Sponsorship::start($this->sponsorshipId, $this->sponsorId, TestPlan::of(Tier::SmallTeam, Frequency::Monthly));
         $sponsorship->releaseEvents();
 
         return $sponsorship;

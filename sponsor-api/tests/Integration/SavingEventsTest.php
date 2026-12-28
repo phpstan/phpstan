@@ -14,6 +14,7 @@ use App\Sponsorship\Sponsorship;
 use App\Sponsorship\SponsorshipId;
 use App\Sponsorship\SponsorshipStatus;
 use App\Sponsorship\Tier;
+use App\Tests\TestPlan;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Patchlevel\EventSourcing\Repository\Repository;
@@ -160,7 +161,7 @@ final class SavingEventsTest extends KernelTestCase
 
     private static function plan(Tier $tier): Plan
     {
-        return new Plan($tier, Frequency::Monthly);
+        return TestPlan::of($tier, Frequency::Monthly);
     }
 
     private static function period(int $month): Period

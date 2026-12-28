@@ -253,9 +253,7 @@ final readonly class SyncTransferHandler
 
     private function draft(PortalSponsorship $row, VatTreatment $treatment): TransferDraft
     {
-        $plan = $row->renewalPlan();
-
-        return new TransferDraft($plan->tier, $row->renewalPrice(), $treatment);
+        return new TransferDraft($row->renewalPlan(), $treatment);
     }
 
     private function saveSubject(SponsorId $sponsorId, VatTreatment $treatment): int

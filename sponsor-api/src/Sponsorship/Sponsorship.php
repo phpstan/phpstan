@@ -39,7 +39,10 @@ use Patchlevel\EventSourcing\Attribute\Id;
 final class Sponsorship extends BasicAggregateRoot
 {
     public const int MINIMUM_ONE_TIME_AMOUNT = 5_00;
-    public const int MAXIMUM_ONE_TIME_AMOUNT = 100_000_00;
+    /** Of one payment, in euro cents without VAT. */
+    public const int MAXIMUM_AMOUNT = 100_000_00;
+    /** Stripe cannot charge less than €0.50. */
+    private const int MINIMUM_UPGRADE_AMOUNT = 1_00;
 
     #[Id]
     private SponsorshipId $id;
@@ -75,8 +78,9 @@ final class Sponsorship extends BasicAggregateRoot
 
     public static function start(SponsorshipId $id, SponsorId $sponsorId, Plan $plan): self
     {
+        self::assertOffered($plan);
         $self = new self();
-        $self->recordThat(new SponsorshipStarted($id, $sponsorId, $plan, $plan->price(), Collection::Stripe));
+        $self->recordThat(new SponsorshipStarted($id, $sponsorId, $plan, Collection::Stripe));
 
         return $self;
     }
@@ -84,12 +88,13 @@ final class Sponsorship extends BasicAggregateRoot
     /** Runs from the start, because the sponsor gets the invoice only now. */
     public static function startByTransfer(SponsorshipId $id, SponsorId $sponsorId, Plan $plan, string $country, DateTimeImmutable $now): self
     {
+        self::assertOffered($plan);
         if (!BankTransfer::isAvailable($plan, $country)) {
             throw new SponsorshipRefused('This sponsorship cannot be paid by bank transfer.');
         }
 
         $self = new self();
-        $self->recordThat(new SponsorshipStarted($id, $sponsorId, $plan, $plan->price(), Collection::BankTransfer));
+        $self->recordThat(new SponsorshipStarted($id, $sponsorId, $plan, Collection::BankTransfer));
         $today = new DateTimeImmutable($now->setTimezone(new DateTimeZone('Europe/Prague'))->format('Y-m-d'), new DateTimeZone('UTC'));
         $self->recordThat(new SponsorshipActivated(Period::yearFrom($today)));
 
@@ -193,7 +198,7 @@ final class Sponsorship extends BasicAggregateRoot
             $this->recordThat(new SponsorshipActivated($period));
         } elseif ($this->status->allows(SponsorshipRenewed::class) && $this->isRenewedBy($period)) {
             if ($this->scheduledPlan !== null) {
-                $this->recordThat(new SponsorshipChanged($this->scheduledPlan, $this->scheduledPlan->price(), $period, Initiator::Sponsor));
+                $this->recordThat(new SponsorshipChanged($this->scheduledPlan, $period, Initiator::Sponsor));
             }
 
             $this->recordThat(new SponsorshipRenewed($period));
@@ -215,8 +220,7 @@ final class Sponsorship extends BasicAggregateRoot
     }
 
     /**
-     * An upgrade is charged now. Anything else waits for the renewal, and so does an upgrade on the last day, which could
-     * cost less than the €0.50 that Stripe can charge.
+     * An upgrade is charged now. Anything else waits for the renewal, and so does an upgrade that would cost next to nothing.
      *
      * It replaces an earlier upgrade that was not paid. One paid by bank transfer starts at once.
      */
@@ -239,22 +243,30 @@ final class Sponsorship extends BasicAggregateRoot
             throw new SponsorshipRefused('The first invoice has not been issued yet.');
         }
 
+        self::assertOffered($new);
         $this->changePaymentFailed();
-        if ($this->plan->isUpgradeTo($new) && $now <= $this->paidUntil->modify('-1 day')) {
+        if ($this->plan->isUpgradeTo($new) && self::isWorthCharging($this->plan, $new, $now, $this->paidUntil)) {
             if ($this->scheduledPlan !== null) {
                 $this->recordThat(new ScheduledChangeDropped());
             }
 
             $this->recordThat(
                 $this->isPaidByTransfer()
-                    ? new SponsorshipChanged($new, $new->price(), TransferUpgrade::of($this->plan, $new, $now, $this->paidUntil)->period, Initiator::Sponsor)
-                    : new SponsorshipChangeRequested($this->plan, $new, $new->price()),
+                    ? new SponsorshipChanged($new, TransferUpgrade::of($this->plan, $new, $now, $this->paidUntil)->period, Initiator::Sponsor)
+                    : new SponsorshipChangeRequested($this->plan, $new),
             );
 
             return;
         }
 
-        $this->recordThat(new SponsorshipChangeScheduled($new, $new->price(), $this->paidUntil));
+        $this->recordThat(new SponsorshipChangeScheduled($new, $this->paidUntil));
+    }
+
+    private static function isWorthCharging(Plan $from, Plan $to, DateTimeImmutable $now, DateTimeImmutable $paidUntil): bool
+    {
+        // this is less than what a move to annual costs, but even that is always enough
+        return $now <= $paidUntil->modify('-1 day')
+            && TransferUpgrade::of($from, $to, $now, $paidUntil)->netAmount >= self::MINIMUM_UPGRADE_AMOUNT;
     }
 
     /** The upgrade whose payment is not finished. */
@@ -266,7 +278,7 @@ final class Sponsorship extends BasicAggregateRoot
     public function changePaid(Period $period): void
     {
         if ($this->requestedPlan !== null && $this->status->allows(SponsorshipChanged::class)) {
-            $this->recordThat(new SponsorshipChanged($this->requestedPlan, $this->requestedPlan->price(), $period, Initiator::Sponsor));
+            $this->recordThat(new SponsorshipChanged($this->requestedPlan, $period, Initiator::Sponsor));
         }
     }
 
@@ -293,7 +305,7 @@ final class Sponsorship extends BasicAggregateRoot
             }
         }
 
-        $this->recordThat(new SponsorshipChanged($plan, $plan->price(), $period, Initiator::PHPStan));
+        $this->recordThat(new SponsorshipChanged($plan, $period, Initiator::PHPStan));
     }
 
     public function dropScheduledChange(DateTimeImmutable $now): void
@@ -383,6 +395,13 @@ final class Sponsorship extends BasicAggregateRoot
     public function isRenewing(DateTimeImmutable $now): bool
     {
         return $this->paidUntil !== null && $now >= ($this->isPaidByTransfer() ? $this->paidUntil->modify('-2 hours') : $this->paidUntil);
+    }
+
+    private static function assertOffered(Plan $plan): void
+    {
+        if (!$plan->isOffered()) {
+            throw new SponsorshipRefused('This amount does not belong to the tier.');
+        }
     }
 
     private function assertNotRenewing(DateTimeImmutable $now): void

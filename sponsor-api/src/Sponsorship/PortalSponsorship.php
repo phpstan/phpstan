@@ -30,12 +30,6 @@ final readonly class PortalSponsorship
     {
     }
 
-    /** Euro cents without VAT. */
-    public function renewalPrice(): int
-    {
-        return $this->scheduledPlan?->price() ?? $this->netPrice;
-    }
-
     public function renewalPlan(): Plan
     {
         return $this->scheduledPlan ?? $this->plan ?? throw new LogicException('A one-time sponsorship is not renewed.');
@@ -83,7 +77,7 @@ final readonly class PortalSponsorship
     public static function project(?self $row, object $event): ?self
     {
         if ($event instanceof SponsorshipStarted) {
-            return new self($event->id->toString(), $event->sponsorId->toString(), $event->plan, $event->netPrice, SponsorshipStatus::Started, collection: $event->collection);
+            return new self($event->id->toString(), $event->sponsorId->toString(), $event->plan, $event->plan->price, SponsorshipStatus::Started, collection: $event->collection);
         }
 
         if ($event instanceof OneTimeSponsorshipStarted) {
@@ -101,7 +95,7 @@ final readonly class PortalSponsorship
             SponsorshipRenewed::class => clone($row, ['paidUntil' => $event->period->end]),
             SponsorshipChanged::class => clone($row, [
                 'plan' => $event->plan,
-                'netPrice' => $event->netPrice,
+                'netPrice' => $event->plan->price,
                 'paidUntil' => $event->period->end,
                 'scheduledPlan' => null,
             ]),

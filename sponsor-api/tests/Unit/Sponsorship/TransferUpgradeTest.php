@@ -9,6 +9,7 @@ use App\Sponsorship\SponsorshipId;
 use App\Sponsorship\Tier;
 use App\Sponsorship\TransferUpgrade;
 use App\Sponsorship\UpgradePrice;
+use App\Tests\TestPlan;
 use App\Vat\VatTreatment;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -37,6 +38,19 @@ final class TransferUpgradeTest extends TestCase
         self::assertEquals(new Period(new DateTimeImmutable($start . 'T00:00:00Z'), new DateTimeImmutable('2028-01-01T00:00:00Z')), $upgrade->period);
     }
 
+    public function testMonthly(): void
+    {
+        // 16 of 31 days are left: 50 × 16 / 31 = 25.81 and 30 × 16 / 31 = 15.48
+        $upgrade = TransferUpgrade::of(
+            new Plan(Tier::SmallTeam, Frequency::Monthly, 30_00),
+            new Plan(Tier::SmallTeam, Frequency::Monthly, 50_00),
+            new DateTimeImmutable('2027-01-16T00:00:00Z'),
+            new DateTimeImmutable('2027-02-01T00:00:00Z'),
+        );
+
+        self::assertSame([10_33, 15_48], [$upgrade->netAmount, $upgrade->unused]);
+    }
+
     public function testVatIsAdded(): void
     {
         $price = self::upgrade('2027-01-01T00:00:00Z', '2028-01-01T00:00:00Z')->price(VatTreatment::Czech);
@@ -48,7 +62,7 @@ final class TransferUpgradeTest extends TestCase
     public function testReference(): void
     {
         self::assertSame(
-            '01941f29-7c00-7000-8000-000000000001-silver-company-2028-01-01',
+            '01941f29-7c00-7000-8000-000000000001-silver-company-360000-2028-01-01',
             self::upgrade('2027-04-11T15:00:00Z', '2028-01-01T00:00:00Z')->reference(SponsorshipId::fromString('01941f29-7c00-7000-8000-000000000001')),
         );
     }
@@ -71,8 +85,8 @@ final class TransferUpgradeTest extends TestCase
     private static function upgrade(string $now, string $paidUntil): TransferUpgrade
     {
         return TransferUpgrade::of(
-            new Plan(Tier::BronzeCompany, Frequency::Annual),
-            new Plan(Tier::SilverCompany, Frequency::Annual),
+            TestPlan::of(Tier::BronzeCompany, Frequency::Annual),
+            TestPlan::of(Tier::SilverCompany, Frequency::Annual),
             new DateTimeImmutable($now),
             new DateTimeImmutable($paidUntil),
         );

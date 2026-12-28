@@ -1,5 +1,8 @@
 import ko from '@tko/build.reference';
-import {formatPrice, Frequency, Tier, tiers} from './sponsorPrices';
+import type {PlanAmount} from './PlanAmount';
+import {formatPrice, Frequency, highestPrice, lowestPrice, Tier, tiers} from './sponsorPrices';
+import {input, label as labelClass} from './sponsorStyles';
+import {when} from './tsx';
 
 // Parts shared by the form on /sponsor and by /sponsor/manage.
 
@@ -30,15 +33,33 @@ export function choiceButtons<T extends string>(label: string, values: T[], name
 	);
 }
 
-export function tierOptions(selected: ko.Observable<Tier>, frequency: () => Frequency, offered: Tier[] = tiers): JSX.Element {
+export function tierOptions(selected: ko.Observable<Tier>, frequency: () => Frequency, amount: PlanAmount, offered: Tier[] = tiers): JSX.Element {
+	const period = (): string => frequency() === 'annual' ? 'a year' : 'a month';
 	return (
 		<div class="grid gap-3">
-			{offered.map((tier) => option(
-				() => selected() === tier,
-				() => selected(tier),
-				tier.name,
-				ko.pureComputed(() => frequency() === 'annual' ? `${formatPrice(tier.monthlyPrice * 12)} a year` : `${formatPrice(tier.monthlyPrice)} a month`),
-				tier.reward,
+			{offered.map((tier) => (
+				<div>
+					{option(
+						() => selected() === tier,
+						() => selected(tier),
+						tier.name,
+						ko.pureComputed(() => `${formatPrice(lowestPrice(tier, frequency()))} ${period()}`),
+						tier.reward,
+					)}
+					{when(() => selected() === tier, () => (
+						<div class="mt-3 px-4">
+							<label for="sponsor-plan-amount" class={labelClass} ko-text={ko.pureComputed(() => `Amount in EUR ${period()}`)}></label>
+							<input
+								type="number"
+								step="1"
+								id="sponsor-plan-amount"
+								class={input}
+								ko-attr={{min: ko.pureComputed(() => lowestPrice(tier, frequency())), max: ko.pureComputed(() => highestPrice(tier, frequency()))}}
+								ko-textInput={amount.input}
+							/>
+						</div>
+					))}
+				</div>
 			))}
 		</div>
 	);

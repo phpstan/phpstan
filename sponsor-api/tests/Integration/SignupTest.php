@@ -7,11 +7,11 @@ use App\Sponsor\BillingDetails;
 use App\Sponsor\PersonalDataRepository;
 use App\Sponsorship\Frequency;
 use App\Sponsorship\Period;
-use App\Sponsorship\Plan;
 use App\Sponsorship\Sponsorship;
 use App\Sponsorship\SponsorshipId;
 use App\Sponsorship\Tier;
 use App\Tests\TestAccount;
+use App\Tests\TestPlan;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -85,7 +85,8 @@ final class SignupTest extends WebTestCase
     public static function invalidSignups(): iterable
     {
         yield 'neither plan nor amount' => [['plan' => null]];
-        yield 'unknown tier' => [['plan' => ['tier' => 'platinum', 'frequency' => 'monthly']]];
+        yield 'unknown tier' => [['plan' => ['tier' => 'platinum', 'frequency' => 'monthly', 'price' => 100_00]]];
+        yield 'amount of the next tier' => [['plan' => ['tier' => 'bronze-company', 'frequency' => 'monthly', 'price' => 300_00], 'billing' => ['vatId' => null] + self::BILLING, 'expectedTotal' => 363_00]];
         yield 'monthly by transfer' => [['billing' => ['vatId' => null] + self::BILLING, 'expectedTotal' => 121_00, 'byTransfer' => true]];
         yield 'invalid email' => [['billing' => ['email' => 'nobody'] + self::BILLING]];
         yield 'unconfirmed email' => [['billing' => ['email' => 'other@beispiel.example', 'vatId' => null] + self::BILLING, 'expectedTotal' => 121_00]];
@@ -115,7 +116,7 @@ final class SignupTest extends WebTestCase
         $client = self::client();
         $account = self::signIn($client);
         self::getContainer()->get(Transaction::class)->run(static function () use ($account): void {
-            $sponsorship = Sponsorship::start(SponsorshipId::generate(), $account->id, new Plan(Tier::SmallTeam, Frequency::Monthly));
+            $sponsorship = Sponsorship::start(SponsorshipId::generate(), $account->id, TestPlan::of(Tier::SmallTeam, Frequency::Monthly));
             $sponsorship->periodPaid(new Period(new DateTimeImmutable('-1 day'), new DateTimeImmutable('+30 days')));
             self::getContainer()->get('test.repository_manager')->get(Sponsorship::class)->save($sponsorship);
         });
@@ -138,7 +139,7 @@ final class SignupTest extends WebTestCase
     {
         $client->jsonRequest('POST', '/sponsorships', $change + [
             'billing' => self::BILLING,
-            'plan' => ['tier' => 'bronze-company', 'frequency' => 'monthly'],
+            'plan' => ['tier' => 'bronze-company', 'frequency' => 'monthly', 'price' => 100_00],
             'oneTimeAmount' => null,
             'expectedTotal' => 100_00,
             'byTransfer' => false,

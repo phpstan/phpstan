@@ -8,11 +8,11 @@ use DateTimeImmutable;
 use DateTimeZone;
 use UnexpectedValueException;
 
-/** An upgrade of a sponsorship paid by bank transfer. Stripe is not there to calculate it, so we do it the same way, by days. */
+/** What an upgrade costs without a change of frequency. Stripe calculates its own. For a bank transfer we do it the same way, by days. */
 final readonly class TransferUpgrade
 {
     /**
-     * @param int $netAmount euro cents: the new tier for the rest of the year, less the same time of the previous one
+     * @param int $netAmount euro cents: the new plan for the rest of the period, less the same time of the previous one
      * @param int $unused the subtracted part
      */
     private function __construct(public Plan $plan, public int $netAmount, public int $unused, public Period $period)
@@ -21,12 +21,12 @@ final readonly class TransferUpgrade
 
     public static function of(Plan $from, Plan $to, DateTimeImmutable $now, DateTimeImmutable $paidUntil): self
     {
-        $year = new Period($paidUntil->modify('-1 year'), $paidUntil);
-        $rest = new Period($year->changeCountsFrom($now), $paidUntil);
-        $share = $rest->days() / $year->days();
-        $unused = (int) round($from->price() * $share);
+        $whole = new Period($paidUntil->modify(sprintf('-%d months', $from->frequency->months())), $paidUntil);
+        $rest = new Period($whole->changeCountsFrom($now), $paidUntil);
+        $share = $rest->days() / $whole->days();
+        $unused = (int) round($from->price * $share);
 
-        return new self($to, (int) round($to->price() * $share) - $unused, $unused, $rest);
+        return new self($to, (int) round($to->price * $share) - $unused, $unused, $rest);
     }
 
     public function price(VatTreatment $treatment): UpgradePrice
@@ -34,10 +34,10 @@ final readonly class TransferUpgrade
         return new UpgradePrice(Price::of($this->netAmount, $treatment), $this->unused, $this->period->end);
     }
 
-    /** The custom_id of its invoice in Fakturoid. A sponsorship reaches each tier once a year at most, because going down waits for the renewal. */
+    /** The custom_id of its invoice in Fakturoid. A sponsorship reaches each price once a year at most, because going down waits for the renewal. */
     public function reference(SponsorshipId $id): string
     {
-        return sprintf('%s-%s-%s', $id->toString(), $this->plan->tier->value, $this->period->end->format('Y-m-d'));
+        return sprintf('%s-%s-%d-%s', $id->toString(), $this->plan->tier->value, $this->plan->price, $this->period->end->format('Y-m-d'));
     }
 
     /** The end of the year that an invoice with this reference is for. */

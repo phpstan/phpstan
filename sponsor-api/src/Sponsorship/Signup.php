@@ -19,7 +19,7 @@ final readonly class Signup
         #[Assert\Valid]
         public BillingDetails $billing,
         public ?Plan $plan,
-        #[Assert\Range(min: Sponsorship::MINIMUM_ONE_TIME_AMOUNT, max: Sponsorship::MAXIMUM_ONE_TIME_AMOUNT)]
+        #[Assert\Range(min: Sponsorship::MINIMUM_ONE_TIME_AMOUNT, max: Sponsorship::MAXIMUM_AMOUNT)]
         #[Assert\DivisibleBy(100)]
         public ?int $oneTimeAmount,
         public int $expectedTotal,
@@ -32,7 +32,7 @@ final readonly class Signup
     public function netAmount(): int
     {
         if ($this->plan !== null) {
-            return $this->plan->price();
+            return $this->plan->price;
         }
 
         return $this->oneTimeAmount ?? throw new LogicException('Validation requires a plan or an amount.');

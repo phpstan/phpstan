@@ -10,7 +10,7 @@ use Patchlevel\EventSourcing\Attribute\Event;
 #[Event('sponsorship.change_scheduled')]
 final readonly class SponsorshipChangeScheduled
 {
-    public function __construct(public Plan $plan, public int $netPrice, public DateTimeImmutable $on)
+    public function __construct(public Plan $plan, public DateTimeImmutable $on)
     {
     }
 }

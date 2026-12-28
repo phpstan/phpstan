@@ -1,11 +1,12 @@
 import ko from '@tko/build.reference';
 import type {Stripe, StripeElements} from '@stripe/stripe-js';
 import countries from './data/countries.json';
+import {PlanAmount} from './PlanAmount';
 import {sponsorFormTemplate} from './SponsorForm';
 import {callSponsorApi, statusOf, tooManyEmails} from './sponsorApi';
 import type {BillingDetails, Signup, SignupFormResponse} from './sponsorApiTypes';
 import {loadStripeJs, mountPayment, paymentAppearance, paymentParameters} from './sponsorPayment';
-import {allowsTransfer, Frequency, hasVatId, maximumAmount, minimumAmount, needsVies, oneTimeAmount, Price, price, Tier, tiers, ViesState} from './sponsorPrices';
+import {allowsTransfer, formatPrice, Frequency, hasVatId, maximumAmount, minimumAmount, needsVies, oneTimeAmount, Price, price, Tier, tiers, ViesState} from './sponsorPrices';
 
 export type Step = 1 | 2 | 3 | 4;
 
@@ -20,6 +21,7 @@ export class SponsorFormViewModel extends ko.Component {
 	readonly step = ko.observable<Step>(1);
 	readonly frequency = ko.observable<Frequency>('annual');
 	readonly tier = ko.observable<Tier>(tiers[2]);
+	readonly amount = new PlanAmount(this.tier, this.frequency);
 	readonly isCustomAmount = ko.observable(false);
 	readonly customAmount = ko.observable('100');
 
@@ -67,7 +69,7 @@ export class SponsorFormViewModel extends ko.Component {
 				return this.isCustomAmount() ? Number(this.customAmount()) : oneTimeAmount;
 			}
 
-			return this.tier().monthlyPrice * (this.frequency() === 'annual' ? 12 : 1);
+			return this.amount.value();
 		});
 		this.price = ko.pureComputed(() => price(this.netAmount(), this.country() ?? '', this.vies()));
 
@@ -98,6 +100,7 @@ export class SponsorFormViewModel extends ko.Component {
 		// the button that had the focus is gone, and the next step starts above it
 		this.subscribe(this.step, (step) => setTimeout(() => document.getElementById(step === 3 ? 'sponsor-code' : 'sponsor-form-heading')?.focus()));
 		this.subscribe(ko.pureComputed(() => `${this.frequency()} ${this.tier().id}`), () => this.alreadySponsors(false));
+		this.subscribe(ko.pureComputed(() => `${this.amount.input()} ${this.customAmount()}`), () => this.error(null));
 		this.subscribe(this.isPaid, () => setTimeout(() => document.getElementById('sponsor-form-heading')?.focus()));
 
 		// a 3D Secure page that could not open inside this one sends the visitor back here
@@ -148,9 +151,14 @@ export class SponsorFormViewModel extends ko.Component {
 
 	confirmTier(): void {
 		this.error(null);
+		if (this.frequency() !== 'once' && this.amount.error() !== null) {
+			this.error(this.amount.error());
+			return;
+		}
+
 		const amount = this.netAmount();
 		if (!Number.isInteger(amount) || amount < minimumAmount || amount > maximumAmount) {
-			this.error(`Enter a whole amount from €${minimumAmount} to €${maximumAmount.toLocaleString('en-US')}.`);
+			this.error(`Enter a whole amount from ${formatPrice(minimumAmount)} to ${formatPrice(maximumAmount)}.`);
 			return;
 		}
 
@@ -319,7 +327,7 @@ export class SponsorFormViewModel extends ko.Component {
 		const frequency = this.frequency();
 		return {
 			billing: this.billing(),
-			plan: frequency === 'once' ? null : {tier: this.tier().id, frequency},
+			plan: frequency === 'once' ? null : {tier: this.tier().id, frequency, price: this.netAmount() * 100},
 			oneTimeAmount: frequency === 'once' ? this.netAmount() * 100 : null,
 			expectedTotal: this.totalCents(),
 			byTransfer: this.method() === 'transfer',

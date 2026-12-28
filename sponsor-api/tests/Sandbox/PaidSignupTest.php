@@ -22,7 +22,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 final class PaidSignupTest extends WebTestCase
 {
     /**
-     * @param ?array{tier: string, frequency: string} $plan
+     * @param ?array{tier: string, frequency: string, price: int} $plan
      * @param ?array{string, int} $interval
      * @param list<string> $events
      * @param list<string> $tags
@@ -148,16 +148,16 @@ final class PaidSignupTest extends WebTestCase
         }
     }
 
-    /** @return iterable<string, array{string, ?string, ?array{tier: string, frequency: string}, ?int, int, ?array{string, int}, list<string>, list<string>}> */
+    /** @return iterable<string, array{string, ?string, ?array{tier: string, frequency: string, price: int}, ?int, int, ?array{string, int}, list<string>, list<string>}> */
     public static function signups(): iterable
     {
         $recurring = ['sponsor.registered', 'access.signed_in', 'sponsorship.started', 'sponsor.stripe_customer_linked', 'sponsorship.stripe_subscription_linked'];
 
-        yield 'Czech, monthly' => ['CZ', 'CZ12345678', ['tier' => 'individual-developer', 'frequency' => 'monthly'], null, 6_05, ['month', 1], $recurring, ['phpstan-sponsorship', 'individual-developer', 'customer-cz']];
+        yield 'Czech, monthly' => ['CZ', 'CZ12345678', ['tier' => 'individual-developer', 'frequency' => 'monthly', 'price' => 7_00], null, 8_47, ['month', 1], $recurring, ['phpstan-sponsorship', 'individual-developer', 'customer-cz']];
         yield 'reverse charge, annual' => [
             'DE',
             'DE100',
-            ['tier' => 'gold-company', 'frequency' => 'annual'],
+            ['tier' => 'gold-company', 'frequency' => 'annual', 'price' => 6000_00],
             null,
             6000_00,
             ['month', 12],

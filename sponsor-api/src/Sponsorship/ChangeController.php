@@ -21,11 +21,11 @@ final readonly class ChangeController
     {
     }
 
-    #[Route('/sponsorship/change/{tier}/{frequency}', name: 'change_price', methods: ['GET'])]
+    #[Route('/sponsorship/change/{tier}/{frequency}/{price}', name: 'change_price', methods: ['GET'])]
     #[Serialize]
-    public function price(#[CurrentUser] SignedInSponsor $sponsor, Tier $tier, Frequency $frequency): ChangePricesResponse
+    public function price(#[CurrentUser] SignedInSponsor $sponsor, Tier $tier, Frequency $frequency, int $price): ChangePricesResponse
     {
-        return $this->handler->prices($sponsor->id, new Plan($tier, $frequency));
+        return $this->handler->prices($sponsor->id, new Plan($tier, $frequency, $price));
     }
 
     #[Route('/sponsorship/change', name: 'change', methods: ['POST'], format: 'json')]

@@ -181,8 +181,8 @@ final readonly class FakturoidClient
     /** @param array<mixed> $json */
     private static function generator(array $json): FakturoidGenerator
     {
-        /** @var array{id: int, tags: list<string>, lines: array{array{id: int}}, active: bool} $json */
-        return new FakturoidGenerator($json['id'], $json['lines'][0]['id'], $json['tags'], $json['active']);
+        /** @var array{id: int, tags: list<string>, lines: array{array{id: int}}, subtotal: numeric-string, active: bool} $json */
+        return new FakturoidGenerator($json['id'], $json['lines'][0]['id'], (int) round($json['subtotal'] * 100), $json['tags'], $json['active']);
     }
 
     private function token(): string

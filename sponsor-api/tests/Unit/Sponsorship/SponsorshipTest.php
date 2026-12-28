@@ -30,6 +30,8 @@ use App\Sponsorship\SponsorshipId;
 use App\Sponsorship\SponsorshipRefused;
 use App\Sponsorship\SponsorshipStatus;
 use App\Sponsorship\Tier;
+use App\Sponsorship\TransferUpgrade;
+use App\Tests\TestPlan;
 use DateTimeImmutable;
 use LogicException;
 use Patchlevel\EventSourcing\Aggregate\AggregateRoot;
@@ -57,6 +59,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(Plan::class)]
 #[UsesClass(SponsorshipStatus::class)]
 #[UsesClass(Tier::class)]
+#[UsesClass(TransferUpgrade::class)]
 final class SponsorshipTest extends AggregateRootTestCase
 {
     private const string ID = '01941f29-7c00-7000-8000-000000000001';
@@ -72,7 +75,7 @@ final class SponsorshipTest extends AggregateRootTestCase
     {
         $this
             ->when(static fn () => Sponsorship::start(self::id(), self::sponsorId(), self::silverAnnually()))
-            ->then(new SponsorshipStarted(self::id(), self::sponsorId(), self::silverAnnually(), 3_600_00, Collection::Stripe));
+            ->then(new SponsorshipStarted(self::id(), self::sponsorId(), self::silverAnnually(), Collection::Stripe));
     }
 
     public function testStartsAOneTimeSponsorshipOfTheSmallestAmount(): void
@@ -162,13 +165,13 @@ final class SponsorshipTest extends AggregateRootTestCase
     public function testRenewalStartsTheScheduledChange(): void
     {
         $this
-            ->given(...self::active(), ...[new SponsorshipChangeScheduled(self::smallTeam(), 30_00, self::january()->end)])
+            ->given(...self::active(), ...[new SponsorshipChangeScheduled(self::smallTeam(), self::january()->end)])
             ->when(static function (Sponsorship $sponsorship): void {
                 $sponsorship->periodPaid(self::february());
                 $sponsorship->periodPaid(self::march());
             })
             ->then(
-                new SponsorshipChanged(self::smallTeam(), 30_00, self::february(), Initiator::Sponsor),
+                new SponsorshipChanged(self::smallTeam(), self::february(), Initiator::Sponsor),
                 new SponsorshipRenewed(self::february()),
                 new SponsorshipRenewed(self::march()),
             );
@@ -184,7 +187,7 @@ final class SponsorshipTest extends AggregateRootTestCase
             })
             ->then(
                 new SponsorshipRenewed(self::february()),
-                new SponsorshipChangeRequested(self::bronze(), self::gold(), 500_00),
+                new SponsorshipChangeRequested(self::bronze(), self::gold()),
             );
     }
 
@@ -232,15 +235,15 @@ final class SponsorshipTest extends AggregateRootTestCase
                 $sponsorship->changedInStripe(self::gold(), self::january());
             })
             ->then(
-                new SponsorshipChangeRequested(self::bronze(), self::gold(), 500_00),
-                new SponsorshipChanged(self::gold(), 500_00, self::january(), Initiator::Sponsor),
+                new SponsorshipChangeRequested(self::bronze(), self::gold()),
+                new SponsorshipChanged(self::gold(), self::january(), Initiator::Sponsor),
             );
     }
 
     public function testUpgradeCanBeTriedAgainAfterItsPaymentFailed(): void
     {
         $this
-            ->given(...self::active(), ...[new SponsorshipChangeRequested(self::bronze(), self::gold(), 500_00)])
+            ->given(...self::active(), ...[new SponsorshipChangeRequested(self::bronze(), self::gold())])
             ->when(static function (Sponsorship $sponsorship): void {
                 $sponsorship->changePaymentFailed();
                 $sponsorship->changePaymentFailed();
@@ -248,14 +251,14 @@ final class SponsorshipTest extends AggregateRootTestCase
             })
             ->then(
                 new SponsorshipChangeFailed(),
-                new SponsorshipChangeRequested(self::bronze(), self::gold(), 500_00),
+                new SponsorshipChangeRequested(self::bronze(), self::gold()),
             );
     }
 
     public function testAnotherChoiceReplacesAnUnpaidUpgrade(): void
     {
         $this
-            ->given(...self::active(), ...[new SponsorshipChangeRequested(self::bronze(), self::gold(), 500_00)])
+            ->given(...self::active(), ...[new SponsorshipChangeRequested(self::bronze(), self::gold())])
             ->when(static function (Sponsorship $sponsorship): void {
                 self::assertEquals(self::gold(), $sponsorship->requestedPlan());
                 $sponsorship->change(self::smallTeam(), self::midJanuary());
@@ -263,14 +266,14 @@ final class SponsorshipTest extends AggregateRootTestCase
             })
             ->then(
                 new SponsorshipChangeFailed(),
-                new SponsorshipChangeScheduled(self::smallTeam(), 30_00, self::january()->end),
+                new SponsorshipChangeScheduled(self::smallTeam(), self::january()->end),
             );
     }
 
     public function testUpgradeDropsTheScheduledChange(): void
     {
         $this
-            ->given(...self::active(), ...[new SponsorshipChangeScheduled(self::smallTeam(), 30_00, self::january()->end)])
+            ->given(...self::active(), ...[new SponsorshipChangeScheduled(self::smallTeam(), self::january()->end)])
             ->when(static function (Sponsorship $sponsorship): void {
                 $sponsorship->change(self::gold(), self::midJanuary());
                 $sponsorship->changePaymentFailed();
@@ -278,7 +281,7 @@ final class SponsorshipTest extends AggregateRootTestCase
             })
             ->then(
                 new ScheduledChangeDropped(),
-                new SponsorshipChangeRequested(self::bronze(), self::gold(), 500_00),
+                new SponsorshipChangeRequested(self::bronze(), self::gold()),
                 new SponsorshipChangeFailed(),
                 new SponsorshipRenewed(self::february()),
             );
@@ -289,7 +292,38 @@ final class SponsorshipTest extends AggregateRootTestCase
         $this
             ->given(...self::active())
             ->when(static fn (Sponsorship $sponsorship) => $sponsorship->change(self::gold(), new DateTimeImmutable('2027-01-31T00:00:00Z')))
-            ->then(new SponsorshipChangeRequested(self::bronze(), self::gold(), 500_00));
+            ->then(new SponsorshipChangeRequested(self::bronze(), self::gold()));
+    }
+
+    public function testUpgradeForLessThanAEuroWaitsForTheRenewal(): void
+    {
+        $raised = new Plan(Tier::BronzeCompany, Frequency::Monthly, 101_00);
+        $this
+            ->given(...self::active())
+            ->when(static function (Sponsorship $sponsorship) use ($raised): void {
+                $sponsorship->change($raised, new DateTimeImmutable('2027-01-01T23:59:59Z'));
+                $sponsorship->change($raised, new DateTimeImmutable('2027-01-02T00:00:00Z'));
+            })
+            ->then(
+                new SponsorshipChangeRequested(self::bronze(), $raised),
+                new SponsorshipChangeFailed(),
+                new SponsorshipChangeScheduled($raised, self::january()->end),
+            );
+    }
+
+    public function testAmountHasToBelongToTheTier(): void
+    {
+        $this
+            ->when(static fn () => Sponsorship::start(self::id(), self::sponsorId(), new Plan(Tier::BronzeCompany, Frequency::Monthly, 300_00)))
+            ->expectsException(SponsorshipRefused::class);
+    }
+
+    public function testAmountHasToBelongToTheNewTier(): void
+    {
+        $this
+            ->given(...self::active())
+            ->when(static fn (Sponsorship $sponsorship) => $sponsorship->change(new Plan(Tier::SilverCompany, Frequency::Monthly, 299_00), self::midJanuary()))
+            ->expectsException(SponsorshipRefused::class);
     }
 
     public function testUpgradeOnTheLastDayWaitsForTheRenewal(): void
@@ -297,7 +331,7 @@ final class SponsorshipTest extends AggregateRootTestCase
         $this
             ->given(...self::active())
             ->when(static fn (Sponsorship $sponsorship) => $sponsorship->change(self::gold(), new DateTimeImmutable('2027-01-31T00:00:01Z')))
-            ->then(new SponsorshipChangeScheduled(self::gold(), 500_00, self::january()->end));
+            ->then(new SponsorshipChangeScheduled(self::gold(), self::january()->end));
     }
 
     public function testNothingCanBeChangedWhileStripeRenewsIt(): void
@@ -311,7 +345,7 @@ final class SponsorshipTest extends AggregateRootTestCase
     public function testScheduledChangeCannotBeDroppedWhileStripeRenewsIt(): void
     {
         $this
-            ->given(...self::active(), ...[new SponsorshipChangeScheduled(self::smallTeam(), 30_00, self::january()->end)])
+            ->given(...self::active(), ...[new SponsorshipChangeScheduled(self::smallTeam(), self::january()->end)])
             ->when(static fn (Sponsorship $sponsorship) => $sponsorship->dropScheduledChange(self::january()->end))
             ->expectsException(SponsorshipRefused::class);
     }
@@ -324,13 +358,13 @@ final class SponsorshipTest extends AggregateRootTestCase
                 $sponsorship->change(self::smallTeam(), self::midJanuary());
                 $sponsorship->changedInStripe(self::smallTeam(), self::february());
             })
-            ->then(new SponsorshipChangeScheduled(self::smallTeam(), 30_00, self::january()->end));
+            ->then(new SponsorshipChangeScheduled(self::smallTeam(), self::january()->end));
     }
 
     public function testScheduledChangeIsDroppedOnce(): void
     {
         $this
-            ->given(...self::active(), ...[new SponsorshipChangeScheduled(self::smallTeam(), 30_00, self::january()->end)])
+            ->given(...self::active(), ...[new SponsorshipChangeScheduled(self::smallTeam(), self::january()->end)])
             ->when(static function (Sponsorship $sponsorship): void {
                 $sponsorship->dropScheduledChange(self::midJanuary());
                 $sponsorship->periodPaid(self::february());
@@ -366,7 +400,7 @@ final class SponsorshipTest extends AggregateRootTestCase
                 $sponsorship->changedInStripe(self::bronze(), self::january());
                 $sponsorship->changedInStripe(self::smallTeam(), self::january());
             })
-            ->then(new SponsorshipChanged(self::smallTeam(), 30_00, self::january(), Initiator::PHPStan));
+            ->then(new SponsorshipChanged(self::smallTeam(), self::january(), Initiator::PHPStan));
     }
 
     public function testCancelsOnceOnTheLastPaidDay(): void
@@ -383,7 +417,7 @@ final class SponsorshipTest extends AggregateRootTestCase
     public function testCancellingDropsTheScheduledChange(): void
     {
         $this
-            ->given(...self::active(), ...[new SponsorshipChangeScheduled(self::smallTeam(), 30_00, self::january()->end)])
+            ->given(...self::active(), ...[new SponsorshipChangeScheduled(self::smallTeam(), self::january()->end)])
             ->when(static fn (Sponsorship $sponsorship) => $sponsorship->cancel(Initiator::Sponsor, self::midJanuary()))
             ->then(new ScheduledChangeDropped(), new SponsorshipCancelled(self::january()->end, Initiator::Sponsor));
     }
@@ -401,7 +435,7 @@ final class SponsorshipTest extends AggregateRootTestCase
     /** @return iterable<string, array{list<object>}> */
     public static function unpaidRenewals(): iterable
     {
-        yield 'Stripe has just drafted the invoice' => [[...self::active(), new SponsorshipChangeScheduled(self::smallTeam(), 30_00, self::january()->end)]];
+        yield 'Stripe has just drafted the invoice' => [[...self::active(), new SponsorshipChangeScheduled(self::smallTeam(), self::january()->end)]];
         yield 'the card was declined' => [[...self::active(), new SponsorshipFellOverdue(null)]];
     }
 
@@ -491,7 +525,7 @@ final class SponsorshipTest extends AggregateRootTestCase
             })
             ->then(
                 new SponsorshipResumed(self::january()->end),
-                new SponsorshipChangeRequested(self::bronze(), self::gold(), 500_00),
+                new SponsorshipChangeRequested(self::bronze(), self::gold()),
             );
     }
 
@@ -547,7 +581,7 @@ final class SponsorshipTest extends AggregateRootTestCase
     {
         $this
             ->given(...self::active(), ...[
-                new SponsorshipChangeRequested(self::bronze(), self::gold(), 500_00),
+                new SponsorshipChangeRequested(self::bronze(), self::gold()),
                 new SponsorshipEnded(EndReason::NotPaid),
             ])
             ->when(static function (Sponsorship $sponsorship): void {
@@ -587,7 +621,7 @@ final class SponsorshipTest extends AggregateRootTestCase
 
     private static function started(): SponsorshipStarted
     {
-        return new SponsorshipStarted(self::id(), self::sponsorId(), self::bronze(), 100_00, Collection::Stripe);
+        return new SponsorshipStarted(self::id(), self::sponsorId(), self::bronze(), Collection::Stripe);
     }
 
     private static function id(): SponsorshipId
@@ -602,22 +636,22 @@ final class SponsorshipTest extends AggregateRootTestCase
 
     private static function smallTeam(): Plan
     {
-        return new Plan(Tier::SmallTeam, Frequency::Monthly);
+        return TestPlan::of(Tier::SmallTeam, Frequency::Monthly);
     }
 
     private static function bronze(): Plan
     {
-        return new Plan(Tier::BronzeCompany, Frequency::Monthly);
+        return TestPlan::of(Tier::BronzeCompany, Frequency::Monthly);
     }
 
     private static function gold(): Plan
     {
-        return new Plan(Tier::GoldCompany, Frequency::Monthly);
+        return TestPlan::of(Tier::GoldCompany, Frequency::Monthly);
     }
 
     private static function silverAnnually(): Plan
     {
-        return new Plan(Tier::SilverCompany, Frequency::Annual);
+        return TestPlan::of(Tier::SilverCompany, Frequency::Annual);
     }
 
     private static function january(): Period
@@ -652,7 +686,7 @@ final class SponsorshipTest extends AggregateRootTestCase
         $id = SponsorshipId::fromString(self::ID);
         $sponsorId = SponsorId::fromString(self::SPONSOR_ID);
 
-        yield [new SponsorshipStarted($id, $sponsorId, new Plan(Tier::SmallTeam, Frequency::Monthly), 30_00, Collection::Stripe)];
+        yield [new SponsorshipStarted($id, $sponsorId, TestPlan::of(Tier::SmallTeam, Frequency::Monthly), Collection::Stripe)];
         yield [new OneTimeSponsorshipStarted($id, $sponsorId, 5_00)];
     }
 
@@ -660,7 +694,7 @@ final class SponsorshipTest extends AggregateRootTestCase
     {
         $this
             ->given(...self::active(), ...[
-                new SponsorshipChangeScheduled(self::smallTeam(), 30_00, self::january()->end),
+                new SponsorshipChangeScheduled(self::smallTeam(), self::january()->end),
                 new SponsorshipEnded(EndReason::DisputeLost),
             ])
             ->when(static fn (Sponsorship $sponsorship) => $sponsorship->dropScheduledChange(self::midJanuary()))

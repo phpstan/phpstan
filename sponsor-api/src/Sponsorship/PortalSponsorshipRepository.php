@@ -6,7 +6,7 @@ use App\Sponsor\SponsorId;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 
-/** @phpstan-type Row array{id: string, sponsor_id: string, tier: ?string, frequency: ?string, net_price: int, status: string, paid_until: ?string, scheduled_tier: ?string, scheduled_frequency: ?string, collection: ?string} */
+/** @phpstan-type Row array{id: string, sponsor_id: string, tier: ?string, frequency: ?string, net_price: int, status: string, paid_until: ?string, scheduled_tier: ?string, scheduled_frequency: ?string, scheduled_price: ?int, collection: ?string} */
 final readonly class PortalSponsorshipRepository
 {
     public function __construct(private Connection $connection)
@@ -70,6 +70,7 @@ final readonly class PortalSponsorshipRepository
             'paid_until' => $sponsorship->paidUntil?->format(DATE_ATOM),
             'scheduled_tier' => $sponsorship->scheduledPlan?->tier->value,
             'scheduled_frequency' => $sponsorship->scheduledPlan?->frequency->value,
+            'scheduled_price' => $sponsorship->scheduledPlan?->price,
             'collection' => $sponsorship->collection?->value,
         ];
         if ($this->connection->update('portal_sponsorship', $row, ['id' => $sponsorship->id]) === 0) {
@@ -88,17 +89,17 @@ final readonly class PortalSponsorshipRepository
         return new PortalSponsorship(
             $row['id'],
             $row['sponsor_id'],
-            $this->plan($row['tier'], $row['frequency']),
+            $this->plan($row['tier'], $row['frequency'], $row['net_price']),
             $row['net_price'],
             SponsorshipStatus::from($row['status']),
             $row['paid_until'] === null ? null : new DateTimeImmutable($row['paid_until']),
-            $this->plan($row['scheduled_tier'], $row['scheduled_frequency']),
+            $this->plan($row['scheduled_tier'], $row['scheduled_frequency'], $row['scheduled_price']),
             $row['collection'] === null ? null : Collection::from($row['collection']),
         );
     }
 
-    private function plan(?string $tier, ?string $frequency): ?Plan
+    private function plan(?string $tier, ?string $frequency, ?int $price): ?Plan
     {
-        return $tier === null || $frequency === null ? null : new Plan(Tier::from($tier), Frequency::from($frequency));
+        return $tier === null || $frequency === null || $price === null ? null : new Plan(Tier::from($tier), Frequency::from($frequency), $price);
     }
 }

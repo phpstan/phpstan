@@ -63,8 +63,8 @@ final class AccountTest extends WebTestCase
     public function testOnlyARunningSponsorshipCanBeChanged(): void
     {
         $requests = [
-            ['GET', '/sponsorship/change/gold-company/annual', []],
-            ['POST', '/sponsorship/change', ['plan' => ['tier' => 'gold-company', 'frequency' => 'annual'], 'expectedTotal' => null]],
+            ['GET', '/sponsorship/change/gold-company/annual/600000', []],
+            ['POST', '/sponsorship/change', ['plan' => ['tier' => 'gold-company', 'frequency' => 'annual', 'price' => 6000_00], 'expectedTotal' => null]],
             ['DELETE', '/sponsorship/change', []],
         ];
         foreach ($requests as [$method, $path, $body]) {
