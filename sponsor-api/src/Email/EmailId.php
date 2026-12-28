@@ -3,6 +3,8 @@
 namespace App\Email;
 
 use App\Payment\PaymentId;
+use App\Sponsorship\SponsorshipId;
+use DateTimeImmutable;
 use Patchlevel\EventSourcing\Aggregate\AggregateRootId;
 use Patchlevel\EventSourcing\Aggregate\CustomIdBehaviour;
 
@@ -14,5 +16,11 @@ final readonly class EmailId implements AggregateRootId
     public static function ofPayment(PaymentId $paymentId): self
     {
         return new self('payment-' . $paymentId->toString());
+    }
+
+    /** One for each renewal. */
+    public static function ofVatNotice(SponsorshipId $sponsorshipId, DateTimeImmutable $renewsOn): self
+    {
+        return new self('vat-notice-' . $sponsorshipId->toString() . '-' . $renewsOn->format('Y-m-d'));
     }
 }

@@ -5,6 +5,7 @@ namespace App\Tests\Unit\Stripe;
 use App\Sponsorship\EndReason;
 use App\Stripe\StripeCatalog;
 use App\Stripe\StripeInvoiceChanged;
+use App\Stripe\StripeRenewalDrafted;
 use App\Stripe\StripeSubscriptionEnded;
 use App\Stripe\StripeWebhook;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -15,19 +16,20 @@ use Stripe\Event;
 
 #[CoversClass(StripeWebhook::class)]
 #[CoversClass(StripeInvoiceChanged::class)]
+#[CoversClass(StripeRenewalDrafted::class)]
 #[CoversClass(StripeSubscriptionEnded::class)]
 #[UsesClass(StripeCatalog::class)]
 final class StripeWebhookTest extends TestCase
 {
     private const array OURS = StripeCatalog::METADATA + ['sponsorship_id' => 'sponsorship-1'];
 
-    private const array INVOICE = ['object' => 'invoice', 'id' => 'in_1', 'metadata' => []];
+    private const array INVOICE = ['object' => 'invoice', 'id' => 'in_1', 'parent' => null, 'metadata' => []];
 
     private const array SUBSCRIPTION = ['object' => 'subscription', 'id' => 'sub_1', 'cancellation_details' => null, 'metadata' => self::OURS];
 
     /** @param array<string, mixed> $object */
     #[DataProvider('events')]
-    public function testMessage(string $type, array $object, StripeInvoiceChanged | StripeSubscriptionEnded | null $message): void
+    public function testMessage(string $type, array $object, StripeInvoiceChanged | StripeRenewalDrafted | StripeSubscriptionEnded | null $message): void
     {
         self::assertEquals($message, StripeWebhook::message(Event::constructFrom([
             'object' => 'event',
@@ -36,7 +38,7 @@ final class StripeWebhookTest extends TestCase
         ])));
     }
 
-    /** @return iterable<string, array{string, array<string, mixed>, StripeInvoiceChanged|StripeSubscriptionEnded|null}> */
+    /** @return iterable<string, array{string, array<string, mixed>, StripeInvoiceChanged|StripeRenewalDrafted|StripeSubscriptionEnded|null}> */
     public static function events(): iterable
     {
         $ofSubscription = ['parent' => ['subscription_details' => ['metadata' => self::OURS]]] + self::INVOICE;
@@ -44,6 +46,9 @@ final class StripeWebhookTest extends TestCase
             yield $type => ['invoice.' . $type, $ofSubscription, new StripeInvoiceChanged('in_1')];
         }
 
+        yield 'renewal drafted' => ['invoice.created', ['billing_reason' => 'subscription_cycle'] + $ofSubscription, new StripeRenewalDrafted('in_1', 'sponsorship-1')];
+        yield 'first invoice created' => ['invoice.created', ['billing_reason' => 'subscription_create'] + $ofSubscription, null];
+        yield 'renewal of Pro' => ['invoice.created', ['billing_reason' => 'subscription_cycle', 'parent' => null] + self::INVOICE, null];
         yield 'one-time' => ['invoice.paid', ['metadata' => self::OURS] + self::INVOICE, new StripeInvoiceChanged('in_1')];
         yield 'cancelled' => ['customer.subscription.deleted', self::SUBSCRIPTION, new StripeSubscriptionEnded('sponsorship-1', EndReason::Cancelled)];
         yield 'not paid' => [

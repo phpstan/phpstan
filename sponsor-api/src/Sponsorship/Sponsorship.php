@@ -82,6 +82,11 @@ final class Sponsorship extends BasicAggregateRoot
         return $this->sponsorId;
     }
 
+    public function stripeSubscriptionId(): string
+    {
+        return $this->stripeSubscriptionId ?? throw new LogicException('The sponsorship has no Stripe subscription.');
+    }
+
     public function linkStripeSubscription(string $stripeSubscriptionId): void
     {
         if ($this->stripeSubscriptionId === $stripeSubscriptionId) {

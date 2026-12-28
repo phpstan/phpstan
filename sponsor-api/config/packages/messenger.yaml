@@ -7,4 +7,6 @@ framework:
             App\Email\SendPaymentEmail: async
             App\Invoicing\IssueInvoice: async
             App\Stripe\StripeInvoiceChanged: async
+            App\Stripe\StripeRenewalDrafted: async
             App\Stripe\StripeSubscriptionEnded: async
+            App\Vat\CheckRenewalVat: async

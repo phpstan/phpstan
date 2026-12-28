@@ -5,6 +5,7 @@ namespace App\Sponsorship;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 
+/** @phpstan-type Row array{id: string, sponsor_id: string, tier: ?string, frequency: ?string, net_price: int, status: string, paid_until: ?string, scheduled_tier: ?string, scheduled_frequency: ?string} */
 final readonly class PortalSponsorshipRepository
 {
     public function __construct(private Connection $connection)
@@ -13,21 +14,21 @@ final readonly class PortalSponsorshipRepository
 
     public function find(string $id): ?PortalSponsorship
     {
-        /** @var array{id: string, sponsor_id: string, tier: ?string, frequency: ?string, net_price: int, status: string, paid_until: ?string, scheduled_tier: ?string, scheduled_frequency: ?string}|false $row */
+        /** @var Row|false $row */
         $row = $this->connection->fetchAssociative('SELECT * FROM portal_sponsorship WHERE id = ?', [$id]);
-        if ($row === false) {
-            return null;
-        }
+        return $row === false ? null : $this->hydrate($row);
+    }
 
-        return new PortalSponsorship(
-            $row['id'],
-            $row['sponsor_id'],
-            $this->plan($row['tier'], $row['frequency']),
-            $row['net_price'],
-            SponsorshipStatus::from($row['status']),
-            $row['paid_until'] === null ? null : new DateTimeImmutable($row['paid_until']),
-            $this->plan($row['scheduled_tier'], $row['scheduled_frequency']),
+    /** @return list<PortalSponsorship> the active sponsorships whose next payment is in this time */
+    public function findRenewing(DateTimeImmutable $after, DateTimeImmutable $until): array
+    {
+        /** @var list<Row> $rows */
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT * FROM portal_sponsorship WHERE status = ? AND paid_until > ? AND paid_until <= ?',
+            [SponsorshipStatus::Active->value, $after->format(DATE_ATOM), $until->format(DATE_ATOM)],
         );
+
+        return array_map($this->hydrate(...), $rows);
     }
 
     public function save(PortalSponsorship $sponsorship): void
@@ -51,6 +52,20 @@ final readonly class PortalSponsorshipRepository
     public function delete(string $id): void
     {
         $this->connection->delete('portal_sponsorship', ['id' => $id]);
+    }
+
+    /** @param Row $row */
+    private function hydrate(array $row): PortalSponsorship
+    {
+        return new PortalSponsorship(
+            $row['id'],
+            $row['sponsor_id'],
+            $this->plan($row['tier'], $row['frequency']),
+            $row['net_price'],
+            SponsorshipStatus::from($row['status']),
+            $row['paid_until'] === null ? null : new DateTimeImmutable($row['paid_until']),
+            $this->plan($row['scheduled_tier'], $row['scheduled_frequency']),
+        );
     }
 
     private function plan(?string $tier, ?string $frequency): ?Plan

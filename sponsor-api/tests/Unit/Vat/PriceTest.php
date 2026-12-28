@@ -22,4 +22,10 @@ final class PriceTest extends TestCase
 
         self::assertSame([$net, $vat, $total], [$price->net, $price->vat, $price->total]);
     }
+
+    public function testFormat(): void
+    {
+        self::assertSame('€7,260.00', Price::format(7260_00));
+        self::assertSame('€6.05', Price::format(6_05));
+    }
 }

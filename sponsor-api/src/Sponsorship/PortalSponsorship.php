@@ -9,6 +9,7 @@ use App\Sponsorship\Event\SponsorshipChanged;
 use App\Sponsorship\Event\SponsorshipChangeScheduled;
 use App\Sponsorship\Event\SponsorshipRenewed;
 use App\Sponsorship\Event\SponsorshipStarted;
+use App\Vat\CheckRenewalVat;
 use DateTimeImmutable;
 
 /** What the sponsor sees in the portal's Sponsorship tab. */
@@ -24,6 +25,17 @@ final readonly class PortalSponsorship
         public ?Plan $scheduledPlan = null,
     )
     {
+    }
+
+    /** Euro cents without VAT. */
+    public function renewalPrice(): int
+    {
+        return $this->scheduledPlan?->price() ?? $this->netPrice;
+    }
+
+    public function vatCheck(): CheckRenewalVat
+    {
+        return new CheckRenewalVat($this->id);
     }
 
     /** The row after the event. Null only before the sponsorship started. */

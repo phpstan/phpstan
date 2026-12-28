@@ -25,6 +25,7 @@ use App\Sponsorship\PortalSponsorship;
 use App\Sponsorship\SponsorshipId;
 use App\Sponsorship\SponsorshipStatus;
 use App\Sponsorship\Tier;
+use App\Vat\CheckRenewalVat;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -32,6 +33,7 @@ use PHPUnit\Framework\Attributes\UsesNamespace;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(PortalSponsorship::class)]
+#[CoversClass(CheckRenewalVat::class)]
 #[UsesNamespace('App\Sponsorship')]
 final class PortalSponsorshipTest extends TestCase
 {
@@ -93,6 +95,15 @@ final class PortalSponsorshipTest extends TestCase
         yield 'resumed' => [self::row(SponsorshipStatus::Cancelled, $february), new SponsorshipResumed($february), self::row(SponsorshipStatus::Active, $february)];
         yield 'ended' => [self::row(SponsorshipStatus::Overdue, $february), new SponsorshipEnded(EndReason::NotPaid), self::row(SponsorshipStatus::Ended, $february)];
         yield 'an event the portal does not show' => [self::row(SponsorshipStatus::Started), new StripeSubscriptionLinked('sub_1'), self::row(SponsorshipStatus::Started)];
+    }
+
+    public function testRenewal(): void
+    {
+        $row = self::row(SponsorshipStatus::Active);
+
+        self::assertSame(100_00, $row->renewalPrice());
+        self::assertSame(500_00, self::row(SponsorshipStatus::Active, scheduledPlan: self::gold())->renewalPrice());
+        self::assertEquals(new CheckRenewalVat(self::ID), $row->vatCheck());
     }
 
     private static function row(SponsorshipStatus $status, ?DateTimeImmutable $paidUntil = null, ?Plan $scheduledPlan = null): PortalSponsorship

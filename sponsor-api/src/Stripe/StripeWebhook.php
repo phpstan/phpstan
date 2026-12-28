@@ -12,6 +12,7 @@ final readonly class StripeWebhook
 {
     /** What the webhook endpoint in Stripe is subscribed to. */
     public const array EVENTS = [
+        Event::INVOICE_CREATED,
         Event::INVOICE_FINALIZED,
         Event::INVOICE_PAID,
         Event::INVOICE_PAYMENT_FAILED,
@@ -21,16 +22,16 @@ final readonly class StripeWebhook
         Event::CUSTOMER_SUBSCRIPTION_DELETED,
     ];
 
-    /** @return StripeInvoiceChanged|StripeSubscriptionEnded|null null when the event is of no interest to us */
-    public static function message(Event $event): StripeInvoiceChanged | StripeSubscriptionEnded | null
+    /** @return StripeInvoiceChanged|StripeRenewalDrafted|StripeSubscriptionEnded|null null when the event is of no interest to us */
+    public static function message(Event $event): StripeInvoiceChanged | StripeRenewalDrafted | StripeSubscriptionEnded | null
     {
         if (!in_array($event->type, self::EVENTS, true)) {
             return null;
         }
 
         $object = $event->data->object;
-        if ($object instanceof Invoice && StripeCatalog::isOurs(StripeCatalog::invoiceMetadata($object))) {
-            return new StripeInvoiceChanged($object->id);
+        if ($object instanceof Invoice) {
+            return self::invoiceMessage($event->type, $object);
         }
 
         if ($object instanceof Subscription && StripeCatalog::isOurs(StripeCatalog::metadata($object->metadata))) {
@@ -45,5 +46,22 @@ final readonly class StripeWebhook
         }
 
         return null;
+    }
+
+    private static function invoiceMessage(string $type, Invoice $invoice): StripeInvoiceChanged | StripeRenewalDrafted | null
+    {
+        $metadata = StripeCatalog::invoiceMetadata($invoice);
+        if (!StripeCatalog::isOurs($metadata)) {
+            return null;
+        }
+
+        if ($type !== Event::INVOICE_CREATED) {
+            return new StripeInvoiceChanged($invoice->id);
+        }
+
+        // all others are finalized as they are created
+        return $invoice->billing_reason === 'subscription_cycle'
+            ? new StripeRenewalDrafted($invoice->id, $metadata[StripeCatalog::SPONSORSHIP_ID] ?? '')
+            : null;
     }
 }

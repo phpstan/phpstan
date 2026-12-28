@@ -51,6 +51,15 @@ When one step has to follow another, its handler dispatches the next message aft
 
 `MESSENGER_TRANSPORT_DSN` is `sync://` outside production.
 
+## VAT of renewals
+
+VIES has to confirm a VAT ID before every payment without VAT. A confirmation counts for 14 days.
+
+- `app:renewals:check-vat` runs every day. It checks the VAT IDs of the sponsorships that renew within 14 days, and emails the sponsor once when VAT will be added: right away when the VAT ID is not registered, 7 days before the payment when VIES does not answer.
+- Stripe drafts the invoice of a renewal an hour before charging it. `StripeRenewalDraftedHandler` then checks again and sets the VAT of the draft and of the subscription.
+
+`tests/Sandbox/RenewalTest.php` goes through both with a Stripe test clock.
+
 ## Invoices
 
 `IssueInvoiceHandler` runs once a payment arrived. It issues the Fakturoid invoice, marks it as paid, writes its number to the Stripe invoice for the payout report of PHPStan Pro, and saves the PDF to `invoices.storage` (S3 in production, `var/invoices` elsewhere). `Invoice::nextTask()` says where to go on after an interruption. Fakturoid accepts two invoices with the same `custom_id`, so messages about one payment must never run at the same time.

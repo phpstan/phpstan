@@ -5,6 +5,7 @@ namespace App\Email;
 use App\Payment\Event\PaymentRequested;
 use App\Payment\PaymentPurpose;
 use App\Sponsor\BillingDetails;
+use App\Vat\Price;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mime\Address;
 
@@ -19,7 +20,7 @@ final readonly class PaymentEmail
             $rows['Period'] = $payment->period->toString();
         }
 
-        $rows['Paid'] = '€' . number_format($payment->totalAmount / 100, 2);
+        $rows['Paid'] = Price::format($payment->totalAmount);
         $rows['Invoice'] = $invoiceNumber;
 
         return new TemplatedEmail()

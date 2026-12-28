@@ -15,4 +15,9 @@ final readonly class Price
 
         return new self($net, $vat, $net + $vat);
     }
+
+    public static function format(int $cents): string
+    {
+        return '€' . number_format($cents / 100, 2);
+    }
 }

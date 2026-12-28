@@ -60,7 +60,8 @@
         "shipmonk/composer-dependency-analyser": "^1.8",
         "shipmonk/dead-code-detector": "^1.6",
         "slevomat/coding-standard": "^8.32",
-        "symfony/browser-kit": "^8.2"
+        "symfony/browser-kit": "^8.2",
+        "symfony/clock": "^8.2"
     },
     "autoload": {
         "psr-4": {

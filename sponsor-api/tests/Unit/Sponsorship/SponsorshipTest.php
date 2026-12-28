@@ -97,6 +97,24 @@ final class SponsorshipTest extends AggregateRootTestCase
             ->then(new StripeSubscriptionLinked('sub_1'));
     }
 
+    public function testKnowsItsStripeSubscription(): void
+    {
+        $this
+            ->given(self::started(), new StripeSubscriptionLinked('sub_1'))
+            ->when(static function (Sponsorship $sponsorship): void {
+                self::assertSame('sub_1', $sponsorship->stripeSubscriptionId());
+            })
+            ->then();
+    }
+
+    public function testHasNoStripeSubscriptionBeforeItIsLinked(): void
+    {
+        $this
+            ->given(self::started())
+            ->when(static fn (Sponsorship $sponsorship) => $sponsorship->stripeSubscriptionId())
+            ->expectsException(LogicException::class);
+    }
+
     public function testNeverLinksASecondStripeSubscription(): void
     {
         $this

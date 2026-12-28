@@ -12,6 +12,8 @@ use App\Sponsor\Event\SponsorErased;
 use App\Sponsor\Event\SponsorRegistered;
 use App\Sponsor\Event\StripeCustomerLinked;
 use App\Sponsor\Event\VatIdChecked;
+use App\Vat\VatTreatment;
+use App\Vat\ViesAnswer;
 use DateTimeImmutable;
 use LogicException;
 use Patchlevel\EventSourcing\Aggregate\BasicAggregateRoot;
@@ -23,10 +25,18 @@ use Patchlevel\EventSourcing\Attribute\Id;
 #[Aggregate('sponsor')]
 final class Sponsor extends BasicAggregateRoot
 {
+    /** VIES can be down on the day of a payment, so an answer from the days before it counts too. */
+    public const string VAT_ID_CONFIRMATION_LASTS = '14 days';
+
     #[Id]
     private SponsorId $id;
 
     private PersonalDataId $detailsId;
+
+    private string $country;
+
+    /** When VIES last confirmed the VAT ID in the current details. */
+    private ?DateTimeImmutable $vatIdConfirmedAt = null;
 
     private ?string $stripeCustomerId = null;
 
@@ -78,6 +88,18 @@ final class Sponsor extends BasicAggregateRoot
         if (!$this->erased && $detailsId->toString() === $this->detailsId->toString()) {
             $this->recordThat(new VatIdChecked($detailsId, $registered, $checkedAt, $consultationNumber));
         }
+    }
+
+    /** Whether VIES knew the VAT ID in the current details shortly before the payment. */
+    public function isVatIdConfirmed(DateTimeImmutable $paymentAt): bool
+    {
+        return $this->vatIdConfirmedAt !== null && $this->vatIdConfirmedAt >= $paymentAt->modify('-' . self::VAT_ID_CONFIRMATION_LASTS);
+    }
+
+    /** Without a confirmed VAT ID, we charge VAT. */
+    public function vatTreatment(DateTimeImmutable $paymentAt): VatTreatment
+    {
+        return VatTreatment::decide($this->country, $this->isVatIdConfirmed($paymentAt) ? ViesAnswer::Registered : null);
     }
 
     /** Replaces an earlier request, whose link then stops working. */
@@ -142,6 +164,7 @@ final class Sponsor extends BasicAggregateRoot
     {
         $this->id = $event->id;
         $this->detailsId = $event->detailsId;
+        $this->country = $event->country;
     }
 
     #[Apply]
@@ -154,11 +177,14 @@ final class Sponsor extends BasicAggregateRoot
     protected function applyBillingDetailsChanged(BillingDetailsChanged $event): void
     {
         $this->detailsId = $event->detailsId;
+        $this->country = $event->country;
+        $this->vatIdConfirmedAt = null;
     }
 
-    #[Apply(VatIdChecked::class)]
-    protected function applyVatIdChecked(): void
+    #[Apply]
+    protected function applyVatIdChecked(VatIdChecked $event): void
     {
+        $this->vatIdConfirmedAt = $event->registered ? $event->checkedAt : null;
     }
 
     #[Apply]

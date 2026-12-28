@@ -36,10 +36,10 @@ final readonly class StripeCatalog
         return ($metadata['app'] ?? null) === self::METADATA['app'];
     }
 
-    /** @return array<string, string> of the subscription, when the invoice belongs to one */
+    /** @return array<string, string> its own, and what the subscription said when the invoice was created */
     public static function invoiceMetadata(Invoice $invoice): array
     {
-        return self::metadata($invoice->parent->subscription_details->metadata ?? $invoice->metadata);
+        return self::metadata($invoice->metadata) + self::metadata($invoice->parent->subscription_details->metadata ?? null);
     }
 
     /** @return array<string, string> */

@@ -8,7 +8,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Stripe\StripeClient;
 use Stripe\WebhookSignature;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\Mime\Email;
@@ -85,14 +84,7 @@ final class PaidSignupTest extends WebTestCase
 
         $stripeInvoice = $invoices->first();
         self::assertNotNull($stripeInvoice);
-        $fakturoid = self::fakturoid();
-        /** @var list<array{id: int, subject_id: int, status: string, currency: string, total: numeric-string, number: string, tags: list<string>}> $issued */
-        $issued = $fakturoid->request('GET', 'invoices.json', ['query' => ['custom_id' => $stripeInvoice->id]])->toArray();
-        foreach ($issued as $invoice) {
-            $fakturoid->request('DELETE', sprintf('invoices/%d.json', $invoice['id']))->getContent();
-            $fakturoid->request('DELETE', sprintf('subjects/%d.json', $invoice['subject_id']))->getContent(false);
-        }
-
+        $issued = FakturoidTestAccount::connect()->takeInvoices($stripeInvoice->id);
         self::assertCount(1, $issued);
         $invoice = $issued[0];
         self::assertSame(
@@ -109,28 +101,6 @@ final class PaidSignupTest extends WebTestCase
         self::assertSame($pdf, $email->getAttachments()[0]->getBody());
 
         $stripe->customers->delete($payment->customer);
-    }
-
-    private static function fakturoid(): HttpClientInterface
-    {
-        $options = ['headers' => ['Accept' => 'application/json', 'User-Agent' => 'PHPStan Sponsors (ondrej@mirtes.cz)']];
-        $token = HttpClient::create($options)->request('POST', 'https://app.fakturoid.cz/api/v3/oauth/token', [
-            'auth_basic' => [self::env('FAKTUROID_CLIENT_ID'), self::env('FAKTUROID_CLIENT_SECRET')],
-            'json' => ['grant_type' => 'client_credentials'],
-        ])->toArray()['access_token'];
-
-        return HttpClient::createForBaseUri(
-            sprintf('https://app.fakturoid.cz/api/v3/accounts/%s/', self::env('FAKTUROID_ACCOUNT')),
-            $options + ['auth_bearer' => $token],
-        );
-    }
-
-    private static function env(string $name): string
-    {
-        $value = getenv($name);
-        self::assertIsString($value, $name . ' is not set.');
-
-        return $value;
     }
 
     /** @return iterable<string, array{string, ?string, ?array{tier: string, frequency: string}, ?int, int, ?array{string, int}, list<string>, list<string>}> */

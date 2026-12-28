@@ -17,12 +17,14 @@ use App\Sponsor\PersonalDataId;
 use App\Sponsor\Sponsor;
 use App\Sponsor\SponsorId;
 use App\Sponsor\SponsorRefused;
+use App\Vat\VatTreatment;
 use DateTimeImmutable;
 use LogicException;
 use Patchlevel\EventSourcing\Aggregate\AggregateRoot;
 use Patchlevel\EventSourcing\PhpUnit\Test\AggregateRootTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(Sponsor::class)]
 #[CoversClass(PaymentMethod::class)]
@@ -36,6 +38,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(SponsorRegistered::class)]
 #[CoversClass(StripeCustomerLinked::class)]
 #[CoversClass(VatIdChecked::class)]
+#[UsesClass(VatTreatment::class)]
 final class SponsorTest extends AggregateRootTestCase
 {
     /** @return class-string<AggregateRoot> */
@@ -98,6 +101,33 @@ final class SponsorTest extends AggregateRootTestCase
                 new BillingDetailsChanged(self::data(2), 'SK'),
                 new VatIdChecked(self::data(2), false, $now, null),
             );
+    }
+
+    /** @param list<object> $given */
+    #[DataProvider('vatTreatments')]
+    public function testVatTreatment(array $given, VatTreatment $expected): void
+    {
+        $this
+            ->given(...$given)
+            ->when(static function (Sponsor $sponsor) use ($expected): void {
+                self::assertSame($expected, $sponsor->vatTreatment(self::now()));
+            })
+            ->then();
+    }
+
+    /** @return iterable<string, array{list<object>, VatTreatment}> */
+    public static function vatTreatments(): iterable
+    {
+        $confirmed = new VatIdChecked(self::data(1), true, self::now(), null);
+
+        yield 'never confirmed' => [[self::registered()], VatTreatment::EuropeanUnion];
+        yield 'confirmed' => [[self::registered(), $confirmed], VatTreatment::ReverseCharge];
+        yield 'confirmed 14 days ago' => [[self::registered(), new VatIdChecked(self::data(1), true, self::now()->modify('-14 days'), null)], VatTreatment::ReverseCharge];
+        yield 'confirmed too long ago' => [[self::registered(), new VatIdChecked(self::data(1), true, self::now()->modify('-14 days -1 second'), null)], VatTreatment::EuropeanUnion];
+        yield 'no longer registered' => [[self::registered(), $confirmed, new VatIdChecked(self::data(1), false, self::now(), null)], VatTreatment::EuropeanUnion];
+        yield 'other details in another country' => [[self::registered(), $confirmed, new BillingDetailsChanged(self::data(2), 'SK')], VatTreatment::EuropeanUnion];
+        yield 'moved out of the EU' => [[self::registered(), $confirmed, new BillingDetailsChanged(self::data(2), 'US')], VatTreatment::OutsideEuropeanUnion];
+        yield 'moved to Czechia' => [[self::registered(), $confirmed, new BillingDetailsChanged(self::data(2), 'CZ')], VatTreatment::Czech];
     }
 
     public function testEmailChangesWhenTheLinkIsOpenedInTime(): void

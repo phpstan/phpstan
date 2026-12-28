@@ -27,15 +27,15 @@ final class StripeCatalogTest extends TestCase
 
     public function testMetadataOfAnInvoice(): void
     {
-        $subscription = StripeCatalog::METADATA + ['sponsorship_id' => 'of the subscription'];
+        $subscription = StripeCatalog::METADATA + ['sponsorship_id' => '1', 'vat_treatment' => 'reverse-charge'];
         $ofSubscription = Invoice::constructFrom([
             'parent' => ['subscription_details' => ['metadata' => $subscription]],
-            'metadata' => ['sponsorship_id' => 'of the invoice'],
+            'metadata' => ['vat_treatment' => 'eu'],
         ]);
         $oneTime = Invoice::constructFrom(['parent' => null, 'metadata' => ['app' => 'pro']]);
         $empty = Invoice::constructFrom(['parent' => null, 'metadata' => null]);
 
-        self::assertSame($subscription, StripeCatalog::invoiceMetadata($ofSubscription));
+        self::assertEquals(StripeCatalog::METADATA + ['sponsorship_id' => '1', 'vat_treatment' => 'eu'], StripeCatalog::invoiceMetadata($ofSubscription));
         self::assertSame(['app' => 'pro'], StripeCatalog::invoiceMetadata($oneTime));
         self::assertSame([], StripeCatalog::invoiceMetadata($empty));
     }
