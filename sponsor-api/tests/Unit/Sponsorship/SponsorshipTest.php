@@ -26,6 +26,7 @@ use App\Sponsorship\Plan;
 use App\Sponsorship\Sponsorship;
 use App\Sponsorship\SponsorshipId;
 use App\Sponsorship\SponsorshipRefused;
+use App\Sponsorship\SponsorshipStatus;
 use App\Sponsorship\Tier;
 use DateTimeImmutable;
 use LogicException;
@@ -51,6 +52,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(Period::class)]
 #[UsesClass(Frequency::class)]
 #[UsesClass(Plan::class)]
+#[UsesClass(SponsorshipStatus::class)]
 #[UsesClass(Tier::class)]
 final class SponsorshipTest extends AggregateRootTestCase
 {
@@ -168,8 +170,9 @@ final class SponsorshipTest extends AggregateRootTestCase
     public function testCancelledSponsorshipStaysCancelledWhenAnotherPaymentArrives(): void
     {
         $this
-            ->given(...self::cancelled(), ...[new SponsorshipFellOverdue(null)])
+            ->given(...self::cancelled())
             ->when(static function (Sponsorship $sponsorship): void {
+                $sponsorship->renewalFailed(null);
                 $sponsorship->periodPaid(self::february());
                 $sponsorship->cancel(Initiator::Sponsor);
             })
@@ -347,6 +350,7 @@ final class SponsorshipTest extends AggregateRootTestCase
     public static function notResumable(): iterable
     {
         yield 'not cancelled' => [self::active(), '2027-01-15T00:00:00Z'];
+        yield 'ended' => [[...self::cancelled(), new SponsorshipEnded(EndReason::Cancelled)], '2027-01-15T00:00:00Z'];
         yield 'the period is over' => [self::cancelled(), '2027-02-01T00:00:00Z'];
     }
 
@@ -383,12 +387,16 @@ final class SponsorshipTest extends AggregateRootTestCase
     public function testNothingFromStripeRevivesAnEndedSponsorship(): void
     {
         $this
-            ->given(...self::active(), ...[new SponsorshipEnded(EndReason::NotPaid)])
+            ->given(...self::active(), ...[
+                new SponsorshipChangeRequested(self::bronze(), self::gold(), 500_00),
+                new SponsorshipEnded(EndReason::NotPaid),
+            ])
             ->when(static function (Sponsorship $sponsorship): void {
                 $sponsorship->periodPaid(self::february());
                 $sponsorship->renewalFailed(null);
-                $sponsorship->changedInStripe(self::gold(), self::february());
+                $sponsorship->changedInStripe(self::smallTeam(), self::february());
                 $sponsorship->changePaid(self::february());
+                $sponsorship->changePaymentFailed();
                 $sponsorship->oneTimePaymentArrived();
                 $sponsorship->firstPaymentAbandoned();
             })
@@ -482,5 +490,16 @@ final class SponsorshipTest extends AggregateRootTestCase
 
         yield [new SponsorshipStarted($id, $sponsorId, new Plan(Tier::SmallTeam, Frequency::Monthly), 30_00)];
         yield [new OneTimeSponsorshipStarted($id, $sponsorId, 5_00)];
+    }
+
+    public function testScheduledChangeOfAnEndedSponsorshipCannotBeDropped(): void
+    {
+        $this
+            ->given(...self::active(), ...[
+                new SponsorshipChangeScheduled(self::smallTeam(), 30_00, self::january()->end),
+                new SponsorshipEnded(EndReason::DisputeLost),
+            ])
+            ->when(static fn (Sponsorship $sponsorship) => $sponsorship->dropScheduledChange())
+            ->expectsException(SponsorshipRefused::class);
     }
 }

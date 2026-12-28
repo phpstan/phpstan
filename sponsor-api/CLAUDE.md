@@ -14,6 +14,7 @@ Direct sponsorships for phpstan.org/sponsor: a Symfony app for AWS Lambda, event
 ## Events
 
 - Events cannot change after launch. Never put personal data into one; refer to it by ID.
+- `SponsorshipStatus` is the state machine of a sponsorship: its table lists which events may happen in which status. The aggregate and the portal projection both go through it, so an event that is not listed can be neither recorded nor read. Ask `allows()` instead of comparing statuses. Cancelled goes back to active only by `SponsorshipResumed`, before the last paid day.
 - Save through `Transaction::run()`. Load the aggregate inside it, because the work runs again after a conflict. Never call another service inside it.
 - A projection is a pure function from a row and an event to a row. Its `Projector` runs in the same transaction as the events. `app:projections:rebuild` must give the same rows.
 - Nothing may depend on the global order of events (`event_store.id`). Aurora DSQL has no lock that would guarantee it.

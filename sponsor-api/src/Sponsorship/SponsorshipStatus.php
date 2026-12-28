@@ -2,6 +2,22 @@
 
 namespace App\Sponsorship;
 
+use App\Sponsorship\Event\ScheduledChangeDropped;
+use App\Sponsorship\Event\SponsorshipAbandoned;
+use App\Sponsorship\Event\SponsorshipActivated;
+use App\Sponsorship\Event\SponsorshipCancelled;
+use App\Sponsorship\Event\SponsorshipChanged;
+use App\Sponsorship\Event\SponsorshipChangeFailed;
+use App\Sponsorship\Event\SponsorshipChangeRequested;
+use App\Sponsorship\Event\SponsorshipChangeScheduled;
+use App\Sponsorship\Event\SponsorshipEnded;
+use App\Sponsorship\Event\SponsorshipFellOverdue;
+use App\Sponsorship\Event\SponsorshipRenewed;
+use App\Sponsorship\Event\SponsorshipResumed;
+use App\Sponsorship\Event\StripeSubscriptionLinked;
+use LogicException;
+
+/** The state machine of a sponsorship. */
 enum SponsorshipStatus: string
 {
     /** The form was submitted and the first payment has not arrived. */
@@ -14,4 +30,55 @@ enum SponsorshipStatus: string
     case Ended = 'ended';
     /** The first payment was never completed. */
     case Abandoned = 'abandoned';
+
+    /** The events that may happen in each status, and the status after them. No other event can be recorded. */
+    private const array TRANSITIONS = [
+        self::Started->value => [
+            StripeSubscriptionLinked::class => self::Started,
+            SponsorshipActivated::class => self::Active,
+            SponsorshipAbandoned::class => self::Abandoned,
+        ],
+        self::Active->value => [
+            SponsorshipRenewed::class => self::Active,
+            SponsorshipChangeRequested::class => self::Active,
+            SponsorshipChanged::class => self::Active,
+            SponsorshipChangeFailed::class => self::Active,
+            SponsorshipChangeScheduled::class => self::Active,
+            ScheduledChangeDropped::class => self::Active,
+            SponsorshipFellOverdue::class => self::Overdue,
+            SponsorshipCancelled::class => self::Cancelled,
+            SponsorshipEnded::class => self::Ended,
+        ],
+        self::Overdue->value => [
+            SponsorshipRenewed::class => self::Active,
+            SponsorshipFellOverdue::class => self::Overdue,
+            SponsorshipChanged::class => self::Overdue,
+            SponsorshipChangeFailed::class => self::Overdue,
+            ScheduledChangeDropped::class => self::Overdue,
+            SponsorshipCancelled::class => self::Cancelled,
+            SponsorshipEnded::class => self::Ended,
+        ],
+        self::Cancelled->value => [
+            SponsorshipResumed::class => self::Active,
+            // a payment that was on its way when the sponsor cancelled
+            SponsorshipRenewed::class => self::Cancelled,
+            SponsorshipChanged::class => self::Cancelled,
+            SponsorshipChangeFailed::class => self::Cancelled,
+            SponsorshipEnded::class => self::Ended,
+        ],
+        self::Ended->value => [],
+        self::Abandoned->value => [],
+    ];
+
+    /** @param class-string $event */
+    public function allows(string $event): bool
+    {
+        return isset(self::TRANSITIONS[$this->value][$event]);
+    }
+
+    public function after(object $event): self
+    {
+        return self::TRANSITIONS[$this->value][$event::class]
+            ?? throw new LogicException(sprintf('%s cannot happen to a sponsorship that is %s.', $event::class, $this->value));
+    }
 }

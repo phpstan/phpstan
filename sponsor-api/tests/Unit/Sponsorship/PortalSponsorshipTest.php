@@ -16,6 +16,7 @@ use App\Sponsorship\Event\SponsorshipFellOverdue;
 use App\Sponsorship\Event\SponsorshipRenewed;
 use App\Sponsorship\Event\SponsorshipResumed;
 use App\Sponsorship\Event\SponsorshipStarted;
+use App\Sponsorship\Event\StripeSubscriptionLinked;
 use App\Sponsorship\Frequency;
 use App\Sponsorship\Initiator;
 use App\Sponsorship\Period;
@@ -29,7 +30,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesNamespace;
 use PHPUnit\Framework\TestCase;
-use stdClass;
 
 #[CoversClass(PortalSponsorship::class)]
 #[UsesNamespace('App\Sponsorship')]
@@ -78,7 +78,6 @@ final class PortalSponsorshipTest extends TestCase
         yield 'renewed late' => [self::row(SponsorshipStatus::Overdue, $february), new SponsorshipRenewed($next), self::row(SponsorshipStatus::Active, $march)];
         yield 'renewed after cancelling' => [self::row(SponsorshipStatus::Cancelled, $february), new SponsorshipRenewed($next), self::row(SponsorshipStatus::Cancelled, $march)];
         yield 'overdue' => [self::row(SponsorshipStatus::Active, $february), new SponsorshipFellOverdue(null), self::row(SponsorshipStatus::Overdue, $february)];
-        yield 'overdue after cancelling' => [self::row(SponsorshipStatus::Cancelled, $february), new SponsorshipFellOverdue(null), self::row(SponsorshipStatus::Cancelled, $february)];
         yield 'changed' => [
             self::row(SponsorshipStatus::Active, $february, self::gold()),
             new SponsorshipChanged(self::gold(), 500_00, $next, Initiator::Sponsor),
@@ -93,7 +92,7 @@ final class PortalSponsorshipTest extends TestCase
         yield 'cancelled' => [self::row(SponsorshipStatus::Active, $february), new SponsorshipCancelled($february, Initiator::Sponsor), self::row(SponsorshipStatus::Cancelled, $february)];
         yield 'resumed' => [self::row(SponsorshipStatus::Cancelled, $february), new SponsorshipResumed($february), self::row(SponsorshipStatus::Active, $february)];
         yield 'ended' => [self::row(SponsorshipStatus::Overdue, $february), new SponsorshipEnded(EndReason::NotPaid), self::row(SponsorshipStatus::Ended, $february)];
-        yield 'an event the portal does not show' => [self::row(SponsorshipStatus::Active), new stdClass(), self::row(SponsorshipStatus::Active)];
+        yield 'an event the portal does not show' => [self::row(SponsorshipStatus::Started), new StripeSubscriptionLinked('sub_1'), self::row(SponsorshipStatus::Started)];
     }
 
     private static function row(SponsorshipStatus $status, ?DateTimeImmutable $paidUntil = null, ?Plan $scheduledPlan = null): PortalSponsorship

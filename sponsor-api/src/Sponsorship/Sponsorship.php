@@ -28,6 +28,8 @@ use Patchlevel\EventSourcing\Attribute\Id;
 /**
  * What a sponsor asks for is refused with SponsorshipRefused when the state does not allow it. What Stripe reports has
  * already happened: when we know it, or it no longer matters, nothing is recorded. Webhooks repeat and arrive late.
+ *
+ * SponsorshipStatus holds the allowed transitions. Every event passes through it when it is recorded and when it is read.
  */
 #[Aggregate('sponsorship')]
 final class Sponsorship extends BasicAggregateRoot
@@ -95,7 +97,7 @@ final class Sponsorship extends BasicAggregateRoot
 
     public function oneTimePaymentArrived(): void
     {
-        if ($this->status === SponsorshipStatus::Started) {
+        if ($this->status->allows(SponsorshipActivated::class)) {
             $this->recordThat(new SponsorshipActivated(null));
         }
     }
@@ -103,9 +105,9 @@ final class Sponsorship extends BasicAggregateRoot
     /** The payment for the first period or for a renewal arrived. */
     public function periodPaid(Period $period): void
     {
-        if ($this->status === SponsorshipStatus::Started) {
+        if ($this->status->allows(SponsorshipActivated::class)) {
             $this->recordThat(new SponsorshipActivated($period));
-        } elseif ($this->isRunning() && $period->start >= $this->paidUntil) {
+        } elseif ($this->status->allows(SponsorshipRenewed::class) && $period->start >= $this->paidUntil) {
             if ($this->scheduledPlan !== null) {
                 $this->recordThat(new SponsorshipChanged($this->scheduledPlan, $this->scheduledPlan->price(), $period, Initiator::Sponsor));
             }
@@ -116,21 +118,21 @@ final class Sponsorship extends BasicAggregateRoot
 
     public function renewalFailed(?DateTimeImmutable $nextAttempt): void
     {
-        if ($this->isRunning()) {
+        if ($this->status->allows(SponsorshipFellOverdue::class)) {
             $this->recordThat(new SponsorshipFellOverdue($nextAttempt));
         }
     }
 
     public function firstPaymentAbandoned(): void
     {
-        if ($this->status === SponsorshipStatus::Started) {
+        if ($this->status->allows(SponsorshipAbandoned::class)) {
             $this->recordThat(new SponsorshipAbandoned());
         }
     }
 
     public function change(Plan $new): void
     {
-        if ($this->status !== SponsorshipStatus::Active || $this->plan === null || $this->paidUntil === null) {
+        if (!$this->status->allows(SponsorshipChangeRequested::class) || $this->plan === null || $this->paidUntil === null) {
             throw new SponsorshipRefused('Only an active monthly or annual sponsorship can be changed.');
         }
 
@@ -153,14 +155,14 @@ final class Sponsorship extends BasicAggregateRoot
 
     public function changePaid(Period $period): void
     {
-        if ($this->requestedPlan !== null) {
+        if ($this->requestedPlan !== null && $this->status->allows(SponsorshipChanged::class)) {
             $this->recordThat(new SponsorshipChanged($this->requestedPlan, $this->requestedPlan->price(), $period, Initiator::Sponsor));
         }
     }
 
     public function changePaymentFailed(): void
     {
-        if ($this->requestedPlan !== null) {
+        if ($this->requestedPlan !== null && $this->status->allows(SponsorshipChangeFailed::class)) {
             $this->recordThat(new SponsorshipChangeFailed());
         }
     }
@@ -171,7 +173,7 @@ final class Sponsorship extends BasicAggregateRoot
      */
     public function changedInStripe(Plan $plan, Period $period): void
     {
-        if ($this->plan === null || !$this->isRunning()) {
+        if ($this->plan === null || !$this->status->allows(SponsorshipChanged::class)) {
             return;
         }
 
@@ -186,7 +188,7 @@ final class Sponsorship extends BasicAggregateRoot
 
     public function dropScheduledChange(): void
     {
-        if ($this->scheduledPlan === null) {
+        if ($this->scheduledPlan === null || !$this->status->allows(ScheduledChangeDropped::class)) {
             throw new SponsorshipRefused('No change is scheduled.');
         }
 
@@ -199,7 +201,7 @@ final class Sponsorship extends BasicAggregateRoot
             return;
         }
 
-        if (!$this->isRunning() || $this->paidUntil === null) {
+        if (!$this->status->allows(SponsorshipCancelled::class) || $this->paidUntil === null) {
             throw new SponsorshipRefused('Only a running monthly or annual sponsorship can be cancelled.');
         }
 
@@ -212,7 +214,7 @@ final class Sponsorship extends BasicAggregateRoot
 
     public function resume(DateTimeImmutable $now): void
     {
-        if ($this->status !== SponsorshipStatus::Cancelled || $this->paidUntil === null || $now >= $this->paidUntil) {
+        if (!$this->status->allows(SponsorshipResumed::class) || $this->paidUntil === null || $now >= $this->paidUntil) {
             throw new SponsorshipRefused('Only a cancelled sponsorship can be resumed, before its last day.');
         }
 
@@ -221,14 +223,9 @@ final class Sponsorship extends BasicAggregateRoot
 
     public function end(EndReason $reason): void
     {
-        if ($this->isRunning()) {
+        if ($this->status->allows(SponsorshipEnded::class)) {
             $this->recordThat(new SponsorshipEnded($reason));
         }
-    }
-
-    private function isRunning(): bool
-    {
-        return in_array($this->status, [SponsorshipStatus::Active, SponsorshipStatus::Overdue, SponsorshipStatus::Cancelled], true);
     }
 
     #[Apply]
@@ -251,87 +248,69 @@ final class Sponsorship extends BasicAggregateRoot
     #[Apply]
     protected function applyStripeSubscriptionLinked(StripeSubscriptionLinked $event): void
     {
+        $this->status = $this->status->after($event);
         $this->stripeSubscriptionId = $event->stripeSubscriptionId;
     }
 
     #[Apply]
     protected function applyActivated(SponsorshipActivated $event): void
     {
-        $this->status = SponsorshipStatus::Active;
+        $this->status = $this->status->after($event);
         $this->paidUntil = $event->period?->end;
-    }
-
-    #[Apply(SponsorshipAbandoned::class)]
-    protected function applyAbandoned(): void
-    {
-        $this->status = SponsorshipStatus::Abandoned;
     }
 
     #[Apply]
     protected function applyRenewed(SponsorshipRenewed $event): void
     {
+        $this->status = $this->status->after($event);
         $this->paidUntil = $event->period->end;
-        if ($this->status === SponsorshipStatus::Overdue) {
-            $this->status = SponsorshipStatus::Active;
-        }
-    }
-
-    #[Apply(SponsorshipFellOverdue::class)]
-    protected function applyFellOverdue(): void
-    {
-        if ($this->status === SponsorshipStatus::Active) {
-            $this->status = SponsorshipStatus::Overdue;
-        }
     }
 
     #[Apply]
     protected function applyChangeRequested(SponsorshipChangeRequested $event): void
     {
+        $this->status = $this->status->after($event);
         $this->requestedPlan = $event->to;
     }
 
     #[Apply]
     protected function applyChanged(SponsorshipChanged $event): void
     {
+        $this->status = $this->status->after($event);
         $this->plan = $event->plan;
         $this->paidUntil = $event->period->end;
         $this->requestedPlan = null;
         $this->scheduledPlan = null;
     }
 
-    #[Apply(SponsorshipChangeFailed::class)]
-    protected function applyChangeFailed(): void
+    #[Apply]
+    protected function applyChangeFailed(SponsorshipChangeFailed $event): void
     {
+        $this->status = $this->status->after($event);
         $this->requestedPlan = null;
     }
 
     #[Apply]
     protected function applyChangeScheduled(SponsorshipChangeScheduled $event): void
     {
+        $this->status = $this->status->after($event);
         $this->scheduledPlan = $event->plan;
     }
 
-    #[Apply(ScheduledChangeDropped::class)]
-    protected function applyScheduledChangeDropped(): void
+    #[Apply]
+    protected function applyScheduledChangeDropped(ScheduledChangeDropped $event): void
     {
+        $this->status = $this->status->after($event);
         $this->scheduledPlan = null;
     }
 
+    #[Apply(SponsorshipAbandoned::class)]
     #[Apply(SponsorshipCancelled::class)]
-    protected function applyCancelled(): void
-    {
-        $this->status = SponsorshipStatus::Cancelled;
-    }
-
-    #[Apply(SponsorshipResumed::class)]
-    protected function applyResumed(): void
-    {
-        $this->status = SponsorshipStatus::Active;
-    }
-
     #[Apply(SponsorshipEnded::class)]
-    protected function applyEnded(): void
+    #[Apply(SponsorshipFellOverdue::class)]
+    #[Apply(SponsorshipResumed::class)]
+    protected function applyTransition(object $event): void
     {
-        $this->status = SponsorshipStatus::Ended;
+        $this->status = $this->status->after($event);
     }
 }
