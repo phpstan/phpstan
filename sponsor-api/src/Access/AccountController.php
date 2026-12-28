@@ -8,9 +8,8 @@ use App\Sponsorship\PortalSponsorship;
 use App\Sponsorship\PortalSponsorshipRepository;
 use Patchlevel\EventSourcing\Repository\Repository;
 use Patchlevel\EventSourcing\Repository\RepositoryManager;
-use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
+use Symfony\Component\HttpKernel\Attribute\Serialize;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
@@ -31,19 +30,12 @@ final readonly class AccountController
     }
 
     #[Route('/account', name: 'account', methods: ['GET'])]
-    public function __invoke(#[CurrentUser] SignedInSponsor $sponsor): Response
+    #[Serialize]
+    public function __invoke(#[CurrentUser] SignedInSponsor $sponsor): AccountResponse
     {
-        return new JsonResponse([
-            'billing' => $this->personalData->billingDetails($this->sponsors->load($sponsor->id)->detailsId()),
-            'sponsorships' => array_map(static fn (PortalSponsorship $sponsorship) => [
-                'tier' => $sponsorship->plan?->tier->value,
-                'frequency' => $sponsorship->plan?->frequency->value,
-                'netPrice' => $sponsorship->netPrice,
-                'status' => $sponsorship->status->value,
-                'paidUntil' => $sponsorship->paidUntil?->format(DATE_ATOM),
-                'scheduledPlan' => $sponsorship->scheduledPlan,
-                'collection' => $sponsorship->collection?->value,
-            ], $this->sponsorships->findBySponsor($sponsor->id)),
-        ]);
+        return new AccountResponse(
+            $this->personalData->billingDetails($this->sponsors->load($sponsor->id)->detailsId()),
+            array_map(static fn (PortalSponsorship $sponsorship) => $sponsorship->toResponse(), $this->sponsorships->findBySponsor($sponsor->id)),
+        );
     }
 }

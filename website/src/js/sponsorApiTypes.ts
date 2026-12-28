@@ -1,0 +1,121 @@
+// Generated from the classes in sponsor-api by sponsor-api/bin/generate-api-types. Do not edit.
+
+export interface AccountResponse {
+	billing: BillingDetails;
+	sponsorships: SponsorshipResponse[];
+}
+
+export interface BillingDetails {
+	name: string;
+	email: string;
+	street: string;
+	city: string;
+	postalCode: string;
+	country: string;
+	vatId: string | null;
+}
+
+export interface ChangePayload {
+	plan: Plan;
+	expectedTotal: number | null;
+}
+
+export interface ChangePricesResponse {
+	now: UpgradePrice | null;
+	renewal: Price;
+}
+
+export type Collection = 'stripe' | 'bank-transfer';
+
+export interface ConfirmEmailPayload {
+	code: string;
+	billing: BillingDetails;
+}
+
+export interface EmailConfirmationResponse {
+	id: string;
+}
+
+export interface EmailPayload {
+	email: string;
+}
+
+export type Frequency = 'monthly' | 'annual';
+
+export interface PaymentResponse {
+	clientSecret: string | null;
+}
+
+export interface Plan {
+	tier: Tier;
+	frequency: Frequency;
+}
+
+export interface Price {
+	net: number;
+	vat: number;
+	total: number;
+}
+
+export interface SignInPayload {
+	token: string;
+}
+
+export interface Signup {
+	billing: BillingDetails;
+	plan: Plan | null;
+	oneTimeAmount: number | null;
+	expectedTotal: number;
+	byTransfer: boolean;
+}
+
+export interface SignupFormAccountResponse {
+	billing: BillingDetails;
+	isSponsoring: boolean;
+}
+
+export interface SignupFormResponse {
+	country: string | null;
+	account: SignupFormAccountResponse | null;
+	stripePublishableKey: string;
+}
+
+export interface SponsorshipResponse {
+	plan: Plan | null;
+	netPrice: number;
+	status: SponsorshipStatus;
+	paidUntil: string | null;
+	scheduledPlan: Plan | null;
+	collection: Collection | null;
+}
+
+export type SponsorshipStatus = 'started' | 'active' | 'overdue' | 'cancelled' | 'ended' | 'abandoned';
+
+export type Tier = 'individual-developer' | 'small-team' | 'bronze-company' | 'silver-company' | 'gold-company';
+
+export interface UpgradePrice {
+	price: Price;
+	unused: number;
+	paidUntil: string;
+}
+
+export interface VatIdResponse {
+	answer: ViesAnswer;
+}
+
+export type ViesAnswer = 'registered' | 'not-registered' | 'unavailable';
+
+export interface SponsorApi {
+	'DELETE /session': {request: undefined; response: undefined};
+	'DELETE /sponsorship/change': {request: undefined; response: undefined};
+	'GET /account': {request: undefined; response: AccountResponse};
+	'GET /signup-form': {request: undefined; response: SignupFormResponse};
+	[path: `GET /sponsorship/change/${string}/${string}`]: {request: undefined; response: ChangePricesResponse};
+	[path: `GET /vat-ids/${string}/${string}`]: {request: undefined; response: VatIdResponse};
+	'POST /email-confirmations': {request: EmailPayload; response: EmailConfirmationResponse};
+	[path: `POST /email-confirmations/${string}`]: {request: ConfirmEmailPayload; response: undefined};
+	'POST /session': {request: SignInPayload; response: undefined};
+	'POST /sign-in-links': {request: EmailPayload; response: undefined};
+	'POST /sponsorship/change': {request: ChangePayload; response: PaymentResponse};
+	'POST /sponsorships': {request: Signup; response: PaymentResponse};
+}

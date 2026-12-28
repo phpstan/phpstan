@@ -37,6 +37,7 @@ vendor/bin/phpunit --testsuite=Sandbox               # needs STRIPE_* of a sandb
 APP_ENV=test bin/console cache:warmup && vendor/bin/phpstan   # also finds dead code
 vendor/bin/composer-dependency-analyser
 vendor/bin/phpcs
+bin/generate-api-types                               # the TypeScript side of the API's DTOs
 ```
 
 ## Stripe
@@ -123,6 +124,8 @@ The committed screenshots come from CI, because text is rendered differently els
 ```sh
 SPONSOR_API_URL=/sponsor-api npm run build && SPONSOR_API_URL=/sponsor-api npx vite preview --config vite.config.js
 ```
+
+Controllers take a DTO through `#[MapRequestPayload]` and return one through `#[Serialize]`; the classes that are only returned end with `Response`. `bin/generate-api-types` turns the routes and their DTOs into `website/src/js/sponsorApiTypes.ts`, and `callSponsorApi()` accepts nothing else. Run it after changing either, CI fails when the file is out of date.
 
 `website/src/js/sponsorPrices.ts` repeats the prices and VAT rules to show them. `SignupHandler` refuses a signup whose total differs.
 

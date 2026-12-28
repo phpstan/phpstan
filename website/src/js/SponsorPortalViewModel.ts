@@ -1,26 +1,8 @@
 import ko from '@tko/build.reference';
 import {sponsorPortalTemplate} from './SponsorPortal';
 import {SponsorshipChange} from './SponsorshipChange';
-import {BillingDetails, callSponsorApi, statusOf, tooManyEmails} from './sponsorApi';
-import {Frequency} from './sponsorPrices';
-
-export interface Sponsorship {
-	tier: string | null;
-	frequency: Exclude<Frequency, 'once'> | null;
-	/** In cents. */
-	netPrice: number;
-	/** Null for a one-time sponsorship. */
-	collection: 'stripe' | 'bank-transfer' | null;
-	status: 'started' | 'active' | 'overdue' | 'cancelled' | 'ended' | 'abandoned';
-	paidUntil: string | null;
-	/** Starts at the renewal. */
-	scheduledPlan: {tier: string; frequency: Exclude<Frequency, 'once'>} | null;
-}
-
-interface Account {
-	billing: BillingDetails;
-	sponsorships: Sponsorship[];
-}
+import {callSponsorApi, statusOf, tooManyEmails} from './sponsorApi';
+import type {AccountResponse, SponsorshipResponse} from './sponsorApiTypes';
 
 const genericError = 'Something went wrong. Please try again, or write to sponsor@phpstan.org.';
 
@@ -30,20 +12,20 @@ export class SponsorPortalViewModel extends ko.Component {
 
 	readonly state = ko.observable<'loading' | 'signed-out' | 'link-sent' | 'signed-in'>('loading');
 	readonly email = ko.observable('');
-	readonly account = ko.observable<Account | null>(null);
+	readonly account = ko.observable<AccountResponse | null>(null);
 	readonly isBusy = ko.observable(false);
 	readonly error = ko.observable<string | null>(null);
 	readonly message = ko.observable<string | null>(null);
 	readonly change = ko.observable<SponsorshipChange | null>(null);
 
 	/** The monthly or annual sponsorship. There is one at most. */
-	readonly sponsorship: ko.PureComputed<Sponsorship | null>;
+	readonly sponsorship: ko.PureComputed<SponsorshipResponse | null>;
 
 	constructor() {
 		super();
 
 		this.sponsorship = ko.pureComputed(() => this.account()?.sponsorships
-			.find((sponsorship) => sponsorship.tier !== null && ['active', 'overdue', 'cancelled'].includes(sponsorship.status)) ?? null);
+			.find((sponsorship) => sponsorship.plan !== null && ['active', 'overdue', 'cancelled'].includes(sponsorship.status)) ?? null);
 
 		const token = window.location.hash.substring(1);
 		if (token !== '') {
@@ -60,7 +42,7 @@ export class SponsorPortalViewModel extends ko.Component {
 	private async open(token: string): Promise<void> {
 		try {
 			if (token !== '') {
-				await callSponsorApi('POST', '/session', {token});
+				await callSponsorApi('POST /session', {token});
 			}
 		} catch (e) {
 			// somebody who is already signed in does not need the link
@@ -70,9 +52,9 @@ export class SponsorPortalViewModel extends ko.Component {
 		await this.load();
 	}
 
-	private async load(): Promise<Sponsorship | null> {
+	private async load(): Promise<SponsorshipResponse | null> {
 		try {
-			this.account(await callSponsorApi<Account>('GET', '/account'));
+			this.account(await callSponsorApi('GET /account'));
 			this.error(null);
 			this.state('signed-in');
 		} catch (e) {
@@ -86,7 +68,7 @@ export class SponsorPortalViewModel extends ko.Component {
 		return this.sponsorship();
 	}
 
-	startChange(sponsorship: Sponsorship): void {
+	startChange(sponsorship: SponsorshipResponse): void {
 		this.message(null);
 		this.change(new SponsorshipChange(sponsorship, this.account()!.billing, () => this.load(), (message) => {
 			this.change(null);
@@ -96,7 +78,7 @@ export class SponsorPortalViewModel extends ko.Component {
 
 	async dropScheduledChange(): Promise<void> {
 		await this.run(async () => {
-			await callSponsorApi('DELETE', '/sponsorship/change');
+			await callSponsorApi('DELETE /sponsorship/change');
 			await this.load();
 			this.message('Change undone.');
 		});
@@ -104,14 +86,14 @@ export class SponsorPortalViewModel extends ko.Component {
 
 	async sendLink(): Promise<void> {
 		await this.run(async () => {
-			await callSponsorApi('POST', '/sign-in-links', {email: this.email()});
+			await callSponsorApi('POST /sign-in-links', {email: this.email()});
 			this.state('link-sent');
 		});
 	}
 
 	async signOut(): Promise<void> {
 		await this.run(async () => {
-			await callSponsorApi('DELETE', '/session');
+			await callSponsorApi('DELETE /session');
 			this.account(null);
 			this.change(null);
 			this.message(null);

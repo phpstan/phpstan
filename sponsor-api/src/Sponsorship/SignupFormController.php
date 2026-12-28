@@ -9,10 +9,9 @@ use App\Sponsor\Sponsor;
 use Patchlevel\EventSourcing\Repository\Repository;
 use Patchlevel\EventSourcing\Repository\RepositoryManager;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
+use Symfony\Component\HttpKernel\Attribute\Serialize;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
@@ -36,17 +35,18 @@ final readonly class SignupFormController
     }
 
     #[Route('/signup-form', name: 'signup_form', methods: ['GET'])]
-    public function __invoke(Request $request, #[CurrentUser] ?SignedInSponsor $sponsor): Response
+    #[Serialize]
+    public function __invoke(Request $request, #[CurrentUser] ?SignedInSponsor $sponsor): SignupFormResponse
     {
         $ip = $request->getClientIp();
 
-        return new JsonResponse([
-            'country' => $ip === null ? null : $this->countries->guess($ip),
-            'account' => $sponsor === null ? null : [
-                'billing' => $this->personalData->billingDetails($this->sponsors->load($sponsor->id)->detailsId()),
-                'isSponsoring' => $this->sponsorships->hasRunningPlan($sponsor->id),
-            ],
-            'stripePublishableKey' => $this->stripePublishableKey,
-        ]);
+        return new SignupFormResponse(
+            $ip === null ? null : $this->countries->guess($ip),
+            $sponsor === null ? null : new SignupFormAccountResponse(
+                $this->personalData->billingDetails($this->sponsors->load($sponsor->id)->detailsId()),
+                $this->sponsorships->hasRunningPlan($sponsor->id),
+            ),
+            $this->stripePublishableKey,
+        );
     }
 }

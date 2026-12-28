@@ -1,5 +1,5 @@
 import {Appearance, ConfirmPaymentData, loadStripe, Stripe, StripeElements} from '@stripe/stripe-js';
-import type {BillingDetails} from './sponsorApi';
+import type {BillingDetails} from './sponsorApiTypes';
 
 // Stripe's card fields, in the form on /sponsor and in /sponsor/manage.
 

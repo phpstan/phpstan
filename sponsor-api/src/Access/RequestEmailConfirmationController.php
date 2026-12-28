@@ -5,11 +5,11 @@ namespace App\Access;
 use App\Infrastructure\Database\Transaction;
 use Psr\Clock\ClockInterface;
 use Ramsey\Uuid\Uuid;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\HttpKernel\Attribute\Serialize;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
@@ -30,7 +30,8 @@ final readonly class RequestEmailConfirmationController
     }
 
     #[Route('/email-confirmations', name: 'request_email_confirmation', methods: ['POST'], format: 'json')]
-    public function __invoke(Request $request, #[MapRequestPayload(acceptFormat: 'json')] EmailPayload $payload): Response
+    #[Serialize(Response::HTTP_CREATED)]
+    public function __invoke(Request $request, #[MapRequestPayload(acceptFormat: 'json')] EmailPayload $payload): EmailConfirmationResponse
     {
         $this->visitorLimiter->create($request->getClientIp())->consume()->ensureAccepted();
         $this->emailAddressLimiter->create(strtolower($payload->email))->consume()->ensureAccepted();
@@ -43,6 +44,6 @@ final readonly class RequestEmailConfirmationController
         });
         $this->bus->dispatch(new SendConfirmationEmail($confirmation->id));
 
-        return new JsonResponse(['id' => $confirmation->id], Response::HTTP_CREATED);
+        return new EmailConfirmationResponse($confirmation->id);
     }
 }

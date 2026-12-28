@@ -1,21 +1,8 @@
 import ko from '@tko/build.reference';
 import type {Stripe, StripeElements} from '@stripe/stripe-js';
-import {BillingDetails, callSponsorApi, statusOf} from './sponsorApi';
-import type {Sponsorship} from './SponsorPortalViewModel';
-import {Frequency, Tier, tiers} from './sponsorPrices';
-
-/** In cents. */
-interface Price {
-	net: number;
-	vat: number;
-	total: number;
-}
-
-export interface ChangePrices {
-	/** Null when the change waits for the renewal. The price is already lower by what is unused of the current plan. */
-	now: (Price & {unused: number; paidUntil: string}) | null;
-	renewal: Price;
-}
+import {callSponsorApi, statusOf} from './sponsorApi';
+import type {BillingDetails, ChangePricesResponse, Frequency, SponsorshipResponse} from './sponsorApiTypes';
+import {Tier, tiers} from './sponsorPrices';
 
 const genericError = 'Something went wrong. Please try again, or write to sponsor@phpstan.org.';
 
@@ -25,7 +12,7 @@ export class SponsorshipChange {
 	readonly tier: ko.Observable<Tier>;
 
 	/** Null until they are known, and for the current plan. */
-	readonly prices = ko.observable<ChangePrices | null>(null);
+	readonly prices = ko.observable<ChangePricesResponse | null>(null);
 	readonly isCurrentPlan: ko.PureComputed<boolean>;
 	readonly isBusy = ko.observable(false);
 	readonly error = ko.observable<string | null>(null);
@@ -45,16 +32,17 @@ export class SponsorshipChange {
 	 * @param done closes this with a message
 	 */
 	constructor(
-		readonly sponsorship: Sponsorship,
+		readonly sponsorship: SponsorshipResponse,
 		private readonly billing: BillingDetails,
-		private readonly reload: () => Promise<Sponsorship | null>,
+		private readonly reload: () => Promise<SponsorshipResponse | null>,
 		private readonly done: (message: string) => void,
 	) {
 		this.isTransfer = sponsorship.collection === 'bank-transfer';
-		this.frequency = ko.observable<Frequency>(sponsorship.frequency ?? 'monthly');
-		this.tier = ko.observable(tiers.find((tier) => tier.id === sponsorship.tier)!);
+		const plan = sponsorship.plan!;
+		this.frequency = ko.observable(plan.frequency);
+		this.tier = ko.observable(tiers.find((tier) => tier.id === plan.tier)!);
 		this.selection = ko.pureComputed(() => `${this.tier().id}/${this.frequency()}`);
-		this.isCurrentPlan = ko.pureComputed(() => this.selection() === `${sponsorship.tier}/${sponsorship.frequency}`);
+		this.isCurrentPlan = ko.pureComputed(() => this.selection() === `${plan.tier}/${plan.frequency}`);
 		this.selection.subscribe(() => {
 			this.error(null);
 			void this.loadPrices();
@@ -69,7 +57,7 @@ export class SponsorshipChange {
 
 		const selection = this.selection();
 		try {
-			const prices = await callSponsorApi<ChangePrices>('GET', `/sponsorship/change/${selection}`);
+			const prices = await callSponsorApi(`GET /sponsorship/change/${this.tier().id}/${this.frequency()}`);
 			// an answer about a plan that is no longer selected is ignored
 			if (selection === this.selection()) {
 				this.prices(prices);
@@ -88,9 +76,9 @@ export class SponsorshipChange {
 		}
 
 		await this.run(async () => {
-			const {clientSecret} = await callSponsorApi<{clientSecret: string | null}>('POST', '/sponsorship/change', {
+			const {clientSecret} = await callSponsorApi('POST /sponsorship/change', {
 				plan: {tier: this.tier().id, frequency: this.frequency()},
-				expectedTotal: prices.now?.total ?? null,
+				expectedTotal: prices.now?.price.total ?? null,
 			});
 			if (clientSecret !== null) {
 				await this.finishPayment(clientSecret);
@@ -104,7 +92,7 @@ export class SponsorshipChange {
 
 	/** The bank wants a confirmation, or refused the saved card. */
 	private async finishPayment(clientSecret: string): Promise<void> {
-		const {stripePublishableKey} = await callSponsorApi<{stripePublishableKey: string}>('GET', '/signup-form');
+		const {stripePublishableKey} = await callSponsorApi('GET /signup-form');
 		const {loadStripeJs, mountPayment, paymentAppearance} = await import('./sponsorPayment');
 		this.stripe ??= await loadStripeJs(stripePublishableKey);
 		const {paymentIntent} = await this.stripe.retrievePaymentIntent(clientSecret);
@@ -143,8 +131,8 @@ export class SponsorshipChange {
 	/** We learn about this payment from Stripe, which takes a moment. */
 	private async paid(): Promise<void> {
 		for (let attempt = 0; attempt < 10; attempt++) {
-			const sponsorship = await this.reload();
-			if (sponsorship?.tier === this.tier().id && sponsorship.frequency === this.frequency()) {
+			const plan = (await this.reload())?.plan;
+			if (plan?.tier === this.tier().id && plan.frequency === this.frequency()) {
 				break;
 			}
 

@@ -1,11 +1,13 @@
 // The prices and VAT rules of sponsor-api (Tier, Frequency and VatTreatment).
 // The API refuses a signup whose total differs from its own.
 
-export type Frequency = 'monthly' | 'annual' | 'once';
-export type ViesState = 'none' | 'checking' | 'registered' | 'not-registered' | 'unavailable';
+import type {Frequency as RecurringFrequency, Tier as TierId, ViesAnswer} from './sponsorApiTypes';
+
+export type Frequency = RecurringFrequency | 'once';
+export type ViesState = ViesAnswer | 'none' | 'checking';
 
 export interface Tier {
-	id: string;
+	id: TierId;
 	name: string;
 	monthlyPrice: number;
 	reward: string;

@@ -58,6 +58,11 @@ final readonly class PortalSponsorship
         return new CheckRenewalVat($this->id);
     }
 
+    public function toResponse(): SponsorshipResponse
+    {
+        return new SponsorshipResponse($this->plan, $this->netPrice, $this->status, $this->paidUntil, $this->scheduledPlan, $this->collection);
+    }
+
     public function transferSync(): SyncTransfer
     {
         return new SyncTransfer($this->id);

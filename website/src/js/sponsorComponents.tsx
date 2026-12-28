@@ -5,7 +5,7 @@ import {formatPrice, Frequency, Tier, tiers} from './sponsorPrices';
 
 const frequencyNames: Record<Frequency, string> = {monthly: 'Monthly', annual: 'Annual', once: 'One-time'};
 
-export function frequencyButtons(frequencies: Frequency[], selected: ko.Observable<Frequency>): JSX.Element {
+export function frequencyButtons<T extends Frequency>(frequencies: T[], selected: ko.Observable<T>): JSX.Element {
 	return choiceButtons('Frequency', frequencies, frequencyNames, selected);
 }
 
@@ -30,7 +30,7 @@ export function choiceButtons<T extends string>(label: string, values: T[], name
 	);
 }
 
-export function tierOptions(selected: ko.Observable<Tier>, frequency: ko.Observable<Frequency>, offered: Tier[] = tiers): JSX.Element {
+export function tierOptions(selected: ko.Observable<Tier>, frequency: () => Frequency, offered: Tier[] = tiers): JSX.Element {
 	return (
 		<div class="grid gap-3">
 			{offered.map((tier) => option(

@@ -2,9 +2,9 @@
 
 namespace App\Vat;
 
-enum ViesAnswer
+enum ViesAnswer: string
 {
-    case Registered;
-    case NotRegistered;
-    case Unavailable;
+    case Registered = 'registered';
+    case NotRegistered = 'not-registered';
+    case Unavailable = 'unavailable';
 }

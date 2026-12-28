@@ -1,26 +1,24 @@
 import $ from 'jquery';
+import type {SponsorApi} from './sponsorApiTypes';
 
 declare const __SPONSOR_API_URL__: string;
 
-export interface BillingDetails {
-	name: string;
-	email: string;
-	street: string;
-	city: string;
-	postalCode: string;
-	country: string;
-	vatId: string | null;
-}
+type Data<E extends keyof SponsorApi> = SponsorApi[E]['request'] extends undefined ? [] : [data: SponsorApi[E]['request']];
 
-/** Sends the session cookie too. Rejects with the jqXHR, see statusOf(). */
-export function callSponsorApi<T>(method: 'GET' | 'POST' | 'DELETE', path: string, data?: unknown): Promise<T> {
+/**
+ * Sends the session cookie too. Rejects with the jqXHR, see statusOf().
+ *
+ * @param endpoint such as 'GET /account'
+ */
+export function callSponsorApi<E extends keyof SponsorApi>(endpoint: E, ...[data]: Data<E>): Promise<SponsorApi[E]['response']> {
+	const [method, path] = endpoint.split(' ');
 	return Promise.resolve($.ajax({
 		url: __SPONSOR_API_URL__ + path,
 		method,
 		contentType: 'application/json',
 		data: data === undefined ? undefined : JSON.stringify(data),
 		xhrFields: {withCredentials: true},
-	}) as PromiseLike<T>);
+	}) as PromiseLike<SponsorApi[E]['response']>);
 }
 
 /** The HTTP status of a failed call. Undefined when the error is something else. */

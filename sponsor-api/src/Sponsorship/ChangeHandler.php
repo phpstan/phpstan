@@ -45,8 +45,7 @@ final readonly class ChangeHandler
         $this->sponsorships = $repositories->get(Sponsorship::class);
     }
 
-    /** @return array{?UpgradePrice, Price} what is paid now, null when the change waits for the renewal, and what each renewal costs */
-    public function prices(SponsorId $sponsorId, Plan $new): array
+    public function prices(SponsorId $sponsorId, Plan $new): ChangePricesResponse
     {
         $now = $this->clock->now();
         $sponsorship = $this->sponsorships->load($this->find($sponsorId));
@@ -56,16 +55,16 @@ final readonly class ChangeHandler
         $renewal = Price::of($new->price(), $this->sponsors->load($sponsorId)->vatTreatment($now));
         $transfer = array_find($sponsorship->uninvoicedUpgrades(), static fn (TransferUpgrade $upgrade) => $upgrade->plan->equals($new));
         if ($transfer !== null) {
-            return [$transfer->price($this->sponsors->load($sponsorId)->vatTreatment($now)), $renewal];
+            return new ChangePricesResponse($transfer->price($this->sponsors->load($sponsorId)->vatTreatment($now)), $renewal);
         }
 
         if ($sponsorship->requestedPlan() === null) {
-            return [null, $renewal];
+            return new ChangePricesResponse(null, $renewal);
         }
 
         $subscriptionId = $sponsorship->stripeSubscriptionId();
 
-        return [$this->stripe->upgradePrice($subscriptionId, $new, $this->upgradeVat($sponsorId, $subscriptionId, $now), $now), $renewal];
+        return new ChangePricesResponse($this->stripe->upgradePrice($subscriptionId, $new, $this->upgradeVat($sponsorId, $subscriptionId, $now), $now), $renewal);
     }
 
     /**
@@ -76,7 +75,7 @@ final readonly class ChangeHandler
     {
         $id = $this->find($sponsorId);
         $this->finishPrevious($id);
-        [$upgrade] = $this->prices($sponsorId, $new);
+        $upgrade = $this->prices($sponsorId, $new)->now;
         if ($upgrade?->price->total !== $expectedTotal) {
             throw new PriceChanged('The price of the change is different now.');
         }

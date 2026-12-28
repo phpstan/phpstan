@@ -25,6 +25,7 @@ use App\Sponsorship\Period;
 use App\Sponsorship\Plan;
 use App\Sponsorship\PortalSponsorship;
 use App\Sponsorship\SponsorshipId;
+use App\Sponsorship\SponsorshipResponse;
 use App\Sponsorship\SponsorshipStatus;
 use App\Sponsorship\Tier;
 use App\Vat\CheckRenewalVat;
@@ -118,6 +119,14 @@ final class PortalSponsorshipTest extends TestCase
         self::assertEquals(self::gold(), self::row(SponsorshipStatus::Active, scheduledPlan: self::gold())->renewalPlan());
         self::assertEquals(new CheckRenewalVat(self::ID), $row->vatCheck());
         self::assertEquals(new SyncTransfer(self::ID), $row->transferSync());
+    }
+
+    public function testResponse(): void
+    {
+        $paidUntil = new DateTimeImmutable('2027-02-01T00:00:00Z');
+        $row = new PortalSponsorship(self::ID, self::SPONSOR_ID, self::bronze(), 100_00, SponsorshipStatus::Active, $paidUntil, self::gold(), Collection::Stripe);
+
+        self::assertEquals(new SponsorshipResponse(self::bronze(), 100_00, SponsorshipStatus::Active, $paidUntil, self::gold(), Collection::Stripe), $row->toResponse());
     }
 
     public function testRenewsWithin(): void

@@ -41,6 +41,8 @@
             <directory suffix="Handler.php">src</directory>
             <!-- Requests with nothing but validation -->
             <directory suffix="Payload.php">src</directory>
+            <!-- What the API returns, without any logic -->
+            <directory suffix="Response.php">src</directory>
             <directory suffix="Projector.php">src</directory>
             <directory suffix="Repository.php">src</directory>
             <!-- Messages created by wiring -->

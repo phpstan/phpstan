@@ -20,3 +20,7 @@ services:
 		class: App\Tests\PHPStan\PatchlevelUsageProvider
 		tags:
 			- shipmonk.deadCode.memberUsageProvider
+	-
+		class: App\Tests\PHPStan\ResponseUsageProvider
+		tags:
+			- shipmonk.deadCode.memberUsageProvider

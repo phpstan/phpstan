@@ -60,7 +60,7 @@ final class ChangeTest extends WebTestCase
         $total = $net + (int) round($net * 0.21);
         self::assertSame(
             [
-                'now' => ['net' => $net, 'vat' => $total - $net, 'total' => $total, 'unused' => $credit, 'paidUntil' => gmdate(DATE_ATOM, $monthEnd)],
+                'now' => ['price' => ['net' => $net, 'vat' => $total - $net, 'total' => $total], 'unused' => $credit, 'paidUntil' => gmdate(DATE_ATOM, $monthEnd)],
                 'renewal' => ['net' => 100_00, 'vat' => 21_00, 'total' => 121_00],
             ],
             $this->request('GET', '/sponsorship/change/bronze-company/monthly'),
@@ -210,8 +210,9 @@ final class ChangeTest extends WebTestCase
         self::assertIsArray($sponsorships);
         self::assertCount(1, $sponsorships);
         self::assertIsArray($sponsorships[0]);
+        self::assertIsArray($sponsorships[0]['plan']);
 
-        return [$sponsorships[0]['tier'], $sponsorships[0]['frequency'], $sponsorships[0]['status']];
+        return [$sponsorships[0]['plan']['tier'], $sponsorships[0]['plan']['frequency'], $sponsorships[0]['status']];
     }
 
     /** @return array{plan: array{tier: string, frequency: string}, expectedTotal: ?int} */

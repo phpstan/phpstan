@@ -1,8 +1,9 @@
 import ko from '@tko/build.reference';
-import type {Sponsorship, SponsorPortalViewModel} from './SponsorPortalViewModel';
+import type {SponsorPortalViewModel} from './SponsorPortalViewModel';
+import type {ChangePricesResponse, Frequency, Plan, SponsorshipResponse} from './sponsorApiTypes';
 import {frequencyButtons, summaryRow, tierOptions} from './sponsorComponents';
-import {formatPrice, Frequency, tiers, transferPays} from './sponsorPrices';
-import {ChangePrices, SponsorshipChange} from './SponsorshipChange';
+import {formatPrice, tiers, transferPays} from './sponsorPrices';
+import type {SponsorshipChange} from './SponsorshipChange';
 import {button, input, label, link, panel, smallButton} from './sponsorStyles';
 import {when} from './tsx';
 
@@ -35,7 +36,7 @@ function signInForm(vm: SponsorPortalViewModel): JSX.Element {
 	);
 }
 
-function sponsorshipPanel(vm: SponsorPortalViewModel, sponsorship: Sponsorship | null): JSX.Element {
+function sponsorshipPanel(vm: SponsorPortalViewModel, sponsorship: SponsorshipResponse | null): JSX.Element {
 	if (sponsorship === null) {
 		return (
 			<div class={panel}>
@@ -45,17 +46,18 @@ function sponsorshipPanel(vm: SponsorPortalViewModel, sponsorship: Sponsorship |
 		);
 	}
 
+	const plan = sponsorship.plan!;
 	const day = formatDay(sponsorship.paidUntil!);
 	const next = sponsorship.scheduledPlan;
 	const isTransfer = sponsorship.collection === 'bank-transfer';
 	return (
 		<div class={panel}>
-			<p class="text-lg font-semibold">{tierName(sponsorship.tier!)}</p>
-			<p class="mt-1 text-sm text-gray-600">{`${cents(sponsorship.netPrice)} ${per(sponsorship.frequency!)}`}</p>
+			<p class="text-lg font-semibold">{tierName(plan)}</p>
+			<p class="mt-1 text-sm text-gray-600">{`${cents(sponsorship.netPrice)} ${per(plan.frequency)}`}</p>
 			<p class="mt-1 text-sm text-gray-600">
 				{next === null
 					? `${{overdue: isTransfer ? 'Renews on' : 'Payment due since', cancelled: 'Ends on'}[sponsorship.status as string] ?? 'Renews on'} ${day}`
-					: `Changes to ${tierName(next.tier)}, ${cents(planPrice(next.tier, next.frequency))} ${per(next.frequency)}, on ${day}`}
+					: `Changes to ${tierName(next)}, ${cents(planPrice(next))} ${per(next.frequency)}, on ${day}`}
 			</p>
 			{isTransfer && sponsorship.status === 'overdue' ? <p class="mt-1 text-sm font-medium text-red-700">Invoice overdue</p> : null}
 			{sponsorship.status !== 'active'
@@ -88,7 +90,7 @@ function changePanel(vm: SponsorPortalViewModel, change: SponsorshipChange): JSX
 	);
 }
 
-function changeSummary(change: SponsorshipChange, {now, renewal}: ChangePrices): JSX.Element {
+function changeSummary(change: SponsorshipChange, {now, renewal}: ChangePricesResponse): JSX.Element {
 	const renewalPrice = `${cents(renewal.total)} ${per(change.frequency())}`;
 	if (now === null) {
 		const day = formatDay(change.sponsorship.paidUntil!);
@@ -107,12 +109,12 @@ function changeSummary(change: SponsorshipChange, {now, renewal}: ChangePrices):
 				{/* Stripe.js injects the card fields */}
 				<div id="sponsor-payment" class="mb-5 empty:hidden"></div>
 				<dl class="text-sm">
-					{summaryRow(`${change.tier().name} until ${formatDay(now.paidUntil)}`, cents(now.net + now.unused))}
-					{summaryRow(`Unused ${tierName(change.sponsorship.tier!)}`, `−${cents(now.unused)}`)}
-					{now.vat === 0 ? null : summaryRow('VAT 21 %', cents(now.vat))}
+					{summaryRow(`${change.tier().name} until ${formatDay(now.paidUntil)}`, cents(now.price.net + now.unused))}
+					{summaryRow(`Unused ${tierName(change.sponsorship.plan!)}`, `−${cents(now.unused)}`)}
+					{now.price.vat === 0 ? null : summaryRow('VAT 21 %', cents(now.price.vat))}
 					<div class="mt-2 flex justify-between gap-4 border-t border-gray-200 pt-3 text-base font-semibold">
 						<dt>{change.isTransfer ? 'Total' : 'Total today'}</dt>
-						<dd>{cents(now.total)}</dd>
+						<dd>{cents(now.price.total)}</dd>
 					</div>
 				</dl>
 				{change.isTransfer ? <p class="mt-3 text-sm text-gray-600">We’ll email you the invoice. It’s due in 14 days.</p> : null}
@@ -122,7 +124,7 @@ function changeSummary(change: SponsorshipChange, {now, renewal}: ChangePrices):
 					type="submit"
 					class={button}
 					ko-enable={ko.pureComputed(() => !change.isBusy() && (!change.needsCard() || change.isPaymentReady()))}
-					ko-text={ko.pureComputed(() => change.isTransfer ? 'Change Sponsorship' : change.isBusy() ? 'Paying…' : `Pay ${cents(now.total)}`)}
+					ko-text={ko.pureComputed(() => change.isTransfer ? 'Change Sponsorship' : change.isBusy() ? 'Paying…' : `Pay ${cents(now.price.total)}`)}
 				>
 				</button>
 			</div>
@@ -146,12 +148,12 @@ function withVat(vat: number): string {
 	return vat === 0 ? '' : ' with VAT';
 }
 
-function tierName(id: string): string {
-	return tiers.find((tier) => tier.id === id)!.name;
+function tierName(plan: Plan): string {
+	return tiers.find((tier) => tier.id === plan.tier)!.name;
 }
 
-function planPrice(tier: string, frequency: Frequency): number {
-	return tiers.find(({id}) => id === tier)!.monthlyPrice * (frequency === 'annual' ? 12 : 1) * 100;
+function planPrice(plan: Plan): number {
+	return tiers.find((tier) => tier.id === plan.tier)!.monthlyPrice * (plan.frequency === 'annual' ? 12 : 1) * 100;
 }
 
 function formatDay(time: string): string {

@@ -2,18 +2,12 @@ import ko from '@tko/build.reference';
 import type {Stripe, StripeElements} from '@stripe/stripe-js';
 import countries from './data/countries.json';
 import {sponsorFormTemplate} from './SponsorForm';
-import {BillingDetails, callSponsorApi, statusOf, tooManyEmails} from './sponsorApi';
+import {callSponsorApi, statusOf, tooManyEmails} from './sponsorApi';
+import type {BillingDetails, Signup, SignupFormResponse} from './sponsorApiTypes';
 import {loadStripeJs, mountPayment, paymentAppearance, paymentParameters} from './sponsorPayment';
 import {allowsTransfer, Frequency, hasVatId, maximumAmount, minimumAmount, needsVies, oneTimeAmount, Price, price, Tier, tiers, ViesState} from './sponsorPrices';
 
 export type Step = 1 | 2 | 3 | 4;
-
-interface FormSetup {
-	country: string | null;
-	stripePublishableKey: string;
-	/** Of a visitor who is signed in. */
-	account: {billing: BillingDetails; isSponsoring: boolean} | null;
-}
 
 const genericError = 'Something went wrong and you haven’t been charged. Please try again, or write to sponsor@phpstan.org.';
 
@@ -54,7 +48,7 @@ export class SponsorFormViewModel extends ko.Component {
 	readonly netAmount: ko.PureComputed<number>;
 	readonly price: ko.PureComputed<Price>;
 
-	private setup: Promise<FormSetup> | null = null;
+	private setup: Promise<SignupFormResponse> | null = null;
 	private isSponsoring = false;
 	/** The address of the account the visitor is signed in to. */
 	private confirmedEmail: string | null = null;
@@ -130,7 +124,7 @@ export class SponsorFormViewModel extends ko.Component {
 				this.viesAnswered(answer);
 			}
 		};
-		callSponsorApi<{answer: ViesState}>('GET', `/vat-ids/${country}/${encodeURIComponent(this.vatId().trim())}`)
+		callSponsorApi(`GET /vat-ids/${country}/${encodeURIComponent(this.vatId().trim())}`)
 			.then((data) => answered(data.answer), () => answered('unavailable'));
 	}
 
@@ -192,7 +186,7 @@ export class SponsorFormViewModel extends ko.Component {
 	async sendCode(): Promise<void> {
 		await this.run(async () => {
 			const email = this.email();
-			const {id} = await callSponsorApi<{id: string}>('POST', '/email-confirmations', {email});
+			const {id} = await callSponsorApi('POST /email-confirmations', {email});
 			this.confirmation = {id, email};
 			this.code('');
 			this.step(3);
@@ -201,7 +195,7 @@ export class SponsorFormViewModel extends ko.Component {
 
 	async confirmEmail(): Promise<void> {
 		await this.run(async () => {
-			await callSponsorApi('POST', `/email-confirmations/${this.confirmation!.id}`, {code: this.code().trim(), billing: this.billing()});
+			await callSponsorApi(`POST /email-confirmations/${this.confirmation!.id}`, {code: this.code().trim(), billing: this.billing()});
 			this.confirmedEmail = this.confirmation!.email;
 			this.confirmation = null;
 			this.isSponsoring = false;
@@ -287,7 +281,7 @@ export class SponsorFormViewModel extends ko.Component {
 		this.error(null);
 		try {
 			if (this.method() === 'transfer') {
-				await callSponsorApi('POST', '/sponsorships', this.signupData());
+				await callSponsorApi('POST /sponsorships', this.signupData());
 				this.isPaid(true);
 				return;
 			}
@@ -321,12 +315,12 @@ export class SponsorFormViewModel extends ko.Component {
 		}
 	}
 
-	private signupData(): object {
-		const isOneTime = this.frequency() === 'once';
+	private signupData(): Signup {
+		const frequency = this.frequency();
 		return {
 			billing: this.billing(),
-			plan: isOneTime ? null : {tier: this.tier().id, frequency: this.frequency()},
-			oneTimeAmount: isOneTime ? this.netAmount() * 100 : null,
+			plan: frequency === 'once' ? null : {tier: this.tier().id, frequency},
+			oneTimeAmount: frequency === 'once' ? this.netAmount() * 100 : null,
 			expectedTotal: this.totalCents(),
 			byTransfer: this.method() === 'transfer',
 		};
@@ -337,8 +331,9 @@ export class SponsorFormViewModel extends ko.Component {
 		const data = this.signupData();
 		const content = JSON.stringify(data);
 		if (this.signup?.content !== content) {
-			const {clientSecret} = await callSponsorApi<{clientSecret: string}>('POST', '/sponsorships', data);
-			this.signup = {content, clientSecret};
+			const {clientSecret} = await callSponsorApi('POST /sponsorships', data);
+			// only a bank transfer has none
+			this.signup = {content, clientSecret: clientSecret!};
 		}
 
 		return this.signup.clientSecret;
@@ -376,8 +371,8 @@ export class SponsorFormViewModel extends ko.Component {
 	}
 
 	/** Loaded once; a failure is not kept. */
-	private loadSetup(): Promise<FormSetup> {
-		this.setup ??= callSponsorApi<FormSetup>('GET', '/signup-form').catch((e: unknown) => {
+	private loadSetup(): Promise<SignupFormResponse> {
+		this.setup ??= callSponsorApi('GET /signup-form').catch((e: unknown) => {
 			this.setup = null;
 			throw e;
 		});

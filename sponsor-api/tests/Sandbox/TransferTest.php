@@ -113,7 +113,7 @@ final class TransferTest extends WebTestCase
         $client->request('GET', '/sponsorship/change/silver-company/annual');
         self::assertResponseIsSuccessful();
         self::assertEquals([
-            'now' => ['net' => 2400_00, 'vat' => 0, 'total' => 2400_00, 'unused' => 1200_00, 'paidUntil' => $nextYear->format('Y-m-d') . 'T00:00:00+00:00'],
+            'now' => ['price' => ['net' => 2400_00, 'vat' => 0, 'total' => 2400_00], 'unused' => 1200_00, 'paidUntil' => $nextYear->format('Y-m-d') . 'T00:00:00+00:00'],
             'renewal' => ['net' => 3600_00, 'vat' => 0, 'total' => 3600_00],
         ], json_decode(self::string($client->getResponse()->getContent()), true, flags: JSON_THROW_ON_ERROR));
         $client->jsonRequest('POST', '/sponsorship/change', ['plan' => ['tier' => 'silver-company', 'frequency' => 'annual'], 'expectedTotal' => 2400_00]);
