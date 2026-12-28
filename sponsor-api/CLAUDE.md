@@ -124,7 +124,7 @@ An annual sponsorship from Bronze up can be paid by bank transfer in the SEPA co
 
 `TeamEmail` tells us in plain text about new, cancelled and ended sponsorships, about disputes to answer, and about logos to place.
 
-`emails/` is a Maizzle project that builds the Twig templates in `templates/emails`, which are not committed. A pure class such as `PaymentEmail` decides the content, its handler sends it. `EmailId` is made of what the email is about, so that repeating a message does not send it again. Add every new email to `tests/Email/SampleEmailsTest.php` and `emails/visual-tests/emails.spec.ts`.
+`emails/` is a Maizzle project that builds the Twig templates in `templates/emails`, which are not committed. A pure class such as `PaymentEmail` decides the content, its handler sends it. `EmailId` is made of what the email is about, so that repeating a message does not send it again. A button for something in the Billing tab links to `{{ manage_url }}#billing`. Add every new email to `tests/Email/SampleEmailsTest.php` and `emails/visual-tests/emails.spec.ts`.
 
 `emails/fonts/inter.woff2` is embedded in every email, so it has only Latin characters and the weights 400 to 700. Gmail cuts messages over 102 KB. Clients without web fonts, such as Gmail and Outlook, show the next font of `--font-sans`. It was made with fonttools from `inter-latin-wght-normal.woff2` of `@fontsource-variable/inter`:
 

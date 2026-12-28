@@ -8,6 +8,6 @@
 		<Text class="m-0 mb-6 text-base text-gray-700 dark:text-gray-300">Thank you for supporting PHPStan!</Text>
 		<Raw>{% endif %}</Raw>
 		<Rows />
-		<Button href="{{ manage_url }}" class="mt-2 rounded bg-brand text-white font-bold"><Raw>{{ card_expires ? 'Update card' : 'Manage sponsorship' }}</Raw></Button>
+		<Button href="{{ manage_url }}{{ card_expires ? '#billing' }}" class="mt-2 rounded bg-brand text-white font-bold"><Raw>{{ card_expires ? 'Update card' : 'Manage sponsorship' }}</Raw></Button>
 	</SponsorEmail>
 </template>

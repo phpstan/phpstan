@@ -136,7 +136,7 @@ export class SponsorshipChange {
 
 		this.error('Your card was declined. Please use another one.');
 		this.needsCard(true);
-		this.elements = this.stripe.elements({clientSecret, appearance: paymentAppearance()});
+		this.elements = this.stripe.elements({clientSecret, appearance: paymentAppearance(), loader: 'never'});
 		mountPayment(this.elements, () => this.isPaymentReady(true), () => this.error(genericError));
 	}
 

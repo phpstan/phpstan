@@ -224,6 +224,7 @@ export class SponsorFormViewModel extends ko.Component {
 				currency: 'eur',
 				allowedPaymentMethodTypes: [method === 'sepa-debit' ? 'sepa_debit' : 'card'],
 				appearance: paymentAppearance(),
+				loader: 'never',
 			});
 			mountPayment(this.elements, () => this.isPaymentReady(true), () => this.error(genericError));
 		} catch (e) {

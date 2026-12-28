@@ -16,7 +16,7 @@ export function sponsorPortalTemplate(vm: SponsorPortalViewModel): JSX.Element {
 	return (
 		<section class="text-gray-900">
 			<div class="mb-5 flex flex-wrap items-baseline justify-between gap-x-4">
-				<h2 class="text-xl font-bold tracking-tight sm:text-2xl" ko-text={ko.pureComputed(() => vm.state() === 'signed-in' ? 'Your sponsorship' : 'Manage your sponsorship')}></h2>
+				<h2 id="sponsor-portal-heading" class="scroll-mt-24 text-xl font-bold tracking-tight sm:text-2xl" ko-text={ko.pureComputed(() => vm.state() === 'signed-in' ? 'Your sponsorship' : 'Manage your sponsorship')}></h2>
 				{when(() => vm.state() === 'signed-in', () => <button type="button" class={`text-sm text-gray-700 ${link}`} ko-click={() => void vm.signOut()}>Sign Out</button>)}
 			</div>
 			{when(() => vm.state() === 'signed-in', () => tabs(vm))}

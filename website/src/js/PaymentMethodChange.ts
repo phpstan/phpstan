@@ -88,7 +88,7 @@ export class PaymentMethodChange {
 		]);
 		this.due(due);
 		this.stripe ??= await loadStripeJs(stripePublishableKey);
-		this.elements = this.stripe.elements({clientSecret, appearance: paymentAppearance()});
+		this.elements = this.stripe.elements({clientSecret, appearance: paymentAppearance(), loader: 'never'});
 		mountPayment(this.elements, () => this.isReady(true), () => this.error(genericError));
 	}
 

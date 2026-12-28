@@ -8,6 +8,6 @@
 		<Text class="m-0 mb-6 text-base text-gray-700 dark:text-gray-300">Your VAT ID is not registered in VIES, the EU's register of VAT IDs, so we have to add VAT to your next payment. If your VAT ID has changed, please update your billing details before that day.</Text>
 		<Raw>{% endif %}</Raw>
 		<Rows />
-		<Button href="{{ manage_url }}" class="mt-2 rounded bg-brand text-white font-bold">Update billing details</Button>
+		<Button href="{{ manage_url }}#billing" class="mt-2 rounded bg-brand text-white font-bold">Update billing details</Button>
 	</SponsorEmail>
 </template>

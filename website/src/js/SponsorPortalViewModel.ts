@@ -11,6 +11,8 @@ import {formatDay} from './sponsorComponents';
 const genericError = 'Something went wrong. Please try again, or write to sponsor@phpstan.org.';
 /** What a link to confirm a new address starts with. */
 const emailToken = 'email=';
+/** Where emails link to the Billing tab. */
+const billingHash = 'billing';
 
 export type Tab = 'sponsorship' | 'billing' | 'invoices';
 
@@ -50,12 +52,26 @@ export class SponsorPortalViewModel extends ko.Component {
 
 		this.isEditing = ko.pureComputed(() => this.billing() !== null || this.newEmail() !== null || this.paymentMethod() !== null);
 
+		// both are shown under the heading, and the button that caused them may be far below
+		this.subscribe(ko.pureComputed(() => this.message() ?? this.error()), (text) => {
+			if (text !== null) {
+				setTimeout(() => document.getElementById('sponsor-portal-heading')?.scrollIntoView({block: 'nearest'}));
+			}
+		});
+
 		const token = window.location.hash.substring(1);
 		if (token !== '') {
 			// the link works once, so it should not stay in the history
 			window.history.replaceState(null, '', window.location.pathname);
 		}
-		void (token.startsWith(emailToken) ? this.confirmEmail(token.substring(emailToken.length)) : this.open(token));
+
+		if (token === billingHash) {
+			void this.openBilling();
+		} else if (token.startsWith(emailToken)) {
+			void this.confirmEmail(token.substring(emailToken.length));
+		} else {
+			void this.open(token);
+		}
 	}
 
 	get template(): JSX.Element {
@@ -75,6 +91,13 @@ export class SponsorPortalViewModel extends ko.Component {
 		await this.load();
 	}
 
+	private async openBilling(): Promise<void> {
+		await this.load();
+		if (this.account() !== null) {
+			this.tab('billing');
+		}
+	}
+
 	private async confirmEmail(token: string): Promise<void> {
 		let message: string | null = null;
 		let error: string | null = null;
@@ -86,10 +109,7 @@ export class SponsorPortalViewModel extends ko.Component {
 		}
 
 		// the visitor may not be signed in on this device
-		await this.load();
-		if (this.account() !== null) {
-			this.tab('billing');
-		}
+		await this.openBilling();
 		this.message(message);
 		this.error(error ?? this.error());
 	}
