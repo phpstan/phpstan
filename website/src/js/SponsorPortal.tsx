@@ -1,7 +1,10 @@
 import ko from '@tko/build.reference';
-import type {SponsorPortalViewModel} from './SponsorPortalViewModel';
-import type {ChangePricesResponse, Frequency, Plan, SponsorshipResponse} from './sponsorApiTypes';
-import {frequencyButtons, summaryRow, tierOptions} from './sponsorComponents';
+import type {BillingFields} from './BillingFields';
+import countries from './data/countries.json';
+import type {SponsorPortalViewModel, Tab} from './SponsorPortalViewModel';
+import {invoicePdfUrl} from './sponsorApi';
+import type {BillingDetails, ChangePricesResponse, Frequency, InvoiceResponse, Plan, Price, SponsorshipResponse} from './sponsorApiTypes';
+import {billingFields, frequencyButtons, summaryRow, tierOptions} from './sponsorComponents';
 import {formatPrice, tiers, transferPays} from './sponsorPrices';
 import type {SponsorshipChange} from './SponsorshipChange';
 import {button, dangerButton, input, label, link, panel, smallButton} from './sponsorStyles';
@@ -15,15 +18,41 @@ export function sponsorPortalTemplate(vm: SponsorPortalViewModel): JSX.Element {
 				<h2 class="text-xl font-bold tracking-tight sm:text-2xl" ko-text={ko.pureComputed(() => vm.state() === 'signed-in' ? 'Your sponsorship' : 'Manage your sponsorship')}></h2>
 				{when(() => vm.state() === 'signed-in', () => <button type="button" class={`text-sm text-gray-700 ${link}`} ko-click={() => void vm.signOut()}>Sign Out</button>)}
 			</div>
+			{when(() => vm.state() === 'signed-in', () => tabs(vm))}
 			{when(() => vm.error() !== null, () => <div class="mb-4 rounded-md bg-red-50 p-4 text-sm font-medium text-red-800" role="alert" ko-text={vm.error}></div>)}
 			{when(() => vm.state() === 'loading', () => <div class="mx-auto w-12 h-12 my-12"><div class="spinner"></div></div>)}
 			{when(() => vm.state() === 'signed-out', () => signInForm(vm))}
 			{when(() => vm.state() === 'link-sent', () => <div class="rounded-md bg-green-50 p-4 text-green-800" role="status">Check your email for a sign-in link.</div>)}
 			{when(() => vm.message() !== null, () => <div class="mb-4 rounded-md bg-green-50 p-4 text-green-800" role="status" ko-text={vm.message}></div>)}
-			{when(() => vm.state() === 'signed-in' && vm.change() === null && !vm.isCancelling(), () => sponsorshipPanel(vm, vm.sponsorship()))}
+			{when(() => vm.state() === 'signed-in' && vm.tab() === 'sponsorship' && vm.change() === null && !vm.isCancelling(), () => sponsorshipPanel(vm, vm.sponsorship()))}
 			{when(() => vm.change() !== null, () => changePanel(vm, vm.change()!))}
 			{when(() => vm.isCancelling() && vm.sponsorship() !== null, () => cancelPanel(vm, vm.sponsorship()!))}
+			{when(() => vm.account() !== null && vm.tab() === 'billing' && vm.billing() === null, () => billingPanel(vm, vm.account()!.billing))}
+			{when(() => vm.billing() !== null, () => billingForm(vm, vm.billing()!))}
+			{when(() => vm.account() !== null && vm.tab() === 'invoices', () => invoiceTable(vm.account()!.invoices))}
 		</section>
+	);
+}
+
+function tabs(vm: SponsorPortalViewModel): JSX.Element {
+	const labels: [Tab, string][] = [['sponsorship', 'Sponsorship'], ['billing', 'Billing']];
+	if (vm.account()!.invoices.length > 0) {
+		labels.push(['invoices', 'Invoices']);
+	}
+
+	return (
+		<nav class="mb-5 flex gap-x-5 text-sm text-gray-600" aria-label="Sections">
+			{labels.map(([tab, label]) => (
+				<button
+					type="button"
+					ko-css={{'font-semibold text-gray-900 border-b-2 border-indigo-600': ko.pureComputed(() => vm.tab() === tab), 'hover:text-gray-900': ko.pureComputed(() => vm.tab() !== tab)}}
+					ko-attr={{'aria-current': ko.pureComputed(() => vm.tab() === tab ? 'page' : null)}}
+					ko-click={() => vm.show(tab)}
+				>
+					{label}
+				</button>
+			))}
+		</nav>
 	);
 }
 
@@ -81,6 +110,51 @@ function cancelPanel(vm: SponsorPortalViewModel, sponsorship: SponsorshipRespons
 			<p class="mt-1 text-sm text-gray-600">{endsToday ? 'It ends today.' : `It ends on ${formatDay(sponsorship.paidUntil!)}.${sponsorship.collection === 'bank-transfer' ? ' If you haven’t paid for it yet, it ends today.' : ''}`}</p>
 			<button type="button" class={dangerButton} ko-disable={vm.isBusy} ko-click={() => void vm.cancel()}>Cancel Sponsorship</button>
 			<button type="button" class={`mt-3 text-sm text-gray-700 ${link}`} ko-disable={vm.isBusy} ko-click={() => vm.isCancelling(false)}>Close</button>
+		</div>
+	);
+}
+
+function billingPanel(vm: SponsorPortalViewModel, billing: BillingDetails): JSX.Element {
+	const country = countries.find(({country_code: code}) => code === billing.country)?.country_name ?? billing.country;
+	const lines = [billing.name, billing.street, `${billing.postalCode} ${billing.city}`, country, ...(billing.vatId === null ? [] : [`VAT ID ${billing.vatId}`]), billing.email];
+	return (
+		<div class={panel}>
+			<h3 class="text-lg font-semibold">Billing details</h3>
+			{lines.map((line) => <p class="mt-1 text-sm text-gray-600 break-words">{line}</p>)}
+			<button type="button" class={`mt-4 ${smallButton}`} ko-click={() => vm.editBilling()}>Change</button>
+		</div>
+	);
+}
+
+function billingForm(vm: SponsorPortalViewModel, fields: BillingFields): JSX.Element {
+	return (
+		<form class={panel} ko-submit={() => vm.saveBilling(fields)}>
+			<h3 class="mb-4 text-lg font-semibold">Billing details</h3>
+			{billingFields(fields, false)}
+			<button type="submit" class={button} ko-disable={vm.isBusy} ko-text={ko.pureComputed(() => fields.isWaitingForVies() ? 'Checking VAT ID…' : 'Save')}></button>
+			<button type="button" class={`mt-3 text-sm text-gray-700 ${link}`} ko-disable={vm.isBusy} ko-click={() => vm.billing(null)}>Close</button>
+		</form>
+	);
+}
+
+function invoiceTable(invoices: InvoiceResponse[]): JSX.Element {
+	return (
+		<div class={panel}>
+			<table class="w-full text-sm">
+				<thead class="sr-only">
+					<tr><th>Paid on</th><th>Number</th><th>Total</th><th>File</th></tr>
+				</thead>
+				<tbody class="divide-y divide-gray-200">
+					{invoices.map(({id, number, paidOn, total, hasPdf}) => (
+						<tr>
+							<td class="py-2 pr-3">{formatDay(paidOn)}</td>
+							<td class="py-2 pr-3">{number}</td>
+							<td class="py-2 pr-3 text-right">{cents(total)}</td>
+							<td class="py-2 text-right">{hasPdf ? <a class={link} href={invoicePdfUrl(id)} aria-label={`Download invoice ${number}`}>PDF</a> : null}</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
 		</div>
 	);
 }
@@ -165,6 +239,11 @@ function tierName(plan: Plan): string {
 	return tiers.find((tier) => tier.id === plan.tier)!.name;
 }
 
-function formatDay(time: string): string {
-	return new Date(time).toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'});
+/** @param time with or without the time of the day; a day is the same everywhere */
+export function formatDay(time: string): string {
+	return new Date(time).toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric', timeZone: time.includes('T') ? undefined : 'UTC'});
+}
+
+export function formatRenewal(sponsorship: SponsorshipResponse, {total, vat}: Price): string {
+	return `${cents(total)} ${per((sponsorship.scheduledPlan ?? sponsorship.plan!).frequency)} ${vat === 0 ? 'without' : 'with'} VAT`;
 }

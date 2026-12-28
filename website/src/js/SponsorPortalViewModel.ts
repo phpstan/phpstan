@@ -1,10 +1,13 @@
 import ko from '@tko/build.reference';
-import {sponsorPortalTemplate} from './SponsorPortal';
+import {BillingFields} from './BillingFields';
+import {formatDay, formatRenewal, sponsorPortalTemplate} from './SponsorPortal';
 import {SponsorshipChange} from './SponsorshipChange';
 import {callSponsorApi, statusOf, tooManyEmails} from './sponsorApi';
-import type {AccountResponse, SponsorshipResponse} from './sponsorApiTypes';
+import type {AccountResponse, BillingDetails, SponsorshipResponse} from './sponsorApiTypes';
 
 const genericError = 'Something went wrong. Please try again, or write to sponsor@phpstan.org.';
+export type Tab = 'sponsorship' | 'billing' | 'invoices';
+
 const notNow = 'This isn’t possible right now. Please try again tomorrow.';
 
 // The page /sponsor/manage.
@@ -19,6 +22,9 @@ export class SponsorPortalViewModel extends ko.Component {
 	readonly message = ko.observable<string | null>(null);
 	readonly change = ko.observable<SponsorshipChange | null>(null);
 	readonly isCancelling = ko.observable(false);
+	readonly tab = ko.observable<Tab>('sponsorship');
+	/** Null while the billing details are not being edited. */
+	readonly billing = ko.observable<BillingFields | null>(null);
 
 	/** The monthly or annual sponsorship. There is one at most. */
 	readonly sponsorship: ko.PureComputed<SponsorshipResponse | null>;
@@ -63,13 +69,31 @@ export class SponsorPortalViewModel extends ko.Component {
 			if (statusOf(e) !== 401) {
 				this.error(genericError);
 			}
-			this.account(null);
-			this.change(null);
-			this.isCancelling(false);
-			this.state('signed-out');
+			this.leave();
 		}
 
 		return this.sponsorship();
+	}
+
+	private leave(): void {
+		this.message(null);
+		this.stopEditing();
+		this.tab('sponsorship');
+		this.account(null);
+		this.state('signed-out');
+	}
+
+	show(tab: Tab): void {
+		this.message(null);
+		this.error(null);
+		this.stopEditing();
+		this.tab(tab);
+	}
+
+	private stopEditing(): void {
+		this.change(null);
+		this.isCancelling(false);
+		this.billing(null);
 	}
 
 	startChange(sponsorship: SponsorshipResponse): void {
@@ -111,6 +135,34 @@ export class SponsorPortalViewModel extends ko.Component {
 		}, {422: notNow});
 	}
 
+	editBilling(): void {
+		this.message(null);
+		this.error(null);
+		const fields = new BillingFields();
+		fields.fillIn(this.account()!.billing);
+		this.billing(fields);
+	}
+
+	saveBilling(fields: BillingFields): void {
+		fields.submit(() => void this.sendBilling(fields.value()));
+	}
+
+	private async sendBilling(billing: BillingDetails): Promise<void> {
+		const before = this.account()!.billing;
+		const isTaxChanged = billing.country !== before.country || billing.vatId !== before.vatId;
+		await this.run(async () => {
+			const {renewal} = await callSponsorApi('PUT /account/billing', billing);
+			const sponsorship = await this.load();
+			this.billing(null);
+			this.message(isTaxChanged && renewal !== null && sponsorship !== null
+				? `Saved. From ${formatDay(sponsorship.paidUntil!)}, you’ll pay ${formatRenewal(sponsorship, renewal)}.`
+				: 'Saved.');
+		}, {
+			422: isTaxChanged && this.sponsorship() !== null ? 'You can change the country and the VAT ID once your payment goes through.' : 'Please check your billing details.',
+			429: 'Too many attempts. Please try again in an hour.',
+		});
+	}
+
 	async sendLink(): Promise<void> {
 		await this.run(async () => {
 			await callSponsorApi('POST /sign-in-links', {email: this.email()});
@@ -121,10 +173,7 @@ export class SponsorPortalViewModel extends ko.Component {
 	async signOut(): Promise<void> {
 		await this.run(async () => {
 			await callSponsorApi('DELETE /session');
-			this.account(null);
-			this.change(null);
-			this.message(null);
-			this.state('signed-out');
+			this.leave();
 		}, {});
 	}
 
@@ -141,9 +190,10 @@ export class SponsorPortalViewModel extends ko.Component {
 		} catch (e) {
 			const status = statusOf(e) ?? 0;
 			if (this.state() === 'signed-in' && [401, 422].includes(status)) {
+				const wasSponsoring = this.sponsorship() !== null;
 				this.isCancelling(false);
 				await this.load();
-				if (this.sponsorship() === null) {
+				if (this.account() === null || (wasSponsoring && this.sponsorship() === null)) {
 					// the session expired or the sponsorship ended in the meantime, which the page shows now
 					return;
 				}

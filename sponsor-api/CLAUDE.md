@@ -136,6 +136,13 @@ npm run test:visual                                                      # in em
 
 The committed screenshots come from CI, because text is rendered differently elsewhere. When an email changes, take them from the `email-screenshots` artifact of the failed `Emails` job.
 
+## Billing details and invoices in the portal
+
+- `BillingHandler` saves new details, asks VIES about the VAT ID and tells Stripe. The address in them cannot change here, because it signs the sponsor in.
+- **The country and the VAT ID cannot change while a card payment is due.** Stripe has already put the VAT on that invoice, and ours takes the current details when it is issued.
+- `PortalInvoice` is one row per payment, filled from the `payment-` and the `invoice-` stream in any order, because a rebuild reads one stream after another. The portal lists it once it is paid and has a number.
+- `InvoicePdfController` sends the PDF from our storage to its sponsor only. Bref needs `BREF_BINARY_RESPONSES=1` for it.
+
 ## The form and the portal
 
 `website/src/js/SponsorForm*` is the form on /sponsor, and `SponsorPortal*` is /sponsor/manage. They exist only when the website is built with `SPONSOR_API_URL`. To try it, run the API on port 8000 with `STRIPE_SECRET_KEY` and `STRIPE_PUBLISHABLE_KEY` of a sandbox, `MAILER_DSN` of a Mailpit and `WEBSITE_URL` for the links in emails, then in `website/`:

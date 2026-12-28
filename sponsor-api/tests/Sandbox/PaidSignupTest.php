@@ -137,6 +137,10 @@ final class PaidSignupTest extends WebTestCase
         $stripe = self::getContainer()->get(StripeClient::class);
         self::assertSame('Street 2', $stripe->customers->retrieve($customerId)->address?->line1);
         self::assertCount(2, $stripe->invoices->all(['customer' => $customerId])->data);
+
+        $client->jsonRequest('PUT', '/account/billing', ['street' => 'Street 3'] + $billing);
+        self::assertResponseIsSuccessful();
+        self::assertSame('Street 3', $stripe->customers->retrieve($customerId)->address->line1);
         $stripe->customers->delete($customerId);
     }
 

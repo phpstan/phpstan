@@ -3,6 +3,7 @@
 export interface AccountResponse {
 	billing: BillingDetails;
 	sponsorships: SponsorshipResponse[];
+	invoices: InvoiceResponse[];
 }
 
 export interface BillingDetails {
@@ -13,6 +14,10 @@ export interface BillingDetails {
 	postalCode: string;
 	country: string;
 	vatId: string | null;
+}
+
+export interface BillingSavedResponse {
+	renewal: Price | null;
 }
 
 export interface ChangePayload {
@@ -41,6 +46,14 @@ export interface EmailPayload {
 }
 
 export type Frequency = 'monthly' | 'annual';
+
+export interface InvoiceResponse {
+	id: string;
+	number: string;
+	paidOn: string;
+	total: number;
+	hasPdf: boolean;
+}
 
 export interface PaymentResponse {
 	clientSecret: string | null;
@@ -111,6 +124,7 @@ export interface SponsorApi {
 	'DELETE /sponsorship/cancellation': {request: undefined; response: undefined};
 	'DELETE /sponsorship/change': {request: undefined; response: undefined};
 	'GET /account': {request: undefined; response: AccountResponse};
+	[path: `GET /invoices/${string}/pdf`]: {request: undefined; response: undefined};
 	'GET /signup-form': {request: undefined; response: SignupFormResponse};
 	[path: `GET /sponsorship/change/${string}/${string}/${string}`]: {request: undefined; response: ChangePricesResponse};
 	[path: `GET /vat-ids/${string}/${string}`]: {request: undefined; response: VatIdResponse};
@@ -121,4 +135,5 @@ export interface SponsorApi {
 	'POST /sponsorship/cancellation': {request: undefined; response: undefined};
 	'POST /sponsorship/change': {request: ChangePayload; response: PaymentResponse};
 	'POST /sponsorships': {request: Signup; response: PaymentResponse};
+	'PUT /account/billing': {request: BillingDetails; response: BillingSavedResponse};
 }

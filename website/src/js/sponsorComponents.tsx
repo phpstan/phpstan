@@ -1,7 +1,8 @@
 import ko from '@tko/build.reference';
+import type {BillingFields} from './BillingFields';
 import type {PlanAmount} from './PlanAmount';
-import {formatPrice, Frequency, highestPrice, lowestPrice, Tier, tiers} from './sponsorPrices';
-import {input, label as labelClass} from './sponsorStyles';
+import {formatPrice, Frequency, hasVatId, highestPrice, lowestPrice, Tier, tiers} from './sponsorPrices';
+import {input, label as labelClass, link} from './sponsorStyles';
 import {when} from './tsx';
 
 // Parts shared by the form on /sponsor and by /sponsor/manage.
@@ -91,6 +92,63 @@ export function summaryRow(label: string, amount: string): JSX.Element {
 		<div class="flex justify-between gap-4 py-1">
 			<dt class="text-gray-600">{label}</dt>
 			<dd class="whitespace-nowrap">{amount}</dd>
+		</div>
+	);
+}
+
+export function billingFields(fields: BillingFields, withEmail: boolean): JSX.Element {
+	return (
+		<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+			{textField('sponsor-name', 'Name or company', fields.name, 'name', 'sm:col-span-2')}
+			{withEmail ? textField('sponsor-email', 'Email', fields.email, 'email', 'sm:col-span-2', 'email') : null}
+			{textField('sponsor-street', 'Street and number', fields.street, 'street-address', 'sm:col-span-2')}
+			{textField('sponsor-city', 'City', fields.city, 'address-level2')}
+			{textField('sponsor-postal-code', 'Postal code', fields.postalCode, 'postal-code')}
+			<div>
+				<label for="sponsor-country" class={labelClass}>Country</label>
+				<select id="sponsor-country" autocomplete="country" class={input} ko-attr={{required: 'required'}} ko-value={fields.country}>
+					<option value="">Choose a country</option>
+					{fields.countries.map((country) => <option value={country.country_code}>{country.country_name}</option>)}
+				</select>
+			</div>
+			{when(() => hasVatId(fields.country() ?? ''), () => (
+				<div>
+					<label for="sponsor-vat-id" class={labelClass}>VAT ID (optional)</label>
+					<input type="text" id="sponsor-vat-id" class={input} ko-textInput={fields.vatId} aria-describedby="sponsor-vies" />
+					<p id="sponsor-vies" class="mt-1 text-sm" role="status">{viesState(fields)}</p>
+				</div>
+			))}
+		</div>
+	);
+}
+
+function viesState(fields: BillingFields): ko.PureComputed<JSX.Element | null> {
+	return ko.pureComputed(() => {
+		switch (fields.vies()) {
+			case 'checking':
+				return <span class="text-gray-600">Checking…</span>;
+			case 'registered':
+				return <span class="text-green-700">Valid. Reverse charge, 0 % VAT.</span>;
+			case 'not-registered':
+				return <span class="text-red-700">Not registered in VIES. 21 % VAT.</span>;
+			case 'unavailable':
+				return (
+					<span class="text-red-700">
+						{'VIES isn’t responding. 21 % VAT. '}
+						<button type="button" class={link} ko-click={() => fields.checkVatId()}>Try Again</button>
+					</span>
+				);
+			default:
+				return null;
+		}
+	});
+}
+
+function textField(id: string, label: string, value: ko.Observable<string>, autocomplete: string, className = '', type = 'text'): JSX.Element {
+	return (
+		<div class={className}>
+			<label for={id} class={labelClass}>{label}</label>
+			<input type={type} id={id} autocomplete={autocomplete} class={input} ko-attr={{required: 'required'}} ko-textInput={value} />
 		</div>
 	);
 }

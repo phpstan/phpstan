@@ -21,6 +21,11 @@ export function callSponsorApi<E extends keyof SponsorApi>(endpoint: E, ...[data
 	}) as PromiseLike<SponsorApi[E]['response']>);
 }
 
+/** Where the browser saves the invoice from. */
+export function invoicePdfUrl(id: string): string {
+	return `${__SPONSOR_API_URL__}/invoices/${encodeURIComponent(id)}/pdf`;
+}
+
 /** The HTTP status of a failed call. Undefined when the error is something else. */
 export function statusOf(e: unknown): number | undefined {
 	return (e as Partial<JQuery.jqXHR>).status;

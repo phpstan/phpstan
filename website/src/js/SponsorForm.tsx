@@ -1,7 +1,7 @@
 import ko from '@tko/build.reference';
 import type {SponsorFormViewModel} from './SponsorFormViewModel';
-import {choiceButtons, frequencyButtons, option, summaryRow, tierOptions} from './sponsorComponents';
-import {formatPrice, hasVatId, oneTimeAmount} from './sponsorPrices';
+import {billingFields, choiceButtons, frequencyButtons, option, summaryRow, tierOptions} from './sponsorComponents';
+import {formatPrice, oneTimeAmount} from './sponsorPrices';
 import {button, input, label as labelClass, link, panel} from './sponsorStyles';
 import {when} from './tsx';
 
@@ -16,7 +16,7 @@ export function sponsorFormTemplate(vm: SponsorFormViewModel): JSX.Element {
 			{when(vm.isPaid, () => (
 				<div class="mt-6 rounded-md bg-green-50 p-4 text-green-800" role="status">
 					<h4 class="text-lg font-medium">Thank you for sponsoring PHPStan!</h4>
-					{when(() => vm.method() === 'transfer', () => <p class="mt-1 text-sm">Your sponsorship is active. We’ve sent the proforma invoice to <span ko-text={vm.email}></span>.</p>)}
+					{when(() => vm.method() === 'transfer', () => <p class="mt-1 text-sm">Your sponsorship is active. We’ve sent the proforma invoice to <span ko-text={vm.billing.email}></span>.</p>)}
 				</div>
 			))}
 			{when(() => !vm.isPaid(), () => (
@@ -69,62 +69,20 @@ function billingStep(vm: SponsorFormViewModel): JSX.Element {
 	return (
 		<form ko-submit={() => vm.confirmBilling()}>
 			<div class={panel}>
-				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-					{textField('sponsor-name', 'Name or company', vm.name, 'name', 'sm:col-span-2')}
-					{textField('sponsor-email', 'Email', vm.email, 'email', 'sm:col-span-2', 'email')}
-					{textField('sponsor-street', 'Street and number', vm.street, 'street-address', 'sm:col-span-2')}
-					{textField('sponsor-city', 'City', vm.city, 'address-level2')}
-					{textField('sponsor-postal-code', 'Postal code', vm.postalCode, 'postal-code')}
-					<div>
-						<label for="sponsor-country" class={labelClass}>Country</label>
-						<select id="sponsor-country" autocomplete="country" class={input} ko-attr={{required: 'required'}} ko-value={vm.country}>
-							<option value="">Choose a country</option>
-							{vm.countries.map((country) => <option value={country.country_code}>{country.country_name}</option>)}
-						</select>
-					</div>
-					{when(() => hasVatId(vm.country() ?? ''), () => (
-						<div>
-							<label for="sponsor-vat-id" class={labelClass}>VAT ID (optional)</label>
-							<input type="text" id="sponsor-vat-id" class={input} ko-textInput={vm.vatId} aria-describedby="sponsor-vies" />
-							<p id="sponsor-vies" class="mt-1 text-sm" role="status">{viesState(vm)}</p>
-						</div>
-					))}
-				</div>
+				{billingFields(vm.billing, true)}
 				{errorMessage(vm)}
-				<button type="submit" class={button} ko-disable={vm.isBusy} ko-text={ko.pureComputed(() => vm.isWaitingForVies() ? 'Checking VAT ID…' : 'Continue')}></button>
+				<button type="submit" class={button} ko-disable={vm.isBusy} ko-text={ko.pureComputed(() => vm.billing.isWaitingForVies() ? 'Checking VAT ID…' : 'Continue')}></button>
 			</div>
 			{backButton(vm)}
 		</form>
 	);
 }
 
-function viesState(vm: SponsorFormViewModel): ko.PureComputed<JSX.Element | null> {
-	return ko.pureComputed(() => {
-		switch (vm.vies()) {
-			case 'checking':
-				return <span class="text-gray-600">Checking…</span>;
-			case 'registered':
-				return <span class="text-green-700">Valid. Reverse charge, 0 % VAT.</span>;
-			case 'not-registered':
-				return <span class="text-red-700">Not registered in VIES. 21 % VAT.</span>;
-			case 'unavailable':
-				return (
-					<span class="text-red-700">
-						{'VIES isn’t responding. 21 % VAT. '}
-						<button type="button" class={link} ko-click={() => vm.checkVatId()}>Try Again</button>
-					</span>
-				);
-			default:
-				return null;
-		}
-	});
-}
-
 function emailStep(vm: SponsorFormViewModel): JSX.Element {
 	return (
 		<form ko-submit={() => void vm.confirmEmail()}>
 			<div class={panel}>
-				<p id="sponsor-code-sent" class="mb-4 break-words">We’ve sent an email to <strong ko-text={vm.email}></strong>. Enter the code from it.</p>
+				<p id="sponsor-code-sent" class="mb-4 break-words">We’ve sent an email to <strong ko-text={vm.billing.email}></strong>. Enter the code from it.</p>
 				<label for="sponsor-code" class={labelClass}>Code</label>
 				<input type="text" id="sponsor-code" autocomplete="one-time-code" aria-describedby="sponsor-code-sent" class={input} ko-attr={{required: 'required', inputmode: 'numeric', maxlength: 6}} ko-textInput={vm.code} />
 				{errorMessage(vm)}
@@ -150,7 +108,7 @@ function paymentStep(vm: SponsorFormViewModel): JSX.Element {
 				{when(() => vm.method() === 'card' && !vm.isPaymentReady() && vm.error() === null, () => <div class="mx-auto w-8 h-8 my-6"><div class="spinner"></div></div>)}
 				{/* Stripe.js injects the card fields */}
 				<div id="sponsor-payment" ko-visible={ko.pureComputed(() => vm.method() === 'card')}></div>
-				{when(() => vm.method() === 'transfer', () => <p class="text-sm text-gray-700">We’ll email a proforma invoice to <span ko-text={vm.email}></span>. It’s due in 14 days.</p>)}
+				{when(() => vm.method() === 'transfer', () => <p class="text-sm text-gray-700">We’ll email a proforma invoice to <span ko-text={vm.billing.email}></span>. It’s due in 14 days.</p>)}
 				<dl class="mt-5 border-t border-gray-200 pt-4 text-sm">
 					{summaryRow(frequency === 'once' ? 'One-time Sponsorship' : vm.tier().name, formatPrice(net))}
 					{vatLabel === null ? null : summaryRow(vatLabel, formatPrice(vat))}
@@ -173,15 +131,6 @@ function payLabel(vm: SponsorFormViewModel, payByCard: string): string {
 	}
 
 	return vm.isPaying() ? 'Paying…' : payByCard;
-}
-
-function textField(id: string, label: string, value: ko.Observable<string>, autocomplete: string, className = '', type = 'text'): JSX.Element {
-	return (
-		<div class={className}>
-			<label for={id} class={labelClass}>{label}</label>
-			<input type={type} id={id} autocomplete={autocomplete} class={input} ko-attr={{required: 'required'}} ko-textInput={value} />
-		</div>
-	);
 }
 
 function errorMessage(vm: SponsorFormViewModel): ko.PureComputed<JSX.Element | null> {

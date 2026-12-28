@@ -1,12 +1,12 @@
 import ko from '@tko/build.reference';
 import type {Stripe, StripeElements} from '@stripe/stripe-js';
-import countries from './data/countries.json';
+import {BillingFields} from './BillingFields';
 import {PlanAmount} from './PlanAmount';
 import {sponsorFormTemplate} from './SponsorForm';
 import {callSponsorApi, statusOf, tooManyEmails} from './sponsorApi';
-import type {BillingDetails, Signup, SignupFormResponse} from './sponsorApiTypes';
+import type {Signup, SignupFormResponse} from './sponsorApiTypes';
 import {loadStripeJs, mountPayment, paymentAppearance, paymentParameters} from './sponsorPayment';
-import {allowsTransfer, formatPrice, Frequency, hasVatId, maximumAmount, minimumAmount, needsVies, oneTimeAmount, Price, price, Tier, tiers, ViesState} from './sponsorPrices';
+import {allowsTransfer, formatPrice, Frequency, maximumAmount, minimumAmount, oneTimeAmount, Price, price, Tier, tiers} from './sponsorPrices';
 
 export type Step = 1 | 2 | 3 | 4;
 
@@ -16,8 +16,6 @@ const genericError = 'Something went wrong and you haven’t been charged. Pleas
 export class SponsorFormViewModel extends ko.Component {
 	static override readonly customElementName = 'sponsor-form';
 
-	readonly countries = [...countries].sort((a, b) => a.country_name.localeCompare(b.country_name));
-
 	readonly step = ko.observable<Step>(1);
 	readonly frequency = ko.observable<Frequency>('annual');
 	readonly tier = ko.observable<Tier>(tiers[2]);
@@ -25,15 +23,7 @@ export class SponsorFormViewModel extends ko.Component {
 	readonly isCustomAmount = ko.observable(false);
 	readonly customAmount = ko.observable('100');
 
-	readonly name = ko.observable('');
-	readonly email = ko.observable('');
-	readonly street = ko.observable('');
-	readonly city = ko.observable('');
-	readonly postalCode = ko.observable('');
-	readonly country = ko.observable<string | undefined>(undefined);
-	readonly vatId = ko.observable('');
-	readonly vies = ko.observable<ViesState>('none');
-	readonly isWaitingForVies = ko.observable(false);
+	readonly billing = new BillingFields();
 
 	readonly code = ko.observable('');
 	/** A code is being sent or checked. */
@@ -55,7 +45,6 @@ export class SponsorFormViewModel extends ko.Component {
 	/** The address of the account the visitor is signed in to. */
 	private confirmedEmail: string | null = null;
 	private confirmation: {id: string; email: string} | null = null;
-	private viesCheck = 0;
 	private stripe: Stripe | null = null;
 	private elements: StripeElements | null = null;
 	/** The unpaid signup, so that a declined card does not create another one. */
@@ -71,31 +60,22 @@ export class SponsorFormViewModel extends ko.Component {
 
 			return this.amount.value();
 		});
-		this.price = ko.pureComputed(() => price(this.netAmount(), this.country() ?? '', this.vies()));
+		this.price = ko.pureComputed(() => price(this.netAmount(), this.billing.country() ?? '', this.billing.vies()));
 
 		this.loadSetup().then((setup) => {
 			if (setup.account !== null) {
-				this.fillIn(setup.account.billing);
+				this.billing.fillIn(setup.account.billing);
+				this.confirmedEmail = setup.account.billing.email;
 				this.isSponsoring = setup.account.isSponsoring;
 				return;
 			}
 
-			if (this.country() === undefined && this.countries.some((country) => country.country_code === setup.country)) {
-				this.country(setup.country!);
+			if (this.billing.country() === undefined && this.billing.countries.some((country) => country.country_code === setup.country)) {
+				this.billing.country(setup.country!);
 			}
 		}).catch(() => {
 			// the visitor chooses the country, and the payment step tries again
 		});
-
-		const vatIdAndCountry = this.computed(() => `${this.country() ?? ''} ${this.vatId()}`);
-		this.subscribe(vatIdAndCountry, () => {
-			this.viesCheck++;
-			this.vies(needsVies(this.country() ?? '', this.vatId()) ? 'checking' : 'none');
-		});
-		this.subscribe(this.computed(() => vatIdAndCountry()).extend({
-			notify: 'always',
-			rateLimit: {timeout: 400, method: 'notifyWhenChangesStop'},
-		}), () => this.checkVatId());
 
 		// the button that had the focus is gone, and the next step starts above it
 		this.subscribe(this.step, (step) => setTimeout(() => document.getElementById(step === 3 ? 'sponsor-code' : 'sponsor-form-heading')?.focus()));
@@ -111,35 +91,6 @@ export class SponsorFormViewModel extends ko.Component {
 
 	get template(): JSX.Element {
 		return sponsorFormTemplate(this);
-	}
-
-	checkVatId(): void {
-		const country = this.country() ?? '';
-		if (!needsVies(country, this.vatId())) {
-			return;
-		}
-
-		this.vies('checking');
-		// an answer about a VAT ID that has been changed since is ignored
-		const check = ++this.viesCheck;
-		const answered = (answer: ViesState): void => {
-			if (check === this.viesCheck) {
-				this.viesAnswered(answer);
-			}
-		};
-		callSponsorApi(`GET /vat-ids/${country}/${encodeURIComponent(this.vatId().trim())}`)
-			.then((data) => answered(data.answer), () => answered('unavailable'));
-	}
-
-	/** Continues by itself only when there is nothing to tell the visitor. */
-	private viesAnswered(answer: ViesState): void {
-		this.vies(answer);
-		if (this.isWaitingForVies()) {
-			this.isWaitingForVies(false);
-			if (answer === 'registered') {
-				void this.leaveBilling();
-			}
-		}
 	}
 
 	back(): void {
@@ -171,19 +122,14 @@ export class SponsorFormViewModel extends ko.Component {
 	}
 
 	confirmBilling(): void {
-		if (this.vies() === 'checking') {
-			this.isWaitingForVies(true);
-			return;
-		}
-
-		void this.leaveBilling();
+		this.billing.submit(() => void this.leaveBilling());
 	}
 
 	/** An address is confirmed once, unless it changes. */
 	private async leaveBilling(): Promise<void> {
-		if (this.email() === this.confirmedEmail) {
+		if (this.billing.email() === this.confirmedEmail) {
 			await this.showPayment();
-		} else if (this.email() === this.confirmation?.email) {
+		} else if (this.billing.email() === this.confirmation?.email) {
 			this.error(null);
 			this.step(3);
 		} else {
@@ -193,7 +139,7 @@ export class SponsorFormViewModel extends ko.Component {
 
 	async sendCode(): Promise<void> {
 		await this.run(async () => {
-			const email = this.email();
+			const email = this.billing.email();
 			const {id} = await callSponsorApi('POST /email-confirmations', {email});
 			this.confirmation = {id, email};
 			this.code('');
@@ -203,7 +149,7 @@ export class SponsorFormViewModel extends ko.Component {
 
 	async confirmEmail(): Promise<void> {
 		await this.run(async () => {
-			await callSponsorApi(`POST /email-confirmations/${this.confirmation!.id}`, {code: this.code().trim(), billing: this.billing()});
+			await callSponsorApi(`POST /email-confirmations/${this.confirmation!.id}`, {code: this.code().trim(), billing: this.billing.value()});
 			this.confirmedEmail = this.confirmation!.email;
 			this.confirmation = null;
 			this.isSponsoring = false;
@@ -227,31 +173,8 @@ export class SponsorFormViewModel extends ko.Component {
 		}
 	}
 
-	private fillIn(billing: BillingDetails): void {
-		this.confirmedEmail = billing.email;
-		this.name(billing.name);
-		this.email(billing.email);
-		this.street(billing.street);
-		this.city(billing.city);
-		this.postalCode(billing.postalCode);
-		this.country(billing.country);
-		this.vatId(billing.vatId ?? '');
-	}
-
-	private billing(): BillingDetails {
-		return {
-			name: this.name(),
-			email: this.email(),
-			street: this.street(),
-			city: this.city(),
-			postalCode: this.postalCode(),
-			country: this.country() ?? '',
-			vatId: hasVatId(this.country() ?? '') && this.vatId().trim() !== '' ? this.vatId().trim() : null,
-		};
-	}
-
 	allowsTransfer(): boolean {
-		return allowsTransfer(this.tier(), this.frequency(), this.country() ?? '');
+		return allowsTransfer(this.tier(), this.frequency(), this.billing.country() ?? '');
 	}
 
 	private async showPayment(): Promise<void> {
@@ -307,7 +230,7 @@ export class SponsorFormViewModel extends ko.Component {
 			const {error} = await this.stripe.confirmPayment({
 				elements: this.elements,
 				clientSecret: await this.signUp(),
-				confirmParams: paymentParameters(this.billing()),
+				confirmParams: paymentParameters(this.billing.value()),
 				redirect: 'if_required',
 			});
 			if (error !== undefined) {
@@ -326,7 +249,7 @@ export class SponsorFormViewModel extends ko.Component {
 	private signupData(): Signup {
 		const frequency = this.frequency();
 		return {
-			billing: this.billing(),
+			billing: this.billing.value(),
 			plan: frequency === 'once' ? null : {tier: this.tier().id, frequency, price: this.netAmount() * 100},
 			oneTimeAmount: frequency === 'once' ? this.netAmount() * 100 : null,
 			expectedTotal: this.totalCents(),
@@ -358,7 +281,7 @@ export class SponsorFormViewModel extends ko.Component {
 
 		if (status === 409) {
 			this.back();
-			this.checkVatId();
+			this.billing.checkVatId();
 			this.error('VIES answered differently this time, so the VAT has changed. Please check your VAT ID.');
 			return;
 		}

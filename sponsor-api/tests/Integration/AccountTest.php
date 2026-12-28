@@ -2,6 +2,16 @@
 
 namespace App\Tests\Integration;
 
+use App\Infrastructure\Database\Transaction;
+use App\Invoicing\FakturoidInvoice;
+use App\Invoicing\Invoice;
+use App\Payment\Payment;
+use App\Payment\PaymentId;
+use App\Payment\PaymentMethodType;
+use App\Payment\PaymentPurpose;
+use App\Sponsor\SponsorId;
+use App\Sponsorship\SponsorshipId;
+use App\Vat\VatTreatment;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -39,7 +49,7 @@ final class AccountTest extends WebTestCase
         $this->client->disableReboot();
         $this->mailer = new RecordingMailer();
         self::getContainer()->set(MailerInterface::class, $this->mailer);
-        foreach (['event_store', 'personal_data', 'portal_sponsorship', 'account', 'email_confirmation', 'cache_items'] as $table) {
+        foreach (['event_store', 'personal_data', 'portal_sponsorship', 'portal_invoice', 'account', 'email_confirmation', 'cache_items'] as $table) {
             self::connection()->executeStatement('DELETE FROM ' . $table);
         }
     }
@@ -52,7 +62,7 @@ final class AccountTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(204);
         self::assertSame(['access.signed_in', 'sponsor.registered'], self::events());
-        self::assertSame(['billing' => self::BILLING, 'sponsorships' => []], $this->get('/account'));
+        self::assertSame(['billing' => self::BILLING, 'sponsorships' => [], 'invoices' => []], $this->get('/account'));
         self::assertSame(['billing' => self::BILLING, 'isSponsoring' => false], $this->get('/signup-form')['account']);
 
         // the code works once
@@ -207,6 +217,83 @@ final class AccountTest extends WebTestCase
         new CommandTester(new Application(self::$kernel)->find('app:projections:rebuild'))->execute([]);
 
         self::assertSame(['billing@beispiel.example'], self::connection()->fetchFirstColumn('SELECT email FROM account'));
+    }
+
+    public function testBillingDetailsAreSaved(): void
+    {
+        $this->client->jsonRequest('PUT', '/account/billing', self::BILLING);
+        self::assertResponseStatusCodeSame(401);
+
+        $this->createAccount();
+        $changed = ['name' => 'Příklad s.r.o.', 'country' => 'CZ', 'vatId' => 'CZ12345678'] + self::BILLING;
+        foreach ([1, 2] as $attempt) {
+            $this->client->jsonRequest('PUT', '/account/billing', $changed);
+            self::assertResponseIsSuccessful('attempt ' . $attempt);
+            self::assertSame(['renewal' => null], $this->body());
+        }
+
+        self::assertEquals($changed, $this->get('/account')['billing']);
+        self::assertSame(['access.signed_in', 'sponsor.billing_details_changed', 'sponsor.registered'], self::events());
+
+        foreach ([['email' => 'somebody@else.example'], ['name' => ' '], ['country' => 'YY']] as $invalid) {
+            $this->client->jsonRequest('PUT', '/account/billing', $invalid + $changed);
+            self::assertResponseStatusCodeSame(422);
+        }
+
+        self::assertEquals($changed, $this->get('/account')['billing']);
+    }
+
+    public function testInvoicesBelongToTheirSponsor(): void
+    {
+        $this->createAccount();
+        $sponsorId = self::connection()->fetchOne('SELECT sponsor_id FROM account');
+        self::assertIsString($sponsorId);
+        $paid = self::savePayment(SponsorId::fromString($sponsorId), true);
+        $unpaid = self::savePayment(SponsorId::fromString($sponsorId), false);
+        $foreign = self::savePayment(SponsorId::generate(), true);
+        $invoices = [['id' => $paid, 'number' => '2026-0001', 'paidOn' => '2026-12-28', 'total' => 60_50, 'hasPdf' => true]];
+
+        self::assertSame($invoices, $this->get('/account')['invoices']);
+        self::assertNotNull(self::$kernel);
+        new CommandTester(new Application(self::$kernel)->find('app:projections:rebuild'))->execute([]);
+        self::assertSame($invoices, $this->get('/account')['invoices']);
+
+        $this->client->request('GET', sprintf('/invoices/%s/pdf', $paid));
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Content-Type', 'application/pdf');
+        self::assertResponseHeaderSame('Content-Disposition', 'attachment; filename=PHPStan-invoice-2026-0001.pdf');
+        self::assertSame('PDF of ' . $paid, $this->client->getResponse()->getContent());
+
+        foreach ([$unpaid, $foreign, 'in_unknown'] as $id) {
+            $this->client->request('GET', sprintf('/invoices/%s/pdf', $id));
+            self::assertResponseStatusCodeSame(404, $id);
+        }
+
+        $this->client->getCookieJar()->clear();
+        $this->client->request('GET', sprintf('/invoices/%s/pdf', $paid));
+        self::assertResponseStatusCodeSame(401);
+    }
+
+    private static function savePayment(SponsorId $sponsorId, bool $isPaid): string
+    {
+        $id = PaymentId::fromString('in_' . bin2hex(random_bytes(8)));
+        $repositories = self::getContainer()->get('test.repository_manager');
+        self::getContainer()->get(Transaction::class)->run(static function () use ($repositories, $id, $sponsorId, $isPaid): void {
+            $payment = Payment::request($id, $sponsorId, SponsorshipId::generate(), PaymentPurpose::OneTime, null, 50_00, 60_50, VatTreatment::Czech, null);
+            if ($isPaid) {
+                $payment->succeeded(new DateTimeImmutable('2026-12-28T12:00:00Z'), PaymentMethodType::Card, null);
+                $invoice = Invoice::issue($id, new FakturoidInvoice(1, '2026-0001'), VatTreatment::Czech, []);
+                $invoice->pdfStored($id->toString() . '.pdf');
+                $repositories->get(Invoice::class)->save($invoice);
+            }
+
+            $repositories->get(Payment::class)->save($payment);
+        });
+        if ($isPaid) {
+            self::getContainer()->get('invoices.storage')->write($id->toString() . '.pdf', 'PDF of ' . $id->toString());
+        }
+
+        return $id->toString();
     }
 
     private function createAccount(): void

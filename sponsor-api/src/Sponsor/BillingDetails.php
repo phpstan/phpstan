@@ -38,4 +38,10 @@ final readonly class BillingDetails
     {
         return get_object_vars($this) === get_object_vars($other);
     }
+
+    /** Whether the country and the VAT ID, which decide the VAT, are the same. */
+    public function isTaxedLike(self $other): bool
+    {
+        return $this->country === $other->country && $this->vatId === $other->vatId;
+    }
 }
