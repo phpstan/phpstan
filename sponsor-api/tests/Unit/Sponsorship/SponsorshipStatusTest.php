@@ -33,6 +33,14 @@ use PHPUnit\Framework\TestCase;
 #[UsesNamespace('App\Sponsorship')]
 final class SponsorshipStatusTest extends TestCase
 {
+    public function testIsRunning(): void
+    {
+        self::assertSame(
+            [SponsorshipStatus::Active, SponsorshipStatus::Overdue, SponsorshipStatus::Cancelled],
+            array_values(array_filter(SponsorshipStatus::cases(), static fn (SponsorshipStatus $status) => $status->isRunning())),
+        );
+    }
+
     #[DataProvider('transitions')]
     public function testTransition(SponsorshipStatus $from, object $event, ?SponsorshipStatus $to): void
     {

@@ -24,17 +24,14 @@ final readonly class StripeSignupClient
 
     public function createCustomer(SponsorId $sponsorId, BillingDetails $billing): string
     {
-        return $this->stripe->customers->create([
-            'name' => $billing->name,
-            'email' => $billing->email,
-            'address' => [
-                'line1' => $billing->street,
-                'city' => $billing->city,
-                'postal_code' => $billing->postalCode,
-                'country' => $billing->country,
-            ],
+        return $this->stripe->customers->create($this->customer($billing) + [
             'metadata' => StripeCatalog::METADATA + ['sponsor_id' => $sponsorId->toString()],
         ], ['idempotency_key' => 'customer-' . $sponsorId->toString()])->id;
+    }
+
+    public function updateCustomer(string $customerId, BillingDetails $billing): void
+    {
+        $this->stripe->customers->update($customerId, $this->customer($billing));
     }
 
     /** @return array{string, string} the ID of the subscription, and the client secret of its first payment */
@@ -91,6 +88,21 @@ final readonly class StripeSignupClient
             ['expand' => ['confirmation_secret']],
             ['idempotency_key' => 'invoice-finalize-' . $id->toString()],
         ));
+    }
+
+    /** @return array{name: string, email: string, address: array{line1: string, city: string, postal_code: string, country: string}} */
+    private function customer(BillingDetails $billing): array
+    {
+        return [
+            'name' => $billing->name,
+            'email' => $billing->email,
+            'address' => [
+                'line1' => $billing->street,
+                'city' => $billing->city,
+                'postal_code' => $billing->postalCode,
+                'country' => $billing->country,
+            ],
+        ];
     }
 
     private function clientSecret(Invoice $invoice): string

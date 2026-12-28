@@ -33,4 +33,9 @@ final readonly class BillingDetails
     )
     {
     }
+
+    public function equals(self $other): bool
+    {
+        return get_object_vars($this) === get_object_vars($other);
+    }
 }

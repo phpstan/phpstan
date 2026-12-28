@@ -59,8 +59,10 @@ final class SponsorTest extends AggregateRootTestCase
         $this
             ->given(self::registered())
             ->when(static function (Sponsor $sponsor): void {
+                self::assertNull($sponsor->stripeCustomerId());
                 $sponsor->linkStripeCustomer('cus_1');
                 $sponsor->linkStripeCustomer('cus_1');
+                self::assertSame('cus_1', $sponsor->stripeCustomerId());
             })
             ->then(new StripeCustomerLinked('cus_1'));
     }

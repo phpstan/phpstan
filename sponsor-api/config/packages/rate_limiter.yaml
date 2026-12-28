@@ -1,0 +1,21 @@
+framework:
+    cache:
+        pools:
+            # in the database, because each Lambda instance has its own memory
+            cache.rate_limiter:
+                adapter: cache.adapter.doctrine_dbal
+    rate_limiter:
+        # emails sent to one address
+        email_address:
+            policy: sliding_window
+            limit: 5
+            interval: '15 minutes'
+            cache_pool: cache.rate_limiter
+            lock_factory: null
+        # emails and unpaid signups made from one IP address
+        visitor:
+            policy: sliding_window
+            limit: 30
+            interval: '1 hour'
+            cache_pool: cache.rate_limiter
+            lock_factory: null

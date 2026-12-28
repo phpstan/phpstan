@@ -3,10 +3,12 @@
 namespace App\Sponsorship;
 
 use App\Infrastructure\Database\Transaction;
+use App\Sponsor\BillingDetails;
 use App\Sponsor\PersonalDataId;
 use App\Sponsor\PersonalDataRepository;
 use App\Sponsor\Sponsor;
 use App\Sponsor\SponsorId;
+use App\Sponsor\SponsorRefused;
 use App\Stripe\StripeSignupClient;
 use App\Vat\Price;
 use App\Vat\VatId;
@@ -28,6 +30,7 @@ final readonly class SignupHandler
     public function __construct(
         RepositoryManager $repositories,
         private PersonalDataRepository $personalData,
+        private PortalSponsorshipRepository $portal,
         private Transaction $transaction,
         private ViesClient $vies,
         private StripeSignupClient $stripe,
@@ -39,8 +42,12 @@ final readonly class SignupHandler
     }
 
     /** @return string the client secret with which the browser confirms the payment */
-    public function handle(Signup $signup): string
+    public function handle(SponsorId $sponsorId, Signup $signup): string
     {
+        if ($signup->plan !== null && $this->portal->hasRunningPlan($sponsorId)) {
+            throw new SponsorshipRefused('The sponsor already has a running sponsorship.');
+        }
+
         $billing = $signup->billing;
         $vies = $billing->vatId !== null && VatTreatment::needsVies($billing->country, $billing->vatId)
             ? $this->vies->check(VatId::fromInput($billing->country, $billing->vatId))
@@ -52,14 +59,22 @@ final readonly class SignupHandler
             throw new SignupPriceChanged('The price with VAT has changed.');
         }
 
-        $sponsorId = SponsorId::generate();
         $sponsorshipId = SponsorshipId::generate();
         $detailsId = PersonalDataId::generate();
         $this->transaction->run(function () use ($signup, $vies, $checkedAt, $net, $sponsorId, $sponsorshipId, $detailsId): void {
-            $this->personalData->addBillingDetails($detailsId, $sponsorId, $signup->billing);
-            $sponsor = Sponsor::register($sponsorId, $detailsId, $signup->billing->country);
+            $sponsor = $this->sponsors->load($sponsorId);
+            $current = $this->personalData->billingDetails($sponsor->detailsId());
+            if ($current->email !== $signup->billing->email) {
+                throw new SponsorRefused('A new address has to be confirmed first.');
+            }
+
+            if (!$current->equals($signup->billing)) {
+                $this->personalData->addBillingDetails($detailsId, $sponsorId, $signup->billing);
+                $sponsor->changeBillingDetails($detailsId, $signup->billing->country);
+            }
+
             if ($vies !== null && $vies->answer !== ViesAnswer::Unavailable) {
-                $sponsor->vatIdChecked($detailsId, $vies->answer === ViesAnswer::Registered, $checkedAt, $vies->consultationNumber);
+                $sponsor->vatIdChecked($sponsor->detailsId(), $vies->answer === ViesAnswer::Registered, $checkedAt, $vies->consultationNumber);
             }
 
             $this->sponsors->save($sponsor);
@@ -70,13 +85,7 @@ final readonly class SignupHandler
             );
         });
 
-        $customerId = $this->stripe->createCustomer($sponsorId, $billing);
-        $this->transaction->run(function () use ($sponsorId, $customerId): void {
-            $sponsor = $this->sponsors->load($sponsorId);
-            $sponsor->linkStripeCustomer($customerId);
-            $this->sponsors->save($sponsor);
-        });
-
+        $customerId = $this->stripeCustomer($sponsorId, $billing);
         if ($signup->plan === null) {
             return $this->stripe->createInvoice($sponsorshipId, $customerId, $net, $treatment);
         }
@@ -89,5 +98,24 @@ final readonly class SignupHandler
         });
 
         return $clientSecret;
+    }
+
+    private function stripeCustomer(SponsorId $sponsorId, BillingDetails $billing): string
+    {
+        $customerId = $this->sponsors->load($sponsorId)->stripeCustomerId();
+        if ($customerId !== null) {
+            $this->stripe->updateCustomer($customerId, $billing);
+
+            return $customerId;
+        }
+
+        $customerId = $this->stripe->createCustomer($sponsorId, $billing);
+        $this->transaction->run(function () use ($sponsorId, $customerId): void {
+            $sponsor = $this->sponsors->load($sponsorId);
+            $sponsor->linkStripeCustomer($customerId);
+            $this->sponsors->save($sponsor);
+        });
+
+        return $customerId;
     }
 }

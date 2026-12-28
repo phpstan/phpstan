@@ -58,6 +58,7 @@ final class RenewalTest extends WebTestCase
         $connection->executeStatement('DELETE FROM event_store');
         $connection->executeStatement('DELETE FROM personal_data');
         $connection->executeStatement('DELETE FROM portal_sponsorship');
+        $connection->executeStatement('DELETE FROM account');
 
         $sponsorshipId = SponsorshipId::generate();
         $plan = new Plan(Tier::SmallTeam, Frequency::Monthly);

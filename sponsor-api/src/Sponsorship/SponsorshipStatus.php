@@ -76,6 +76,15 @@ enum SponsorshipStatus: string
         return isset(self::TRANSITIONS[$this->value][$event]);
     }
 
+    /** Whether the sponsor has it now. There is at most one such monthly or annual sponsorship. */
+    public function isRunning(): bool
+    {
+        return match ($this) {
+            self::Active, self::Overdue, self::Cancelled => true,
+            self::Started, self::Ended, self::Abandoned => false,
+        };
+    }
+
     public function after(object $event): self
     {
         return self::TRANSITIONS[$this->value][$event::class]

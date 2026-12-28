@@ -34,12 +34,18 @@
         <!-- Wiring, which the integration tests cover. bin/check-coverage fails when anything else is not fully covered. -->
         <exclude>
             <directory>src/Infrastructure</directory>
+            <directory suffix="Authenticator.php">src</directory>
             <directory suffix="Client.php">src</directory>
             <directory suffix="Command.php">src</directory>
             <directory suffix="Controller.php">src</directory>
             <directory suffix="Handler.php">src</directory>
+            <!-- Requests with nothing but validation -->
+            <directory suffix="Payload.php">src</directory>
             <directory suffix="Projector.php">src</directory>
             <directory suffix="Repository.php">src</directory>
+            <!-- Messages created by wiring -->
+            <file>src/Access/SendConfirmationEmail.php</file>
+            <file>src/Access/SendSignInLink.php</file>
             <file>src/Kernel.php</file>
         </exclude>
     </source>

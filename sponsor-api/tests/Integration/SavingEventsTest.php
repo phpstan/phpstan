@@ -35,6 +35,7 @@ final class SavingEventsTest extends KernelTestCase
         $connection = self::connection();
         $connection->executeStatement('DELETE FROM event_store');
         $connection->executeStatement('DELETE FROM portal_sponsorship');
+        $connection->executeStatement('DELETE FROM account');
 
         $this->id = SponsorshipId::generate();
         self::transaction()->run(function (): void {

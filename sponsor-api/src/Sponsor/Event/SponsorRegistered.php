@@ -6,7 +6,7 @@ use App\Sponsor\PersonalDataId;
 use App\Sponsor\SponsorId;
 use Patchlevel\EventSourcing\Attribute\Event;
 
-/** The form was submitted, before any call to Stripe. */
+/** The email was confirmed in the form. The sponsor may never pay. */
 #[Event('sponsor.registered')]
 final readonly class SponsorRegistered
 {

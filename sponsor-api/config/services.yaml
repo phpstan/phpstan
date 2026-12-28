@@ -1,4 +1,7 @@
 parameters:
+    # another website in development
+    env(WEBSITE_URL): 'https://phpstan.org'
+    app.manage_url: '%env(WEBSITE_URL)%/sponsor/manage'
     app.vat_id: 'CZ22514732'
     app.vies_url: 'https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number'
 

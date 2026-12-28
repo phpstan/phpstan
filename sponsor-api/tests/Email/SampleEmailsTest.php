@@ -2,7 +2,9 @@
 
 namespace App\Tests\Email;
 
+use App\Email\ConfirmationEmail;
 use App\Email\PaymentEmail;
+use App\Email\SignInEmail;
 use App\Email\VatNoticeEmail;
 use App\Payment\Event\PaymentRequested;
 use App\Payment\PaymentId;
@@ -38,6 +40,9 @@ final class SampleEmailsTest extends KernelTestCase
     /** @return iterable<string, array{TemplatedEmail}> */
     public static function emails(): iterable
     {
+        yield 'confirmation' => [ConfirmationEmail::create('confirmation@example.com', '482913')];
+        yield 'sign-in' => [SignInEmail::create('sign-in@example.com', 'https://phpstan.org/sponsor/manage#token', false)];
+        yield 'sign-in-from-form' => [SignInEmail::create('sign-in-from-form@example.com', 'https://phpstan.org/sponsor/manage#token', true)];
         yield 'payment' => [self::payment('payment', PaymentPurpose::FirstPeriod, Tier::GoldCompany, 7260_00)];
         yield 'payment-renewal' => [self::payment('payment-renewal', PaymentPurpose::Renewal, Tier::SmallTeam, 36_30)];
         yield 'payment-one-time' => [self::payment('payment-one-time', PaymentPurpose::OneTime, null, 60_50)];

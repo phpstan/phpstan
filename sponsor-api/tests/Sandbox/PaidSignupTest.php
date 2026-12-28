@@ -2,6 +2,10 @@
 
 namespace App\Tests\Sandbox;
 
+use App\Infrastructure\Database\Transaction;
+use App\Sponsor\BillingDetails;
+use App\Sponsor\PersonalDataRepository;
+use App\Tests\TestAccount;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -29,11 +33,12 @@ final class PaidSignupTest extends WebTestCase
         $client = self::createClient();
         self::getContainer()->set(HttpClientInterface::class, new MockHttpClient(new JsonMockResponse(['valid' => true, 'requestIdentifier' => 'WAPIAAAAY1'])));
         $connection = self::getContainer()->get(Connection::class);
-        $connection->executeStatement('DELETE FROM event_store');
-        $connection->executeStatement('DELETE FROM personal_data');
+        self::emptyDatabase($connection);
+        $billing = ['name' => 'Test', 'email' => 'test@example.com', 'street' => 'Street 1', 'city' => 'City', 'postalCode' => '10115', 'country' => $country, 'vatId' => $vatId];
+        $client->getCookieJar()->set(self::createAccount(new BillingDetails(...$billing))->session);
 
         $client->jsonRequest('POST', '/sponsorships', [
-            'billing' => ['name' => 'Test', 'email' => 'test@example.com', 'street' => 'Street 1', 'city' => 'City', 'postalCode' => '10115', 'country' => $country, 'vatId' => $vatId],
+            'billing' => $billing,
             'plan' => $plan,
             'oneTimeAmount' => $amount,
             'expectedTotal' => $total,
@@ -103,10 +108,49 @@ final class PaidSignupTest extends WebTestCase
         $stripe->customers->delete($payment->customer);
     }
 
+    public function testReturningSponsorKeepsTheirStripeCustomer(): void
+    {
+        $client = self::createClient();
+        $connection = self::getContainer()->get(Connection::class);
+        self::emptyDatabase($connection);
+        $billing = ['name' => 'Test', 'email' => 'test@example.com', 'street' => 'Street 1', 'city' => 'City', 'postalCode' => '94105', 'country' => 'US', 'vatId' => null];
+        $client->getCookieJar()->set(self::createAccount(new BillingDetails(...$billing))->session);
+
+        foreach (['Street 1', 'Street 2'] as $street) {
+            $client->jsonRequest('POST', '/sponsorships', ['billing' => ['street' => $street] + $billing, 'plan' => null, 'oneTimeAmount' => 50_00, 'expectedTotal' => 50_00]);
+            self::assertResponseStatusCodeSame(201);
+        }
+
+        self::assertSame(
+            ['sponsor.registered', 'access.signed_in', 'sponsorship.one_time_started', 'sponsor.stripe_customer_linked', 'sponsor.billing_details_changed', 'sponsorship.one_time_started'],
+            $connection->fetchFirstColumn('SELECT event_name FROM event_store ORDER BY id'),
+        );
+        $customerId = $connection->fetchOne("SELECT event_payload::json->>'stripeCustomerId' FROM event_store WHERE event_name = 'sponsor.stripe_customer_linked'");
+        self::assertIsString($customerId);
+        $stripe = self::getContainer()->get(StripeClient::class);
+        self::assertSame('Street 2', $stripe->customers->retrieve($customerId)->address?->line1);
+        self::assertCount(2, $stripe->invoices->all(['customer' => $customerId])->data);
+        $stripe->customers->delete($customerId);
+    }
+
+    private static function createAccount(BillingDetails $billing): TestAccount
+    {
+        $container = self::getContainer();
+
+        return TestAccount::create($container->get('test.repository_manager'), $container->get(Transaction::class), $container->get(PersonalDataRepository::class), $billing);
+    }
+
+    private static function emptyDatabase(Connection $connection): void
+    {
+        foreach (['event_store', 'personal_data', 'portal_sponsorship', 'account', 'cache_items'] as $table) {
+            $connection->executeStatement('DELETE FROM ' . $table);
+        }
+    }
+
     /** @return iterable<string, array{string, ?string, ?array{tier: string, frequency: string}, ?int, int, ?array{string, int}, list<string>, list<string>}> */
     public static function signups(): iterable
     {
-        $recurring = ['sponsor.registered', 'sponsorship.started', 'sponsor.stripe_customer_linked', 'sponsorship.stripe_subscription_linked'];
+        $recurring = ['sponsor.registered', 'access.signed_in', 'sponsorship.started', 'sponsor.stripe_customer_linked', 'sponsorship.stripe_subscription_linked'];
 
         yield 'Czech, monthly' => ['CZ', 'CZ12345678', ['tier' => 'individual-developer', 'frequency' => 'monthly'], null, 6_05, ['month', 1], $recurring, ['phpstan-sponsorship', 'individual-developer', 'customer-cz']];
         yield 'reverse charge, annual' => [
@@ -116,10 +160,10 @@ final class PaidSignupTest extends WebTestCase
             null,
             6000_00,
             ['month', 12],
-            ['sponsor.registered', 'sponsor.vat_id_checked', 'sponsorship.started', 'sponsor.stripe_customer_linked', 'sponsorship.stripe_subscription_linked'],
+            ['sponsor.registered', 'access.signed_in', 'sponsor.vat_id_checked', 'sponsorship.started', 'sponsor.stripe_customer_linked', 'sponsorship.stripe_subscription_linked'],
             ['phpstan-sponsorship', 'gold-company', 'customer-eu', 'reverse-charge'],
         ];
-        yield 'EU without a VAT ID, one-time' => ['SK', null, null, 50_00, 60_50, null, ['sponsor.registered', 'sponsorship.one_time_started', 'sponsor.stripe_customer_linked'], ['phpstan-sponsorship', 'one-time', 'customer-eu']];
-        yield 'outside the EU, one-time' => ['US', null, null, 123_00, 123_00, null, ['sponsor.registered', 'sponsorship.one_time_started', 'sponsor.stripe_customer_linked'], ['phpstan-sponsorship', 'one-time', 'customer-non-eu']];
+        yield 'EU without a VAT ID, one-time' => ['SK', null, null, 50_00, 60_50, null, ['sponsor.registered', 'access.signed_in', 'sponsorship.one_time_started', 'sponsor.stripe_customer_linked'], ['phpstan-sponsorship', 'one-time', 'customer-eu']];
+        yield 'outside the EU, one-time' => ['US', null, null, 123_00, 123_00, null, ['sponsor.registered', 'access.signed_in', 'sponsorship.one_time_started', 'sponsor.stripe_customer_linked'], ['phpstan-sponsorship', 'one-time', 'customer-non-eu']];
     }
 }

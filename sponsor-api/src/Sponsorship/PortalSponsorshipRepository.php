@@ -2,6 +2,7 @@
 
 namespace App\Sponsorship;
 
+use App\Sponsor\SponsorId;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 
@@ -17,6 +18,20 @@ final readonly class PortalSponsorshipRepository
         /** @var Row|false $row */
         $row = $this->connection->fetchAssociative('SELECT * FROM portal_sponsorship WHERE id = ?', [$id]);
         return $row === false ? null : $this->hydrate($row);
+    }
+
+    /** @return list<PortalSponsorship> the oldest first */
+    public function findBySponsor(SponsorId $sponsorId): array
+    {
+        /** @var list<Row> $rows */
+        $rows = $this->connection->fetchAllAssociative('SELECT * FROM portal_sponsorship WHERE sponsor_id = ? ORDER BY id', [$sponsorId->toString()]);
+
+        return array_map($this->hydrate(...), $rows);
+    }
+
+    public function hasRunningPlan(SponsorId $sponsorId): bool
+    {
+        return array_any($this->findBySponsor($sponsorId), static fn (PortalSponsorship $sponsorship) => $sponsorship->isRunningPlan());
     }
 
     /** @return list<PortalSponsorship> the active sponsorships whose next payment is in this time */

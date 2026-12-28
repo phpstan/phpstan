@@ -33,6 +33,12 @@ final readonly class PortalSponsorship
         return $this->scheduledPlan?->price() ?? $this->netPrice;
     }
 
+    /** One-time sponsorships never prevent another one. */
+    public function isRunningPlan(): bool
+    {
+        return $this->plan !== null && $this->status->isRunning();
+    }
+
     public function vatCheck(): CheckRenewalVat
     {
         return new CheckRenewalVat($this->id);

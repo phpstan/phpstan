@@ -55,6 +55,13 @@ final class PortalSponsorshipTest extends TestCase
         );
     }
 
+    public function testOnlyPlansRun(): void
+    {
+        self::assertTrue(new PortalSponsorship(self::ID, self::SPONSOR_ID, self::bronze(), 100_00, SponsorshipStatus::Active)->isRunningPlan());
+        self::assertFalse(new PortalSponsorship(self::ID, self::SPONSOR_ID, self::bronze(), 100_00, SponsorshipStatus::Ended)->isRunningPlan());
+        self::assertFalse(new PortalSponsorship(self::ID, self::SPONSOR_ID, null, 50_00, SponsorshipStatus::Active)->isRunningPlan());
+    }
+
     public function testIgnoresEventsBeforeTheStart(): void
     {
         self::assertNull(PortalSponsorship::project(null, new SponsorshipAbandoned()));

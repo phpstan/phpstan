@@ -1,0 +1,8 @@
+security:
+    firewalls:
+        main:
+            lazy: true
+            stateless: true
+            custom_authenticators:
+                - App\Access\SessionAuthenticator
+            entry_point: App\Access\SessionAuthenticator

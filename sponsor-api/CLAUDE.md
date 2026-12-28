@@ -51,6 +51,14 @@ When one step has to follow another, its handler dispatches the next message aft
 
 `MESSENGER_TRANSPORT_DSN` is `sync://` outside production.
 
+## Accounts
+
+A visitor confirms their email with a code before paying (`EmailConfirmation`, a plain table, because there is no sponsor yet). The right code registers the `Sponsor`, so an account may have no sponsorship. An address with an account gets a sign-in link instead, and the API answers the same in both cases. Keep it that way: nobody may find out who has an account.
+
+`Access` holds the links and sessions of a sponsor, as hashes. A `Token` in a link or in the cookie names its sponsor, so checking it loads one stream. `SessionAuthenticator` treats an expired session as none. Controllers ask for `#[CurrentUser] SignedInSponsor`, nullable when the page is public too.
+
+The rate limiters in `rate_limiter.yaml` count in the database. Consume them wherever a visitor can make us send an email or call Stripe.
+
 ## VAT of renewals
 
 VIES has to confirm a VAT ID before every payment without VAT. A confirmation counts for 14 days.
@@ -76,9 +84,9 @@ npm run test:visual                                                      # in em
 
 The committed screenshots come from CI, because fonts differ elsewhere. When an email changes, take them from the `email-screenshots` artifact of the failed `Emails` job.
 
-## The form
+## The form and the portal
 
-`website/src/js/SponsorForm*` is the form on /sponsor. It is in the page only when the website is built with `SPONSOR_API_URL`. To try it, run the API on port 8000 with `STRIPE_SECRET_KEY` and `STRIPE_PUBLISHABLE_KEY` of a sandbox, then in `website/`:
+`website/src/js/SponsorForm*` is the form on /sponsor, and `SponsorPortal*` is /sponsor/manage. They exist only when the website is built with `SPONSOR_API_URL`. To try it, run the API on port 8000 with `STRIPE_SECRET_KEY` and `STRIPE_PUBLISHABLE_KEY` of a sandbox, `MAILER_DSN` of a Mailpit and `WEBSITE_URL` for the links in emails, then in `website/`:
 
 ```sh
 SPONSOR_API_URL=/sponsor-api npm run build && SPONSOR_API_URL=/sponsor-api npx vite preview --config vite.config.js

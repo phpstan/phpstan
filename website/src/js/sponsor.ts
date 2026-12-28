@@ -13,4 +13,9 @@ $(async () => {
 		const {SponsorFormViewModel} = await import('./SponsorFormViewModel');
 		mountComponent('sponsor-form', SponsorFormViewModel);
 	}
+
+	if (document.getElementById('sponsor-portal') !== null) {
+		const {SponsorPortalViewModel} = await import('./SponsorPortalViewModel');
+		mountComponent('sponsor-portal', SponsorPortalViewModel);
+	}
 });

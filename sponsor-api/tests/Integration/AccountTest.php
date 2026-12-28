@@ -1,0 +1,269 @@
+<?php declare(strict_types = 1);
+
+namespace App\Tests\Integration;
+
+use DateTimeImmutable;
+use Doctrine\DBAL\Connection;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
+use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\Mailer\MailerInterface;
+
+/** Confirming an address, signing in and out, and what visitors who own no account can try. */
+#[CoversNothing]
+final class AccountTest extends WebTestCase
+{
+    use ClockSensitiveTrait;
+
+    private const array BILLING = [
+        'name' => 'Beispiel GmbH',
+        'email' => 'Billing@beispiel.example',
+        'street' => 'Hauptstraße 1',
+        'city' => 'Berlin',
+        'postalCode' => '10115',
+        'country' => 'DE',
+        'vatId' => null,
+    ];
+
+    private KernelBrowser $client;
+
+    private RecordingMailer $mailer;
+
+    protected function setUp(): void
+    {
+        $this->client = self::createClient(server: ['HTTPS' => 'on']);
+        $this->client->disableReboot();
+        $this->mailer = new RecordingMailer();
+        self::getContainer()->set(MailerInterface::class, $this->mailer);
+        foreach (['event_store', 'personal_data', 'portal_sponsorship', 'account', 'email_confirmation', 'cache_items'] as $table) {
+            self::connection()->executeStatement('DELETE FROM ' . $table);
+        }
+    }
+
+    public function testConfirmedAddressIsAnAccountWithoutSponsorship(): void
+    {
+        $id = $this->requestCode();
+        self::assertSame([], self::events());
+        $this->confirm($id, $this->sentCode());
+
+        self::assertResponseStatusCodeSame(204);
+        self::assertSame(['access.signed_in', 'sponsor.registered'], self::events());
+        self::assertSame(['billing' => self::BILLING, 'sponsorships' => []], $this->get('/account'));
+        self::assertSame(['billing' => self::BILLING, 'isSponsoring' => false], $this->get('/signup-form')['account']);
+
+        // the code works once
+        $this->confirm($id, $this->sentCode());
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testAddressWithAnAccountGetsASignInLinkInstead(): void
+    {
+        $this->createAccount();
+        $this->client->getCookieJar()->clear();
+
+        $id = $this->requestCode('billing@BEISPIEL.example');
+        $email = $this->lastEmail();
+        self::assertSame('You already have a PHPStan sponsor account', $email->getSubject());
+        $this->confirm($id, '');
+        self::assertResponseStatusCodeSame(403);
+        $this->client->request('GET', '/account');
+        self::assertResponseStatusCodeSame(401);
+
+        $this->client->jsonRequest('POST', '/session', ['token' => self::token($email)]);
+        self::assertResponseStatusCodeSame(204);
+        self::assertSame(self::BILLING, $this->get('/account')['billing']);
+    }
+
+    public function testTwoTabsCreateOneAccount(): void
+    {
+        $first = $this->requestCode();
+        $firstCode = $this->sentCode();
+        $second = $this->requestCode();
+        $secondCode = $this->sentCode();
+
+        $this->confirm($first, $firstCode);
+        self::assertResponseStatusCodeSame(204);
+        $this->confirm($second, $secondCode);
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame(1, self::connection()->fetchOne('SELECT COUNT(*) FROM account'));
+        self::assertSame(1, self::connection()->fetchOne('SELECT COUNT(*) FROM personal_data'));
+    }
+
+    public function testCodeStopsWorkingAfterFiveWrongOnes(): void
+    {
+        $id = $this->requestCode();
+        for ($attempt = 1; $attempt <= 5; $attempt++) {
+            $this->confirm($id, 'wrong');
+            self::assertResponseStatusCodeSame(403);
+        }
+
+        $this->confirm($id, $this->sentCode());
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame([], self::events());
+    }
+
+    public function testCodeOfOneAddressDoesNotConfirmAnother(): void
+    {
+        $this->confirm($this->requestCode(), $this->sentCode(), ['email' => 'somebody@else.example']);
+
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testLinkWorksOnceAndSignOutEndsTheSession(): void
+    {
+        $this->createAccount();
+        $this->client->getCookieJar()->clear();
+        $this->client->jsonRequest('POST', '/sign-in-links', ['email' => self::BILLING['email']]);
+        self::assertResponseStatusCodeSame(204);
+        $token = self::token($this->lastEmail());
+
+        $this->client->jsonRequest('POST', '/session', ['token' => $token]);
+        self::assertResponseStatusCodeSame(204);
+        $session = $this->client->getCookieJar()->get('__Host-sponsor');
+        self::assertNotNull($session);
+        $this->client->jsonRequest('POST', '/session', ['token' => $token]);
+        self::assertResponseStatusCodeSame(403);
+
+        $this->client->request('DELETE', '/session');
+        self::assertResponseStatusCodeSame(204);
+        self::assertNull($this->client->getCookieJar()->get('__Host-sponsor'));
+
+        // a stolen copy of the cookie is worthless now, and the public form still works with it
+        $this->client->getCookieJar()->set($session);
+        $this->client->request('GET', '/account');
+        self::assertResponseStatusCodeSame(401);
+        self::assertNull($this->get('/signup-form')['account']);
+    }
+
+    public function testSessionExpires(): void
+    {
+        $this->createAccount();
+        self::mockTime(new DateTimeImmutable('+31 days'));
+
+        $this->client->request('GET', '/account');
+        self::assertResponseStatusCodeSame(401);
+    }
+
+    public function testUnknownAddressGetsTheSameAnswerAndNoEmail(): void
+    {
+        $this->client->jsonRequest('POST', '/sign-in-links', ['email' => 'nobody@example.com']);
+
+        self::assertResponseStatusCodeSame(204);
+        self::assertSame([], $this->mailer->emails);
+    }
+
+    public function testOneAddressGetsFiveEmailsAtMost(): void
+    {
+        for ($i = 1; $i <= 5; $i++) {
+            $this->requestCode();
+        }
+
+        // however it is written, and whichever form asks
+        $this->client->jsonRequest('POST', '/email-confirmations', ['email' => 'BILLING@beispiel.example']);
+        self::assertResponseStatusCodeSame(429);
+        $this->client->jsonRequest('POST', '/sign-in-links', ['email' => self::BILLING['email']]);
+        self::assertResponseStatusCodeSame(429);
+        self::assertCount(5, $this->mailer->emails);
+    }
+
+    public function testExpiredCodesAreDeleted(): void
+    {
+        $this->requestCode();
+        self::mockTime(new DateTimeImmutable('+16 minutes'));
+        $id = $this->requestCode();
+
+        self::assertSame([$id], self::connection()->fetchFirstColumn('SELECT id FROM email_confirmation'));
+    }
+
+    public function testRebuildKeepsAccounts(): void
+    {
+        $this->createAccount();
+        self::connection()->executeStatement("UPDATE account SET email = 'wrong'");
+
+        self::assertNotNull(self::$kernel);
+        new CommandTester(new Application(self::$kernel)->find('app:projections:rebuild'))->execute([]);
+
+        self::assertSame(['billing@beispiel.example'], self::connection()->fetchFirstColumn('SELECT email FROM account'));
+    }
+
+    private function createAccount(): void
+    {
+        $this->confirm($this->requestCode(), $this->sentCode());
+        self::assertResponseStatusCodeSame(204);
+    }
+
+    private function requestCode(string $email = self::BILLING['email']): string
+    {
+        $this->client->jsonRequest('POST', '/email-confirmations', ['email' => $email]);
+        self::assertResponseStatusCodeSame(201);
+        $id = $this->body()['id'];
+        self::assertIsString($id);
+
+        return $id;
+    }
+
+    /** @param array<string, string> $change */
+    private function confirm(string $id, string $code, array $change = []): void
+    {
+        $this->client->jsonRequest('POST', '/email-confirmations/' . $id, ['code' => $code, 'billing' => $change + self::BILLING]);
+    }
+
+    private function sentCode(): string
+    {
+        $code = $this->lastEmail()->getContext()['code'];
+        self::assertIsString($code);
+        self::assertMatchesRegularExpression('/^\d{6}$/', $code);
+
+        return $code;
+    }
+
+    private static function token(TemplatedEmail $email): string
+    {
+        $url = $email->getContext()['url'];
+        self::assertIsString($url);
+        self::assertStringStartsWith('https://phpstan.org/sponsor/manage#', $url);
+
+        return explode('#', $url)[1];
+    }
+
+    private function lastEmail(): TemplatedEmail
+    {
+        $email = array_last($this->mailer->emails);
+        self::assertInstanceOf(TemplatedEmail::class, $email);
+
+        return $email;
+    }
+
+    /** @return array<mixed> */
+    private function get(string $url): array
+    {
+        $this->client->request('GET', $url);
+        self::assertResponseIsSuccessful();
+
+        return $this->body();
+    }
+
+    /** @return array<mixed> */
+    private function body(): array
+    {
+        $body = json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($body);
+
+        return $body;
+    }
+
+    /** @return list<mixed> */
+    private static function events(): array
+    {
+        return self::connection()->fetchFirstColumn('SELECT event_name FROM event_store ORDER BY event_name');
+    }
+
+    private static function connection(): Connection
+    {
+        return self::getContainer()->get(Connection::class);
+    }
+}

@@ -12,6 +12,15 @@ framework:
                     User-Agent: 'PHPStan Sponsors (ondrej@mirtes.cz)'
                 timeout: 30
     exceptions:
+        App\Access\AccessRefused:
+            log_level: info
+            status_code: 403
+        App\Sponsor\SponsorRefused:
+            log_level: info
+            status_code: 422
+        Symfony\Component\RateLimiter\Exception\RateLimitExceededException:
+            log_level: warning
+            status_code: 429
         App\Sponsorship\SignupPriceChanged:
             log_level: info
             status_code: 409

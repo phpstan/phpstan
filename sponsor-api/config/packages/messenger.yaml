@@ -4,6 +4,8 @@ framework:
             # sync:// outside production, which handles a message where it is dispatched
             async: '%env(MESSENGER_TRANSPORT_DSN)%'
         routing:
+            App\Access\SendConfirmationEmail: async
+            App\Access\SendSignInLink: async
             App\Email\SendPaymentEmail: async
             App\Invoicing\IssueInvoice: async
             App\Stripe\StripeInvoiceChanged: async

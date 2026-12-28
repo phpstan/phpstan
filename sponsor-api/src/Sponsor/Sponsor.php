@@ -63,6 +63,12 @@ final class Sponsor extends BasicAggregateRoot
         return $this->detailsId;
     }
 
+    /** Null before the first payment. */
+    public function stripeCustomerId(): ?string
+    {
+        return $this->stripeCustomerId;
+    }
+
     public function linkStripeCustomer(string $stripeCustomerId): void
     {
         if ($this->stripeCustomerId === $stripeCustomerId) {

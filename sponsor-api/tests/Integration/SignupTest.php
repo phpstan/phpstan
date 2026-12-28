@@ -2,6 +2,17 @@
 
 namespace App\Tests\Integration;
 
+use App\Infrastructure\Database\Transaction;
+use App\Sponsor\BillingDetails;
+use App\Sponsor\PersonalDataRepository;
+use App\Sponsorship\Frequency;
+use App\Sponsorship\Period;
+use App\Sponsorship\Plan;
+use App\Sponsorship\Sponsorship;
+use App\Sponsorship\SponsorshipId;
+use App\Sponsorship\Tier;
+use App\Tests\TestAccount;
+use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -63,6 +74,7 @@ final class SignupTest extends WebTestCase
     public function testInvalidSignupIsRefused(array $change): void
     {
         $client = self::client();
+        self::signIn($client);
         self::submit($client, $change);
 
         self::assertResponseStatusCodeSame(422, json_encode($change, JSON_THROW_ON_ERROR));
@@ -75,16 +87,49 @@ final class SignupTest extends WebTestCase
         yield 'neither plan nor amount' => [['plan' => null]];
         yield 'unknown tier' => [['plan' => ['tier' => 'platinum', 'frequency' => 'monthly']]];
         yield 'invalid email' => [['billing' => ['email' => 'nobody'] + self::BILLING]];
+        yield 'unconfirmed email' => [['billing' => ['email' => 'other@beispiel.example', 'vatId' => null] + self::BILLING, 'expectedTotal' => 121_00]];
     }
 
     public function testNobodyPaysMoreThanTheFormShowed(): void
     {
         // the form showed reverse charge, and VIES has gone down since
         $client = self::client(new JsonMockResponse(['errorWrappers' => [['error' => 'MS_UNAVAILABLE']]]));
+        self::signIn($client);
         self::submit($client, ['expectedTotal' => 100_00]);
 
         self::assertResponseStatusCodeSame(409);
         self::assertNothingSaved();
+    }
+
+    public function testSignupRequiresAnAccount(): void
+    {
+        $client = self::client();
+        self::submit($client, []);
+
+        self::assertResponseStatusCodeSame(401);
+    }
+
+    public function testRunningSponsorshipIsNotDoubled(): void
+    {
+        $client = self::client();
+        $account = self::signIn($client);
+        self::getContainer()->get(Transaction::class)->run(static function () use ($account): void {
+            $sponsorship = Sponsorship::start(SponsorshipId::generate(), $account->id, new Plan(Tier::SmallTeam, Frequency::Monthly));
+            $sponsorship->periodPaid(new Period(new DateTimeImmutable('-1 day'), new DateTimeImmutable('+30 days')));
+            self::getContainer()->get('test.repository_manager')->get(Sponsorship::class)->save($sponsorship);
+        });
+        self::submit($client, []);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(1, self::connection()->fetchOne('SELECT COUNT(*) FROM portal_sponsorship'));
+    }
+
+    private static function signIn(KernelBrowser $client): TestAccount
+    {
+        $account = self::createAccount(new BillingDetails(...self::BILLING));
+        $client->getCookieJar()->set($account->session);
+
+        return $account;
     }
 
     /** @param array<string, mixed> $change */
@@ -115,16 +160,24 @@ final class SignupTest extends WebTestCase
     {
         $client = self::createClient();
         self::getContainer()->set(HttpClientInterface::class, new MockHttpClient($replies));
-        self::connection()->executeStatement('DELETE FROM event_store');
-        self::connection()->executeStatement('DELETE FROM personal_data');
+        foreach (['event_store', 'personal_data', 'portal_sponsorship', 'account', 'cache_items'] as $table) {
+            self::connection()->executeStatement('DELETE FROM ' . $table);
+        }
 
         return $client;
     }
 
     private static function assertNothingSaved(): void
     {
-        self::assertSame(0, self::connection()->fetchOne('SELECT COUNT(*) FROM event_store'));
-        self::assertSame(0, self::connection()->fetchOne('SELECT COUNT(*) FROM personal_data'));
+        self::assertSame(['sponsor.registered', 'access.signed_in'], self::connection()->fetchFirstColumn('SELECT event_name FROM event_store ORDER BY id'));
+        self::assertSame(1, self::connection()->fetchOne('SELECT COUNT(*) FROM personal_data'));
+    }
+
+    private static function createAccount(BillingDetails $billing): TestAccount
+    {
+        $container = self::getContainer();
+
+        return TestAccount::create($container->get('test.repository_manager'), $container->get(Transaction::class), $container->get(PersonalDataRepository::class), $billing);
     }
 
     private static function connection(): Connection
