@@ -3,4 +3,6 @@
 @theme {
 	/* blue-600 of phpstan.org */
 	--color-brand: #2563eb;
+	/* fonts/inter.woff2 is embedded by SponsorEmail.vue; Gmail and Outlook show the others */
+	--font-sans: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }

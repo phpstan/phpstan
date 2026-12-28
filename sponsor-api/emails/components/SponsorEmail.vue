@@ -1,10 +1,25 @@
 <!-- The frame of every email. The footer leads to the portal's sign-in page and signs nobody in, because invoices get forwarded. -->
+<script setup lang="ts">
+import { readFileSync } from 'node:fs'
+
+// In its own <style>, because Gmail drops the whole one when it does not like something in it
+const font = `<style>
+@font-face {
+	font-family: Inter;
+	font-weight: 400 700;
+	src: url(data:font/woff2;base64,${readFileSync('fonts/inter.woff2', 'base64')}) format('woff2');
+}
+</style>`
+</script>
+
 <template>
 	<Html lang="en">
 		<Head>
 			<title v-pre>{{ title }}</title>
 			<meta name="color-scheme" content="light dark">
 			<meta name="supported-color-schemes" content="light dark">
+			<!-- Outlook would replace an unknown font with Times New Roman -->
+			<NotOutlook><Raw :content="font" /></NotOutlook>
 			<style>
 				@import "#tailwind.css";
 			</style>

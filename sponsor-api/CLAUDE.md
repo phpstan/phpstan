@@ -76,13 +76,20 @@ VIES has to confirm a VAT ID before every payment without VAT. A confirmation co
 
 `emails/` is a Maizzle project that builds the Twig templates in `templates/emails`, which are not committed. A pure class such as `PaymentEmail` decides the content, its handler sends it. `EmailId` is made of what the email is about, so that repeating a message does not send it again. Add every new email to `tests/Email/SampleEmailsTest.php` and `emails/visual-tests/emails.spec.ts`.
 
+`emails/fonts/inter.woff2` is embedded in every email, so it has only Latin characters and the weights 400 to 700. Gmail cuts messages over 102 KB. Clients without web fonts, such as Gmail and Outlook, show the next font of `--font-sans`. It was made with fonttools from `inter-latin-wght-normal.woff2` of `@fontsource-variable/inter`:
+
+```sh
+fonttools varLib.instancer inter-latin-wght-normal.woff2 wght=400:700 -o inter.ttf
+pyftsubset inter.ttf --unicodes=U+0020-007E,U+00A0-00FF,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2026,U+20AC --layout-features=kern,liga,calt,ccmp,mark --flavor=woff2 --output-file=emails/fonts/inter.woff2
+```
+
 ```sh
 cd emails && npm ci && npm run build
 MAILER_DSN=smtp://127.0.0.1:1025 vendor/bin/phpunit --testsuite=Email     # to a running Mailpit
 npm run test:visual                                                      # in emails/
 ```
 
-The committed screenshots come from CI, because fonts differ elsewhere. When an email changes, take them from the `email-screenshots` artifact of the failed `Emails` job.
+The committed screenshots come from CI, because text is rendered differently elsewhere. When an email changes, take them from the `email-screenshots` artifact of the failed `Emails` job.
 
 ## The form and the portal
 
