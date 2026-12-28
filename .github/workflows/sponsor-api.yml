@@ -31,15 +31,6 @@ jobs:
     runs-on: "ubuntu-latest"
     timeout-minutes: 15
 
-    strategy:
-      fail-fast: false
-      matrix:
-        script:
-          - "composer validate --strict"
-          - "vendor/bin/phpstan"
-          - "vendor/bin/phpcs"
-          - "APP_ENV=prod APP_DEBUG=0 bin/console lint:container"
-
     steps:
       - name: Harden the runner (Audit all outbound calls)
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
@@ -63,8 +54,20 @@ jobs:
         with:
           working-directory: "sponsor-api"
 
-      - name: "Check"
-        run: "${{ matrix.script }}"
+      - name: "Composer"
+        run: "composer validate --strict"
+
+      - name: "PHPStan"
+        if: "!cancelled()"
+        run: "vendor/bin/phpstan"
+
+      - name: "Coding standard"
+        if: "!cancelled()"
+        run: "vendor/bin/phpcs"
+
+      - name: "Production container"
+        if: "!cancelled()"
+        run: "APP_ENV=prod APP_DEBUG=0 bin/console lint:container"
 
   unit:
     name: "Unit tests, coverage and mutation testing"
@@ -114,7 +117,7 @@ jobs:
     services:
       database:
         # Aurora DSQL is compatible with PostgreSQL 16
-        image: "postgres:16"
+        image: "postgres:16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084" # 16.16
         env:
           POSTGRES_PASSWORD: postgres
         ports:
