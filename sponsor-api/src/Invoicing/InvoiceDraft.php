@@ -5,6 +5,7 @@ namespace App\Invoicing;
 use App\Payment\Event\PaymentRequested;
 use App\Payment\Event\PaymentSucceeded;
 use App\Payment\PaymentMethodType;
+use App\Payment\PaymentPurpose;
 use App\Vat\VatTreatment;
 use DateTimeZone;
 
@@ -77,6 +78,8 @@ final readonly class InvoiceDraft
             return 'One-time PHPStan Sponsorship';
         }
 
-        return sprintf('PHPStan Sponsorship: %s, %s', $this->payment->tier->label(), $this->payment->period->toString());
+        $line = sprintf('PHPStan Sponsorship: %s, %s', $this->payment->tier->label(), $this->payment->period->toString());
+
+        return $this->payment->purpose === PaymentPurpose::Change ? $line . ', less the unused time of the previous plan' : $line;
     }
 }

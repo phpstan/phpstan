@@ -2,7 +2,7 @@
 
 namespace App\Vat;
 
-/** Euro cents. Net prices are whole euros, so the VAT is never rounded and always equals Stripe's. */
+/** Euro cents. The VAT is rounded once for the whole sum, half a cent up, as Stripe and Fakturoid do. */
 final readonly class Price
 {
     private function __construct(public int $net, public int $vat, public int $total)
@@ -11,7 +11,7 @@ final readonly class Price
 
     public static function of(int $net, VatTreatment $treatment): self
     {
-        $vat = intdiv($net, 100) * $treatment->rate();
+        $vat = intdiv($net * $treatment->rate() + 50, 100);
 
         return new self($net, $vat, $net + $vat);
     }

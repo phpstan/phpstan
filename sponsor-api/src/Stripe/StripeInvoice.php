@@ -56,10 +56,12 @@ final readonly class StripeInvoice
             'manual' => PaymentPurpose::OneTime,
             'subscription_create' => PaymentPurpose::FirstPeriod,
             'subscription_cycle' => PaymentPurpose::Renewal,
+            'subscription_update' => PaymentPurpose::Change,
             default => throw new UnexpectedValueException(sprintf('Invoice %s was created for %s.', $invoice->id, $invoice->billing_reason ?? 'no reason')),
         };
 
-        $line = $invoice->lines->first() ?? throw new UnexpectedValueException(sprintf('Invoice %s is empty.', $invoice->id));
+        // the negative line of a change is the unused time of the previous plan
+        $line = array_find($invoice->lines->data, static fn (InvoiceLineItem $line) => $line->amount > 0) ?? throw new UnexpectedValueException(sprintf('Invoice %s charges nothing.', $invoice->id));
         $net = $invoice->total_excluding_tax ?? $invoice->total;
         $treatment = VatTreatment::from($metadata[StripeCatalog::VAT_TREATMENT] ?? '');
         if (Price::of($net, $treatment)->total !== $invoice->total) {

@@ -91,7 +91,7 @@ final class SavingEventsTest extends KernelTestCase
             }
 
             $sponsorship->periodPaid(self::period(2));
-            $sponsorship->change(self::plan(Tier::SmallTeam));
+            $sponsorship->change(self::plan(Tier::SmallTeam), self::period(2)->start);
             self::repository()->save($sponsorship);
         });
 

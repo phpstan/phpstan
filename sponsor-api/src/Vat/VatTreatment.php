@@ -40,6 +40,15 @@ enum VatTreatment: string
         return $vies === ViesAnswer::Registered ? self::ReverseCharge : self::EuropeanUnion;
     }
 
+    /**
+     * How a change in the middle of a period is taxed. VAT may be added to it, but is removed only at the renewal: Stripe
+     * credits the unused time with the VAT it was charged with, and one invoice cannot have both.
+     */
+    public function afterPayingAs(self $charged): self
+    {
+        return $this->rate() < $charged->rate() ? $charged : $this;
+    }
+
     public function rate(): int
     {
         return match ($this) {

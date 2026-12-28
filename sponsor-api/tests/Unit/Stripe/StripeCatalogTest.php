@@ -2,14 +2,19 @@
 
 namespace App\Tests\Unit\Stripe;
 
+use App\Sponsorship\Frequency;
+use App\Sponsorship\Plan;
 use App\Sponsorship\Tier;
 use App\Stripe\StripeCatalog;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Stripe\Invoice;
 
 #[CoversClass(StripeCatalog::class)]
 #[CoversClass(Tier::class)]
+#[UsesClass(Frequency::class)]
+#[UsesClass(Plan::class)]
 final class StripeCatalogTest extends TestCase
 {
     /** Subscriptions in Stripe point to these IDs, so they must never change. */
@@ -45,6 +50,16 @@ final class StripeCatalogTest extends TestCase
         self::assertTrue(StripeCatalog::isOurs(['app' => 'phpstan-sponsors', 'sponsorship_id' => '1']));
         self::assertFalse(StripeCatalog::isOurs(['app' => 'pro']));
         self::assertFalse(StripeCatalog::isOurs([]));
+    }
+
+    public function testItem(): void
+    {
+        self::assertSame(['price_data' => [
+            'currency' => 'eur',
+            'product' => 'sponsorship-small-team',
+            'unit_amount' => 360_00,
+            'recurring' => ['interval' => 'month', 'interval_count' => 12],
+        ]], StripeCatalog::item(new Plan(Tier::SmallTeam, Frequency::Annual)));
     }
 
     public function testTierOfAProduct(): void

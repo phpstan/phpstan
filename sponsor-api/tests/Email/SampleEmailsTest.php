@@ -45,6 +45,7 @@ final class SampleEmailsTest extends KernelTestCase
         yield 'sign-in-from-form' => [SignInEmail::create('sign-in-from-form@example.com', 'https://phpstan.org/sponsor/manage#token', true)];
         yield 'payment' => [self::payment('payment', PaymentPurpose::FirstPeriod, Tier::GoldCompany, 7260_00)];
         yield 'payment-renewal' => [self::payment('payment-renewal', PaymentPurpose::Renewal, Tier::SmallTeam, 36_30)];
+        yield 'payment-change' => [self::payment('payment-change', PaymentPurpose::Change, Tier::BronzeCompany, 45_08)];
         yield 'payment-one-time' => [self::payment('payment-one-time', PaymentPurpose::OneTime, null, 60_50)];
         yield 'vat-notice' => [self::vatNotice('vat-notice', ViesAnswer::NotRegistered)];
         yield 'vat-notice-unanswered' => [self::vatNotice('vat-notice-unanswered', ViesAnswer::Unavailable)];

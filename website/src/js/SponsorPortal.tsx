@@ -1,7 +1,9 @@
 import ko from '@tko/build.reference';
 import type {Sponsorship, SponsorPortalViewModel} from './SponsorPortalViewModel';
-import {formatPrice, tiers} from './sponsorPrices';
-import {button, input, label, link, panel} from './sponsorStyles';
+import {frequencyButtons, summaryRow, tierOptions} from './sponsorComponents';
+import {formatPrice, Frequency, tiers} from './sponsorPrices';
+import {ChangePrices, SponsorshipChange} from './SponsorshipChange';
+import {button, input, label, link, panel, smallButton} from './sponsorStyles';
 import {when} from './tsx';
 
 // The template of SponsorPortalViewModel.
@@ -16,7 +18,9 @@ export function sponsorPortalTemplate(vm: SponsorPortalViewModel): JSX.Element {
 			{when(() => vm.state() === 'loading', () => <div class="mx-auto w-12 h-12 my-12"><div class="spinner"></div></div>)}
 			{when(() => vm.state() === 'signed-out', () => signInForm(vm))}
 			{when(() => vm.state() === 'link-sent', () => <div class="rounded-md bg-green-50 p-4 text-green-800" role="status">Check your email for a sign-in link.</div>)}
-			{when(() => vm.state() === 'signed-in', () => sponsorshipPanel(vm.sponsorship()))}
+			{when(() => vm.message() !== null, () => <div class="mb-4 rounded-md bg-green-50 p-4 text-green-800" role="status" ko-text={vm.message}></div>)}
+			{when(() => vm.state() === 'signed-in' && vm.change() === null, () => sponsorshipPanel(vm, vm.sponsorship()))}
+			{when(() => vm.change() !== null, () => changePanel(vm, vm.change()!))}
 		</section>
 	);
 }
@@ -31,7 +35,7 @@ function signInForm(vm: SponsorPortalViewModel): JSX.Element {
 	);
 }
 
-function sponsorshipPanel(sponsorship: Sponsorship | null): JSX.Element {
+function sponsorshipPanel(vm: SponsorPortalViewModel, sponsorship: Sponsorship | null): JSX.Element {
 	if (sponsorship === null) {
 		return (
 			<div class={panel}>
@@ -41,12 +45,112 @@ function sponsorshipPanel(sponsorship: Sponsorship | null): JSX.Element {
 		);
 	}
 
-	const day = sponsorship.paidUntil === null ? '' : new Date(sponsorship.paidUntil).toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'});
+	const day = formatDay(sponsorship.paidUntil!);
+	const next = sponsorship.scheduledPlan;
 	return (
 		<div class={panel}>
-			<p class="text-lg font-semibold">{tiers.find((tier) => tier.id === sponsorship.tier)?.name}</p>
-			<p class="mt-1 text-sm text-gray-600">{`${formatPrice(sponsorship.netPrice / 100)} ${sponsorship.frequency === 'annual' ? 'a year' : 'a month'}`}</p>
-			<p class="mt-1 text-sm text-gray-600">{`${{overdue: 'Payment due since', cancelled: 'Ends on'}[sponsorship.status as string] ?? 'Renews on'} ${day}`}</p>
+			<p class="text-lg font-semibold">{tierName(sponsorship.tier!)}</p>
+			<p class="mt-1 text-sm text-gray-600">{`${cents(sponsorship.netPrice)} ${per(sponsorship.frequency!)}`}</p>
+			<p class="mt-1 text-sm text-gray-600">
+				{next === null
+					? `${{overdue: 'Payment due since', cancelled: 'Ends on'}[sponsorship.status as string] ?? 'Renews on'} ${day}`
+					: `Changes to ${tierName(next.tier)}, ${cents(planPrice(next.tier, next.frequency))} ${per(next.frequency)}, on ${day}`}
+			</p>
+			{sponsorship.status !== 'active'
+				? null
+				: (
+						<div class="mt-4 flex flex-wrap gap-2">
+							<button type="button" class={smallButton} ko-click={() => vm.startChange(sponsorship)}>Change</button>
+							{next === null ? null : <button type="button" class={smallButton} ko-disable={vm.isBusy} ko-click={() => void vm.dropScheduledChange()}>Undo Change</button>}
+						</div>
+					)}
 		</div>
 	);
+}
+
+function changePanel(vm: SponsorPortalViewModel, change: SponsorshipChange): JSX.Element {
+	return (
+		<div>
+			<h3 class="mb-4 text-lg font-semibold">Change sponsorship</h3>
+			{when(() => !change.needsCard(), () => (
+				<div>
+					{frequencyButtons(['monthly', 'annual'], change.frequency)}
+					{tierOptions(change.tier, change.frequency)}
+				</div>
+			))}
+			{when(() => !change.isCurrentPlan() && change.prices() === null && change.error() === null, () => <div class="mx-auto w-8 h-8 my-6"><div class="spinner"></div></div>)}
+			{when(() => change.prices() !== null, () => changeSummary(change, change.prices()!))}
+			{when(() => change.prices() === null, () => <div>{changeError(change)}</div>)}
+			<button type="button" class={`mt-3 text-sm text-gray-700 ${link}`} ko-disable={change.isBusy} ko-click={() => vm.change(null)}>Close</button>
+		</div>
+	);
+}
+
+function changeSummary(change: SponsorshipChange, {now, renewal}: ChangePrices): JSX.Element {
+	const renewalPrice = `${cents(renewal.total)} ${per(change.frequency())}`;
+	if (now === null) {
+		const day = formatDay(change.sponsorship.paidUntil!);
+		return (
+			<form ko-submit={() => void change.confirm()}>
+				<p class="mt-5 text-sm text-gray-600">{`${renewalPrice}${withVat(renewal.vat)} from ${day}`}</p>
+				{changeError(change)}
+				<button type="submit" class={button} ko-disable={change.isBusy}>{`Change on ${day}`}</button>
+			</form>
+		);
+	}
+
+	return (
+		<form ko-submit={() => void (change.needsCard() ? change.payWithCard() : change.confirm())}>
+			<div class={`mt-5 ${panel}`}>
+				{/* Stripe.js injects the card fields */}
+				<div id="sponsor-payment" class="mb-5 empty:hidden"></div>
+				<dl class="text-sm">
+					{summaryRow(`${change.tier().name} until ${formatDay(now.paidUntil)}`, cents(now.net + now.unused))}
+					{summaryRow(`Unused ${tierName(change.sponsorship.tier!)}`, `−${cents(now.unused)}`)}
+					{now.vat === 0 ? null : summaryRow('VAT 21 %', cents(now.vat))}
+					<div class="mt-2 flex justify-between gap-4 border-t border-gray-200 pt-3 text-base font-semibold">
+						<dt>Total today</dt>
+						<dd>{cents(now.total)}</dd>
+					</div>
+				</dl>
+				<p class="mt-3 text-sm text-gray-600">{`Then ${renewalPrice}${withVat(renewal.vat)} from ${formatDay(now.paidUntil)}`}</p>
+				{changeError(change)}
+				<button
+					type="submit"
+					class={button}
+					ko-enable={ko.pureComputed(() => !change.isBusy() && (!change.needsCard() || change.isPaymentReady()))}
+					ko-text={ko.pureComputed(() => change.isBusy() ? 'Paying…' : `Pay ${cents(now.total)}`)}
+				>
+				</button>
+			</div>
+		</form>
+	);
+}
+
+function changeError(change: SponsorshipChange): ko.PureComputed<JSX.Element | null> {
+	return when(() => change.error() !== null, () => <div class="mt-4 rounded-md bg-red-50 p-4 text-sm font-medium text-red-800" role="alert" ko-text={change.error}></div>);
+}
+
+function cents(amount: number): string {
+	return formatPrice(amount / 100);
+}
+
+function per(frequency: Frequency): string {
+	return frequency === 'annual' ? 'a year' : 'a month';
+}
+
+function withVat(vat: number): string {
+	return vat === 0 ? '' : ' with VAT';
+}
+
+function tierName(id: string): string {
+	return tiers.find((tier) => tier.id === id)!.name;
+}
+
+function planPrice(tier: string, frequency: Frequency): number {
+	return tiers.find(({id}) => id === tier)!.monthlyPrice * (frequency === 'annual' ? 12 : 1) * 100;
+}
+
+function formatDay(time: string): string {
+	return new Date(time).toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'});
 }

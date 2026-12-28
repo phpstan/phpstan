@@ -14,7 +14,11 @@ final readonly class PaymentEmail
 {
     public static function create(BillingDetails $billing, PaymentRequested $payment, string $invoiceNumber, string $pdf): TemplatedEmail
     {
-        $title = $payment->purpose === PaymentPurpose::Renewal ? 'Your PHPStan sponsorship was renewed' : 'Thank you for sponsoring PHPStan';
+        $title = match ($payment->purpose) {
+            PaymentPurpose::FirstPeriod, PaymentPurpose::OneTime => 'Thank you for sponsoring PHPStan',
+            PaymentPurpose::Renewal => 'Your PHPStan sponsorship was renewed',
+            PaymentPurpose::Change => 'Your PHPStan sponsorship has changed',
+        };
         $rows = ['Sponsorship' => $payment->tier?->label() ?? 'One-time'];
         if ($payment->period !== null) {
             $rows['Period'] = $payment->period->toString();

@@ -35,6 +35,13 @@ final class VatTreatmentTest extends TestCase
         yield 'United Kingdom' => ['GB', ViesAnswer::Registered, VatTreatment::OutsideEuropeanUnion, 0, ['customer-non-eu']];
     }
 
+    public function testVatIsAddedButNotRemovedInTheMiddleOfAPeriod(): void
+    {
+        self::assertSame(VatTreatment::EuropeanUnion, VatTreatment::EuropeanUnion->afterPayingAs(VatTreatment::ReverseCharge));
+        self::assertSame(VatTreatment::EuropeanUnion, VatTreatment::ReverseCharge->afterPayingAs(VatTreatment::EuropeanUnion));
+        self::assertSame(VatTreatment::Czech, VatTreatment::Czech->afterPayingAs(VatTreatment::EuropeanUnion));
+    }
+
     public function testAsksViesOnlyAboutVatIdsFromOtherEuCountries(): void
     {
         self::assertTrue(VatTreatment::needsVies('SK', 'SK2020000000'));

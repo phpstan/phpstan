@@ -31,15 +31,24 @@ final readonly class StripeInvoiceRecorder
         );
 
         if ($invoice->paidAt !== null && $invoice->paidBy !== null && $invoice->chargeId !== null) {
-            $payment->succeeded($invoice->paidAt, $invoice->paidBy, $invoice->chargeId);
+            $isNew = $payment->succeeded($invoice->paidAt, $invoice->paidBy, $invoice->chargeId);
             if ($invoice->period === null) {
                 $sponsorship->oneTimePaymentArrived();
+            } elseif ($invoice->purpose === PaymentPurpose::Change) {
+                // the sponsorship may already wait for the payment of another change
+                if ($isNew) {
+                    $sponsorship->changePaid($invoice->period);
+                }
             } else {
                 $sponsorship->periodPaid($invoice->period);
             }
         } elseif ($invoice->status === StripeInvoiceStatus::Void) {
-            $payment->abandoned();
-            $sponsorship->firstPaymentAbandoned();
+            $isNew = $payment->abandoned();
+            if ($invoice->purpose !== PaymentPurpose::Change) {
+                $sponsorship->firstPaymentAbandoned();
+            } elseif ($isNew) {
+                $sponsorship->changePaymentFailed();
+            }
         } elseif ($invoice->status === StripeInvoiceStatus::Uncollectible) {
             $payment->abandoned();
         } elseif ($invoice->needsConfirmation) {

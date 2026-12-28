@@ -4,3 +4,4 @@ export const button = 'w-full mt-6 bg-indigo-600 border border-transparent round
 export const input = 'block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm';
 export const label = 'block text-sm font-medium text-gray-700 mb-1';
 export const panel = 'rounded-lg border border-gray-300 bg-white p-5';
+export const smallButton = 'rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-60';

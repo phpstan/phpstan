@@ -60,6 +60,25 @@ final class AccountTest extends WebTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
+    public function testOnlyARunningSponsorshipCanBeChanged(): void
+    {
+        $requests = [
+            ['GET', '/sponsorship/change/gold-company/annual', []],
+            ['POST', '/sponsorship/change', ['plan' => ['tier' => 'gold-company', 'frequency' => 'annual'], 'expectedTotal' => null]],
+            ['DELETE', '/sponsorship/change', []],
+        ];
+        foreach ($requests as [$method, $path, $body]) {
+            $this->client->jsonRequest($method, $path, $body);
+            self::assertResponseStatusCodeSame(401, $method . ' ' . $path);
+        }
+
+        $this->createAccount();
+        foreach ($requests as [$method, $path, $body]) {
+            $this->client->jsonRequest($method, $path, $body);
+            self::assertResponseStatusCodeSame(422, $method . ' ' . $path);
+        }
+    }
+
     public function testAddressWithAnAccountGetsASignInLinkInstead(): void
     {
         $this->createAccount();

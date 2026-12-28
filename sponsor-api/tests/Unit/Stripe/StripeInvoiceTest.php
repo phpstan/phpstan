@@ -78,6 +78,29 @@ final class StripeInvoiceTest extends TestCase
         self::assertSame(PaymentMethodType::SepaDebit, $invoice->paidBy);
     }
 
+    /** Small Team to Bronze in the middle of January. */
+    public function testPaidUpgrade(): void
+    {
+        $period = ['start' => 1800057600, 'end' => 1801483200];
+        $invoice = StripeInvoice::fromStripe(
+            self::invoice([
+                'billing_reason' => 'subscription_update',
+                'total' => 45_08,
+                'total_excluding_tax' => 37_26,
+                'lines' => ['object' => 'list', 'data' => [
+                    ['amount' => -15_97, 'period' => $period] + self::line('sponsorship-small-team'),
+                    ['amount' => 53_23, 'period' => $period] + self::line('sponsorship-bronze-company'),
+                ]],
+            ]),
+            self::payment(),
+        );
+
+        self::assertSame(PaymentPurpose::Change, $invoice->purpose);
+        self::assertSame(Tier::BronzeCompany, $invoice->tier);
+        self::assertSame([37_26, 45_08], [$invoice->netAmount, $invoice->totalAmount]);
+        self::assertEquals(new Period(new DateTimeImmutable('2027-01-16T00:00:00Z'), new DateTimeImmutable('2027-02-01T12:00:00Z')), $invoice->period);
+    }
+
     /** @param array<string, string> $error */
     #[DataProvider('errors')]
     public function testFailedRenewal(array $error, string $failure): void
@@ -137,7 +160,7 @@ final class StripeInvoiceTest extends TestCase
     /** @return iterable<array{array<string, mixed>, ?PaymentIntent, string}> */
     public static function unexpected(): iterable
     {
-        yield [['billing_reason' => 'subscription_update'], self::payment(), 'Invoice in_1 was created for subscription_update.'];
+        yield [['billing_reason' => 'subscription_threshold'], self::payment(), 'Invoice in_1 was created for subscription_threshold.'];
         yield [['billing_reason' => null], self::payment(), 'Invoice in_1 was created for no reason.'];
         yield [['total' => 30_00], self::payment(), 'The VAT on invoice in_1 is not 21 %.'];
         yield [[], null, 'Invoice in_1 was paid without a charge.'];
@@ -146,7 +169,8 @@ final class StripeInvoiceTest extends TestCase
             self::payment(['latest_charge' => ['object' => 'charge', 'id' => 'ch_1', 'created' => 1, 'payment_method_details' => ['type' => 'klarna']]]),
             'Invoice in_1 was paid by an unknown method.',
         ];
-        yield [['lines' => ['object' => 'list', 'data' => []]], self::payment(), 'Invoice in_1 is empty.'];
+        yield [['lines' => ['object' => 'list', 'data' => []]], self::payment(), 'Invoice in_1 charges nothing.'];
+        yield [['lines' => ['object' => 'list', 'data' => [['amount' => 0] + self::line('sponsorship-small-team')]]], self::payment(), 'Invoice in_1 charges nothing.'];
         yield [['lines' => ['object' => 'list', 'data' => [['pricing' => null] + self::line('')]]], self::payment(), 'Line il_1 has no product.'];
     }
 
@@ -193,6 +217,7 @@ final class StripeInvoiceTest extends TestCase
         return [
             'object' => 'line_item',
             'id' => 'il_1',
+            'amount' => 30_00,
             'period' => ['start' => 1798451184, 'end' => 1801129584],
             'pricing' => ['type' => 'price_details', 'price_details' => ['product' => $product]],
         ];

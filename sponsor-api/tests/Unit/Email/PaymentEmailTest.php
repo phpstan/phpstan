@@ -71,6 +71,13 @@ final class PaymentEmailTest extends TestCase
             'Your PHPStan sponsorship was renewed',
             ['Sponsorship' => 'Individual Developer', 'Period' => 'January 1st, 2027 - January 1st, 2028', 'Paid' => '€6.05', 'Invoice' => '2027-0001'],
         ];
+        yield 'change' => [
+            PaymentPurpose::Change,
+            Tier::BronzeCompany,
+            45_08,
+            'Your PHPStan sponsorship has changed',
+            ['Sponsorship' => 'Bronze Company Sponsor', 'Period' => 'January 1st, 2027 - January 1st, 2028', 'Paid' => '€45.08', 'Invoice' => '2027-0001'],
+        ];
         yield 'one-time' => [
             PaymentPurpose::OneTime,
             null,

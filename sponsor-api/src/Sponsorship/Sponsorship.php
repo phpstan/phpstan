@@ -135,27 +135,41 @@ final class Sponsorship extends BasicAggregateRoot
         }
     }
 
-    public function change(Plan $new): void
+    /**
+     * An upgrade is charged now. Anything else waits for the renewal, and so does an upgrade on the last day, which could
+     * cost less than the €0.50 that Stripe can charge.
+     *
+     * It replaces an earlier upgrade that was not paid.
+     */
+    public function change(Plan $new, DateTimeImmutable $now): void
     {
         if (!$this->status->allows(SponsorshipChangeRequested::class) || $this->plan === null || $this->paidUntil === null) {
             throw new SponsorshipRefused('Only an active monthly or annual sponsorship can be changed.');
         }
 
-        if ($this->requestedPlan !== null) {
-            throw new SponsorshipRefused('The previous change is still being paid.');
-        }
-
+        $this->assertNotRenewing($now);
         if ($this->plan->equals($new)) {
             throw new SponsorshipRefused('This is already the current plan.');
         }
 
-        if ($this->plan->isUpgradeTo($new)) {
+        $this->changePaymentFailed();
+        if ($this->plan->isUpgradeTo($new) && $now <= $this->paidUntil->modify('-1 day')) {
+            if ($this->scheduledPlan !== null) {
+                $this->recordThat(new ScheduledChangeDropped());
+            }
+
             $this->recordThat(new SponsorshipChangeRequested($this->plan, $new, $new->price()));
 
             return;
         }
 
         $this->recordThat(new SponsorshipChangeScheduled($new, $new->price(), $this->paidUntil));
+    }
+
+    /** The upgrade whose payment is not finished. */
+    public function requestedPlan(): ?Plan
+    {
+        return $this->requestedPlan;
     }
 
     public function changePaid(Period $period): void
@@ -191,8 +205,9 @@ final class Sponsorship extends BasicAggregateRoot
         $this->recordThat(new SponsorshipChanged($plan, $plan->price(), $period, Initiator::PHPStan));
     }
 
-    public function dropScheduledChange(): void
+    public function dropScheduledChange(DateTimeImmutable $now): void
     {
+        $this->assertNotRenewing($now);
         if ($this->scheduledPlan === null || !$this->status->allows(ScheduledChangeDropped::class)) {
             throw new SponsorshipRefused('No change is scheduled.');
         }
@@ -230,6 +245,14 @@ final class Sponsorship extends BasicAggregateRoot
     {
         if ($this->status->allows(SponsorshipEnded::class)) {
             $this->recordThat(new SponsorshipEnded($reason));
+        }
+    }
+
+    /** Stripe drafts the invoice an hour before charging it, and by then its price is given. */
+    private function assertNotRenewing(DateTimeImmutable $now): void
+    {
+        if ($this->paidUntil !== null && $now >= $this->paidUntil) {
+            throw new SponsorshipRefused('The sponsorship is being renewed right now.');
         }
     }
 

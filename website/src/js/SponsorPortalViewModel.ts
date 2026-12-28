@@ -1,5 +1,6 @@
 import ko from '@tko/build.reference';
 import {sponsorPortalTemplate} from './SponsorPortal';
+import {SponsorshipChange} from './SponsorshipChange';
 import {BillingDetails, callSponsorApi, statusOf, tooManyEmails} from './sponsorApi';
 import {Frequency} from './sponsorPrices';
 
@@ -10,6 +11,8 @@ export interface Sponsorship {
 	netPrice: number;
 	status: 'started' | 'active' | 'overdue' | 'cancelled' | 'ended' | 'abandoned';
 	paidUntil: string | null;
+	/** Starts at the renewal. */
+	scheduledPlan: {tier: string; frequency: Exclude<Frequency, 'once'>} | null;
 }
 
 interface Account {
@@ -28,6 +31,8 @@ export class SponsorPortalViewModel extends ko.Component {
 	readonly account = ko.observable<Account | null>(null);
 	readonly isBusy = ko.observable(false);
 	readonly error = ko.observable<string | null>(null);
+	readonly message = ko.observable<string | null>(null);
+	readonly change = ko.observable<SponsorshipChange | null>(null);
 
 	/** The monthly or annual sponsorship. There is one at most. */
 	readonly sponsorship: ko.PureComputed<Sponsorship | null>;
@@ -60,6 +65,10 @@ export class SponsorPortalViewModel extends ko.Component {
 			this.error(statusOf(e) === 403 ? 'This link is no longer valid. Enter your email to get a new one.' : genericError);
 		}
 
+		await this.load();
+	}
+
+	private async load(): Promise<Sponsorship | null> {
 		try {
 			this.account(await callSponsorApi<Account>('GET', '/account'));
 			this.error(null);
@@ -68,8 +77,27 @@ export class SponsorPortalViewModel extends ko.Component {
 			if (statusOf(e) !== 401) {
 				this.error(genericError);
 			}
+			this.change(null);
 			this.state('signed-out');
 		}
+
+		return this.sponsorship();
+	}
+
+	startChange(sponsorship: Sponsorship): void {
+		this.message(null);
+		this.change(new SponsorshipChange(sponsorship, this.account()!.billing, () => this.load(), (message) => {
+			this.change(null);
+			this.message(message);
+		}));
+	}
+
+	async dropScheduledChange(): Promise<void> {
+		await this.run(async () => {
+			await callSponsorApi('DELETE', '/sponsorship/change');
+			await this.load();
+			this.message('Change undone.');
+		});
 	}
 
 	async sendLink(): Promise<void> {
@@ -83,6 +111,8 @@ export class SponsorPortalViewModel extends ko.Component {
 		await this.run(async () => {
 			await callSponsorApi('DELETE', '/session');
 			this.account(null);
+			this.change(null);
+			this.message(null);
 			this.state('signed-out');
 		});
 	}
@@ -94,6 +124,7 @@ export class SponsorPortalViewModel extends ko.Component {
 
 		this.isBusy(true);
 		this.error(null);
+		this.message(null);
 		try {
 			await action();
 		} catch (e) {

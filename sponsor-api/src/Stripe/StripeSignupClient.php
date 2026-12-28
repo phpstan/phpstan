@@ -39,14 +39,7 @@ final readonly class StripeSignupClient
     {
         $subscription = $this->stripe->subscriptions->create([
             'customer' => $customerId,
-            'items' => [[
-                'price_data' => [
-                    'currency' => 'eur',
-                    'product' => StripeCatalog::product($plan->tier),
-                    'unit_amount' => $plan->price(),
-                    'recurring' => ['interval' => 'month', 'interval_count' => $plan->frequency->months()],
-                ],
-            ]],
+            'items' => [StripeCatalog::item($plan)],
             'default_tax_rates' => $this->taxRates->ids($treatment),
             'payment_behavior' => 'default_incomplete',
             'payment_settings' => [

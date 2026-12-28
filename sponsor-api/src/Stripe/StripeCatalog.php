@@ -2,6 +2,7 @@
 
 namespace App\Stripe;
 
+use App\Sponsorship\Plan;
 use App\Sponsorship\Tier;
 use Stripe\Invoice;
 use Stripe\StripeObject;
@@ -22,6 +23,17 @@ final readonly class StripeCatalog
     public static function product(Tier $tier): string
     {
         return 'sponsorship-' . $tier->value;
+    }
+
+    /** @return array{price_data: array{currency: string, product: string, unit_amount: int, recurring: array{interval: string, interval_count: int}}} */
+    public static function item(Plan $plan): array
+    {
+        return ['price_data' => [
+            'currency' => 'eur',
+            'product' => self::product($plan->tier),
+            'unit_amount' => $plan->price(),
+            'recurring' => ['interval' => 'month', 'interval_count' => $plan->frequency->months()],
+        ]];
     }
 
     /** @return ?Tier null for the one-time product */

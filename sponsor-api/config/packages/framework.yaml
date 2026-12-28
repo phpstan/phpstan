@@ -21,7 +21,7 @@ framework:
         Symfony\Component\RateLimiter\Exception\RateLimitExceededException:
             log_level: warning
             status_code: 429
-        App\Sponsorship\SignupPriceChanged:
+        App\Sponsorship\PriceChanged:
             log_level: info
             status_code: 409
         App\Sponsorship\SponsorshipRefused:

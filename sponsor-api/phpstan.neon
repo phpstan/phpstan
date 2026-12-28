@@ -14,12 +14,6 @@ parameters:
 	symfony:
 		# from APP_ENV=test bin/console cache:warmup
 		containerXmlPath: var/cache/test/App_KernelTestDebugContainer.xml
-	ignoreErrors:
-		-
-			# upgrades will use Change; PHPStan then reports this entry
-			identifier: shipmonk.deadEnumCase
-			path: src/Payment/PaymentPurpose.php
-			count: 1
 
 services:
 	-

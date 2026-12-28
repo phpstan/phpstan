@@ -16,6 +16,12 @@ final class PriceTest extends TestCase
     #[TestWith([VatTreatment::EuropeanUnion, 1200_00, 252_00, 1452_00])]
     #[TestWith([VatTreatment::ReverseCharge, 1200_00, 0, 1200_00])]
     #[TestWith([VatTreatment::OutsideEuropeanUnion, 50_00, 0, 50_00])]
+    // upgrades as Stripe charged them
+    #[TestWith([VatTreatment::Czech, 37_26, 7_82, 45_08])]
+    #[TestWith([VatTreatment::Czech, 1_099_42, 230_88, 1_330_30])]
+    #[TestWith([VatTreatment::Czech, 10_50, 2_21, 12_71])]
+    // 14.49 cents
+    #[TestWith([VatTreatment::Czech, 69, 14, 83])]
     public function testAddsVat(VatTreatment $treatment, int $net, int $vat, int $total): void
     {
         $price = Price::of($net, $treatment);

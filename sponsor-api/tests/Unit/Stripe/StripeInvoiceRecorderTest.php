@@ -14,9 +14,12 @@ use App\Payment\PaymentPurpose;
 use App\Sponsor\SponsorId;
 use App\Sponsorship\Event\SponsorshipAbandoned;
 use App\Sponsorship\Event\SponsorshipActivated;
+use App\Sponsorship\Event\SponsorshipChanged;
+use App\Sponsorship\Event\SponsorshipChangeFailed;
 use App\Sponsorship\Event\SponsorshipFellOverdue;
 use App\Sponsorship\Event\SponsorshipRenewed;
 use App\Sponsorship\Frequency;
+use App\Sponsorship\Initiator;
 use App\Sponsorship\Period;
 use App\Sponsorship\Plan;
 use App\Sponsorship\Sponsorship;
@@ -172,6 +175,44 @@ final class StripeInvoiceRecorderTest extends TestCase
         self::assertSame([], $sponsorship->releaseEvents());
     }
 
+    public function testUpgradeStartsWhenItIsPaid(): void
+    {
+        $sponsorship = $this->activeSponsorship();
+        $bronze = new Plan(Tier::BronzeCompany, Frequency::Monthly);
+        $silver = new Plan(Tier::SilverCompany, Frequency::Monthly);
+        $now = new DateTimeImmutable('2027-01-10T00:00:00Z');
+        $sponsorship->change($bronze, $now);
+        $upgrade = ['id' => 'in_2', 'billing_reason' => 'subscription_update'];
+        $payment = $this->record($this->invoice($upgrade + ['status' => 'open'], self::DECLINED), null, $sponsorship);
+        $sponsorship->releaseEvents();
+
+        $this->record($this->invoice($upgrade), $payment, $sponsorship);
+        $period = self::period(self::JANUARY, self::FEBRUARY);
+        self::assertEquals([new SponsorshipChanged($bronze, 100_00, $period, Initiator::Sponsor)], $sponsorship->releaseEvents());
+
+        $sponsorship->change($silver, $now);
+        $sponsorship->releaseEvents();
+        $this->record($this->invoice($upgrade), $payment, $sponsorship);
+        self::assertSame([], $sponsorship->releaseEvents(), 'the paid upgrade again, while another one waits for its payment');
+    }
+
+    public function testVoidedUpgradeKeepsThePlan(): void
+    {
+        $sponsorship = $this->activeSponsorship();
+        $bronze = new Plan(Tier::BronzeCompany, Frequency::Monthly);
+        $now = new DateTimeImmutable('2027-01-10T00:00:00Z');
+        $sponsorship->change($bronze, $now);
+        $sponsorship->releaseEvents();
+        $voided = $this->invoice(['id' => 'in_2', 'billing_reason' => 'subscription_update', 'status' => 'void'], self::DECLINED);
+        $payment = $this->record($voided, null, $sponsorship);
+        self::assertEquals([new SponsorshipChangeFailed()], $sponsorship->releaseEvents());
+
+        $sponsorship->change($bronze, $now);
+        $sponsorship->releaseEvents();
+        $this->record($voided, $payment, $sponsorship);
+        self::assertSame([], $sponsorship->releaseEvents(), 'the voided upgrade again, while another one waits for its payment');
+    }
+
     private function sponsorship(): Sponsorship
     {
         $sponsorship = Sponsorship::start($this->sponsorshipId, $this->sponsorId, new Plan(Tier::SmallTeam, Frequency::Monthly));
@@ -228,6 +269,7 @@ final class StripeInvoiceRecorderTest extends TestCase
     {
         return ['object' => 'list', 'data' => [[
             'object' => 'line_item',
+            'amount' => 30_00,
             'period' => ['start' => $start, 'end' => $end],
             'pricing' => ['price_details' => ['product' => 'sponsorship-small-team']],
         ]]];

@@ -33,7 +33,12 @@ final readonly class StripeRenewalClient
             'default_tax_rates' => $rates === [] ? null : $rates,
             'metadata' => [StripeCatalog::VAT_TREATMENT => $treatment->value],
         ];
-        $this->stripe->subscriptions->update(is_string($subscription) ? $subscription : $subscription->id, $vat);
+        $updated = $this->stripe->subscriptions->update(is_string($subscription) ? $subscription : $subscription->id, $vat);
+        if ($updated->schedule !== null) {
+            // it has just changed the plan, and would keep the subscription from being cancelled or changed again
+            $this->stripe->subscriptionSchedules->release(is_string($updated->schedule) ? $updated->schedule : $updated->schedule->id);
+        }
+
         $this->stripe->invoices->update($invoiceId, $vat);
 
         return true;

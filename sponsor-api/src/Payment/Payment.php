@@ -93,11 +93,16 @@ final class Payment extends BasicAggregateRoot
         }
     }
 
-    public function succeeded(DateTimeImmutable $paidAt, PaymentMethodType $method, string $stripeChargeId): void
+    /** @return bool whether we did not know about it yet */
+    public function succeeded(DateTimeImmutable $paidAt, PaymentMethodType $method, string $stripeChargeId): bool
     {
-        if ($this->status !== PaymentStatus::Succeeded) {
-            $this->recordThat(new PaymentSucceeded($paidAt, $method, $stripeChargeId));
+        if ($this->status === PaymentStatus::Succeeded) {
+            return false;
         }
+
+        $this->recordThat(new PaymentSucceeded($paidAt, $method, $stripeChargeId));
+
+        return true;
     }
 
     /**
@@ -115,11 +120,16 @@ final class Payment extends BasicAggregateRoot
         return true;
     }
 
-    public function abandoned(): void
+    /** @return bool whether we did not know about it yet */
+    public function abandoned(): bool
     {
-        if ($this->isOpen()) {
-            $this->recordThat(new PaymentAbandoned());
+        if (!$this->isOpen()) {
+            return false;
         }
+
+        $this->recordThat(new PaymentAbandoned());
+
+        return true;
     }
 
     public function refunded(string $stripeRefundId, int $amount): void

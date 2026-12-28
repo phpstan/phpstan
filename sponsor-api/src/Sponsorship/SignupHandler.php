@@ -56,7 +56,7 @@ final readonly class SignupHandler
         $treatment = VatTreatment::decide($billing->country, $vies?->answer);
         $net = $signup->netAmount();
         if (Price::of($net, $treatment)->total !== $signup->expectedTotal) {
-            throw new SignupPriceChanged('The price with VAT has changed.');
+            throw new PriceChanged('The price with VAT has changed.');
         }
 
         $sponsorshipId = SponsorshipId::generate();

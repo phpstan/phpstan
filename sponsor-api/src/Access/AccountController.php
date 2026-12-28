@@ -41,6 +41,7 @@ final readonly class AccountController
                 'netPrice' => $sponsorship->netPrice,
                 'status' => $sponsorship->status->value,
                 'paidUntil' => $sponsorship->paidUntil?->format(DATE_ATOM),
+                'scheduledPlan' => $sponsorship->scheduledPlan,
             ], $this->sponsorships->findBySponsor($sponsor->id)),
         ]);
     }

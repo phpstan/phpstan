@@ -1,8 +1,9 @@
 import ko from '@tko/build.reference';
-import {loadStripe, Stripe, StripeElements} from '@stripe/stripe-js';
+import type {Stripe, StripeElements} from '@stripe/stripe-js';
 import countries from './data/countries.json';
 import {sponsorFormTemplate} from './SponsorForm';
 import {BillingDetails, callSponsorApi, statusOf, tooManyEmails} from './sponsorApi';
+import {loadStripeJs, mountPayment, paymentAppearance, paymentParameters} from './sponsorPayment';
 import {Frequency, hasVatId, maximumAmount, minimumAmount, needsVies, oneTimeAmount, Price, price, Tier, tiers, ViesState} from './sponsorPrices';
 
 export type Step = 1 | 2 | 3 | 4;
@@ -112,14 +113,6 @@ export class SponsorFormViewModel extends ko.Component {
 
 	get template(): JSX.Element {
 		return sponsorFormTemplate(this);
-	}
-
-	selectFrequency(frequency: Frequency): void {
-		this.frequency(frequency);
-	}
-
-	selectTier(tier: Tier): void {
-		this.tier(tier);
 	}
 
 	checkVatId(): void {
@@ -258,31 +251,20 @@ export class SponsorFormViewModel extends ko.Component {
 		this.error(null);
 		this.step(4);
 		try {
-			this.stripe ??= await loadStripe((await this.loadSetup()).stripePublishableKey);
-			if (this.stripe === null) {
-				throw new Error('Stripe.js did not load.');
-			}
+			this.stripe ??= await loadStripeJs((await this.loadSetup()).stripePublishableKey);
 			// the visitor may have gone back while Stripe.js was loading
 			if (this.step() !== 4) {
 				return;
 			}
 
-			const isDark = document.documentElement.classList.contains('dark');
 			this.elements = this.stripe.elements({
 				mode: this.frequency() === 'once' ? 'payment' : 'subscription',
 				amount: this.totalCents(),
 				currency: 'eur',
 				allowedPaymentMethodTypes: ['card'],
-				appearance: {theme: isDark ? 'night' : 'stripe', variables: {colorPrimary: isDark ? '#a3b3ff' : '#4f39f6'}},
+				appearance: paymentAppearance(),
 			});
-			const payment = this.elements.create('payment', {
-				fields: {billingDetails: 'never'},
-				terms: {card: 'never'},
-				wallets: {applePay: 'never', googlePay: 'never', link: 'never'},
-			});
-			payment.on('ready', () => this.isPaymentReady(true));
-			payment.on('loaderror', () => this.error(genericError));
-			payment.mount('#sponsor-payment');
+			mountPayment(this.elements, () => this.isPaymentReady(true), () => this.error(genericError));
 		} catch (e) {
 			// eslint-disable-next-line no-console -- report the failure, the page shows a generic error
 			console.error(e);
@@ -307,17 +289,7 @@ export class SponsorFormViewModel extends ko.Component {
 			const {error} = await this.stripe.confirmPayment({
 				elements: this.elements,
 				clientSecret: await this.signUp(),
-				confirmParams: {
-					return_url: window.location.origin + window.location.pathname,
-					payment_method_data: {
-						billing_details: {
-							name: this.name(),
-							email: this.email(),
-							phone: '',
-							address: {line1: this.street(), line2: '', city: this.city(), state: '', postal_code: this.postalCode(), country: this.country()},
-						},
-					},
-				},
+				confirmParams: paymentParameters(this.billing()),
 				redirect: 'if_required',
 			});
 			if (error !== undefined) {

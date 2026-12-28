@@ -68,6 +68,16 @@ VIES has to confirm a VAT ID before every payment without VAT. A confirmation co
 
 `tests/Sandbox/RenewalTest.php` goes through both with a Stripe test clock.
 
+## Changes of tier and frequency
+
+`Sponsorship::change()` decides what kind of change it is, and `ChangeHandler` carries it out in Stripe.
+
+- An upgrade is paid now. Stripe calculates it: the new price for the rest of the period, less the unused time of the old plan. The billing day stays, so the month that is already paid becomes the first one of a year. The time counts from midnight UTC (`Period::changeCountsFrom()`), so that the preview and the charge are the same to the cent. The plan changes once the payment arrives. Stripe forgets an unpaid upgrade after 23 hours, and the next attempt voids it.
+- Everything else starts at the renewal, through a subscription schedule. So does an upgrade on the last day. A schedule removes the VAT unless each phase repeats the tax rates, and blocks cancelling while it is attached, so `StripeRenewalClient::setVat()` releases it once the renewal is drafted.
+- VAT may be added in the middle of a period but is removed only at a renewal (`VatTreatment::afterPayingAs()`).
+
+`tests/Sandbox/ChangeTest.php` goes through all that with a Stripe test clock, and compares what was charged with its own calculation.
+
 ## Invoices
 
 `IssueInvoiceHandler` runs once a payment arrived. It issues the Fakturoid invoice, marks it as paid, writes its number to the Stripe invoice for the payout report of PHPStan Pro, and saves the PDF to `invoices.storage` (S3 in production, `var/invoices` elsewhere). `Invoice::nextTask()` says where to go on after an interruption. Fakturoid accepts two invoices with the same `custom_id`, so messages about one payment must never run at the same time.

@@ -63,7 +63,7 @@ final class InvoiceDraftTest extends TestCase
     public function testOneTimeWithVat(): void
     {
         $draft = InvoiceDraft::of(
-            self::requested(VatTreatment::Czech, null, 50_00, null),
+            self::requested(VatTreatment::Czech, null, 50_00, null, PaymentPurpose::OneTime),
             new PaymentSucceeded(new DateTimeImmutable('2027-07-01T12:00:00Z'), PaymentMethodType::SepaDebit, 'py_1'),
         );
         $body = $draft->body(7, 8);
@@ -75,13 +75,29 @@ final class InvoiceDraftTest extends TestCase
         self::assertSame('bank', $body['payment_method']);
     }
 
-    private static function requested(VatTreatment $treatment, ?Tier $tier, int $net, ?Period $period): PaymentRequested
+    public function testUpgrade(): void
+    {
+        $period = new Period(new DateTimeImmutable('2027-01-16T00:00:00Z'), new DateTimeImmutable('2027-02-01T12:00:00Z'));
+        $draft = InvoiceDraft::of(
+            self::requested(VatTreatment::Czech, Tier::BronzeCompany, 37_26, $period, PaymentPurpose::Change),
+            new PaymentSucceeded(new DateTimeImmutable('2027-01-16T10:00:00Z'), PaymentMethodType::Card, 'ch_1'),
+        );
+
+        self::assertSame([[
+            'name' => 'PHPStan Sponsorship: Bronze Company Sponsor, January 16th, 2027 - February 1st, 2027, less the unused time of the previous plan',
+            'quantity' => 1,
+            'unit_price' => 37.26,
+            'vat_rate' => 21,
+        ]], $draft->body(7, 8)['lines']);
+    }
+
+    private static function requested(VatTreatment $treatment, ?Tier $tier, int $net, ?Period $period, PaymentPurpose $purpose = PaymentPurpose::FirstPeriod): PaymentRequested
     {
         return new PaymentRequested(
             PaymentId::fromString('in_1'),
             SponsorId::fromString('01941f29-7c00-7000-8000-000000000002'),
             SponsorshipId::fromString('01941f29-7c00-7000-8000-000000000001'),
-            $tier === null ? PaymentPurpose::OneTime : PaymentPurpose::FirstPeriod,
+            $purpose,
             $tier,
             $net,
             $net,
