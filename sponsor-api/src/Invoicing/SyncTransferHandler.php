@@ -12,9 +12,9 @@ use App\Sponsorship\PortalSponsorship;
 use App\Sponsorship\PortalSponsorshipRepository;
 use App\Sponsorship\Sponsorship;
 use App\Sponsorship\SponsorshipId;
+use App\Sponsorship\SponsorshipRepository;
 use App\Vat\VatIdCheckHandler;
 use App\Vat\VatTreatment;
-use Closure;
 use DateTimeZone;
 use League\Flysystem\FilesystemOperator;
 use Patchlevel\EventSourcing\Repository\Repository;
@@ -34,9 +34,6 @@ final readonly class SyncTransferHandler
 {
     private const int FIRST_INVOICE_ATTEMPTS = 15;
 
-    /** @var Repository<Sponsorship> */
-    private Repository $sponsorships;
-
     /** @var Repository<Sponsor> */
     private Repository $sponsors;
 
@@ -49,6 +46,7 @@ final readonly class SyncTransferHandler
     public function __construct(
         RepositoryManager $repositories,
         private PortalSponsorshipRepository $portal,
+        private SponsorshipRepository $sponsorships,
         private Transaction $transaction,
         private PersonalDataRepository $personalData,
         private VatIdCheckHandler $vatIds,
@@ -60,7 +58,6 @@ final readonly class SyncTransferHandler
         private int $bankAccountId,
     )
     {
-        $this->sponsorships = $repositories->get(Sponsorship::class);
         $this->sponsors = $repositories->get(Sponsor::class);
         $this->payments = $repositories->get(Payment::class);
         $this->invoices = $repositories->get(Invoice::class);
@@ -81,7 +78,7 @@ final readonly class SyncTransferHandler
         } else {
             $generator = $this->fakturoid->findGenerator($generatorId);
             if ($generator === null) {
-                $this->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->end(EndReason::NotPaid));
+                $this->sponsorships->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->end(EndReason::NotPaid));
 
                 return;
             }
@@ -112,7 +109,7 @@ final readonly class SyncTransferHandler
             sleep(2);
         }
 
-        $this->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->linkFakturoidGenerator($generator->id));
+        $this->sponsorships->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->linkFakturoidGenerator($generator->id));
     }
 
     private function issueUpgrades(SponsorshipId $id, SponsorId $sponsorId): void
@@ -135,7 +132,7 @@ final readonly class SyncTransferHandler
     private function recordInvoices(SponsorshipId $id, SponsorId $sponsorId): void
     {
         $invoices = $this->fakturoid->transferInvoices($sponsorId, $id);
-        $this->update($id, function (Sponsorship $sponsorship) use ($id, $invoices): void {
+        $this->sponsorships->update($id, function (Sponsorship $sponsorship) use ($id, $invoices): void {
             foreach ($invoices as $invoice) {
                 $payment = $this->payments->has($invoice->id) ? $this->payments->load($invoice->id) : null;
                 $this->payments->save(TransferInvoiceRecorder::record($invoice, $payment, $id, $sponsorship));
@@ -202,15 +199,5 @@ final readonly class SyncTransferHandler
         $billing = $this->personalData->billingDetails($this->sponsors->load($sponsorId)->detailsId());
 
         return $this->fakturoid->saveSubject($sponsorId, SubjectDraft::body($sponsorId, $billing, $treatment));
-    }
-
-    /** @param Closure(Sponsorship): void $change */
-    private function update(SponsorshipId $id, Closure $change): void
-    {
-        $this->transaction->run(function () use ($id, $change): void {
-            $sponsorship = $this->sponsorships->load($id);
-            $change($sponsorship);
-            $this->sponsorships->save($sponsorship);
-        });
     }
 }

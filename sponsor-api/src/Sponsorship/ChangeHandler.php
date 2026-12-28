@@ -2,7 +2,6 @@
 
 namespace App\Sponsorship;
 
-use App\Infrastructure\Database\Transaction;
 use App\Invoicing\SyncTransfer;
 use App\Sponsor\Sponsor;
 use App\Sponsor\SponsorId;
@@ -13,7 +12,6 @@ use App\Stripe\StripeRenewalClient;
 use App\Vat\Price;
 use App\Vat\VatIdCheckHandler;
 use App\Vat\VatTreatment;
-use Closure;
 use DateTimeImmutable;
 use Patchlevel\EventSourcing\Repository\Repository;
 use Patchlevel\EventSourcing\Repository\RepositoryManager;
@@ -26,13 +24,9 @@ final readonly class ChangeHandler
     /** @var Repository<Sponsor> */
     private Repository $sponsors;
 
-    /** @var Repository<Sponsorship> */
-    private Repository $sponsorships;
-
     public function __construct(
         RepositoryManager $repositories,
-        private PortalSponsorshipRepository $portal,
-        private Transaction $transaction,
+        private SponsorshipRepository $sponsorships,
         private VatIdCheckHandler $vatIds,
         private StripeChangeClient $stripe,
         private StripeRenewalClient $renewals,
@@ -42,13 +36,12 @@ final readonly class ChangeHandler
     )
     {
         $this->sponsors = $repositories->get(Sponsor::class);
-        $this->sponsorships = $repositories->get(Sponsorship::class);
     }
 
     public function prices(SponsorId $sponsorId, Plan $new): ChangePricesResponse
     {
         $now = $this->clock->now();
-        $sponsorship = $this->sponsorships->load($this->find($sponsorId));
+        $sponsorship = $this->sponsorships->load($this->sponsorships->findRunning($sponsorId));
         // only asks whether it is possible, because nothing is saved
         $sponsorship->change($new, $now);
         $this->vatIds->handle($sponsorId, $now);
@@ -73,7 +66,7 @@ final readonly class ChangeHandler
      */
     public function change(SponsorId $sponsorId, Plan $new, ?int $expectedTotal): ?string
     {
-        $id = $this->find($sponsorId);
+        $id = $this->sponsorships->findRunning($sponsorId);
         $this->finishPrevious($id);
         $upgrade = $this->prices($sponsorId, $new)->now;
         if ($upgrade?->price->total !== $expectedTotal) {
@@ -83,7 +76,7 @@ final readonly class ChangeHandler
         $now = $this->clock->now();
         $sponsorship = $this->sponsorships->load($id);
         if ($sponsorship->isPaidByTransfer()) {
-            $this->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->change($new, $now));
+            $this->sponsorships->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->change($new, $now));
             $this->bus->dispatch(new SyncTransfer($id->toString()));
 
             return null;
@@ -92,13 +85,13 @@ final readonly class ChangeHandler
         $subscriptionId = $sponsorship->stripeSubscriptionId();
         if ($upgrade === null) {
             $this->stripe->schedule($subscriptionId, $new);
-            $this->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->change($new, $now));
+            $this->sponsorships->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->change($new, $now));
 
             return null;
         }
 
         // the webhook may be faster than the answer to our call
-        $this->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->change($new, $now));
+        $this->sponsorships->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->change($new, $now));
         [$invoiceId, $clientSecret] = $this->stripe->upgrade($subscriptionId, $new, $this->upgradeVat($sponsorId, $subscriptionId, $now), $now);
         // the portal shows the result without waiting for the webhook
         ($this->invoiceChanged)(new StripeInvoiceChanged($invoiceId));
@@ -108,7 +101,7 @@ final readonly class ChangeHandler
 
     public function dropScheduled(SponsorId $sponsorId): void
     {
-        $id = $this->find($sponsorId);
+        $id = $this->sponsorships->findRunning($sponsorId);
         $now = $this->clock->now();
         $sponsorship = $this->sponsorships->load($id);
         $sponsorship->dropScheduledChange($now);
@@ -116,7 +109,7 @@ final readonly class ChangeHandler
             $this->stripe->unschedule($sponsorship->stripeSubscriptionId());
         }
 
-        $this->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->dropScheduledChange($now));
+        $this->sponsorships->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->dropScheduledChange($now));
         if ($sponsorship->isPaidByTransfer()) {
             $this->bus->dispatch(new SyncTransfer($id->toString()));
         }
@@ -139,23 +132,5 @@ final readonly class ChangeHandler
         if ($invoiceId !== null) {
             ($this->invoiceChanged)(new StripeInvoiceChanged($invoiceId));
         }
-    }
-
-    private function find(SponsorId $sponsorId): SponsorshipId
-    {
-        $running = array_find($this->portal->findBySponsor($sponsorId), static fn (PortalSponsorship $sponsorship) => $sponsorship->isRunningPlan())
-            ?? throw new SponsorshipRefused('There is no running sponsorship.');
-
-        return SponsorshipId::fromString($running->id);
-    }
-
-    /** @param Closure(Sponsorship): void $change */
-    private function update(SponsorshipId $id, Closure $change): void
-    {
-        $this->transaction->run(function () use ($id, $change): void {
-            $sponsorship = $this->sponsorships->load($id);
-            $change($sponsorship);
-            $this->sponsorships->save($sponsorship);
-        });
     }
 }
