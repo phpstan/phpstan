@@ -32,9 +32,25 @@ bin/console doctrine:migrations:migrate -n           # APP_ENV=test
 vendor/bin/phpunit                                   # DATABASE_* point to PostgreSQL
 vendor/bin/phpunit --testsuite=Unit --coverage-clover=build/coverage.xml && bin/check-coverage build/coverage.xml
 vendor/bin/infection --threads=max
-vendor/bin/phpstan
+vendor/bin/phpunit --testsuite=Stripe                # pays in the Stripe sandbox of STRIPE_SECRET_KEY, after app:stripe:set-up
+APP_ENV=test bin/console cache:warmup && vendor/bin/phpstan   # also finds dead code
+vendor/bin/composer-dependency-analyser
 vendor/bin/phpcs
 ```
+
+## Stripe
+
+The account is shared with PHPStan Pro. Everything we create there carries `StripeCatalog::METADATA`. Prices come from `Tier`, never from Stripe. Which payment methods a sponsorship accepts is decided in `StripeSignupClient` and shown by the form.
+
+## The form
+
+`website/src/js/SponsorForm*` is the form on /sponsor. It is in the page only when the website is built with `SPONSOR_API_URL`. To try it, run the API on port 8000 with `STRIPE_SECRET_KEY` and `STRIPE_PUBLISHABLE_KEY` of a sandbox, then in `website/`:
+
+```sh
+SPONSOR_API_URL=/sponsor-api npm run build && SPONSOR_API_URL=/sponsor-api npx vite preview --config vite.config.js
+```
+
+`website/src/js/sponsorPrices.ts` repeats the prices and VAT rules to show them. `SignupHandler` refuses a signup whose total differs.
 
 ## Infrastructure
 

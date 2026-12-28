@@ -30,6 +30,8 @@ export default defineConfig({
 		__PAGES_JSON__: pagesJson,
 		__ERRORS_IDENTIFIERS_JSON__: errorsIdentifiersJson,
 		__EXCLUDED_ERROR_IDENTIFIERS_JSON__: excludedErrorIdentifiersJson,
+		// Set only where the sponsorship form should be shown (see src/sponsor.11ty.tsx)
+		__SPONSOR_API_URL__: JSON.stringify(process.env.SPONSOR_API_URL ?? ''),
 	},
 	// TSX templates are rendered by TKO; matches the JSX settings in
 	// tsconfig.json, which Vite does not read because its root is tmp/.
@@ -41,6 +43,13 @@ export default defineConfig({
 		},
 	},
 	server: {
+		// Also used by `vite preview`. With SPONSOR_API_URL=/sponsor-api, the form talks to a local sponsor-api.
+		proxy: {
+			'/sponsor-api': {
+				target: process.env.SPONSOR_API_PROXY ?? 'http://127.0.0.1:8000',
+				rewrite: path => path.replace(/^\/sponsor-api/, ''),
+			},
+		},
 		watch: {
 			// tmp/ is gitignored but it's the Vite root (Eleventy output).
 			// Override the default ignored list so that the watcher picks up
