@@ -54,7 +54,7 @@ An invoice marked as paid outside Stripe in the Dashboard counts as a bank trans
 
 When one step has to follow another, its handler dispatches the next message after its own transaction, whether or not it recorded anything. A message that failed halfway is delivered again and then reaches the next step.
 
-`MESSENGER_TRANSPORT_DSN` is `sync://` outside production.
+Messages about one sponsorship must be handled one at a time, otherwise Fakturoid gets two invoices for one payment. In production that takes a FIFO queue grouped by sponsorship. Everywhere else `MESSENGER_TRANSPORT_DSN` is `sync://`, so run the local API with a single worker (no `PHP_CLI_SERVER_WORKERS`): a request from the portal and the webhook that it causes would otherwise overlap.
 
 ## Accounts
 

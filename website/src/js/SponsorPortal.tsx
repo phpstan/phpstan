@@ -22,7 +22,7 @@ export function sponsorPortalTemplate(vm: SponsorPortalViewModel): JSX.Element {
 			{when(() => vm.message() !== null, () => <div class="mb-4 rounded-md bg-green-50 p-4 text-green-800" role="status" ko-text={vm.message}></div>)}
 			{when(() => vm.state() === 'signed-in' && vm.change() === null && !vm.isCancelling(), () => sponsorshipPanel(vm, vm.sponsorship()))}
 			{when(() => vm.change() !== null, () => changePanel(vm, vm.change()!))}
-			{when(() => vm.isCancelling(), () => cancelPanel(vm, vm.sponsorship()!))}
+			{when(() => vm.isCancelling() && vm.sponsorship() !== null, () => cancelPanel(vm, vm.sponsorship()!))}
 		</section>
 	);
 }
