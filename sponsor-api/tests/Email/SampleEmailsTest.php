@@ -10,6 +10,9 @@ use App\Email\NewAddressEmail;
 use App\Email\OldAddressEmail;
 use App\Email\PaymentEmail;
 use App\Email\PaymentFailedEmail;
+use App\Email\PaymentMethodEmail;
+use App\Email\RenewalEmail;
+use App\Email\ScheduledChangeEmail;
 use App\Email\SendTransferEmail;
 use App\Email\SignInEmail;
 use App\Email\TransferEmail;
@@ -21,10 +24,15 @@ use App\Payment\Event\PaymentRequested;
 use App\Payment\PaymentId;
 use App\Payment\PaymentPurpose;
 use App\Sponsor\BillingDetails;
+use App\Sponsor\PaymentMethod;
 use App\Sponsor\SponsorId;
 use App\Sponsorship\Ending;
 use App\Sponsorship\EndReason;
+use App\Sponsorship\Frequency;
 use App\Sponsorship\Period;
+use App\Sponsorship\Plan;
+use App\Sponsorship\RenewalNotice;
+use App\Sponsorship\ScheduledChange;
 use App\Sponsorship\SponsorshipId;
 use App\Sponsorship\Tier;
 use App\Vat\Price;
@@ -71,8 +79,18 @@ final class SampleEmailsTest extends KernelTestCase
         foreach ([PaymentPurpose::FirstPeriod, PaymentPurpose::Renewal, PaymentPurpose::Change] as $purpose) {
             $name = 'payment-failed-' . $purpose->value;
 
-            yield $name => [PaymentFailedEmail::create(self::billing($name), self::requested($purpose, Tier::SmallTeam, 435_60))];
+            yield $name => [PaymentFailedEmail::create(self::billing($name), self::requested($purpose, Tier::SmallTeam, 435_60), false)];
         }
+
+        yield 'payment-confirmation' => [PaymentFailedEmail::create(self::billing('payment-confirmation'), self::requested(PaymentPurpose::Renewal, Tier::SmallTeam, 435_60), true)];
+        yield 'renewal' => [self::renewal('renewal', RenewalNotice::Renews)];
+        yield 'card-expires' => [self::renewal('card-expires', RenewalNotice::CardExpires)];
+        yield 'scheduled-change' => [ScheduledChangeEmail::create(
+            self::billing('scheduled-change'),
+            new ScheduledChange(new Plan(Tier::SmallTeam, Frequency::Monthly, 30_00), new DateTimeImmutable('2028-01-01T00:00:00Z'), 1),
+            VatTreatment::EuropeanUnion,
+        )];
+        yield 'payment-method' => [PaymentMethodEmail::create(self::billing('payment-method'), PaymentMethod::card('pm_1', 'mastercard', '4444', 12, 2030))];
 
         yield 'credit-note' => [self::creditNote('credit-note', false)];
         yield 'credit-note-dispute' => [self::creditNote('credit-note-dispute', true)];
@@ -80,6 +98,18 @@ final class SampleEmailsTest extends KernelTestCase
         yield 'transfer-overdue' => [self::transfer('transfer-overdue', TransferNotice::Overdue)];
         yield 'vat-notice' => [self::vatNotice('vat-notice', ViesAnswer::NotRegistered)];
         yield 'vat-notice-unanswered' => [self::vatNotice('vat-notice-unanswered', ViesAnswer::Unavailable)];
+    }
+
+    private static function renewal(string $name, RenewalNotice $notice): TemplatedEmail
+    {
+        return RenewalEmail::create(
+            self::billing($name),
+            $notice,
+            new Plan(Tier::SmallTeam, Frequency::Annual, 360_00),
+            Price::of(360_00, VatTreatment::EuropeanUnion),
+            PaymentMethod::card('pm_1', 'visa', '4242', 12, $notice === RenewalNotice::CardExpires ? 2027 : 2030),
+            new DateTimeImmutable('2028-01-01T00:00:00Z'),
+        );
     }
 
     private static function vatNotice(string $name, ViesAnswer $vies): TemplatedEmail

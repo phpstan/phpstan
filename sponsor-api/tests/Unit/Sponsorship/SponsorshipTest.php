@@ -26,6 +26,7 @@ use App\Sponsorship\Frequency;
 use App\Sponsorship\Initiator;
 use App\Sponsorship\Period;
 use App\Sponsorship\Plan;
+use App\Sponsorship\ScheduledChange;
 use App\Sponsorship\SepaDebit;
 use App\Sponsorship\Sponsorship;
 use App\Sponsorship\SponsorshipId;
@@ -43,6 +44,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(Sponsorship::class)]
+#[CoversClass(ScheduledChange::class)]
 #[CoversClass(Ending::class)]
 #[CoversClass(DebitSent::class)]
 #[CoversClass(OneTimeSponsorshipStarted::class)]
@@ -374,6 +376,30 @@ final class SponsorshipTest extends AggregateRootTestCase
                 $sponsorship->periodPaid(self::february());
             })
             ->then(new ScheduledChangeDropped(), new SponsorshipRenewed(self::february()));
+    }
+
+    /** @param list<object> $given */
+    #[DataProvider('scheduledChanges')]
+    public function testSaysWhatChangeIsScheduled(array $given, ?ScheduledChange $change): void
+    {
+        $this
+            ->given(...$given)
+            ->when(static fn (Sponsorship $sponsorship) => self::assertEquals($change, $sponsorship->scheduledChange()))
+            ->then();
+    }
+
+    /** @return iterable<string, array{list<object>, ?ScheduledChange}> */
+    public static function scheduledChanges(): iterable
+    {
+        $end = self::january()->end;
+        $scheduled = [...self::active(), new SponsorshipChangeScheduled(self::smallTeam(), $end)];
+        $dropped = [...$scheduled, new ScheduledChangeDropped()];
+
+        yield 'not paid yet' => [[self::started()], null];
+        yield 'active' => [self::active(), null];
+        yield 'scheduled' => [$scheduled, new ScheduledChange(self::smallTeam(), $end, 1)];
+        yield 'dropped' => [$dropped, null];
+        yield 'scheduled again' => [[...$dropped, new SponsorshipChangeScheduled(self::smallTeam(), $end)], new ScheduledChange(self::smallTeam(), $end, 2)];
     }
 
     /** @param list<object> $given */

@@ -64,10 +64,7 @@ export interface PaymentMethodFormResponse {
 
 export interface PaymentMethodResponse {
 	type: PaymentMethodType;
-	lastFour: string;
-	brand: string | null;
-	expiryMonth: number | null;
-	expiryYear: number | null;
+	label: string;
 }
 
 export type PaymentMethodType = 'card' | 'sepa-debit' | 'bank-transfer';

@@ -36,9 +36,8 @@ final readonly class SendEndingEmailHandler
             return;
         }
 
-        $this->emails->sendOnce(EmailId::ofEnding($id, $ending), fn (): Email => EndingEmail::create(
-            $this->personalData->billingDetails($this->sponsors->load($sponsorship->sponsorId())->detailsId()),
-            $ending,
-        ));
+        $billing = $this->personalData->billingDetails($this->sponsors->load($sponsorship->sponsorId())->detailsId());
+        $this->emails->sendOnce(EmailId::ofEnding($id, $ending), static fn (): Email => EndingEmail::create($billing, $ending));
+        $this->emails->sendOnce(EmailId::ofTeamEnding($id, $ending), static fn (): Email => TeamEmail::ending($billing, $ending));
     }
 }

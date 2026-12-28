@@ -33,11 +33,11 @@ final readonly class SendPaymentFailedEmailHandler
     public function __invoke(SendPaymentFailedEmail $message): void
     {
         $paymentId = PaymentId::fromString($message->paymentId);
-        $this->emails->sendOnce(EmailId::ofFailure($paymentId, $message->debitId), function () use ($paymentId): Email {
+        $this->emails->sendOnce(EmailId::ofFailure($paymentId, $message->debitId), function () use ($paymentId, $message): Email {
             $payment = $this->payments->load($paymentId)->details();
             $billing = $this->personalData->billingDetails($this->sponsors->load($payment->sponsorId)->detailsId());
 
-            return PaymentFailedEmail::create($billing, $payment);
+            return PaymentFailedEmail::create($billing, $payment, $message->needsConfirmation);
         });
     }
 }

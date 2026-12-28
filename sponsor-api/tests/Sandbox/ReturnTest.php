@@ -15,7 +15,6 @@ use Stripe\StripeClient;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use Symfony\Component\Mime\Email;
 
 /** Money that goes back to the sponsor, by our refund or by their bank. */
 #[CoversNothing]
@@ -93,7 +92,20 @@ final class ReturnTest extends WebTestCase
         self::assertSame([['invoice', 'paid', 435.6]], $this->take($sponsorship->firstInvoice->id));
     }
 
-    private function start(?string $iban): ClockedSponsorship
+    public function testWeAreToldToAnswerADispute(): void
+    {
+        $sponsorship = $this->start(null, 'pm_card_createDispute');
+        $dispute = $this->waitForDispute($sponsorship->payment()->id, Dispute::STATUS_NEEDS_RESPONSE);
+        $sponsorship->send('charge.dispute.created', $dispute);
+        $sponsorship->send('charge.dispute.created', $dispute);
+
+        self::assertSame('active', $this->account()[0]);
+        self::assertSame(['Thank you for sponsoring PHPStan'], $this->sentEmails());
+        self::assertSame(['New sponsorship: Test, Small Team', 'Disputed payment: Test, €36.30'], SentEmails::toUs(self::getMailerMessages()));
+        self::assertSame([['invoice', 'paid', 36.3]], $this->take($sponsorship->firstInvoice->id));
+    }
+
+    private function start(?string $iban, string $testCard = 'pm_card_visa'): ClockedSponsorship
     {
         $container = self::getContainer();
 
@@ -107,14 +119,15 @@ final class ReturnTest extends WebTestCase
             $container->get(Connection::class),
             TestPlan::of(Tier::SmallTeam, $iban === null ? Frequency::Monthly : Frequency::Annual),
             $iban,
+            $testCard,
         );
     }
 
-    private function waitForDispute(string $paymentIntentId): Dispute
+    private function waitForDispute(string $paymentIntentId, string $status = Dispute::STATUS_LOST): Dispute
     {
         for ($attempt = 0; $attempt < 90; $attempt++) {
             $dispute = $this->stripe->disputes->all(['payment_intent' => $paymentIntentId])->first();
-            if ($dispute?->status === Dispute::STATUS_LOST) {
+            if ($dispute?->status === $status) {
                 return $dispute;
             }
 
@@ -141,7 +154,7 @@ final class ReturnTest extends WebTestCase
     /** @return list<string> their subjects, without the requests that sent none */
     private function sentEmails(): array
     {
-        return array_values(array_map(static fn (object $email) => $email instanceof Email ? (string) $email->getSubject() : '', self::getMailerMessages()));
+        return SentEmails::toSponsor(self::getMailerMessages());
     }
 
     /** @return list<array{string, string, float}> */

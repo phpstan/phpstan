@@ -60,6 +60,7 @@ final readonly class ClockedSponsorship
         Connection $connection,
         Plan $plan,
         ?string $iban = null,
+        string $testCard = 'pm_card_visa',
     ): self
     {
         foreach (['event_store', 'personal_data', 'portal_sponsorship', 'account', 'cache_items'] as $table) {
@@ -75,7 +76,7 @@ final readonly class ClockedSponsorship
         );
         $client->getCookieJar()->set($account->session);
 
-        return self::start($client, $stripe, $signups, $repositories, $transaction, $account->id, $plan, $iban === null ? VatTreatment::Czech : VatTreatment::EuropeanUnion, $iban);
+        return self::start($client, $stripe, $signups, $repositories, $transaction, $account->id, $plan, $iban === null ? VatTreatment::Czech : VatTreatment::EuropeanUnion, $iban, $testCard);
     }
 
     public static function start(
@@ -88,6 +89,7 @@ final readonly class ClockedSponsorship
         Plan $plan,
         VatTreatment $treatment,
         ?string $iban = null,
+        string $testCard = 'pm_card_visa',
     ): self
     {
         $clock = $stripe->testHelpers->testClocks->create(['frozen_time' => time()]);
@@ -100,7 +102,7 @@ final readonly class ClockedSponsorship
             $repositories->get(Sponsorship::class)->save($sponsorship);
         });
         $paymentId = explode('_secret_', $clientSecret)[0];
-        $stripe->paymentIntents->confirm($paymentId, ($iban === null ? ['payment_method' => 'pm_card_visa'] : TestDebit::confirmation($iban)) + [
+        $stripe->paymentIntents->confirm($paymentId, ($iban === null ? ['payment_method' => $testCard] : TestDebit::confirmation($iban)) + [
             'return_url' => 'https://phpstan.org/sponsor',
         ]);
         if ($iban !== null) {
@@ -135,6 +137,14 @@ final readonly class ClockedSponsorship
     {
         $card = $this->stripe->paymentMethods->attach($testCard, ['customer' => $this->customerId]);
         $this->stripe->subscriptions->update($this->subscriptionId, ['default_payment_method' => $card->id]);
+    }
+
+    /** What a renewal is charged to expires on the last day of this month. */
+    public function expireCard(DateTimeImmutable $month): void
+    {
+        $card = $this->subscription()->default_payment_method;
+        Assert::assertIsString($card);
+        $this->stripe->paymentMethods->update($card, ['card' => ['exp_month' => (int) $month->format('n'), 'exp_year' => (int) $month->format('Y')]]);
     }
 
     public function subscription(): Subscription

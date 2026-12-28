@@ -11,17 +11,6 @@ import type {SponsorshipChange} from './SponsorshipChange';
 import {button, dangerButton, input, label, link, panel, smallButton} from './sponsorStyles';
 import {when} from './tsx';
 
-// The names of Stripe's brands.
-const cardBrands: Record<string, string> = {
-	amex: 'American Express',
-	diners: 'Diners Club',
-	discover: 'Discover',
-	jcb: 'JCB',
-	mastercard: 'Mastercard',
-	unionpay: 'UnionPay',
-	visa: 'Visa',
-};
-
 // The template of SponsorPortalViewModel.
 export function sponsorPortalTemplate(vm: SponsorPortalViewModel): JSX.Element {
 	return (
@@ -156,17 +145,11 @@ function billingPanels(vm: SponsorPortalViewModel, {billing, paymentMethod}: Acc
 	);
 }
 
-function methodName({type, lastFour, brand, expiryMonth, expiryYear}: PaymentMethodResponse): string {
-	return type === 'sepa-debit'
-		? `SEPA Direct Debit, IBAN ending ${lastFour}`
-		: `${cardBrands[brand ?? ''] ?? 'Card'} ending ${lastFour}, expires ${String(expiryMonth).padStart(2, '0')}/${expiryYear}`;
-}
-
 function paymentMethodPanel(vm: SponsorPortalViewModel, method: PaymentMethodResponse | null): JSX.Element {
 	return (
 		<div class={panel}>
 			<h3 class="text-lg font-semibold">Payment method</h3>
-			{method === null ? null : <p class="mt-1 text-sm text-gray-600">{methodName(method)}</p>}
+			{method === null ? null : <p class="mt-1 text-sm text-gray-600">{method.label}</p>}
 			<button type="button" class={`mt-4 ${smallButton}`} aria-label="Change payment method" ko-click={() => vm.editPaymentMethod()}>Change</button>
 		</div>
 	);

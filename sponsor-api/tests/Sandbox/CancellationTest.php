@@ -16,7 +16,6 @@ use Stripe\StripeClient;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use Symfony\Component\Mime\Email;
 
 /** Cancels and resumes in the portal and in Stripe, and checks that nothing is charged afterwards. */
 #[CoversNothing]
@@ -84,11 +83,19 @@ final class CancellationTest extends WebTestCase
         ], self::events());
         self::assertSame([
             'Thank you for sponsoring PHPStan',
+            'Your PHPStan sponsorship will change',
             'Your PHPStan sponsorship is cancelled',
             'Your PHPStan sponsorship is cancelled',
             'Your PHPStan sponsorship is cancelled',
             'Your PHPStan sponsorship has ended',
         ], self::subjects());
+        self::assertSame([
+            'New sponsorship: Test, Small Team',
+            'Sponsorship cancelled: Test, Small Team',
+            'Sponsorship cancelled: Test, Small Team',
+            'Sponsorship cancelled: Test, Small Team',
+            'Sponsorship ended: Test, Small Team',
+        ], SentEmails::toUs(self::getMailerMessages()));
         FakturoidTestAccount::connect()->takeInvoices($sponsorship->firstInvoice->id);
     }
 
@@ -177,9 +184,9 @@ final class CancellationTest extends WebTestCase
             SQL);
     }
 
-    /** @return list<?string> */
+    /** @return list<string> */
     private static function subjects(): array
     {
-        return array_map(static fn (object $email) => $email instanceof Email ? $email->getSubject() : null, array_values(self::getMailerMessages()));
+        return SentEmails::toSponsor(self::getMailerMessages());
     }
 }

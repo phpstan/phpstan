@@ -70,6 +70,10 @@ final readonly class StripeMoneyReturnedHandler
             $this->bus->dispatch(new IssueCreditNote($invoiceId, $reversalId));
         }
 
+        foreach (StripeReturnRecorder::toAnswer($disputes, $invoiceId, $message->paymentIntentId) as $email) {
+            $this->bus->dispatch($email);
+        }
+
         $sponsorship = $this->sponsorships->load($sponsorshipId);
         if ($sponsorship->ending()?->reason === EndReason::DisputeLost) {
             $this->cancellations->stopRenewal($sponsorship->stripeSubscriptionId());

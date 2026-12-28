@@ -2,6 +2,7 @@
 
 namespace App\Stripe;
 
+use App\Email\SendDisputeEmail;
 use App\Payment\Payment;
 use App\Sponsorship\EndReason;
 use App\Sponsorship\Sponsorship;
@@ -39,5 +40,21 @@ final readonly class StripeReturnRecorder
         }
 
         return $failed;
+    }
+
+    /**
+     * @param list<Dispute> $disputes
+     * @return list<SendDisputeEmail> the ones that wait for our answer
+     */
+    public static function toAnswer(array $disputes, string $paymentId, string $paymentIntentId): array
+    {
+        $emails = [];
+        foreach ($disputes as $dispute) {
+            if ($dispute->status === Dispute::STATUS_NEEDS_RESPONSE || $dispute->status === Dispute::STATUS_WARNING_NEEDS_RESPONSE) {
+                $emails[] = new SendDisputeEmail($dispute->id, $paymentId, $paymentIntentId, $dispute->amount, $dispute->reason, $dispute->evidence_details->due_by);
+            }
+        }
+
+        return $emails;
     }
 }

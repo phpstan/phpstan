@@ -5,8 +5,12 @@ namespace App\Tests\Unit\Email;
 use App\Email\EmailId;
 use App\Email\TransferNotice;
 use App\Payment\PaymentId;
+use App\Sponsor\PaymentMethod;
 use App\Sponsorship\Ending;
 use App\Sponsorship\EndReason;
+use App\Sponsorship\Frequency;
+use App\Sponsorship\Plan;
+use App\Sponsorship\ScheduledChange;
 use App\Sponsorship\SponsorshipId;
 use App\Sponsorship\Tier;
 use DateTimeImmutable;
@@ -17,6 +21,9 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(EmailId::class)]
 #[CoversClass(PaymentId::class)]
 #[UsesClass(Ending::class)]
+#[UsesClass(PaymentMethod::class)]
+#[UsesClass(Plan::class)]
+#[UsesClass(ScheduledChange::class)]
 final class EmailIdTest extends TestCase
 {
     public function testThanksAreSentOnceForEachInvoice(): void
@@ -62,5 +69,35 @@ final class EmailIdTest extends TestCase
             'vat-notice-01941f29-7c00-7000-8000-000000000001-2027-02-01',
             EmailId::ofVatNotice($id, new DateTimeImmutable('2027-02-01T12:00:00Z'))->toString(),
         );
+    }
+
+    public function testOneRenewalIsAnnouncedOnce(): void
+    {
+        $id = SponsorshipId::fromString('01941f29-7c00-7000-8000-000000000001');
+
+        self::assertSame('renewal-01941f29-7c00-7000-8000-000000000001-2027-02-01', EmailId::ofRenewalNotice($id, new DateTimeImmutable('2027-02-01T12:00:00Z'))->toString());
+    }
+
+    public function testEveryScheduledChangeIsConfirmedOnce(): void
+    {
+        $id = SponsorshipId::fromString('01941f29-7c00-7000-8000-000000000001');
+        $change = new ScheduledChange(new Plan(Tier::SmallTeam, Frequency::Monthly, 30_00), new DateTimeImmutable('2027-02-01T12:00:00Z'), 2);
+
+        self::assertSame('scheduled-change-01941f29-7c00-7000-8000-000000000001-2', EmailId::ofScheduledChange($id, $change)->toString());
+    }
+
+    public function testEveryPaymentMethodIsConfirmedOnce(): void
+    {
+        self::assertSame('payment-method-pm_1', EmailId::ofPaymentMethod(PaymentMethod::sepaDebit('pm_1', '3000'))->toString());
+    }
+
+    public function testWeAreToldOnce(): void
+    {
+        $id = SponsorshipId::fromString('01941f29-7c00-7000-8000-000000000001');
+        $ending = new Ending(Tier::SmallTeam, new DateTimeImmutable('2027-02-01T12:00:00Z'), null, 2);
+
+        self::assertSame('team-new-01941f29-7c00-7000-8000-000000000001', EmailId::ofNewSponsorship($id)->toString());
+        self::assertSame('team-ending-01941f29-7c00-7000-8000-000000000001-cancelled-2', EmailId::ofTeamEnding($id, $ending)->toString());
+        self::assertSame('team-dispute-dp_1', EmailId::ofDispute('dp_1')->toString());
     }
 }

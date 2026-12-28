@@ -2,6 +2,7 @@
 
 namespace App\Tests\Unit\Stripe;
 
+use App\Email\SendDisputeEmail;
 use App\Payment\Event\DisputeLost;
 use App\Payment\Event\DisputeWon;
 use App\Payment\Event\PaymentDisputed;
@@ -91,6 +92,14 @@ final class StripeReturnRecorderTest extends TestCase
         self::assertSame([], $this->sponsorship->releaseEvents());
     }
 
+    public function testTellsUsWhichDisputesToAnswer(): void
+    {
+        $disputes = array_map(self::dispute(...), ['lost', 'needs_response', 'under_review', 'warning_needs_response', 'won']);
+        $email = new SendDisputeEmail('dp_1', 'in_1', 'pi_1', 121_00, 'fraudulent', 1799228788);
+
+        self::assertEquals([$email, $email], StripeReturnRecorder::toAnswer($disputes, 'in_1', 'pi_1'));
+    }
+
     /**
      * @param list<Refund> $refunds
      * @param list<Dispute> $disputes
@@ -108,6 +117,6 @@ final class StripeReturnRecorderTest extends TestCase
 
     private static function dispute(string $status): Dispute
     {
-        return Dispute::constructFrom(['id' => 'dp_1', 'object' => 'dispute', 'status' => $status, 'amount' => 121_00, 'reason' => 'fraudulent']);
+        return Dispute::constructFrom(['id' => 'dp_1', 'object' => 'dispute', 'status' => $status, 'amount' => 121_00, 'reason' => 'fraudulent', 'evidence_details' => ['due_by' => 1799228788]]);
     }
 }

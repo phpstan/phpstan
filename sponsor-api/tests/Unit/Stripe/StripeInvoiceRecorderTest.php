@@ -147,6 +147,23 @@ final class StripeInvoiceRecorderTest extends TestCase
         self::assertSame([], $sponsorship->releaseEvents());
     }
 
+    /** The sponsor has to come back for it, and Stripe does not try again. */
+    public function testRenewalThatNeedsConfirmationIsOverdue(): void
+    {
+        $sponsorship = $this->activeSponsorship();
+        $invoice = $this->invoice(
+            ['id' => 'in_2', 'billing_reason' => 'subscription_cycle', 'lines' => self::lines(self::FEBRUARY, self::MARCH), 'status' => 'open', 'next_payment_attempt' => null],
+            ['status' => 'requires_action'],
+        );
+        $payment = $this->record($invoice, null, $sponsorship);
+
+        self::assertEquals([new SponsorshipFellOverdue(null)], $sponsorship->releaseEvents());
+        self::assertEquals(new PaymentConfirmationRequested(), array_last($payment->releaseEvents()));
+
+        $this->record($invoice, $payment, $sponsorship);
+        self::assertSame([], $sponsorship->releaseEvents(), 'the same request again');
+    }
+
     public function testDebitIsOnItsWay(): void
     {
         $sponsorship = $this->sponsorship();

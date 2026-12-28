@@ -13,7 +13,6 @@ use App\Sponsorship\Event\SponsorshipChangeRequested;
 use App\Sponsorship\Event\SponsorshipChangeScheduled;
 use App\Sponsorship\Event\SponsorshipRenewed;
 use App\Sponsorship\Event\SponsorshipStarted;
-use App\Vat\CheckRenewalVat;
 use DateTimeImmutable;
 use LogicException;
 
@@ -63,9 +62,9 @@ final readonly class PortalSponsorship
         return $this->plan !== null && $this->status->isRunning();
     }
 
-    public function vatCheck(): CheckRenewalVat
+    public function renewalCheck(): CheckRenewal
     {
-        return new CheckRenewalVat($this->id);
+        return new CheckRenewal($this->id);
     }
 
     public function abandonment(): AbandonOneTimePayment

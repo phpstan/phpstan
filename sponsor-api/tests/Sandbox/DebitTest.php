@@ -22,7 +22,6 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Console\Tester\CommandTester;
-use Symfony\Component\Mime\Email;
 
 /** Pays by SEPA Direct Debit from Stripe's test IBANs, whose answer takes seconds instead of days. */
 #[CoversNothing]
@@ -83,7 +82,7 @@ final class DebitTest extends WebTestCase
         $subscription = $this->stripe->subscriptions->all(['customer' => $customerId])->first();
         self::assertNotNull($subscription);
         $this->send('customer.subscription.updated', $subscription);
-        self::assertSame(['type' => 'sepa-debit', 'lastFour' => '3000', 'brand' => null, 'expiryMonth' => null, 'expiryYear' => null], $this->request('GET', '/account')['paymentMethod']);
+        self::assertSame(['type' => 'sepa-debit', 'label' => 'SEPA Direct Debit, IBAN ending 3000'], $this->request('GET', '/account')['paymentMethod']);
 
         $this->client->request('GET', '/sponsorship/change/small-team/monthly/3000');
         self::assertResponseStatusCodeSame(422, 'monthly');
@@ -291,7 +290,7 @@ final class DebitTest extends WebTestCase
     /** @return list<string> their subjects, without the requests that sent none */
     private function sentEmails(): array
     {
-        return array_values(array_map(static fn (object $email) => $email instanceof Email ? (string) $email->getSubject() : '', self::getMailerMessages()));
+        return SentEmails::toSponsor(self::getMailerMessages());
     }
 
     /** @return non-empty-list<Invoice> the newest first */

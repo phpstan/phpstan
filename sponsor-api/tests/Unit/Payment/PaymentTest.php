@@ -75,10 +75,10 @@ final class PaymentTest extends AggregateRootTestCase
         $this
             ->given(self::requested())
             ->when(static function (Payment $payment): void {
-                $payment->confirmationRequested();
-                $payment->confirmationRequested();
+                self::assertTrue($payment->confirmationRequested());
+                self::assertFalse($payment->confirmationRequested());
                 $payment->failed(1, 'authentication_required', null);
-                $payment->confirmationRequested();
+                self::assertTrue($payment->confirmationRequested());
             })
             ->then(
                 new PaymentConfirmationRequested(),

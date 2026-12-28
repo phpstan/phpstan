@@ -73,7 +73,7 @@ final class TransferTest extends WebTestCase
         self::signUp($client);
         self::assertSame([
             'sponsor.registered', 'access.signed_in', 'sponsor.vat_id_checked', 'sponsorship.started', 'sponsorship.activated',
-            'sponsorship.fakturoid_generator_linked', 'payment.requested', 'email.sent',
+            'sponsorship.fakturoid_generator_linked', 'payment.requested', 'email.sent', 'email.sent',
         ], $this->newEvents());
 
         $id = self::string(self::connection()->fetchOne('SELECT id FROM portal_sponsorship'));
@@ -150,7 +150,7 @@ final class TransferTest extends WebTestCase
             ['4840.0', ['phpstan-sponsorship', 'silver-company', 'customer-eu'], false],
             [$generator['total'], $generator['tags'], $generator['transferred_tax_liability']],
         );
-        $this->command('app:renewals:check-vat');
+        $this->command('app:renewals:check');
         self::assertSame(['sponsor.vat_id_checked', 'email.sent'], $this->newEvents());
         Clock::set(new NativeClock());
 
@@ -175,7 +175,7 @@ final class TransferTest extends WebTestCase
         // we end it by deleting the generator
         $this->fakturoid->deleteGenerator($generatorId);
         $this->sync();
-        self::assertSame(['payment.abandoned', 'sponsorship.ended', 'email.sent'], $this->newEvents());
+        self::assertSame(['payment.abandoned', 'sponsorship.ended', 'email.sent', 'email.sent'], $this->newEvents());
         self::assertSame(['paid', 'paid', 'cancelled'], array_column($this->fakturoid->proformas($id), 'status'));
         $this->sync();
         self::assertSame([], $this->newEvents());
@@ -190,7 +190,7 @@ final class TransferTest extends WebTestCase
         self::signUp($client);
         self::assertSame([
             'sponsor.vat_id_checked', 'sponsorship.started', 'sponsorship.activated',
-            'sponsorship.fakturoid_generator_linked', 'payment.requested', 'email.sent',
+            'sponsorship.fakturoid_generator_linked', 'payment.requested', 'email.sent', 'email.sent',
         ], $this->newEvents());
         $generatorId = self::generatorId();
         self::assertTrue($this->fakturoid->generator($generatorId)['active']);
@@ -200,7 +200,7 @@ final class TransferTest extends WebTestCase
 
         $client->request('POST', '/sponsorship/cancellation');
         self::assertResponseStatusCodeSame(204);
-        self::assertSame(['sponsorship.cancelled', 'email.sent'], $this->newEvents());
+        self::assertSame(['sponsorship.cancelled', 'email.sent', 'email.sent'], $this->newEvents());
         self::assertFalse($this->fakturoid->generator($generatorId)['active']);
         $this->sync();
         self::assertSame([], $this->newEvents());
@@ -212,10 +212,10 @@ final class TransferTest extends WebTestCase
         self::assertSame([true, $nextYear->format('Y-m-d')], [$generator['active'], $generator['next_occurrence_on']]);
 
         $client->request('POST', '/sponsorship/cancellation');
-        self::assertSame(['sponsorship.cancelled', 'email.sent'], $this->newEvents());
+        self::assertSame(['sponsorship.cancelled', 'email.sent', 'email.sent'], $this->newEvents());
         Clock::set(new MockClock($nextYear->modify('+1 day')));
         $this->sync();
-        self::assertSame(['sponsorship.ended', 'email.sent'], $this->newEvents());
+        self::assertSame(['sponsorship.ended', 'email.sent', 'email.sent'], $this->newEvents());
         self::assertNotContains($generatorId, $this->fakturoid->generatorIds());
     }
 
@@ -229,7 +229,7 @@ final class TransferTest extends WebTestCase
 
         $client->request('POST', '/sponsorship/cancellation');
         self::assertResponseStatusCodeSame(204);
-        self::assertSame(['sponsorship.cancelled', 'payment.abandoned', 'sponsorship.ended', 'email.sent'], $this->newEvents());
+        self::assertSame(['sponsorship.cancelled', 'payment.abandoned', 'sponsorship.ended', 'email.sent', 'email.sent'], $this->newEvents());
         self::assertSame(['cancelled'], array_column($this->fakturoid->proformas(self::latestId()), 'status'));
         self::assertNotContains($generatorId, $this->fakturoid->generatorIds());
     }

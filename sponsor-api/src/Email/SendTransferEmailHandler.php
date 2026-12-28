@@ -35,11 +35,17 @@ final readonly class SendTransferEmailHandler
     public function __invoke(SendTransferEmail $message): void
     {
         $paymentId = PaymentId::fromString($message->paymentId);
-        $this->emails->sendOnce(EmailId::ofTransfer($paymentId, $message->notice), function () use ($paymentId, $message): Email {
-            $payment = $this->payments->load($paymentId)->details();
-            $billing = $this->personalData->billingDetails($this->sponsors->load($payment->sponsorId)->detailsId());
-
-            return TransferEmail::create($billing, $payment, $message, $this->invoicesStorage->read($message->pdfPath));
-        });
+        $payment = $this->payments->load($paymentId)->details();
+        $billing = $this->personalData->billingDetails($this->sponsors->load($payment->sponsorId)->detailsId());
+        $this->emails->sendOnce(EmailId::ofTransfer($paymentId, $message->notice), fn (): Email => TransferEmail::create(
+            $billing,
+            $payment,
+            $message,
+            $this->invoicesStorage->read($message->pdfPath),
+        ));
+        if ($payment->purpose->startsSponsorship()) {
+            // it runs already, and the payment will not be announced again
+            $this->emails->sendOnce(EmailId::ofNewSponsorship($payment->sponsorshipId), static fn (): Email => TeamEmail::newSponsorship($billing, $payment, false));
+        }
     }
 }

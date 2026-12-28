@@ -12,9 +12,9 @@ use Symfony\Component\Mime\Address;
 /** Says what a refused payment means and what to do about it. The template is emails/emails/payment-failed.vue. */
 final readonly class PaymentFailedEmail
 {
-    public static function create(BillingDetails $billing, PaymentRequested $payment): TemplatedEmail
+    public static function create(BillingDetails $billing, PaymentRequested $payment, bool $needsConfirmation): TemplatedEmail
     {
-        $title = 'Your payment to PHPStan failed';
+        $title = $needsConfirmation ? 'Your bank wants you to confirm your payment to PHPStan' : 'Your payment to PHPStan failed';
 
         return new TemplatedEmail()
             ->from(new Address('sponsor@phpstan.org', 'PHPStan'))
@@ -24,6 +24,7 @@ final readonly class PaymentFailedEmail
             ->textTemplate('emails/payment-failed.txt.twig')
             ->context([
                 'title' => $title,
+                'needs_confirmation' => $needsConfirmation,
                 'is_renewal' => $payment->purpose === PaymentPurpose::Renewal,
                 'is_change' => $payment->purpose === PaymentPurpose::Change,
                 'rows' => [

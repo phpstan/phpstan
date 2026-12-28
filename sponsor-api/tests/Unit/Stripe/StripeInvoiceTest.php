@@ -18,6 +18,7 @@ use App\Vat\VatTreatment;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Stripe\Invoice;
@@ -235,6 +236,21 @@ final class StripeInvoiceTest extends TestCase
 
         self::assertTrue($invoice->needsConfirmation);
         self::assertSame(1, $invoice->attempt);
+        self::assertNull($invoice->nextMessage(), 'the visitor confirms it in the form');
+    }
+
+    /** @param ?string $charge the ID of the last one that failed */
+    #[TestWith([null])]
+    #[TestWith(['py_1'])]
+    public function testRenewalWaitsForConfirmation(?string $charge): void
+    {
+        $invoice = StripeInvoice::fromStripe(
+            self::invoice(['billing_reason' => 'subscription_cycle', 'status' => 'open', 'attempt_count' => 0]),
+            $charge === null ? self::payment(['status' => 'requires_action', 'latest_charge' => null]) : self::debit('requires_action'),
+        );
+
+        // the one about a failed debit has been sent already
+        self::assertEquals(new SendPaymentFailedEmail('in_1', $charge, true), $invoice->nextMessage());
     }
 
     public function testFinalizedWithoutPayment(): void

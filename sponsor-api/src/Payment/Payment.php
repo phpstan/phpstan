@@ -88,11 +88,16 @@ final class Payment extends BasicAggregateRoot
         return $this->success ?? throw new PaymentNotSucceededYet();
     }
 
-    public function confirmationRequested(): void
+    /** @return bool whether we did not know about it yet */
+    public function confirmationRequested(): bool
     {
-        if ($this->isOpen() && !$this->confirmationRequested) {
-            $this->recordThat(new PaymentConfirmationRequested());
+        if (!$this->isOpen() || $this->confirmationRequested) {
+            return false;
         }
+
+        $this->recordThat(new PaymentConfirmationRequested());
+
+        return true;
     }
 
     public function processing(): void

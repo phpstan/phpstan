@@ -55,7 +55,11 @@ final readonly class StripeInvoiceRecorder
             $payment->processing();
             $sponsorship->debitSent();
         } elseif ($invoice->needsConfirmation) {
-            $payment->confirmationRequested();
+            $isNew = $payment->confirmationRequested();
+            if ($isNew && $invoice->purpose === PaymentPurpose::Renewal) {
+                // Stripe waits for the sponsor and does not try again
+                $sponsorship->renewalFailed($invoice->nextAttempt);
+            }
         } elseif ($invoice->failure !== null) {
             $isNew = $payment->failed($invoice->attempt, $invoice->failure, $invoice->nextAttempt);
             if ($isNew && $invoice->purpose === PaymentPurpose::Renewal) {

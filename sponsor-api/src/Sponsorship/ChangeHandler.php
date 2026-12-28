@@ -2,6 +2,7 @@
 
 namespace App\Sponsorship;
 
+use App\Email\SendScheduledChangeEmail;
 use App\Invoicing\SyncTransfer;
 use App\Payment\PaymentMethodType;
 use App\Sponsor\Sponsor;
@@ -79,6 +80,7 @@ final readonly class ChangeHandler
         if ($sponsorship->isPaidByTransfer()) {
             $this->sponsorships->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->change($new, $now));
             $this->bus->dispatch(new SyncTransfer($id->toString()));
+            $this->bus->dispatch(new SendScheduledChangeEmail($id->toString()));
 
             return null;
         }
@@ -88,6 +90,7 @@ final readonly class ChangeHandler
         if ($upgrade === null) {
             $this->stripe->schedule($subscriptionId, $new);
             $this->sponsorships->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->change($new, $now, $byDebit));
+            $this->bus->dispatch(new SendScheduledChangeEmail($id->toString()));
 
             return null;
         }

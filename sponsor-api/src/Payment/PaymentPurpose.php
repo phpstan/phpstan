@@ -9,4 +9,9 @@ enum PaymentPurpose: string
     case Renewal = 'renewal';
     /** An upgrade: the rest of the period, less what was already paid for it. */
     case Change = 'change';
+
+    public function startsSponsorship(): bool
+    {
+        return $this === self::OneTime || $this === self::FirstPeriod;
+    }
 }

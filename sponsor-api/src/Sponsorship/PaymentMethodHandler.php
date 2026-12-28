@@ -2,6 +2,7 @@
 
 namespace App\Sponsorship;
 
+use App\Email\SendPaymentMethodEmail;
 use App\Sponsor\PersonalDataRepository;
 use App\Sponsor\Sponsor;
 use App\Sponsor\SponsorId;
@@ -13,6 +14,7 @@ use App\Stripe\StripeSubscriptionChangedHandler;
 use Patchlevel\EventSourcing\Repository\Repository;
 use Patchlevel\EventSourcing\Repository\RepositoryManager;
 use Stripe\Invoice;
+use Symfony\Component\Messenger\MessageBusInterface;
 
 /** Replaces the card or the IBAN of the running sponsorship, and pays for an overdue renewal with it. */
 final readonly class PaymentMethodHandler
@@ -28,6 +30,7 @@ final readonly class PaymentMethodHandler
         private StripePaymentMethodClient $stripe,
         private StripeInvoiceChangedHandler $invoiceChanged,
         private StripeSubscriptionChangedHandler $subscriptionChanged,
+        private MessageBusInterface $bus,
     )
     {
         $this->sponsors = $repositories->get(Sponsor::class);
@@ -58,6 +61,8 @@ final readonly class PaymentMethodHandler
 
         $due = $this->dueRenewal($id, $subscriptionId);
         if ($due === null) {
+            $this->bus->dispatch(new SendPaymentMethodEmail($sponsorId->toString()));
+
             return null;
         }
 

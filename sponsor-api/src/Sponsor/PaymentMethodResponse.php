@@ -6,17 +6,8 @@ use App\Payment\PaymentMethodType;
 
 final readonly class PaymentMethodResponse
 {
-    /**
-     * @param string $lastFour digits of the card or of the IBAN
-     * @param ?string $brand of a card as Stripe calls it, such as "visa"
-     */
-    public function __construct(
-        public PaymentMethodType $type,
-        public string $lastFour,
-        public ?string $brand,
-        public ?int $expiryMonth,
-        public ?int $expiryYear,
-    )
+    /** @param string $label such as "Visa ending 4242, expires 04/2028" */
+    public function __construct(public PaymentMethodType $type, public string $label)
     {
     }
 }

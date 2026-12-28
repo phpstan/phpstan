@@ -77,6 +77,8 @@ final class Sponsorship extends BasicAggregateRoot
     /** @var array<string, TransferUpgrade> by the reference of the invoice that has to be issued */
     private array $uninvoicedUpgrades = [];
 
+    private int $scheduledChanges = 0;
+
     private int $cancellations = 0;
 
     private ?EndReason $endReason = null;
@@ -284,6 +286,12 @@ final class Sponsorship extends BasicAggregateRoot
         }
 
         $this->recordThat(new SponsorshipChangeScheduled($new, $this->paidUntil));
+    }
+
+    /** Null when the sponsorship goes on as it is. */
+    public function scheduledChange(): ?ScheduledChange
+    {
+        return $this->scheduledPlan === null || $this->paidUntil === null ? null : new ScheduledChange($this->scheduledPlan, $this->paidUntil, $this->scheduledChanges);
     }
 
     private static function isWorthCharging(Plan $from, Plan $to, DateTimeImmutable $now, DateTimeImmutable $paidUntil, bool $byDebit): bool
@@ -553,6 +561,7 @@ final class Sponsorship extends BasicAggregateRoot
     {
         $this->status = $this->status->after($event);
         $this->scheduledPlan = $event->plan;
+        $this->scheduledChanges++;
     }
 
     #[Apply]

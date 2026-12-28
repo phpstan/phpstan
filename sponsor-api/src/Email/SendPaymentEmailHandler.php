@@ -35,11 +35,16 @@ final readonly class SendPaymentEmailHandler
     public function __invoke(SendPaymentEmail $message): void
     {
         $paymentId = PaymentId::fromString($message->paymentId);
-        $this->emails->sendOnce(EmailId::ofPayment($paymentId, $message->fakturoidId), function () use ($paymentId, $message): Email {
-            $payment = $this->payments->load($paymentId)->details();
-            $billing = $this->personalData->billingDetails($this->sponsors->load($payment->sponsorId)->detailsId());
-
-            return PaymentEmail::create($billing, $payment, $message->invoiceNumber, $this->invoicesStorage->read($message->pdfPath));
-        });
+        $payment = $this->payments->load($paymentId)->details();
+        $billing = $this->personalData->billingDetails($this->sponsors->load($payment->sponsorId)->detailsId());
+        $this->emails->sendOnce(EmailId::ofPayment($paymentId, $message->fakturoidId), fn (): Email => PaymentEmail::create(
+            $billing,
+            $payment,
+            $message->invoiceNumber,
+            $this->invoicesStorage->read($message->pdfPath),
+        ));
+        if ($payment->purpose->startsSponsorship()) {
+            $this->emails->sendOnce(EmailId::ofNewSponsorship($payment->sponsorshipId), static fn (): Email => TeamEmail::newSponsorship($billing, $payment, true));
+        }
     }
 }

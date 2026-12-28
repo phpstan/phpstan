@@ -49,34 +49,40 @@ final class PaymentMethodTest extends WebTestCase
             TestPlan::of(Tier::SmallTeam, Frequency::Monthly),
         );
         $sponsorship->send('customer.subscription.updated', $sponsorship->subscription());
-        self::assertSame(['active', 'visa', '4242'], $this->account());
+        self::assertSame(['active', 'Visa ending 4242'], $this->account());
         $this->client->request('PUT', '/sponsorship/payment-method');
         self::assertResponseStatusCodeSame(422, 'nothing was saved yet');
 
         // nothing is due, and this card will be declined later
         $this->saveCard('pm_card_chargeCustomerFail', null);
         self::assertNull($this->request('PUT', 200)['clientSecret']);
-        self::assertSame(['active', 'visa', '0341'], $this->account());
+        self::assertSame(['active', 'Visa ending 0341'], $this->account());
 
         $periodEnd = new DateTimeImmutable('@' . ($sponsorship->subscription()->items->first()->current_period_end ?? 0));
         $sponsorship->moveTo($periodEnd->modify('+2 hours'));
         [$renewal] = $sponsorship->invoices();
         $sponsorship->send('invoice.payment_failed', $renewal);
-        self::assertSame(['overdue', 'visa', '0341'], $this->account());
+        self::assertSame(['overdue', 'Visa ending 0341'], $this->account());
 
         $this->saveCard('pm_card_chargeCustomerFail', 36_30);
         self::assertIsString($this->request('PUT', 200)['clientSecret']);
-        self::assertSame(['overdue', 'visa', '0341'], $this->account());
+        self::assertSame(['overdue', 'Visa ending 0341'], $this->account());
 
         $this->saveCard('pm_card_mastercard', 36_30);
         self::assertNull($this->request('PUT', 200)['clientSecret']);
-        self::assertSame(['active', 'mastercard', '4444'], $this->account());
+        self::assertSame(['active', 'Mastercard ending 4444'], $this->account());
         self::assertSame('paid', $sponsorship->invoices()[0]->status);
 
         $sponsorship->moveTo($periodEnd->modify('+1 month +4 hours'));
         self::assertSame(['paid', 36_30], [$sponsorship->invoices()[0]->status, $sponsorship->invoices()[0]->amount_paid]);
         self::assertNotSame($renewal->id, $sponsorship->invoices()[0]->id);
 
+        self::assertSame([
+            'Thank you for sponsoring PHPStan',
+            'Your PHPStan sponsorship has a new payment method',
+            'Your payment to PHPStan failed',
+            'Your PHPStan sponsorship was renewed',
+        ], SentEmails::toSponsor(self::getMailerMessages()));
         $fakturoid = FakturoidTestAccount::connect();
         self::assertCount(1, $fakturoid->takeInvoices($renewal->id));
         $fakturoid->takeInvoices($sponsorship->firstInvoice->id);
@@ -104,14 +110,15 @@ final class PaymentMethodTest extends WebTestCase
         return $body;
     }
 
-    /** @return array{mixed, mixed, mixed} the status of the sponsorship, and its card */
+    /** @return array{mixed, string} the status of the sponsorship, and its card without the changing expiry */
     private function account(): array
     {
         $account = $this->request('GET', 200, '/account');
         self::assertIsArray($account['sponsorships']);
         self::assertIsArray($account['sponsorships'][0]);
         self::assertIsArray($account['paymentMethod']);
+        self::assertIsString($account['paymentMethod']['label']);
 
-        return [$account['sponsorships'][0]['status'], $account['paymentMethod']['brand'], $account['paymentMethod']['lastFour']];
+        return [$account['sponsorships'][0]['status'], explode(',', $account['paymentMethod']['label'])[0]];
     }
 }

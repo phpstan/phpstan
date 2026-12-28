@@ -5,6 +5,7 @@ namespace App\Tests\Unit\Sponsorship;
 use App\Invoicing\SyncTransfer;
 use App\Payment\AbandonOneTimePayment;
 use App\Sponsor\SponsorId;
+use App\Sponsorship\CheckRenewal;
 use App\Sponsorship\Collection;
 use App\Sponsorship\EndReason;
 use App\Sponsorship\EndUnpaidRenewal;
@@ -34,7 +35,6 @@ use App\Sponsorship\SponsorshipResponse;
 use App\Sponsorship\SponsorshipStatus;
 use App\Sponsorship\Tier;
 use App\Tests\TestPlan;
-use App\Vat\CheckRenewalVat;
 use DateTimeImmutable;
 use LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -43,7 +43,7 @@ use PHPUnit\Framework\Attributes\UsesNamespace;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(PortalSponsorship::class)]
-#[CoversClass(CheckRenewalVat::class)]
+#[CoversClass(CheckRenewal::class)]
 #[CoversClass(SyncTransfer::class)]
 #[CoversClass(AbandonOneTimePayment::class)]
 #[CoversClass(EndUnpaidRenewal::class)]
@@ -137,7 +137,7 @@ final class PortalSponsorshipTest extends TestCase
 
         self::assertEquals(self::bronze(), $row->renewalPlan());
         self::assertEquals(self::gold(), self::row(SponsorshipStatus::Active, scheduledPlan: self::gold())->renewalPlan());
-        self::assertEquals(new CheckRenewalVat(self::ID), $row->vatCheck());
+        self::assertEquals(new CheckRenewal(self::ID), $row->renewalCheck());
         self::assertEquals(new SyncTransfer(self::ID), $row->transferSync());
         self::assertEquals(new AbandonOneTimePayment(self::ID), $row->abandonment());
         self::assertEquals(new EndUnpaidRenewal(self::ID), $row->unpaidEnd());

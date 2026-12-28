@@ -64,14 +64,17 @@ A visitor confirms their email with a code before paying (`EmailConfirmation`, a
 
 The rate limiters in `rate_limiter.yaml` count in the database. Consume them wherever a visitor can make us send an email or call Stripe.
 
-## VAT of renewals
+## Before a renewal
 
 VIES has to confirm a VAT ID before every payment without VAT. A confirmation counts for 14 days.
 
-- `app:renewals:check-vat` runs every day. It checks the VAT IDs of the sponsorships that renew within 14 days, and emails the sponsor once when VAT will be added: right away when the VAT ID is not registered, 7 days before the payment when VIES does not answer.
+- `app:renewals:check` runs every day. It checks the VAT IDs of the sponsorships that renew within 14 days, and emails the sponsor once when VAT will be added: right away when the VAT ID is not registered, 7 days before the payment when VIES does not answer.
+- It also sends one more email for each renewal through Stripe (`RenewalNotice`): that the card will have expired by then, or that an annual sponsorship renews. The latter is left out while the VAT notice speaks about the same payment. A bank may replace a card without a webhook that we get, so the check asks Stripe for the current card first.
 - Stripe drafts the invoice of a renewal an hour before charging it. `StripeRenewalDraftedHandler` then checks again and sets the VAT of the draft and of the subscription.
 
-`tests/Sandbox/RenewalTest.php` goes through both with a Stripe test clock.
+A bank may want the sponsor to confirm a renewal. Stripe then waits and does not try again, so the sponsorship is overdue like after a declined card.
+
+`tests/Sandbox/RenewalTest.php` goes through all that with a Stripe test clock.
 
 ## Changes of tier and frequency
 
@@ -118,6 +121,8 @@ An annual sponsorship from Bronze up can be paid by bank transfer in the SEPA co
 `tests/Sandbox/TransferTest.php` goes through all that. The test account allows one recurring generator at a time, so no other test may create one.
 
 ## Emails
+
+`TeamEmail` tells us in plain text about new, cancelled and ended sponsorships, and about disputes to answer.
 
 `emails/` is a Maizzle project that builds the Twig templates in `templates/emails`, which are not committed. A pure class such as `PaymentEmail` decides the content, its handler sends it. `EmailId` is made of what the email is about, so that repeating a message does not send it again. Add every new email to `tests/Email/SampleEmailsTest.php` and `emails/visual-tests/emails.spec.ts`.
 

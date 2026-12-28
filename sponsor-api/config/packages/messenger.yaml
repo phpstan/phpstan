@@ -10,15 +10,19 @@ framework:
             App\Access\SendSignInLink: async
             App\Email\SendCreditNoteEmail: async
             App\Email\SendDebitEmail: async
+            App\Email\SendDisputeEmail: async
             App\Email\SendEndingEmail: async
             App\Email\SendPaymentEmail: async
             App\Email\SendPaymentFailedEmail: async
+            App\Email\SendPaymentMethodEmail: async
+            App\Email\SendScheduledChangeEmail: async
             App\Email\SendTransferEmail: async
             App\Invoicing\IssueCreditNote: async
             App\Invoicing\IssueInvoice: async
             App\Invoicing\SyncTransfer: async
             App\Payment\AbandonOneTimePayment: async
             App\Payment\GiveUpDebit: async
+            App\Sponsorship\CheckRenewal: async
             App\Sponsorship\EndUnpaidRenewal: async
             App\Stripe\StripeInvoiceChanged: async
             App\Stripe\StripeMoneyReturned: async
@@ -26,4 +30,3 @@ framework:
             App\Stripe\StripeRenewalDrafted: async
             App\Stripe\StripeSubscriptionChanged: async
             App\Stripe\StripeSubscriptionEnded: async
-            App\Vat\CheckRenewalVat: async

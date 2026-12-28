@@ -46,13 +46,22 @@ final class DebitEmailsTest extends TestCase
     #[TestWith([PaymentPurpose::Change, false, true])]
     public function testPaymentFailed(PaymentPurpose $purpose, bool $isRenewal, bool $isChange): void
     {
-        $email = PaymentFailedEmail::create(self::billing(), self::payment($purpose));
+        $email = PaymentFailedEmail::create(self::billing(), self::payment($purpose), false);
 
         self::assertEnvelope($email, 'Your payment to PHPStan failed', 'payment-failed');
         self::assertSame(
-            ['title' => 'Your payment to PHPStan failed', 'is_renewal' => $isRenewal, 'is_change' => $isChange, 'rows' => self::ROWS],
+            ['title' => 'Your payment to PHPStan failed', 'needs_confirmation' => false, 'is_renewal' => $isRenewal, 'is_change' => $isChange, 'rows' => self::ROWS],
             $email->getContext(),
         );
+    }
+
+    public function testPaymentNeedsConfirmation(): void
+    {
+        $email = PaymentFailedEmail::create(self::billing(), self::payment(PaymentPurpose::Renewal), true);
+        $title = 'Your bank wants you to confirm your payment to PHPStan';
+
+        self::assertEnvelope($email, $title, 'payment-failed');
+        self::assertSame(['title' => $title, 'needs_confirmation' => true, 'is_renewal' => true, 'is_change' => false, 'rows' => self::ROWS], $email->getContext());
     }
 
     private static function assertEnvelope(TemplatedEmail $email, string $subject, string $template): void

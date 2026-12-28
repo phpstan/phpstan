@@ -23,10 +23,9 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
-use Symfony\Component\Mime\Email;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-/** Moves Stripe's test clock to the next month. Only VIES is replaced. */
+/** Moves Stripe's test clock to the next payment. Only VIES is replaced. */
 #[CoversNothing]
 final class RenewalTest extends WebTestCase
 {
@@ -75,14 +74,12 @@ final class RenewalTest extends WebTestCase
             TestPlan::of(Tier::SmallTeam, Frequency::Monthly),
             VatTreatment::ReverseCharge,
         );
-        $periodEnd = new DateTimeImmutable('@' . ($sponsorship->subscription()->items->first()->current_period_end ?? 0));
+        $periodEnd = self::periodEnd($sponsorship);
 
-        // the payment of the first month was the first email
         self::mockTime($periodEnd->modify('-10 days'));
-        self::checkVat();
-        self::checkVat();
-        self::assertEmailCount(2);
-        self::assertSame('VAT will be added to your PHPStan sponsorship', self::subject(1));
+        self::checkRenewals();
+        self::checkRenewals();
+        self::assertSame(['Thank you for sponsoring PHPStan', 'VAT will be added to your PHPStan sponsorship'], self::sentEmails());
 
         $sponsorship->moveTo($periodEnd->modify('+1 minute'));
         [$draft] = $sponsorship->invoices();
@@ -105,22 +102,95 @@ final class RenewalTest extends WebTestCase
             ['sponsorship.started', 'sponsorship.stripe_subscription_linked', 'sponsorship.activated', 'sponsorship.renewed'],
             $connection->fetchFirstColumn("SELECT event_name FROM event_store WHERE stream LIKE 'sponsorship-%' ORDER BY playhead"),
         );
-        self::assertEmailCount(3);
-        self::assertSame('Your PHPStan sponsorship was renewed', self::subject(2));
+        self::assertSame('Your PHPStan sponsorship was renewed', array_last(self::sentEmails()));
+        self::assertCount(3, self::sentEmails());
     }
 
-    private static function checkVat(): void
+    public function testAnnualRenewalIsAnnounced(): void
+    {
+        $sponsorship = $this->startAlone(Frequency::Annual);
+        $sponsorship->send('customer.subscription.updated', $sponsorship->subscription());
+        $periodEnd = self::periodEnd($sponsorship);
+
+        self::mockTime($periodEnd->modify('-15 days'));
+        self::checkRenewals();
+        self::assertSame(['Thank you for sponsoring PHPStan'], self::sentEmails());
+
+        self::mockTime($periodEnd->modify('-13 days'));
+        self::checkRenewals();
+        self::checkRenewals();
+        self::assertSame(['Thank you for sponsoring PHPStan', 'Your PHPStan sponsorship renews soon'], self::sentEmails());
+        FakturoidTestAccount::connect()->takeInvoices($sponsorship->firstInvoice->id);
+    }
+
+    /** Stripe does not send a webhook about it, so the check has to ask. */
+    public function testCardThatTheBankReplacedIsNotReported(): void
+    {
+        $sponsorship = $this->startAlone(Frequency::Monthly);
+        $periodEnd = self::periodEnd($sponsorship);
+        $sponsorship->expireCard($periodEnd->modify('first day of last month'));
+        $sponsorship->send('customer.subscription.updated', $sponsorship->subscription());
+        $sponsorship->expireCard($periodEnd->modify('+2 years'));
+
+        self::mockTime($periodEnd->modify('-10 days'));
+        self::checkRenewals();
+        self::assertSame(['Thank you for sponsoring PHPStan'], self::sentEmails());
+
+        $sponsorship->expireCard($periodEnd->modify('first day of last month'));
+        $sponsorship->send('customer.subscription.updated', $sponsorship->subscription());
+        self::checkRenewals();
+        self::checkRenewals();
+        self::assertSame(['Thank you for sponsoring PHPStan', 'Your card expires before your next payment'], self::sentEmails());
+        FakturoidTestAccount::connect()->takeInvoices($sponsorship->firstInvoice->id);
+    }
+
+    public function testSponsorIsAskedToConfirmThePayment(): void
+    {
+        $sponsorship = $this->startAlone(Frequency::Monthly);
+        $sponsorship->payWith('pm_card_authenticationRequired');
+        $sponsorship->moveTo(self::periodEnd($sponsorship)->modify('+2 hours'));
+        [$renewal] = $sponsorship->invoices();
+        $sponsorship->send('invoice.payment_action_required', $renewal);
+        $sponsorship->send('invoice.payment_failed', $renewal);
+
+        self::assertSame('overdue', self::getContainer()->get(Connection::class)->fetchOne('SELECT status FROM portal_sponsorship'));
+        self::assertSame(['Thank you for sponsoring PHPStan', 'Your bank wants you to confirm your payment to PHPStan'], self::sentEmails());
+        FakturoidTestAccount::connect()->takeInvoices($sponsorship->firstInvoice->id);
+    }
+
+    private function startAlone(Frequency $frequency): ClockedSponsorship
+    {
+        $client = self::createClient();
+        $client->disableReboot();
+        $container = self::getContainer();
+
+        return $this->sponsorship = ClockedSponsorship::startAlone(
+            $client,
+            $container->get(StripeClient::class),
+            $container->get(StripeSignupClient::class),
+            $container->get('test.repository_manager'),
+            $container->get(Transaction::class),
+            $container->get(PersonalDataRepository::class),
+            $container->get(Connection::class),
+            TestPlan::of(Tier::SmallTeam, $frequency),
+        );
+    }
+
+    private static function periodEnd(ClockedSponsorship $sponsorship): DateTimeImmutable
+    {
+        return new DateTimeImmutable('@' . ($sponsorship->subscription()->items->first()->current_period_end ?? 0));
+    }
+
+    private static function checkRenewals(): void
     {
         self::assertNotNull(self::$kernel);
-        $command = new CommandTester(new Application(self::$kernel)->find('app:renewals:check-vat'));
+        $command = new CommandTester(new Application(self::$kernel)->find('app:renewals:check'));
         self::assertSame(Command::SUCCESS, $command->execute([]));
     }
 
-    private static function subject(int $index): ?string
+    /** @return list<string> */
+    private static function sentEmails(): array
     {
-        $email = self::getMailerMessage($index);
-        self::assertInstanceOf(Email::class, $email);
-
-        return $email->getSubject();
+        return SentEmails::toSponsor(self::getMailerMessages());
     }
 }

@@ -3,7 +3,9 @@
 namespace App\Email;
 
 use App\Payment\PaymentId;
+use App\Sponsor\PaymentMethod;
 use App\Sponsorship\Ending;
+use App\Sponsorship\ScheduledChange;
 use App\Sponsorship\SponsorshipId;
 use DateTimeImmutable;
 use Patchlevel\EventSourcing\Aggregate\AggregateRootId;
@@ -52,5 +54,38 @@ final readonly class EmailId implements AggregateRootId
     public static function ofVatNotice(SponsorshipId $sponsorshipId, DateTimeImmutable $renewsOn): self
     {
         return new self('vat-notice-' . $sponsorshipId->toString() . '-' . $renewsOn->format('Y-m-d'));
+    }
+
+    /** One for each renewal, whatever it says. */
+    public static function ofRenewalNotice(SponsorshipId $sponsorshipId, DateTimeImmutable $renewsOn): self
+    {
+        return new self('renewal-' . $sponsorshipId->toString() . '-' . $renewsOn->format('Y-m-d'));
+    }
+
+    public static function ofScheduledChange(SponsorshipId $sponsorshipId, ScheduledChange $change): self
+    {
+        return new self(sprintf('scheduled-change-%s-%d', $sponsorshipId->toString(), $change->number));
+    }
+
+    /** Stripe gives another ID to a card each time it is entered. */
+    public static function ofPaymentMethod(PaymentMethod $method): self
+    {
+        return new self('payment-method-' . $method->stripeId);
+    }
+
+    public static function ofNewSponsorship(SponsorshipId $sponsorshipId): self
+    {
+        return new self('team-new-' . $sponsorshipId->toString());
+    }
+
+    /** The one to us about the same as the one to the sponsor. */
+    public static function ofTeamEnding(SponsorshipId $sponsorshipId, Ending $ending): self
+    {
+        return new self('team-' . self::ofEnding($sponsorshipId, $ending)->toString());
+    }
+
+    public static function ofDispute(string $disputeId): self
+    {
+        return new self('team-dispute-' . $disputeId);
     }
 }

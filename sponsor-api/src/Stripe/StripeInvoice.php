@@ -29,7 +29,7 @@ final readonly class StripeInvoice
      * @param positive-int $attempt how many times Stripe has tried to collect it
      * @param ?string $failure why the last attempt failed
      * @param bool $isDebitSent whether a SEPA debit is on its way
-     * @param ?string $failedDebitId when the last attempt was a SEPA debit
+     * @param ?string $failedDebitId when the last charge was a SEPA debit
      * @param ?DateTimeImmutable $paidAt set once it is paid, together with $paidBy
      * @param ?string $chargeId null when we marked it as paid outside Stripe
      */
@@ -104,7 +104,7 @@ final readonly class StripeInvoice
             $payment?->status === PaymentIntent::STATUS_REQUIRES_ACTION,
             // cards never take so long that an invoice would say it
             $payment?->status === PaymentIntent::STATUS_PROCESSING,
-            $payment?->status === PaymentIntent::STATUS_REQUIRES_PAYMENT_METHOD ? self::debitId($payment->latest_charge) : null,
+            in_array($payment?->status, [PaymentIntent::STATUS_REQUIRES_PAYMENT_METHOD, PaymentIntent::STATUS_REQUIRES_ACTION], true) ? self::debitId($payment->latest_charge) : null,
             match (true) {
                 // it was charged days before
                 self::debitId($charge) !== null && $invoice->status_transitions->paid_at !== null => self::time($invoice->status_transitions->paid_at),
@@ -136,7 +136,7 @@ final readonly class StripeInvoice
 
         return match (true) {
             $this->isDebitSent => $this->purpose === PaymentPurpose::FirstPeriod ? new SendDebitEmail($id) : null,
-            $this->purpose === PaymentPurpose::Renewal => $this->failure !== null ? new SendPaymentFailedEmail($id, $this->failedDebitId) : null,
+            $this->purpose === PaymentPurpose::Renewal => $this->failure !== null || $this->needsConfirmation ? new SendPaymentFailedEmail($id, $this->failedDebitId, $this->needsConfirmation) : null,
             $this->failedDebitId !== null => new GiveUpDebit($id, $this->failedDebitId),
             default => null,
         };

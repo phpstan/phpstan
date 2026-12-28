@@ -83,13 +83,13 @@ final class PaidSignupTest extends WebTestCase
             ], content: $payload);
             self::assertResponseStatusCodeSame(204, 'delivery ' . $delivery);
             // the log of sent emails is not reset between the requests
-            self::assertEmailCount(1);
+            self::assertEmailCount(2);
         }
 
         self::assertSame(
             [
                 'payment.requested', 'payment.succeeded', 'sponsorship.activated',
-                'invoice.issued', 'invoice.settled', 'invoice.number_shared', 'invoice.pdf_stored', 'email.sent',
+                'invoice.issued', 'invoice.settled', 'invoice.number_shared', 'invoice.pdf_stored', 'email.sent', 'email.sent',
             ],
             array_slice($connection->fetchFirstColumn('SELECT event_name FROM event_store ORDER BY id'), count($events)),
         );
