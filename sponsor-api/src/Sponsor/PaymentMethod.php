@@ -25,6 +25,14 @@ final readonly class PaymentMethod
         return new self($stripeId, PaymentMethodType::Card, $lastFour, $brand, $expiryMonth, $expiryYear, null);
     }
 
+    /** Null for a SEPA debit. */
+    public function toCardResponse(): ?CardResponse
+    {
+        return $this->brand === null || $this->expiryMonth === null || $this->expiryYear === null
+            ? null
+            : new CardResponse($this->brand, $this->lastFour, $this->expiryMonth, $this->expiryYear);
+    }
+
     public static function sepaDebit(string $stripeId, string $lastFour, string $mandateReference): self
     {
         return new self($stripeId, PaymentMethodType::SepaDebit, $lastFour, null, null, null, $mandateReference);

@@ -39,6 +39,11 @@ final readonly class BillingDetails
         return get_object_vars($this) === get_object_vars($other);
     }
 
+    public function withEmail(string $email): self
+    {
+        return clone($this, ['email' => $email]);
+    }
+
     /** Whether the country and the VAT ID, which decide the VAT, are the same. */
     public function isTaxedLike(self $other): bool
     {

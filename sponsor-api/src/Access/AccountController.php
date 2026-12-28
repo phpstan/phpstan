@@ -35,8 +35,11 @@ final readonly class AccountController
     #[Serialize]
     public function __invoke(#[CurrentUser] SignedInSponsor $sponsor): AccountResponse
     {
+        $details = $this->sponsors->load($sponsor->id);
+
         return new AccountResponse(
-            $this->personalData->billingDetails($this->sponsors->load($sponsor->id)->detailsId()),
+            $this->personalData->billingDetails($details->detailsId()),
+            $details->paymentMethod()?->toCardResponse(),
             array_map(static fn (PortalSponsorship $sponsorship) => $sponsorship->toResponse(), $this->sponsorships->findBySponsor($sponsor->id)),
             $this->invoices->findBySponsor($sponsor->id),
         );

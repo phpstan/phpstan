@@ -136,8 +136,8 @@ final class SponsorTest extends AggregateRootTestCase
     {
         $this
             ->given(self::registered(), self::emailChange())
-            ->when(static fn (Sponsor $sponsor) => $sponsor->confirmEmailChange('hash', self::now()->modify('-1 second')))
-            ->then(new EmailChanged(self::data(3)));
+            ->when(static fn (Sponsor $sponsor) => $sponsor->confirmEmailChange('hash', self::data(5), self::now()->modify('-1 second')))
+            ->then(new EmailChanged(self::data(5)));
     }
 
     /** @param list<object> $given */
@@ -146,7 +146,7 @@ final class SponsorTest extends AggregateRootTestCase
     {
         $this
             ->given(self::registered(), ...$given)
-            ->when(static fn (Sponsor $sponsor) => $sponsor->confirmEmailChange($hash, $now))
+            ->when(static fn (Sponsor $sponsor) => $sponsor->confirmEmailChange($hash, self::data(5), $now))
             ->expectsException(SponsorRefused::class);
     }
 
@@ -157,16 +157,31 @@ final class SponsorTest extends AggregateRootTestCase
         yield 'nothing requested' => [[], 'hash', $inTime];
         yield 'another link' => [[self::emailChange()], 'other', $inTime];
         yield 'expired' => [[self::emailChange()], 'hash', self::now()];
-        yield 'used' => [[self::emailChange(), new EmailChanged(self::data(3))], 'hash', $inTime];
+        yield 'used' => [[self::emailChange(), new EmailChanged(self::data(5))], 'hash', $inTime];
         yield 'replaced' => [[self::emailChange(), new EmailChangeRequested(self::data(4), 'newer', self::now())], 'hash', $inTime];
         yield 'erased' => [[self::emailChange(), new SponsorErased($inTime)], 'hash', $inTime];
+    }
+
+    public function testNewAddressIsKnownBeforeTheChangeAndItsDetailsAfterIt(): void
+    {
+        $this
+            ->given(self::registered(), new VatIdChecked(self::data(1), true, self::now(), null), self::emailChange())
+            ->when(static function (Sponsor $sponsor): void {
+                $inTime = self::now()->modify('-1 second');
+                self::assertEquals(self::data(3), $sponsor->requestedEmailId('hash', $inTime));
+                $sponsor->confirmEmailChange('hash', self::data(5), $inTime);
+                self::assertEquals(self::data(5), $sponsor->detailsId());
+                // the VAT ID is the same
+                self::assertTrue($sponsor->isVatIdConfirmed(self::now()));
+            })
+            ->then(new EmailChanged(self::data(5)));
     }
 
     public function testRequestsEmailChange(): void
     {
         $this
             ->given(self::registered())
-            ->when(static fn (Sponsor $sponsor) => $sponsor->requestEmailChange(self::data(3), 'hash', self::now()))
+            ->when(static fn (Sponsor $sponsor) => $sponsor->requestEmailChange(self::data(3), 'hash', self::now()->modify('-24 hours')))
             ->then(self::emailChange());
     }
 
@@ -188,9 +203,11 @@ final class SponsorTest extends AggregateRootTestCase
         $this
             ->given(self::registered(), new PaymentMethodChanged(self::card()))
             ->when(static function (Sponsor $sponsor) use ($replacement): void {
+                self::assertEquals(self::card(), $sponsor->paymentMethod());
                 $sponsor->cardUpdatedByBank(self::card());
                 $sponsor->cardUpdatedByBank($replacement);
                 $sponsor->cardUpdatedByBank($replacement);
+                self::assertEquals($replacement, $sponsor->paymentMethod());
             })
             ->then(new CardUpdatedByBank($replacement));
     }

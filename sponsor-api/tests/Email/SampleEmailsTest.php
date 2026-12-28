@@ -4,6 +4,8 @@ namespace App\Tests\Email;
 
 use App\Email\ConfirmationEmail;
 use App\Email\EndingEmail;
+use App\Email\NewAddressEmail;
+use App\Email\OldAddressEmail;
 use App\Email\PaymentEmail;
 use App\Email\SendTransferEmail;
 use App\Email\SignInEmail;
@@ -50,6 +52,8 @@ final class SampleEmailsTest extends KernelTestCase
         yield 'confirmation' => [ConfirmationEmail::create('confirmation@example.com', '482913')];
         yield 'sign-in' => [SignInEmail::create('sign-in@example.com', 'https://phpstan.org/sponsor/manage#token', false)];
         yield 'sign-in-from-form' => [SignInEmail::create('sign-in-from-form@example.com', 'https://phpstan.org/sponsor/manage#token', true)];
+        yield 'new-address' => [NewAddressEmail::create('new-address@example.com', 'https://phpstan.org/sponsor/manage#email=token')];
+        yield 'old-address' => [OldAddressEmail::create(self::billing('old-address'))];
         yield 'payment' => [self::payment('payment', PaymentPurpose::FirstPeriod, Tier::GoldCompany, 7260_00)];
         yield 'payment-renewal' => [self::payment('payment-renewal', PaymentPurpose::Renewal, Tier::SmallTeam, 36_30)];
         yield 'payment-change' => [self::payment('payment-change', PaymentPurpose::Change, Tier::BronzeCompany, 45_08)];

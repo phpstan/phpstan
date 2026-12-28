@@ -62,7 +62,7 @@ final class AccountTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(204);
         self::assertSame(['access.signed_in', 'sponsor.registered'], self::events());
-        self::assertSame(['billing' => self::BILLING, 'sponsorships' => [], 'invoices' => []], $this->get('/account'));
+        self::assertSame(['billing' => self::BILLING, 'card' => null, 'sponsorships' => [], 'invoices' => []], $this->get('/account'));
         self::assertSame(['billing' => self::BILLING, 'isSponsoring' => false], $this->get('/signup-form')['account']);
 
         // the code works once
@@ -243,6 +243,122 @@ final class AccountTest extends WebTestCase
         self::assertEquals($changed, $this->get('/account')['billing']);
     }
 
+    public function testEmailChangesOnceTheNewAddressIsConfirmed(): void
+    {
+        $this->client->jsonRequest('POST', '/account/email', ['email' => 'new@beispiel.example']);
+        self::assertResponseStatusCodeSame(401);
+
+        $this->createAccount();
+        $this->client->jsonRequest('POST', '/account/email', ['email' => 'New@beispiel.example']);
+        self::assertResponseStatusCodeSame(204);
+        $email = $this->lastEmail();
+        self::assertSame('New@beispiel.example', $email->getTo()[0]->getAddress());
+        self::assertSame(self::BILLING, $this->get('/account')['billing']);
+
+        // changed before the link is opened, on another device
+        $billing = ['street' => 'Hauptstraße 2'] + self::BILLING;
+        $this->client->jsonRequest('PUT', '/account/billing', $billing);
+        self::assertResponseIsSuccessful();
+        $session = $this->client->getCookieJar()->get('__Host-sponsor');
+        self::assertNotNull($session);
+        $this->client->getCookieJar()->clear();
+        $token = self::emailToken($email);
+        foreach (['wrong', substr($token, 0, -1) . (str_ends_with($token, '0') ? '1' : '0'), '01941f29-7c00-7000-8000-000000000002.' . str_repeat('a', 64)] as $invalid) {
+            $this->confirmEmailChange($invalid, 422);
+        }
+
+        $this->confirmEmailChange($token, 204);
+        $this->confirmEmailChange($token, 422);
+        $notice = $this->lastEmail();
+        self::assertSame(['Your PHPStan sponsorship has a new email', self::BILLING['email']], [$notice->getSubject(), $notice->getTo()[0]->getAddress()]);
+
+        $this->client->getCookieJar()->set($session);
+        self::assertEquals(['email' => 'New@beispiel.example'] + $billing, $this->get('/account')['billing']);
+        $count = count($this->mailer->emails);
+        $this->client->jsonRequest('POST', '/sign-in-links', ['email' => self::BILLING['email']]);
+        self::assertCount($count, $this->mailer->emails);
+        $this->client->jsonRequest('POST', '/sign-in-links', ['email' => 'new@beispiel.example']);
+        self::assertSame('Sign in to your PHPStan sponsorship', $this->lastEmail()->getSubject());
+    }
+
+    public function testAddressOfAnotherAccountIsNotTakenOver(): void
+    {
+        $this->createAccount();
+        $this->client->jsonRequest('POST', '/account/email', ['email' => 'other@example.com']);
+        $token = self::emailToken($this->lastEmail());
+
+        // somebody registers it before the link is opened
+        $this->createAccount('other@example.com');
+        $this->confirmEmailChange($token, 422);
+        self::assertSame('other@example.com', $this->account()['email']);
+        self::assertSame(['billing@beispiel.example', 'other@example.com'], self::accounts());
+
+        // the owner of the address is told, not whoever asks
+        $this->client->jsonRequest('POST', '/account/email', ['email' => self::BILLING['email']]);
+        self::assertResponseStatusCodeSame(204);
+        self::assertSame('You already have a PHPStan sponsor account', $this->lastEmail()->getSubject());
+    }
+
+    public function testRebuildKeepsAccountsThatExchangedAnAddress(): void
+    {
+        $this->createAccount();
+        $this->client->jsonRequest('POST', '/account/email', ['email' => 'second@example.com']);
+        $this->confirmEmailChange(self::emailToken($this->lastEmail()), 204);
+        // free again
+        $this->createAccount();
+        $before = self::connection()->fetchAllKeyValue('SELECT sponsor_id, email FROM account ORDER BY sponsor_id');
+        self::assertSame(['second@example.com', 'billing@beispiel.example'], array_values($before));
+
+        self::assertNotNull(self::$kernel);
+        new CommandTester(new Application(self::$kernel)->find('app:projections:rebuild'))->execute([]);
+
+        self::assertSame($before, self::connection()->fetchAllKeyValue('SELECT sponsor_id, email FROM account ORDER BY sponsor_id'));
+    }
+
+    public function testOnlyARunningSponsorshipHasACard(): void
+    {
+        foreach ([401, 422] as $status) {
+            foreach (['POST', 'PUT'] as $method) {
+                $this->client->request($method, '/sponsorship/card');
+                self::assertResponseStatusCodeSame($status);
+            }
+
+            if ($status === 401) {
+                $this->createAccount();
+            }
+        }
+    }
+
+    private function confirmEmailChange(string $token, int $status): void
+    {
+        $this->client->jsonRequest('PUT', '/account/email', ['token' => $token]);
+        self::assertResponseStatusCodeSame($status);
+    }
+
+    private static function emailToken(TemplatedEmail $email): string
+    {
+        self::assertSame('Confirm your new email', $email->getSubject());
+        $token = self::token($email);
+        self::assertStringStartsWith('email=', $token);
+
+        return substr($token, strlen('email='));
+    }
+
+    /** @return array<mixed> */
+    private function account(): array
+    {
+        $billing = $this->get('/account')['billing'];
+        self::assertIsArray($billing);
+
+        return $billing;
+    }
+
+    /** @return list<mixed> */
+    private static function accounts(): array
+    {
+        return self::connection()->fetchFirstColumn('SELECT email FROM account ORDER BY email');
+    }
+
     public function testInvoicesBelongToTheirSponsor(): void
     {
         $this->createAccount();
@@ -296,9 +412,9 @@ final class AccountTest extends WebTestCase
         return $id->toString();
     }
 
-    private function createAccount(): void
+    private function createAccount(string $email = self::BILLING['email']): void
     {
-        $this->confirm($this->requestCode(), $this->sentCode());
+        $this->confirm($this->requestCode($email), $this->sentCode(), ['email' => $email]);
         self::assertResponseStatusCodeSame(204);
     }
 

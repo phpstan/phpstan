@@ -1,11 +1,15 @@
 import ko from '@tko/build.reference';
 import {BillingFields} from './BillingFields';
+import {CardChange} from './CardChange';
 import {formatDay, formatRenewal, sponsorPortalTemplate} from './SponsorPortal';
 import {SponsorshipChange} from './SponsorshipChange';
 import {callSponsorApi, statusOf, tooManyEmails} from './sponsorApi';
 import type {AccountResponse, BillingDetails, SponsorshipResponse} from './sponsorApiTypes';
 
 const genericError = 'Something went wrong. Please try again, or write to sponsor@phpstan.org.';
+/** What a link to confirm a new address starts with. */
+const emailToken = 'email=';
+
 export type Tab = 'sponsorship' | 'billing' | 'invoices';
 
 const notNow = 'This isn’t possible right now. Please try again tomorrow.';
@@ -25,6 +29,11 @@ export class SponsorPortalViewModel extends ko.Component {
 	readonly tab = ko.observable<Tab>('sponsorship');
 	/** Null while the billing details are not being edited. */
 	readonly billing = ko.observable<BillingFields | null>(null);
+	/** Null while the address is not being changed. */
+	readonly newEmail = ko.observable<ko.Observable<string> | null>(null);
+	/** Null while the card is not being changed. */
+	readonly card = ko.observable<CardChange | null>(null);
+	readonly isEditing: ko.PureComputed<boolean>;
 
 	/** The monthly or annual sponsorship. There is one at most. */
 	readonly sponsorship: ko.PureComputed<SponsorshipResponse | null>;
@@ -35,12 +44,14 @@ export class SponsorPortalViewModel extends ko.Component {
 		this.sponsorship = ko.pureComputed(() => this.account()?.sponsorships
 			.find((sponsorship) => sponsorship.plan !== null && ['active', 'overdue', 'cancelled'].includes(sponsorship.status)) ?? null);
 
+		this.isEditing = ko.pureComputed(() => this.billing() !== null || this.newEmail() !== null || this.card() !== null);
+
 		const token = window.location.hash.substring(1);
 		if (token !== '') {
 			// the link works once, so it should not stay in the history
 			window.history.replaceState(null, '', window.location.pathname);
 		}
-		void this.open(token);
+		void (token.startsWith(emailToken) ? this.confirmEmail(token.substring(emailToken.length)) : this.open(token));
 	}
 
 	get template(): JSX.Element {
@@ -58,6 +69,25 @@ export class SponsorPortalViewModel extends ko.Component {
 		}
 
 		await this.load();
+	}
+
+	private async confirmEmail(token: string): Promise<void> {
+		let message: string | null = null;
+		let error: string | null = null;
+		try {
+			await callSponsorApi('PUT /account/email', {token});
+			message = 'Email changed.';
+		} catch (e) {
+			error = statusOf(e) === 422 ? 'This link is no longer valid. Please change your email again.' : genericError;
+		}
+
+		// the visitor may not be signed in on this device
+		await this.load();
+		if (this.account() !== null) {
+			this.tab('billing');
+		}
+		this.message(message);
+		this.error(error ?? this.error());
 	}
 
 	private async load(): Promise<SponsorshipResponse | null> {
@@ -94,6 +124,8 @@ export class SponsorPortalViewModel extends ko.Component {
 		this.change(null);
 		this.isCancelling(false);
 		this.billing(null);
+		this.newEmail(null);
+		this.card(null);
 	}
 
 	startChange(sponsorship: SponsorshipResponse): void {
@@ -141,6 +173,28 @@ export class SponsorPortalViewModel extends ko.Component {
 		const fields = new BillingFields();
 		fields.fillIn(this.account()!.billing);
 		this.billing(fields);
+	}
+
+	editEmail(): void {
+		this.message(null);
+		this.error(null);
+		this.newEmail(ko.observable(''));
+	}
+
+	async sendEmailLink(email: string): Promise<void> {
+		await this.run(async () => {
+			await callSponsorApi('POST /account/email', {email});
+			this.newEmail(null);
+			this.message(`Open the link we sent to ${email} to confirm it.`);
+		}, {422: 'Please check your email address.', 429: tooManyEmails});
+	}
+
+	editCard(): void {
+		this.show('billing');
+		this.card(new CardChange(this.account()!.billing, () => this.load(), (message) => {
+			this.card(null);
+			this.message(message);
+		}));
 	}
 
 	saveBilling(fields: BillingFields): void {

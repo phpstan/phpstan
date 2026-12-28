@@ -138,10 +138,16 @@ The committed screenshots come from CI, because text is rendered differently els
 
 ## Billing details and invoices in the portal
 
-- `BillingHandler` saves new details, asks VIES about the VAT ID and tells Stripe. The address in them cannot change here, because it signs the sponsor in.
+- `BillingHandler` saves new details, asks VIES about the VAT ID and tells Stripe. The address in them changes separately, because it signs the sponsor in.
 - **The country and the VAT ID cannot change while a card payment is due.** Stripe has already put the VAT on that invoice, and ours takes the current details when it is issued.
+- `EmailChangeController` sends a link to the new address, and the old one stays in use until the link is opened. An address with another account gets the "You already have an account" email, and the API answers the same.
+- `AccountRepository::save()` keeps an address with its current owner without an error, because a rebuild goes through old addresses too. Whoever records the event checks `find()` in the same transaction.
 - `PortalInvoice` is one row per payment, filled from the `payment-` and the `invoice-` stream in any order, because a rebuild reads one stream after another. The portal lists it once it is paid and has a number.
 - `InvoicePdfController` sends the PDF from our storage to its sponsor only. Bref needs `BREF_BINARY_RESPONSES=1` for it.
+
+## The card
+
+`CardHandler` makes the card that the browser saved the default one of the Stripe subscription, and pays for an overdue renewal with it. Paying an invoice with another card does not change the default by itself. `StripeSubscriptionChangedHandler` records which card pays, also after a signup and after a change in the Dashboard.
 
 ## The form and the portal
 
@@ -152,6 +158,8 @@ SPONSOR_API_URL=/sponsor-api npm run build && SPONSOR_API_URL=/sponsor-api npx v
 ```
 
 Controllers take a DTO through `#[MapRequestPayload]` and return one through `#[Serialize]`; the classes that are only returned end with `Response`. `bin/generate-api-types` turns the routes and their DTOs into `website/src/js/sponsorApiTypes.ts`, and `callSponsorApi()` accepts nothing else. Run it after changing either, CI fails when the file is out of date.
+
+In browser scripts, wait until the Pay button stops moving before clicking it. Stripe's fields resize after they are filled, and Playwright then clicks into Stripe's iframe instead.
 
 `website/src/js/sponsorPrices.ts` repeats the prices and VAT rules to show them. `SignupHandler` refuses a signup whose total differs.
 

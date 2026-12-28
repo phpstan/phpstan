@@ -28,6 +28,8 @@ final class Sponsor extends BasicAggregateRoot
     /** VIES can be down on the day of a payment, so an answer from the days before it counts too. */
     public const string VAT_ID_CONFIRMATION_LASTS = '14 days';
 
+    private const string EMAIL_LINK_LASTS = '+24 hours';
+
     #[Id]
     private SponsorId $id;
 
@@ -109,19 +111,33 @@ final class Sponsor extends BasicAggregateRoot
     }
 
     /** Replaces an earlier request, whose link then stops working. */
-    public function requestEmailChange(PersonalDataId $emailId, string $linkHash, DateTimeImmutable $expiresAt): void
+    public function requestEmailChange(PersonalDataId $emailId, string $linkHash, DateTimeImmutable $now): void
     {
         $this->assertNotErased();
-        $this->recordThat(new EmailChangeRequested($emailId, $linkHash, $expiresAt));
+        $this->recordThat(new EmailChangeRequested($emailId, $linkHash, $now->modify(self::EMAIL_LINK_LASTS)));
     }
 
-    public function confirmEmailChange(string $linkHash, DateTimeImmutable $now): void
+    /** Where the new address is, in PersonalDataRepository. */
+    public function requestedEmailId(string $linkHash, DateTimeImmutable $now): PersonalDataId
     {
         if ($this->emailChange === null || !hash_equals($this->emailChange->linkHash, $linkHash) || $now >= $this->emailChange->expiresAt) {
             throw new SponsorRefused('The link is no longer valid.');
         }
 
-        $this->recordThat(new EmailChanged($this->emailChange->emailId));
+        return $this->emailChange->emailId;
+    }
+
+    /** @param PersonalDataId $detailsId the current details with the new address */
+    public function confirmEmailChange(string $linkHash, PersonalDataId $detailsId, DateTimeImmutable $now): void
+    {
+        $this->requestedEmailId($linkHash, $now);
+        $this->recordThat(new EmailChanged($detailsId));
+    }
+
+    /** Null before the first payment by card. */
+    public function paymentMethod(): ?PaymentMethod
+    {
+        return $this->paymentMethod;
     }
 
     public function paymentMethodChanged(PaymentMethod $paymentMethod): void
@@ -199,9 +215,10 @@ final class Sponsor extends BasicAggregateRoot
         $this->emailChange = $event;
     }
 
-    #[Apply(EmailChanged::class)]
-    protected function applyEmailChanged(): void
+    #[Apply]
+    protected function applyEmailChanged(EmailChanged $event): void
     {
+        $this->detailsId = $event->detailsId;
         $this->emailChange = null;
     }
 

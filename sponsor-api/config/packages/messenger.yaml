@@ -5,6 +5,8 @@ framework:
             async: '%env(MESSENGER_TRANSPORT_DSN)%'
         routing:
             App\Access\SendConfirmationEmail: async
+            App\Access\SendEmailChangeLink: async
+            App\Access\SendOldAddressNotice: async
             App\Access\SendSignInLink: async
             App\Email\SendEndingEmail: async
             App\Email\SendPaymentEmail: async

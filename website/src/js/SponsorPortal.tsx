@@ -1,14 +1,26 @@
 import ko from '@tko/build.reference';
 import type {BillingFields} from './BillingFields';
+import type {CardChange} from './CardChange';
 import countries from './data/countries.json';
 import type {SponsorPortalViewModel, Tab} from './SponsorPortalViewModel';
 import {invoicePdfUrl} from './sponsorApi';
-import type {BillingDetails, ChangePricesResponse, Frequency, InvoiceResponse, Plan, Price, SponsorshipResponse} from './sponsorApiTypes';
+import type {AccountResponse, BillingDetails, CardResponse, ChangePricesResponse, Frequency, InvoiceResponse, Plan, Price, SponsorshipResponse} from './sponsorApiTypes';
 import {billingFields, frequencyButtons, summaryRow, tierOptions} from './sponsorComponents';
 import {formatPrice, tiers, transferPays} from './sponsorPrices';
 import type {SponsorshipChange} from './SponsorshipChange';
 import {button, dangerButton, input, label, link, panel, smallButton} from './sponsorStyles';
 import {when} from './tsx';
+
+// The names of Stripe's brands.
+const cardBrands: Record<string, string> = {
+	amex: 'American Express',
+	diners: 'Diners Club',
+	discover: 'Discover',
+	jcb: 'JCB',
+	mastercard: 'Mastercard',
+	unionpay: 'UnionPay',
+	visa: 'Visa',
+};
 
 // The template of SponsorPortalViewModel.
 export function sponsorPortalTemplate(vm: SponsorPortalViewModel): JSX.Element {
@@ -20,15 +32,17 @@ export function sponsorPortalTemplate(vm: SponsorPortalViewModel): JSX.Element {
 			</div>
 			{when(() => vm.state() === 'signed-in', () => tabs(vm))}
 			{when(() => vm.error() !== null, () => <div class="mb-4 rounded-md bg-red-50 p-4 text-sm font-medium text-red-800" role="alert" ko-text={vm.error}></div>)}
+			{when(() => vm.message() !== null, () => <div class="mb-4 rounded-md bg-green-50 p-4 text-green-800" role="status" ko-text={vm.message}></div>)}
 			{when(() => vm.state() === 'loading', () => <div class="mx-auto w-12 h-12 my-12"><div class="spinner"></div></div>)}
 			{when(() => vm.state() === 'signed-out', () => signInForm(vm))}
 			{when(() => vm.state() === 'link-sent', () => <div class="rounded-md bg-green-50 p-4 text-green-800" role="status">Check your email for a sign-in link.</div>)}
-			{when(() => vm.message() !== null, () => <div class="mb-4 rounded-md bg-green-50 p-4 text-green-800" role="status" ko-text={vm.message}></div>)}
 			{when(() => vm.state() === 'signed-in' && vm.tab() === 'sponsorship' && vm.change() === null && !vm.isCancelling(), () => sponsorshipPanel(vm, vm.sponsorship()))}
 			{when(() => vm.change() !== null, () => changePanel(vm, vm.change()!))}
 			{when(() => vm.isCancelling() && vm.sponsorship() !== null, () => cancelPanel(vm, vm.sponsorship()!))}
-			{when(() => vm.account() !== null && vm.tab() === 'billing' && vm.billing() === null, () => billingPanel(vm, vm.account()!.billing))}
+			{when(() => vm.account() !== null && vm.tab() === 'billing' && !vm.isEditing(), () => billingPanels(vm, vm.account()!))}
 			{when(() => vm.billing() !== null, () => billingForm(vm, vm.billing()!))}
+			{when(() => vm.newEmail() !== null, () => emailForm(vm, vm.newEmail()!))}
+			{when(() => vm.card() !== null, () => cardForm(vm, vm.card()!))}
 			{when(() => vm.account() !== null && vm.tab() === 'invoices', () => invoiceTable(vm.account()!.invoices))}
 		</section>
 	);
@@ -91,6 +105,7 @@ function sponsorshipPanel(vm: SponsorPortalViewModel, sponsorship: SponsorshipRe
 			</p>
 			{isTransfer && sponsorship.status === 'overdue' ? <p class="mt-1 text-sm font-medium text-red-700">Payment overdue</p> : null}
 			<div class="mt-4 flex flex-wrap gap-2">
+				{!isTransfer && sponsorship.status === 'overdue' ? <button type="button" class={smallButton} ko-click={() => vm.editCard()}>Pay</button> : null}
 				{sponsorship.status === 'active' ? <button type="button" class={smallButton} ko-click={() => vm.startChange(sponsorship)}>Change</button> : null}
 				{next === null ? null : <button type="button" class={smallButton} ko-disable={vm.isBusy} ko-click={() => void vm.dropScheduledChange()}>Undo Change</button>}
 				{sponsorship.status === 'cancelled'
@@ -114,14 +129,71 @@ function cancelPanel(vm: SponsorPortalViewModel, sponsorship: SponsorshipRespons
 	);
 }
 
+function billingPanels(vm: SponsorPortalViewModel, {billing, card}: AccountResponse): JSX.Element {
+	const sponsorship = vm.sponsorship();
+	return (
+		<div class="grid gap-4">
+			{sponsorship?.collection === 'stripe' ? cardPanel(vm, card) : null}
+			{billingPanel(vm, billing)}
+			<div class={panel}>
+				<h3 class="text-lg font-semibold">Email</h3>
+				<p class="mt-1 text-sm text-gray-600 break-words">{billing.email}</p>
+				<button type="button" class={`mt-4 ${smallButton}`} aria-label="Change email" ko-click={() => vm.editEmail()}>Change</button>
+			</div>
+		</div>
+	);
+}
+
+function cardPanel(vm: SponsorPortalViewModel, card: CardResponse | null): JSX.Element {
+	return (
+		<div class={panel}>
+			<h3 class="text-lg font-semibold">Card</h3>
+			{card === null ? null : <p class="mt-1 text-sm text-gray-600">{`${cardBrands[card.brand] ?? 'Card'} ending ${card.lastFour}, expires ${String(card.expiryMonth).padStart(2, '0')}/${card.expiryYear}`}</p>}
+			<button type="button" class={`mt-4 ${smallButton}`} aria-label="Change card" ko-click={() => vm.editCard()}>Change</button>
+		</div>
+	);
+}
+
+function emailForm(vm: SponsorPortalViewModel, email: ko.Observable<string>): JSX.Element {
+	return (
+		<form class={panel} ko-submit={() => void vm.sendEmailLink(email())}>
+			<h3 class="mb-4 text-lg font-semibold">Change email</h3>
+			<label for="sponsor-new-email" class={label}>New email</label>
+			<input type="email" id="sponsor-new-email" autocomplete="email" class={input} ko-attr={{required: 'required'}} ko-textInput={email} />
+			<button type="submit" class={button} ko-disable={vm.isBusy}>Send Confirmation Link</button>
+			<button type="button" class={`mt-3 text-sm text-gray-700 ${link}`} ko-disable={vm.isBusy} ko-click={() => vm.newEmail(null)}>Close</button>
+		</form>
+	);
+}
+
+function cardForm(vm: SponsorPortalViewModel, change: CardChange): JSX.Element {
+	return (
+		<form class={panel} ko-submit={() => void change.submit()}>
+			<h3 class="mb-4 text-lg font-semibold" ko-text={ko.pureComputed(() => change.due() === null ? 'Change card' : 'Pay with a new card')}></h3>
+			{when(() => !change.isReady() && change.error() === null, () => <div class="mx-auto w-8 h-8 my-6"><div class="spinner"></div></div>)}
+			{/* Stripe.js injects the card fields */}
+			<div id="sponsor-payment"></div>
+			{errorMessage(change.error)}
+			<button
+				type="submit"
+				class={button}
+				ko-enable={ko.pureComputed(() => change.isReady() && !change.isBusy())}
+				ko-text={ko.pureComputed(() => change.due() === null ? 'Save Card' : `Pay ${cents(change.due()!)}`)}
+			>
+			</button>
+			<button type="button" class={`mt-3 text-sm text-gray-700 ${link}`} ko-disable={change.isBusy} ko-click={() => vm.card(null)}>Close</button>
+		</form>
+	);
+}
+
 function billingPanel(vm: SponsorPortalViewModel, billing: BillingDetails): JSX.Element {
 	const country = countries.find(({country_code: code}) => code === billing.country)?.country_name ?? billing.country;
-	const lines = [billing.name, billing.street, `${billing.postalCode} ${billing.city}`, country, ...(billing.vatId === null ? [] : [`VAT ID ${billing.vatId}`]), billing.email];
+	const lines = [billing.name, billing.street, `${billing.postalCode} ${billing.city}`, country, ...(billing.vatId === null ? [] : [`VAT ID ${billing.vatId}`])];
 	return (
 		<div class={panel}>
 			<h3 class="text-lg font-semibold">Billing details</h3>
 			{lines.map((line) => <p class="mt-1 text-sm text-gray-600 break-words">{line}</p>)}
-			<button type="button" class={`mt-4 ${smallButton}`} ko-click={() => vm.editBilling()}>Change</button>
+			<button type="button" class={`mt-4 ${smallButton}`} aria-label="Change billing details" ko-click={() => vm.editBilling()}>Change</button>
 		</div>
 	);
 }
@@ -171,7 +243,7 @@ function changePanel(vm: SponsorPortalViewModel, change: SponsorshipChange): JSX
 			))}
 			{when(() => !change.isCurrentPlan() && change.prices() === null && change.error() === null, () => <div class="mx-auto w-8 h-8 my-6"><div class="spinner"></div></div>)}
 			{when(() => change.prices() !== null, () => changeSummary(change, change.prices()!))}
-			{when(() => change.prices() === null, () => <div>{changeError(change)}</div>)}
+			{when(() => change.prices() === null, () => <div>{errorMessage(change.error)}</div>)}
 			<button type="button" class={`mt-3 text-sm text-gray-700 ${link}`} ko-disable={change.isBusy} ko-click={() => vm.change(null)}>Close</button>
 		</div>
 	);
@@ -184,7 +256,7 @@ function changeSummary(change: SponsorshipChange, {now, renewal}: ChangePricesRe
 		return (
 			<form ko-submit={() => void change.confirm()}>
 				<p class="mt-5 text-sm text-gray-600">{`${renewalPrice}${withVat(renewal.vat)} from ${day}`}</p>
-				{changeError(change)}
+				{errorMessage(change.error)}
 				<button type="submit" class={button} ko-disable={change.isBusy}>{`Change on ${day}`}</button>
 			</form>
 		);
@@ -206,7 +278,7 @@ function changeSummary(change: SponsorshipChange, {now, renewal}: ChangePricesRe
 				</dl>
 				{change.isTransfer ? <p class="mt-3 text-sm text-gray-600">We’ll email you a proforma invoice. It’s due in 14 days.</p> : null}
 				<p class="mt-3 text-sm text-gray-600">{`Then ${renewalPrice}${withVat(renewal.vat)} from ${formatDay(now.paidUntil)}`}</p>
-				{changeError(change)}
+				{errorMessage(change.error)}
 				<button
 					type="submit"
 					class={button}
@@ -219,8 +291,8 @@ function changeSummary(change: SponsorshipChange, {now, renewal}: ChangePricesRe
 	);
 }
 
-function changeError(change: SponsorshipChange): ko.PureComputed<JSX.Element | null> {
-	return when(() => change.error() !== null, () => <div class="mt-4 rounded-md bg-red-50 p-4 text-sm font-medium text-red-800" role="alert" ko-text={change.error}></div>);
+function errorMessage(error: ko.Observable<string | null>): ko.PureComputed<JSX.Element | null> {
+	return when(() => error() !== null, () => <div class="mt-4 rounded-md bg-red-50 p-4 text-sm font-medium text-red-800" role="alert" ko-text={error}></div>);
 }
 
 function cents(amount: number): string {

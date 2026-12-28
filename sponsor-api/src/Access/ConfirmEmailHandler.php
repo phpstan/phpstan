@@ -45,9 +45,7 @@ final readonly class ConfirmEmailHandler
         $isConfirmed = false;
         $this->transaction->run(function () use ($confirmationId, $code, $billing, $session, $detailsId, $now, &$isConfirmed): void {
             $this->confirmations->countAttempt($confirmationId);
-            $isConfirmed = $this->confirmations->find($confirmationId)?->isConfirmed($billing, $code, $this->key, $now) === true
-                // another tab may have been faster
-                && $this->accounts->find($billing->email) === null;
+            $isConfirmed = $this->confirmations->find($confirmationId)?->isConfirmed($billing, $code, $this->key, $now) === true;
             if (!$isConfirmed) {
                 return;
             }
@@ -56,6 +54,10 @@ final readonly class ConfirmEmailHandler
             $this->personalData->addBillingDetails($detailsId, $session->sponsorId, $billing);
             $this->sponsors->save(Sponsor::register($session->sponsorId, $detailsId, $billing->country));
             $this->accesses->save(Access::open($session->sponsorId, $session->hash(), $now));
+            if ($this->accounts->find($billing->email)?->toString() !== $session->sponsorId->toString()) {
+                // another tab was faster
+                throw new AccessRefused('The address already has an account.');
+            }
         });
         if (!$isConfirmed) {
             throw new AccessRefused('The code is not valid.');

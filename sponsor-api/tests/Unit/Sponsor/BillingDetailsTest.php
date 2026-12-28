@@ -18,6 +18,14 @@ final class BillingDetailsTest extends TestCase
         self::assertFalse($details->equals(new BillingDetails('A', 'a@example.com', 'Street 1', 'City', '10115', 'DE', '')));
     }
 
+    public function testWithEmail(): void
+    {
+        self::assertEquals(
+            new BillingDetails('A', 'b@example.com', 'Street 1', 'City', '10115', 'DE', 'DE1'),
+            new BillingDetails('A', 'a@example.com', 'Street 1', 'City', '10115', 'DE', 'DE1')->withEmail('b@example.com'),
+        );
+    }
+
     public function testIsTaxedLike(): void
     {
         $details = new BillingDetails('A', 'a@example.com', 'Street 1', 'City', '10115', 'DE', 'DE1');

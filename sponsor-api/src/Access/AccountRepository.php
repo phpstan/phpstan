@@ -5,7 +5,7 @@ namespace App\Access;
 use App\Sponsor\SponsorId;
 use Doctrine\DBAL\Connection;
 
-/** Which sponsor signs in with an address. The unique index on it refuses a second account. */
+/** Which sponsor signs in with an address. The unique index on it keeps the address to one of them. */
 final readonly class AccountRepository
 {
     public function __construct(private Connection $connection)
@@ -20,9 +20,15 @@ final readonly class AccountRepository
         return $id === false ? null : SponsorId::fromString($id);
     }
 
-    public function add(string $sponsorId, string $email): void
+    /**
+     * Does nothing when the address belongs to another sponsor, so whoever records the event has to check find() then.
+     *
+     * A rebuild goes through the old addresses of a sponsor too, and another one may have registered them since.
+     */
+    public function save(string $sponsorId, string $email): void
     {
-        $this->connection->insert('account', ['sponsor_id' => $sponsorId, 'email' => strtolower($email)]);
+        $this->delete($sponsorId);
+        $this->connection->executeStatement('INSERT INTO account (sponsor_id, email) VALUES (?, ?) ON CONFLICT (email) DO NOTHING', [$sponsorId, strtolower($email)]);
     }
 
     public function delete(string $sponsorId): void
