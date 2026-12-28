@@ -55,7 +55,8 @@ final class ChangeTest extends WebTestCase
         $midnight = $today->setTime(0, 0)->getTimestamp();
         $unused = ($monthEnd - $midnight) / ($monthEnd - $start);
         $credit = (int) round(30_00 * $unused);
-        $net = (int) round(100_00 * $unused) - $credit;
+        $bronze = (int) round(100_00 * $unused);
+        $net = $bronze - $credit;
         $total = $net + (int) round($net * 0.21);
         self::assertSame(
             [
@@ -82,9 +83,12 @@ final class ChangeTest extends WebTestCase
         // annually and a higher tier ten days later: the paid month becomes the first one of the year
         $today = $today->modify('+10 days');
         $sponsorship->moveTo($today);
+        $previousMidnight = $midnight;
         $midnight = $today->setTime(0, 0)->getTimestamp();
         $yearEnd = new DateTimeImmutable('@' . $start)->modify('+1 year')->getTimestamp();
-        $net = (int) round(3_600_00 * ($yearEnd - $midnight) / ($yearEnd - $start)) - (int) round(100_00 * ($monthEnd - $midnight) / ($monthEnd - $start));
+        // Stripe credits a part of what the first change cost, which was rounded already
+        $credit = (int) round($bronze * ($monthEnd - $midnight) / ($monthEnd - $previousMidnight));
+        $net = (int) round(3_600_00 * ($yearEnd - $midnight) / ($yearEnd - $start)) - $credit;
         $total = $net + (int) round($net * 0.21);
         self::assertSame(['clientSecret' => null], $this->request('POST', '/sponsorship/change', self::change('silver-company', 'annual', $total)));
         self::assertSame(['silver-company', 'annual', 'active'], $this->plan());
