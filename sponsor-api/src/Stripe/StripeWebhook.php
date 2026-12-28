@@ -60,7 +60,8 @@ final readonly class StripeWebhook
     private static function invoiceMessage(string $type, Invoice $invoice): StripeInvoiceChanged | StripeRenewalDrafted | null
     {
         $metadata = StripeCatalog::invoiceMetadata($invoice);
-        if (!StripeCatalog::isOurs($metadata)) {
+        // a downgrade that we make in the Dashboard may only leave a credit for the next invoice
+        if (!StripeCatalog::isOurs($metadata) || $invoice->total <= 0) {
             return null;
         }
 

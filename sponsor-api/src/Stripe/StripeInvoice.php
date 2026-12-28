@@ -25,7 +25,8 @@ final readonly class StripeInvoice
     /**
      * @param positive-int $attempt how many times Stripe has tried to collect it
      * @param ?string $failure why the last attempt failed
-     * @param ?string $chargeId set once it is paid, together with $paidAt and $paidBy
+     * @param ?DateTimeImmutable $paidAt set once it is paid, together with $paidBy
+     * @param ?string $chargeId null when we marked it as paid outside Stripe
      */
     private function __construct(
         public PaymentId $id,
@@ -60,8 +61,7 @@ final readonly class StripeInvoice
             default => throw new UnexpectedValueException(sprintf('Invoice %s was created for %s.', $invoice->id, $invoice->billing_reason ?? 'no reason')),
         };
 
-        // the negative line of a change is the unused time of the previous plan
-        $line = array_find($invoice->lines->data, static fn (InvoiceLineItem $line) => $line->amount > 0) ?? throw new UnexpectedValueException(sprintf('Invoice %s charges nothing.', $invoice->id));
+        $line = self::mainLine($invoice);
         $net = $invoice->total_excluding_tax ?? $invoice->total;
         $treatment = VatTreatment::from($metadata[StripeCatalog::VAT_TREATMENT] ?? '');
         if (Price::of($net, $treatment)->total !== $invoice->total) {
@@ -70,9 +70,11 @@ final readonly class StripeInvoice
 
         $status = StripeInvoiceStatus::from($invoice->status ?? '');
         $charge = null;
+        $paidOutsideAt = null;
         if ($status === StripeInvoiceStatus::Paid) {
             $charge = $payment?->latest_charge;
-            if (!$charge instanceof Charge) {
+            $paidOutsideAt = $payment === null && $invoice->amount_paid === $invoice->total ? $invoice->status_transitions->paid_at : null;
+            if (!$charge instanceof Charge && $paidOutsideAt === null) {
                 throw new UnexpectedValueException(sprintf('Invoice %s was paid without a charge.', $invoice->id));
             }
         }
@@ -93,9 +95,13 @@ final readonly class StripeInvoice
             $invoice->next_payment_attempt === null ? null : self::time($invoice->next_payment_attempt),
             $error === null ? null : self::failure($error),
             $payment?->status === PaymentIntent::STATUS_REQUIRES_ACTION,
-            $charge === null ? null : self::time($charge->created),
-            match ($charge?->payment_method_details?->type) {
-                null => null,
+            match (true) {
+                $charge !== null => self::time($charge->created),
+                $paidOutsideAt !== null => self::time($paidOutsideAt),
+                default => null,
+            },
+            match ($charge === null ? null : $charge->payment_method_details?->type) {
+                null => $paidOutsideAt === null ? null : PaymentMethodType::BankTransfer,
                 'card' => PaymentMethodType::Card,
                 'sepa_debit' => PaymentMethodType::SepaDebit,
                 default => throw new UnexpectedValueException(sprintf('Invoice %s was paid by an unknown method.', $invoice->id)),
@@ -108,6 +114,19 @@ final readonly class StripeInvoice
     public function nextMessage(): ?IssueInvoice
     {
         return $this->status === StripeInvoiceStatus::Paid ? new IssueInvoice($this->id->toString()) : null;
+    }
+
+    /** The one for the latest period. The negative ones are the unused time of the previous plan. The first of more changes is the last one. */
+    private static function mainLine(Invoice $invoice): InvoiceLineItem
+    {
+        $main = null;
+        foreach ($invoice->lines->data as $line) {
+            if ($line->amount > 0 && ($main === null || $line->period->end > $main->period->end)) {
+                $main = $line;
+            }
+        }
+
+        return $main ?? throw new UnexpectedValueException(sprintf('Invoice %s charges nothing.', $invoice->id));
     }
 
     private static function product(InvoiceLineItem $line): string

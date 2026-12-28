@@ -9,9 +9,15 @@ use App\Tests\TestAccount;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Stripe\Invoice;
 use Stripe\StripeClient;
 use Stripe\WebhookSignature;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Clock\Clock;
+use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\NativeClock;
+use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\Mime\Email;
@@ -131,6 +137,39 @@ final class PaidSignupTest extends WebTestCase
         $stripe = self::getContainer()->get(StripeClient::class);
         self::assertSame('Street 2', $stripe->customers->retrieve($customerId)->address?->line1);
         self::assertCount(2, $stripe->invoices->all(['customer' => $customerId])->data);
+        $stripe->customers->delete($customerId);
+    }
+
+    public function testOneTimePaymentIsAbandonedAfterADay(): void
+    {
+        $client = self::createClient();
+        $connection = self::getContainer()->get(Connection::class);
+        self::emptyDatabase($connection);
+        $billing = ['name' => 'Test', 'email' => 'test@example.com', 'street' => 'Street 1', 'city' => 'City', 'postalCode' => '94105', 'country' => 'US', 'vatId' => null];
+        $client->getCookieJar()->set(self::createAccount(new BillingDetails(...$billing))->session);
+        $client->jsonRequest('POST', '/sponsorships', ['billing' => $billing, 'plan' => null, 'oneTimeAmount' => 50_00, 'expectedTotal' => 50_00, 'byTransfer' => false]);
+        self::assertResponseStatusCodeSame(201);
+        self::assertNotNull(self::$kernel);
+        $command = new CommandTester(new Application(self::$kernel)->find('app:one-time-payments:abandon'));
+        $abandoned = "SELECT event_name FROM event_store WHERE event_name LIKE '%abandoned' ORDER BY id";
+
+        try {
+            Clock::set(new MockClock('+23 hours'));
+            $command->execute([]);
+            self::assertSame([], $connection->fetchFirstColumn($abandoned));
+
+            Clock::set(new MockClock('+25 hours'));
+            $command->execute([]);
+            $command->execute([]);
+            self::assertSame(['payment.abandoned', 'sponsorship.abandoned'], $connection->fetchFirstColumn($abandoned));
+        } finally {
+            Clock::set(new NativeClock());
+        }
+
+        $customerId = $connection->fetchOne("SELECT event_payload::json->>'stripeCustomerId' FROM event_store WHERE event_name = 'sponsor.stripe_customer_linked'");
+        self::assertIsString($customerId);
+        $stripe = self::getContainer()->get(StripeClient::class);
+        self::assertSame(['void'], array_map(static fn (Invoice $invoice) => $invoice->status, $stripe->invoices->all(['customer' => $customerId])->data));
         $stripe->customers->delete($customerId);
     }
 

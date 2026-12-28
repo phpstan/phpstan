@@ -2,10 +2,12 @@
 
 namespace App\Stripe;
 
+use App\Sponsorship\Frequency;
 use App\Sponsorship\Initiator;
 use App\Sponsorship\Plan;
 use App\Sponsorship\Tier;
 use Stripe\Invoice;
+use Stripe\Price;
 use Stripe\StripeObject;
 use Stripe\Subscription;
 
@@ -45,6 +47,20 @@ final readonly class StripeCatalog
     public static function tier(string $product): ?Tier
     {
         return $product === self::ONE_TIME_PRODUCT ? null : Tier::from(str_replace('sponsorship-', '', $product));
+    }
+
+    /** @return ?Plan null when we gave it a price in the Dashboard that no plan has */
+    public static function plan(Price $price): ?Plan
+    {
+        $product = is_string($price->product) ? $price->product : $price->product->id;
+        $tier = Tier::tryFrom(str_replace('sponsorship-', '', $product));
+        $frequency = match ([$price->recurring?->interval_count, $price->recurring?->interval]) {
+            [1, 'month'] => Frequency::Monthly,
+            [12, 'month'], [1, 'year'] => Frequency::Annual,
+            default => null,
+        };
+
+        return $tier === null || $frequency === null || $price->unit_amount === null ? null : new Plan($tier, $frequency, $price->unit_amount);
     }
 
     /** @param array<string, string> $metadata */

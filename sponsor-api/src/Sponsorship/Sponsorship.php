@@ -292,10 +292,12 @@ final class Sponsorship extends BasicAggregateRoot
     /**
      * Stripe also reports the changes we asked it for, possibly before their payment. Those are recorded when the
      * payment arrives.
+     *
+     * @param Period $period the current one in Stripe, which does not have to be paid when the sponsorship is being renewed
      */
-    public function changedInStripe(Plan $plan, Period $period): void
+    public function changedInStripe(Plan $plan, Period $period, DateTimeImmutable $now): void
     {
-        if ($this->plan === null || !$this->status->allows(SponsorshipChanged::class)) {
+        if ($this->plan === null || $this->paidUntil === null || !$this->status->allows(SponsorshipChanged::class)) {
             return;
         }
 
@@ -305,7 +307,7 @@ final class Sponsorship extends BasicAggregateRoot
             }
         }
 
-        $this->recordThat(new SponsorshipChanged($plan, $period, Initiator::PHPStan));
+        $this->recordThat(new SponsorshipChanged($plan, $this->isRenewing($now) ? new Period($this->paidUntil, $this->paidUntil) : $period, Initiator::PHPStan));
     }
 
     public function dropScheduledChange(DateTimeImmutable $now): void

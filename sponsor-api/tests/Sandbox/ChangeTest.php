@@ -166,6 +166,35 @@ final class ChangeTest extends WebTestCase
         self::assertInvoiced($sponsorship->firstInvoice, $renewal);
     }
 
+    public function testWeChangeThePlanAndMarkAnInvoiceAsPaidInTheDashboard(): void
+    {
+        $sponsorship = $this->start(TestPlan::of(Tier::SmallTeam, Frequency::Monthly));
+        $monthEnd = new DateTimeImmutable('@' . ($sponsorship->subscription()->items->first()->current_period_end ?? 0));
+        $sponsorship->moveTo($monthEnd->modify('-10 days'));
+
+        $changed = $sponsorship->changeInDashboard(new Plan(Tier::BronzeCompany, Frequency::Monthly, 150_00));
+        $sponsorship->send('customer.subscription.updated', $changed);
+        $sponsorship->send('customer.subscription.updated', $changed);
+        self::assertSame(['bronze-company', 'monthly', 'active'], $this->plan());
+
+        $sponsorship->payWith('pm_card_chargeCustomerFail');
+        $sponsorship->moveTo($monthEnd->modify('+2 hours'));
+        [$renewal] = $sponsorship->invoices();
+        self::assertSame('open', $renewal->status);
+        self::assertGreaterThan(150_00, $renewal->total_excluding_tax, 'the rest of the last month is in it too');
+        $sponsorship->send('invoice.payment_failed', $renewal);
+        self::assertSame(['bronze-company', 'monthly', 'overdue'], $this->plan());
+
+        $paid = $sponsorship->markAsPaid($renewal);
+        $sponsorship->send('invoice.paid', $paid);
+        self::assertSame(['bronze-company', 'monthly', 'active'], $this->plan());
+        self::assertSame([
+            'sponsorship.started', 'sponsorship.stripe_subscription_linked', 'sponsorship.activated',
+            'sponsorship.changed', 'sponsorship.fell_overdue', 'sponsorship.renewed',
+        ], self::events());
+        self::assertInvoiced($sponsorship->firstInvoice, $paid);
+    }
+
     private function start(Plan $plan): ClockedSponsorship
     {
         $container = self::getContainer();

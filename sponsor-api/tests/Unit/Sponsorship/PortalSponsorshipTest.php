@@ -3,6 +3,7 @@
 namespace App\Tests\Unit\Sponsorship;
 
 use App\Invoicing\SyncTransfer;
+use App\Payment\AbandonOneTimePayment;
 use App\Sponsor\SponsorId;
 use App\Sponsorship\Collection;
 use App\Sponsorship\EndReason;
@@ -40,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(PortalSponsorship::class)]
 #[CoversClass(CheckRenewalVat::class)]
 #[CoversClass(SyncTransfer::class)]
+#[CoversClass(AbandonOneTimePayment::class)]
 #[UsesNamespace('App\Sponsorship')]
 final class PortalSponsorshipTest extends TestCase
 {
@@ -118,6 +120,7 @@ final class PortalSponsorshipTest extends TestCase
         self::assertEquals(self::gold(), self::row(SponsorshipStatus::Active, scheduledPlan: self::gold())->renewalPlan());
         self::assertEquals(new CheckRenewalVat(self::ID), $row->vatCheck());
         self::assertEquals(new SyncTransfer(self::ID), $row->transferSync());
+        self::assertEquals(new AbandonOneTimePayment(self::ID), $row->abandonment());
     }
 
     public function testResponse(): void

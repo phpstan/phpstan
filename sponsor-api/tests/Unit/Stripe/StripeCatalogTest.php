@@ -9,10 +9,12 @@ use App\Sponsorship\Tier;
 use App\Stripe\StripeCatalog;
 use App\Tests\TestPlan;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Stripe\Invoice;
+use Stripe\Price;
 use Stripe\Subscription;
 
 #[CoversClass(StripeCatalog::class)]
@@ -73,6 +75,31 @@ final class StripeCatalogTest extends TestCase
             'unit_amount' => 360_00,
             'recurring' => ['interval' => 'month', 'interval_count' => 12],
         ]], StripeCatalog::item(TestPlan::of(Tier::SmallTeam, Frequency::Annual)));
+    }
+
+    /** @param array<string, mixed> $change */
+    #[DataProvider('prices')]
+    public function testPlan(array $change, ?Plan $plan): void
+    {
+        self::assertEquals($plan, StripeCatalog::plan(Price::constructFrom($change + [
+            'product' => 'sponsorship-bronze-company',
+            'recurring' => ['interval' => 'month', 'interval_count' => 1],
+            'unit_amount' => 150_00,
+        ])));
+    }
+
+    /** @return iterable<string, array{array<string, mixed>, ?Plan}> */
+    public static function prices(): iterable
+    {
+        yield 'monthly' => [[], new Plan(Tier::BronzeCompany, Frequency::Monthly, 150_00)];
+        yield 'twelve months' => [['recurring' => ['interval' => 'month', 'interval_count' => 12]], new Plan(Tier::BronzeCompany, Frequency::Annual, 150_00)];
+        yield 'a year' => [['recurring' => ['interval' => 'year', 'interval_count' => 1]], new Plan(Tier::BronzeCompany, Frequency::Annual, 150_00)];
+        yield 'expanded product' => [['product' => ['object' => 'product', 'id' => 'sponsorship-gold-company']], new Plan(Tier::GoldCompany, Frequency::Monthly, 150_00)];
+        yield 'other product' => [['product' => 'prod_1'], null];
+        yield 'quarterly' => [['recurring' => ['interval' => 'month', 'interval_count' => 3]], null];
+        yield 'weekly' => [['recurring' => ['interval' => 'week', 'interval_count' => 1]], null];
+        yield 'one-time' => [['recurring' => null], null];
+        yield 'tiered' => [['unit_amount' => null], null];
     }
 
     public function testTierOfAProduct(): void

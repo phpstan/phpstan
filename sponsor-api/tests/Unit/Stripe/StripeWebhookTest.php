@@ -25,7 +25,7 @@ final class StripeWebhookTest extends TestCase
 {
     private const array OURS = StripeCatalog::METADATA + ['sponsorship_id' => 'sponsorship-1'];
 
-    private const array INVOICE = ['object' => 'invoice', 'id' => 'in_1', 'parent' => null, 'metadata' => []];
+    private const array INVOICE = ['object' => 'invoice', 'id' => 'in_1', 'parent' => null, 'metadata' => [], 'total' => 1];
 
     private const array SUBSCRIPTION = ['object' => 'subscription', 'id' => 'sub_1', 'cancellation_details' => null, 'metadata' => self::OURS];
 
@@ -66,6 +66,7 @@ final class StripeWebhookTest extends TestCase
         ];
 
         yield 'not subscribed to' => ['invoice.updated', $ofSubscription, null];
+        yield 'nothing to pay' => ['invoice.paid', ['total' => 0] + $ofSubscription, null];
         yield 'invoice of Pro' => ['invoice.paid', ['parent' => ['subscription_details' => ['metadata' => []]]] + self::INVOICE, null];
         yield 'subscription of Pro' => ['customer.subscription.deleted', ['metadata' => ['app' => 'pro']] + self::SUBSCRIPTION, null];
         yield 'something else' => ['customer.subscription.updated', ['object' => 'customer', 'metadata' => self::OURS], null];

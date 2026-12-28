@@ -9,6 +9,7 @@ use App\Sponsor\SponsorId;
 use App\Sponsorship\Plan;
 use App\Sponsorship\Sponsorship;
 use App\Sponsorship\SponsorshipId;
+use App\Stripe\StripeCatalog;
 use App\Stripe\StripeSignupClient;
 use App\Tests\TestAccount;
 use App\Vat\VatTreatment;
@@ -128,6 +129,23 @@ final readonly class ClockedSponsorship
     public function cancelAtPeriodEnd(bool $isCancelled, array $metadata = []): Subscription
     {
         return $this->stripe->subscriptions->update($this->subscriptionId, ['cancel_at_period_end' => $isCancelled, 'metadata' => $metadata]);
+    }
+
+    /** As the Dashboard does it by default: the difference is charged with the next invoice. */
+    public function changeInDashboard(Plan $plan): Subscription
+    {
+        $item = $this->subscription()->items->first();
+        Assert::assertNotNull($item);
+
+        return $this->stripe->subscriptions->update($this->subscriptionId, [
+            'items' => [['id' => $item->id] + StripeCatalog::item($plan)],
+            'proration_behavior' => 'create_prorations',
+        ]);
+    }
+
+    public function markAsPaid(Invoice $invoice): Invoice
+    {
+        return $this->stripe->invoices->pay($invoice->id, ['paid_out_of_band' => true]);
     }
 
     /** @return non-empty-list<Invoice> the newest first */

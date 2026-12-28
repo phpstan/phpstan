@@ -3,17 +3,20 @@
 namespace App\Stripe;
 
 use App\Email\SendEndingEmail;
+use App\Sponsorship\Period;
 use App\Sponsorship\Sponsorship;
 use App\Sponsorship\SponsorshipId;
 use App\Sponsorship\SponsorshipRepository;
+use DateTimeImmutable;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Stripe\StripeClient;
 use Stripe\Subscription;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\MessageBusInterface;
 
-/** Notices when we cancel or resume a sponsorship in the Stripe Dashboard. */
+/** Notices when we cancel, resume or change a sponsorship in the Stripe Dashboard. */
 #[AsMessageHandler]
 final readonly class StripeSubscriptionChangedHandler
 {
@@ -44,7 +47,21 @@ final readonly class StripeSubscriptionChangedHandler
 
         $cancelledBy = StripeCatalog::cancelledBy($subscription);
         $now = $this->clock->now();
-        $this->sponsorships->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->cancellationReported($cancelledBy, $now));
+        $item = $subscription->items->first() ?? throw new RuntimeException('The subscription is empty.');
+        $plan = StripeCatalog::plan($item->price);
+        if ($plan === null) {
+            $this->logger->error('The Stripe subscription of sponsorship {id} has a price that belongs to no tier.', ['id' => $id->toString()]);
+        }
+
+        $period = new Period(new DateTimeImmutable('@' . $item->current_period_start), new DateTimeImmutable('@' . $item->current_period_end));
+        $this->sponsorships->update($id, static function (Sponsorship $sponsorship) use ($subscription, $plan, $period, $cancelledBy, $now): void {
+            // Stripe tells us again once a failed payment for the change arrives
+            if ($plan !== null && $subscription->status === Subscription::STATUS_ACTIVE) {
+                $sponsorship->changedInStripe($plan, $period, $now);
+            }
+
+            $sponsorship->cancellationReported($cancelledBy, $now);
+        });
         $this->bus->dispatch(new SendEndingEmail($message->sponsorshipId));
     }
 }

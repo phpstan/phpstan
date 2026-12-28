@@ -46,6 +46,8 @@ The account is shared with PHPStan Pro. Everything we create there carries `Stri
 
 The local webhook forwarder must not run during the `Sandbox` tests: the API behind it uses the same database and would handle the same payments.
 
+An invoice marked as paid outside Stripe in the Dashboard counts as a bank transfer. `app:one-time-payments:abandon` runs every day and voids the invoices of one-time sponsorships that nobody has paid for a day. Stripe gives up on a first subscription payment by itself.
+
 ## Webhooks
 
 `StripeWebhookController` checks the signature, drops what is not ours and queues a message that holds only an ID. The handler loads the current object from Stripe, because webhooks repeat and arrive in any order, and a pure `*Recorder` brings our aggregates in line with it. A fact that an aggregate already knows records no event, so handling a message again is always safe. Keep it that way: there is no list of handled events.
@@ -75,6 +77,7 @@ VIES has to confirm a VAT ID before every payment without VAT. A confirmation co
 
 `Sponsorship::change()` decides what kind of change it is, and `ChangeHandler` carries it out in Stripe.
 
+- We may change the price of a subscription in the Stripe Dashboard too, which `Sponsorship::changedInStripe()` records. Let Stripe charge the difference. A downgrade that leaves a credit there is not supported: the invoice paid from the credit is refused.
 - An upgrade is paid now. Stripe calculates it: the new price for the rest of the period, less the unused time of the old plan. The billing day stays, so the month that is already paid becomes the first one of a year. The time counts from midnight UTC (`Period::changeCountsFrom()`), so that the preview and the charge are the same to the cent. The plan changes once the payment arrives. Stripe forgets an unpaid upgrade after 23 hours, and the next attempt voids it.
 - Everything else starts at the renewal, through a subscription schedule. So does an upgrade on the last day, or one for less than €1, because Stripe cannot charge less than €0.50. A schedule removes the VAT unless each phase repeats the tax rates, and blocks cancelling while it is attached, so `StripeRenewalClient::setVat()` releases it once the renewal is drafted.
 - VAT may be added in the middle of a period but is removed only at a renewal (`VatTreatment::afterPayingAs()`).

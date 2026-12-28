@@ -101,6 +101,44 @@ final class StripeInvoiceTest extends TestCase
         self::assertEquals(new Period(new DateTimeImmutable('2027-01-16T00:00:00Z'), new DateTimeImmutable('2027-02-01T12:00:00Z')), $invoice->period);
     }
 
+    /** We made two changes in the Dashboard, which Stripe charges with the renewal. */
+    public function testRenewalWithEarlierChanges(): void
+    {
+        $january = ['start' => 1800057600, 'end' => 1801483200];
+        $invoice = StripeInvoice::fromStripe(
+            self::invoice(['billing_reason' => 'subscription_cycle', 'lines' => ['object' => 'list', 'data' => [
+                ['amount' => -30_00, 'period' => $january] + self::line('sponsorship-small-team'),
+                ['amount' => 100_00, 'period' => $january] + self::line('sponsorship-bronze-company'),
+                ['period' => ['start' => 1801483200, 'end' => 1803902400]] + self::line('sponsorship-silver-company'),
+                ['amount' => 60_00, 'period' => $january] + self::line('sponsorship-small-team'),
+            ]]]),
+            self::payment(),
+        );
+
+        self::assertSame(Tier::SilverCompany, $invoice->tier);
+        self::assertEquals(new Period(new DateTimeImmutable('2027-02-01T12:00:00Z'), new DateTimeImmutable('2027-03-01T12:00:00Z')), $invoice->period);
+    }
+
+    public function testLastOfMoreChangesIsTheFirstLine(): void
+    {
+        $invoice = StripeInvoice::fromStripe(
+            self::invoice(['billing_reason' => 'subscription_update', 'lines' => ['object' => 'list', 'data' => [self::line('sponsorship-silver-company'), self::line('sponsorship-bronze-company')]]]),
+            self::payment(),
+        );
+
+        self::assertSame(Tier::SilverCompany, $invoice->tier);
+    }
+
+    public function testPaidOutsideStripe(): void
+    {
+        $invoice = StripeInvoice::fromStripe(self::invoice(['status_transitions' => ['paid_at' => 1798451188]]), null);
+
+        self::assertEquals(new DateTimeImmutable('2026-12-28T09:46:28Z'), $invoice->paidAt);
+        self::assertSame(PaymentMethodType::BankTransfer, $invoice->paidBy);
+        self::assertNull($invoice->chargeId);
+        self::assertEquals(new IssueInvoice('in_1'), $invoice->nextMessage());
+    }
+
     /** @param array<string, string> $error */
     #[DataProvider('errors')]
     public function testFailedRenewal(array $error, string $failure): void
@@ -163,7 +201,8 @@ final class StripeInvoiceTest extends TestCase
         yield [['billing_reason' => 'subscription_threshold'], self::payment(), 'Invoice in_1 was created for subscription_threshold.'];
         yield [['billing_reason' => null], self::payment(), 'Invoice in_1 was created for no reason.'];
         yield [['total' => 30_00], self::payment(), 'The VAT on invoice in_1 is not 21 %.'];
-        yield [[], null, 'Invoice in_1 was paid without a charge.'];
+        yield 'from the credit of the customer' => [['amount_paid' => 0], null, 'Invoice in_1 was paid without a charge.'];
+        yield 'charge missing' => [[], self::payment(['latest_charge' => null]), 'Invoice in_1 was paid without a charge.'];
         yield [
             [],
             self::payment(['latest_charge' => ['object' => 'charge', 'id' => 'ch_1', 'created' => 1, 'payment_method_details' => ['type' => 'klarna']]]),
@@ -191,6 +230,7 @@ final class StripeInvoiceTest extends TestCase
             'status' => 'paid',
             'total' => 36_30,
             'total_excluding_tax' => 30_00,
+            'amount_paid' => 36_30,
             'attempt_count' => 1,
             'next_payment_attempt' => null,
             'metadata' => [],

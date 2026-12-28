@@ -30,7 +30,7 @@ final readonly class StripeInvoiceRecorder
             $invoice->period,
         );
 
-        if ($invoice->paidAt !== null && $invoice->paidBy !== null && $invoice->chargeId !== null) {
+        if ($invoice->paidAt !== null && $invoice->paidBy !== null) {
             $isNew = $payment->succeeded($invoice->paidAt, $invoice->paidBy, $invoice->chargeId);
             if ($invoice->period === null) {
                 $sponsorship->oneTimePaymentArrived();

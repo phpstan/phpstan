@@ -5,6 +5,7 @@ namespace App\Sponsorship;
 use App\Sponsor\SponsorId;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
+use Ramsey\Uuid\Uuid;
 
 /** @phpstan-type Row array{id: string, sponsor_id: string, tier: ?string, frequency: ?string, net_price: int, status: string, paid_until: ?string, scheduled_tier: ?string, scheduled_frequency: ?string, scheduled_price: ?int, collection: ?string} */
 final readonly class PortalSponsorshipRepository
@@ -41,6 +42,19 @@ final readonly class PortalSponsorshipRepository
         $rows = $this->connection->fetchAllAssociative(
             'SELECT * FROM portal_sponsorship WHERE status = ? AND paid_until > ? AND paid_until <= ?',
             [SponsorshipStatus::Active->value, $after->format(DATE_ATOM), $until->format(DATE_ATOM)],
+        );
+
+        return array_map($this->hydrate(...), $rows);
+    }
+
+    /** @return list<PortalSponsorship> the one-time sponsorships that started before this time and are not paid */
+    public function findUnpaidOneTime(DateTimeImmutable $before): array
+    {
+        /** @var list<Row> $rows */
+        $rows = $this->connection->fetchAllAssociative(
+            // the IDs start with the time
+            'SELECT * FROM portal_sponsorship WHERE status = ? AND frequency IS NULL AND id < ?',
+            [SponsorshipStatus::Started->value, Uuid::uuid7($before)->toString()],
         );
 
         return array_map($this->hydrate(...), $rows);

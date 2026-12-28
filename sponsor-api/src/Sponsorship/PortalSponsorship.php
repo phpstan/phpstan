@@ -3,6 +3,7 @@
 namespace App\Sponsorship;
 
 use App\Invoicing\SyncTransfer;
+use App\Payment\AbandonOneTimePayment;
 use App\Sponsorship\Event\OneTimeSponsorshipStarted;
 use App\Sponsorship\Event\ScheduledChangeDropped;
 use App\Sponsorship\Event\SponsorshipActivated;
@@ -61,6 +62,11 @@ final readonly class PortalSponsorship
     public function vatCheck(): CheckRenewalVat
     {
         return new CheckRenewalVat($this->id);
+    }
+
+    public function abandonment(): AbandonOneTimePayment
+    {
+        return new AbandonOneTimePayment($this->id);
     }
 
     public function toResponse(): SponsorshipResponse
