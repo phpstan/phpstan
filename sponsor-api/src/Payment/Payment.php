@@ -1,0 +1,226 @@
+<?php declare(strict_types = 1);
+
+namespace App\Payment;
+
+use App\Payment\Event\DisputeLost;
+use App\Payment\Event\DisputeWon;
+use App\Payment\Event\PaymentAbandoned;
+use App\Payment\Event\PaymentConfirmationRequested;
+use App\Payment\Event\PaymentDisputed;
+use App\Payment\Event\PaymentFailed;
+use App\Payment\Event\PaymentProcessing;
+use App\Payment\Event\PaymentRefunded;
+use App\Payment\Event\PaymentRequested;
+use App\Payment\Event\PaymentSucceeded;
+use App\Payment\Event\RefundFailed;
+use App\Sponsor\SponsorId;
+use App\Sponsorship\Period;
+use App\Sponsorship\SponsorshipId;
+use App\Vat\VatTreatment;
+use DateTimeImmutable;
+use LogicException;
+use Patchlevel\EventSourcing\Aggregate\BasicAggregateRoot;
+use Patchlevel\EventSourcing\Attribute\Aggregate;
+use Patchlevel\EventSourcing\Attribute\Apply;
+use Patchlevel\EventSourcing\Attribute\Id;
+
+/**
+ * One Stripe invoice. Everything here already happened in Stripe, so nothing is refused: a fact we know, or one that a
+ * later fact replaced, is not recorded again.
+ */
+#[Aggregate('payment')]
+final class Payment extends BasicAggregateRoot
+{
+    #[Id]
+    private PaymentId $id;
+
+    private PaymentStatus $status;
+
+    private bool $confirmationRequested = false;
+
+    private int $lastFailedAttempt = 0;
+
+    /** @var array<string, bool> Stripe refund ID => whether it is still valid */
+    private array $refunds = [];
+
+    /** @var array<string, bool> Stripe dispute ID => whether it is still open */
+    private array $disputes = [];
+
+    public static function request(
+        PaymentId $id,
+        SponsorId $sponsorId,
+        SponsorshipId $sponsorshipId,
+        PaymentPurpose $purpose,
+        int $netAmount,
+        int $totalAmount,
+        VatTreatment $vatTreatment,
+        ?Period $period,
+    ): self
+    {
+        $self = new self();
+        $self->recordThat(new PaymentRequested($id, $sponsorId, $sponsorshipId, $purpose, $netAmount, $totalAmount, $vatTreatment, $period));
+
+        return $self;
+    }
+
+    public function confirmationRequested(): void
+    {
+        if ($this->isOpen() && !$this->confirmationRequested) {
+            $this->recordThat(new PaymentConfirmationRequested());
+        }
+    }
+
+    public function processing(?DateTimeImmutable $expectedOn): void
+    {
+        if ($this->isOpen() && $this->status !== PaymentStatus::Processing) {
+            $this->recordThat(new PaymentProcessing($expectedOn));
+        }
+    }
+
+    public function succeeded(DateTimeImmutable $paidAt, PaymentMethodType $method, string $stripeChargeId): void
+    {
+        if ($this->status !== PaymentStatus::Succeeded) {
+            $this->recordThat(new PaymentSucceeded($paidAt, $method, $stripeChargeId));
+        }
+    }
+
+    /** @param positive-int $attempt how many times Stripe has tried to collect the invoice */
+    public function failed(int $attempt, string $reason, ?DateTimeImmutable $nextAttempt): void
+    {
+        if ($this->isOpen() && $attempt > $this->lastFailedAttempt) {
+            $this->recordThat(new PaymentFailed($attempt, $reason, $nextAttempt));
+        }
+    }
+
+    public function abandoned(): void
+    {
+        if ($this->isOpen()) {
+            $this->recordThat(new PaymentAbandoned());
+        }
+    }
+
+    public function refunded(string $stripeRefundId, int $amount): void
+    {
+        $this->assertSucceeded();
+        if (!isset($this->refunds[$stripeRefundId])) {
+            $this->recordThat(new PaymentRefunded($stripeRefundId, $amount));
+        }
+    }
+
+    public function refundFailed(string $stripeRefundId): void
+    {
+        $valid = $this->refunds[$stripeRefundId] ?? throw new LogicException('Record the refund before its failure.');
+        if ($valid) {
+            $this->recordThat(new RefundFailed($stripeRefundId));
+        }
+    }
+
+    public function disputed(string $stripeDisputeId, int $amount, string $reason): void
+    {
+        $this->assertSucceeded();
+        if (!isset($this->disputes[$stripeDisputeId])) {
+            $this->recordThat(new PaymentDisputed($stripeDisputeId, $amount, $reason));
+        }
+    }
+
+    public function disputeWon(string $stripeDisputeId): void
+    {
+        if ($this->isDisputeOpen($stripeDisputeId)) {
+            $this->recordThat(new DisputeWon($stripeDisputeId));
+        }
+    }
+
+    public function disputeLost(string $stripeDisputeId): void
+    {
+        if ($this->isDisputeOpen($stripeDisputeId)) {
+            $this->recordThat(new DisputeLost($stripeDisputeId));
+        }
+    }
+
+    private function isOpen(): bool
+    {
+        return $this->status !== PaymentStatus::Succeeded && $this->status !== PaymentStatus::Abandoned;
+    }
+
+    private function isDisputeOpen(string $stripeDisputeId): bool
+    {
+        return $this->disputes[$stripeDisputeId] ?? throw new LogicException('Record the dispute before its result.');
+    }
+
+    private function assertSucceeded(): void
+    {
+        if ($this->status !== PaymentStatus::Succeeded) {
+            throw new PaymentNotSucceededYet();
+        }
+    }
+
+    #[Apply]
+    protected function applyRequested(PaymentRequested $event): void
+    {
+        $this->id = $event->id;
+        $this->status = PaymentStatus::Requested;
+    }
+
+    #[Apply(PaymentConfirmationRequested::class)]
+    protected function applyConfirmationRequested(): void
+    {
+        $this->confirmationRequested = true;
+    }
+
+    #[Apply(PaymentProcessing::class)]
+    protected function applyProcessing(): void
+    {
+        $this->status = PaymentStatus::Processing;
+    }
+
+    #[Apply(PaymentSucceeded::class)]
+    protected function applySucceeded(): void
+    {
+        $this->status = PaymentStatus::Succeeded;
+    }
+
+    /** The next attempt may need a confirmation again. */
+    #[Apply]
+    protected function applyFailed(PaymentFailed $event): void
+    {
+        $this->status = PaymentStatus::Failed;
+        $this->lastFailedAttempt = $event->attempt;
+        $this->confirmationRequested = false;
+    }
+
+    #[Apply(PaymentAbandoned::class)]
+    protected function applyAbandoned(): void
+    {
+        $this->status = PaymentStatus::Abandoned;
+    }
+
+    #[Apply]
+    protected function applyRefunded(PaymentRefunded $event): void
+    {
+        $this->refunds[$event->stripeRefundId] = true;
+    }
+
+    #[Apply]
+    protected function applyRefundFailed(RefundFailed $event): void
+    {
+        $this->refunds[$event->stripeRefundId] = false;
+    }
+
+    #[Apply]
+    protected function applyDisputed(PaymentDisputed $event): void
+    {
+        $this->disputes[$event->stripeDisputeId] = true;
+    }
+
+    #[Apply]
+    protected function applyDisputeWon(DisputeWon $event): void
+    {
+        $this->disputes[$event->stripeDisputeId] = false;
+    }
+
+    #[Apply]
+    protected function applyDisputeLost(DisputeLost $event): void
+    {
+        $this->disputes[$event->stripeDisputeId] = false;
+    }
+}

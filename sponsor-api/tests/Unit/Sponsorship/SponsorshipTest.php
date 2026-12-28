@@ -1,0 +1,465 @@
+<?php declare(strict_types = 1);
+
+namespace App\Tests\Unit\Sponsorship;
+
+use App\Sponsor\SponsorId;
+use App\Sponsorship\EndReason;
+use App\Sponsorship\Event\OneTimeSponsorshipStarted;
+use App\Sponsorship\Event\ScheduledChangeDropped;
+use App\Sponsorship\Event\SponsorshipAbandoned;
+use App\Sponsorship\Event\SponsorshipActivated;
+use App\Sponsorship\Event\SponsorshipCancelled;
+use App\Sponsorship\Event\SponsorshipChanged;
+use App\Sponsorship\Event\SponsorshipChangeFailed;
+use App\Sponsorship\Event\SponsorshipChangeRequested;
+use App\Sponsorship\Event\SponsorshipChangeScheduled;
+use App\Sponsorship\Event\SponsorshipEnded;
+use App\Sponsorship\Event\SponsorshipFellOverdue;
+use App\Sponsorship\Event\SponsorshipRenewed;
+use App\Sponsorship\Event\SponsorshipResumed;
+use App\Sponsorship\Event\SponsorshipStarted;
+use App\Sponsorship\Event\StripeSubscriptionLinked;
+use App\Sponsorship\Frequency;
+use App\Sponsorship\Initiator;
+use App\Sponsorship\Period;
+use App\Sponsorship\Plan;
+use App\Sponsorship\Sponsorship;
+use App\Sponsorship\SponsorshipId;
+use App\Sponsorship\SponsorshipRefused;
+use App\Sponsorship\Tier;
+use DateTimeImmutable;
+use LogicException;
+use Patchlevel\EventSourcing\Aggregate\AggregateRoot;
+use Patchlevel\EventSourcing\PhpUnit\Test\AggregateRootTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+
+#[CoversClass(Sponsorship::class)]
+#[CoversClass(OneTimeSponsorshipStarted::class)]
+#[CoversClass(SponsorshipActivated::class)]
+#[CoversClass(SponsorshipCancelled::class)]
+#[CoversClass(SponsorshipChanged::class)]
+#[CoversClass(SponsorshipChangeRequested::class)]
+#[CoversClass(SponsorshipChangeScheduled::class)]
+#[CoversClass(SponsorshipEnded::class)]
+#[CoversClass(SponsorshipFellOverdue::class)]
+#[CoversClass(SponsorshipRenewed::class)]
+#[CoversClass(SponsorshipResumed::class)]
+#[CoversClass(SponsorshipStarted::class)]
+#[CoversClass(StripeSubscriptionLinked::class)]
+#[CoversClass(Period::class)]
+#[UsesClass(Frequency::class)]
+#[UsesClass(Plan::class)]
+#[UsesClass(Tier::class)]
+final class SponsorshipTest extends AggregateRootTestCase
+{
+    private const string ID = '01941f29-7c00-7000-8000-000000000001';
+    private const string SPONSOR_ID = '01941f29-7c00-7000-8000-000000000002';
+
+    /** @return class-string<AggregateRoot> */
+    protected function aggregateClass(): string
+    {
+        return Sponsorship::class;
+    }
+
+    public function testStartsWithThePriceOfThePlan(): void
+    {
+        $this
+            ->when(static fn () => Sponsorship::start(self::id(), self::sponsorId(), self::silverAnnually()))
+            ->then(new SponsorshipStarted(self::id(), self::sponsorId(), self::silverAnnually(), 3_600_00));
+    }
+
+    public function testStartsAOneTimeSponsorshipOfTheSmallestAmount(): void
+    {
+        $this
+            ->when(static fn () => Sponsorship::startOneTime(self::id(), self::sponsorId(), 5_00))
+            ->then(new OneTimeSponsorshipStarted(self::id(), self::sponsorId(), 5_00));
+    }
+
+    public function testRefusesASmallerOneTimeSponsorship(): void
+    {
+        $this
+            ->when(static fn () => Sponsorship::startOneTime(self::id(), self::sponsorId(), 4_99))
+            ->expectsException(SponsorshipRefused::class);
+    }
+
+    public function testLinksAStripeSubscriptionOnce(): void
+    {
+        $this
+            ->given(self::started())
+            ->when(static function (Sponsorship $sponsorship): void {
+                $sponsorship->linkStripeSubscription('sub_1');
+                $sponsorship->linkStripeSubscription('sub_1');
+            })
+            ->then(new StripeSubscriptionLinked('sub_1'));
+    }
+
+    public function testNeverLinksASecondStripeSubscription(): void
+    {
+        $this
+            ->given(self::started(), new StripeSubscriptionLinked('sub_1'))
+            ->when(static fn (Sponsorship $sponsorship) => $sponsorship->linkStripeSubscription('sub_2'))
+            ->expectsException(LogicException::class);
+    }
+
+    public function testOneTimePaymentActivatesOnce(): void
+    {
+        $this
+            ->given(new OneTimeSponsorshipStarted(self::id(), self::sponsorId(), 50_00))
+            ->when(static function (Sponsorship $sponsorship): void {
+                $sponsorship->oneTimePaymentArrived();
+                $sponsorship->oneTimePaymentArrived();
+            })
+            ->then(new SponsorshipActivated(null));
+    }
+
+    public function testFirstPaymentActivatesOnce(): void
+    {
+        $this
+            ->given(self::started())
+            ->when(static function (Sponsorship $sponsorship): void {
+                $sponsorship->periodPaid(self::january());
+                $sponsorship->periodPaid(self::january());
+            })
+            ->then(new SponsorshipActivated(self::january()));
+    }
+
+    public function testNextPeriodRenewsOnce(): void
+    {
+        $this
+            ->given(...self::active())
+            ->when(static function (Sponsorship $sponsorship): void {
+                $sponsorship->periodPaid(self::february());
+                $sponsorship->periodPaid(self::february());
+            })
+            ->then(new SponsorshipRenewed(self::february()));
+    }
+
+    public function testRenewalStartsTheScheduledChange(): void
+    {
+        $this
+            ->given(...self::active(), ...[new SponsorshipChangeScheduled(self::smallTeam(), 30_00, self::january()->end)])
+            ->when(static function (Sponsorship $sponsorship): void {
+                $sponsorship->periodPaid(self::february());
+                $sponsorship->periodPaid(self::march());
+            })
+            ->then(
+                new SponsorshipChanged(self::smallTeam(), 30_00, self::february(), Initiator::Sponsor),
+                new SponsorshipRenewed(self::february()),
+                new SponsorshipRenewed(self::march()),
+            );
+    }
+
+    public function testLateRenewalEndsTheOverdueState(): void
+    {
+        $this
+            ->given(...self::active(), ...[new SponsorshipFellOverdue(null)])
+            ->when(static function (Sponsorship $sponsorship): void {
+                $sponsorship->periodPaid(self::february());
+                $sponsorship->change(self::gold());
+            })
+            ->then(
+                new SponsorshipRenewed(self::february()),
+                new SponsorshipChangeRequested(self::bronze(), self::gold(), 500_00),
+            );
+    }
+
+    public function testCancelledSponsorshipStaysCancelledWhenAnotherPaymentArrives(): void
+    {
+        $this
+            ->given(...self::cancelled(), ...[new SponsorshipFellOverdue(null)])
+            ->when(static function (Sponsorship $sponsorship): void {
+                $sponsorship->periodPaid(self::february());
+                $sponsorship->cancel(Initiator::Sponsor);
+            })
+            ->then(new SponsorshipRenewed(self::february()));
+    }
+
+    public function testFailedRenewalMakesItOverdue(): void
+    {
+        $nextAttempt = new DateTimeImmutable('2027-02-04T00:00:00Z');
+        $this
+            ->given(...self::active())
+            ->when(static fn (Sponsorship $sponsorship) => $sponsorship->renewalFailed($nextAttempt))
+            ->then(new SponsorshipFellOverdue($nextAttempt));
+    }
+
+    public function testFirstPaymentIsAbandonedOnce(): void
+    {
+        $this
+            ->given(self::started())
+            ->when(static function (Sponsorship $sponsorship): void {
+                $sponsorship->firstPaymentAbandoned();
+                $sponsorship->firstPaymentAbandoned();
+            })
+            ->then(new SponsorshipAbandoned());
+    }
+
+    public function testUpgradeStartsWhenItIsPaid(): void
+    {
+        $this
+            ->given(...self::active())
+            ->when(static function (Sponsorship $sponsorship): void {
+                $sponsorship->change(self::gold());
+                $sponsorship->changedInStripe(self::gold(), self::january());
+                $sponsorship->changePaid(self::january());
+                $sponsorship->changePaid(self::january());
+                $sponsorship->changedInStripe(self::gold(), self::january());
+            })
+            ->then(
+                new SponsorshipChangeRequested(self::bronze(), self::gold(), 500_00),
+                new SponsorshipChanged(self::gold(), 500_00, self::january(), Initiator::Sponsor),
+            );
+    }
+
+    public function testUpgradeCanBeTriedAgainAfterItsPaymentFailed(): void
+    {
+        $this
+            ->given(...self::active(), ...[new SponsorshipChangeRequested(self::bronze(), self::gold(), 500_00)])
+            ->when(static function (Sponsorship $sponsorship): void {
+                $sponsorship->changePaymentFailed();
+                $sponsorship->changePaymentFailed();
+                $sponsorship->change(self::gold());
+            })
+            ->then(
+                new SponsorshipChangeFailed(),
+                new SponsorshipChangeRequested(self::bronze(), self::gold(), 500_00),
+            );
+    }
+
+    public function testDowngradeWaitsForTheNextRenewal(): void
+    {
+        $this
+            ->given(...self::active())
+            ->when(static function (Sponsorship $sponsorship): void {
+                $sponsorship->change(self::smallTeam());
+                $sponsorship->changedInStripe(self::smallTeam(), self::february());
+            })
+            ->then(new SponsorshipChangeScheduled(self::smallTeam(), 30_00, self::january()->end));
+    }
+
+    public function testScheduledChangeIsDroppedOnce(): void
+    {
+        $this
+            ->given(...self::active(), ...[new SponsorshipChangeScheduled(self::smallTeam(), 30_00, self::january()->end)])
+            ->when(static function (Sponsorship $sponsorship): void {
+                $sponsorship->dropScheduledChange();
+                $sponsorship->periodPaid(self::february());
+            })
+            ->then(new ScheduledChangeDropped(), new SponsorshipRenewed(self::february()));
+    }
+
+    /** @param list<object> $given */
+    #[DataProvider('refusedChanges')]
+    public function testRefusesChange(array $given, Plan $plan): void
+    {
+        $this
+            ->given(...$given)
+            ->when(static fn (Sponsorship $sponsorship) => $sponsorship->change($plan))
+            ->expectsException(SponsorshipRefused::class);
+    }
+
+    /** @return iterable<string, array{list<object>, Plan}> */
+    public static function refusedChanges(): iterable
+    {
+        yield 'before the first payment' => [[self::started()], self::gold()];
+        yield 'overdue' => [[...self::active(), new SponsorshipFellOverdue(null)], self::gold()];
+        yield 'cancelled' => [self::cancelled(), self::gold()];
+        yield 'one-time' => [self::paidOneTime(), self::gold()];
+        yield 'another change is being paid' => [[...self::active(), new SponsorshipChangeRequested(self::bronze(), self::gold(), 500_00)], self::smallTeam()];
+        yield 'the current plan' => [self::active(), self::bronze()];
+    }
+
+    public function testRecordsAChangeWeMadeInStripe(): void
+    {
+        $this
+            ->given(...self::active())
+            ->when(static function (Sponsorship $sponsorship): void {
+                $sponsorship->changedInStripe(self::bronze(), self::january());
+                $sponsorship->changedInStripe(self::smallTeam(), self::january());
+            })
+            ->then(new SponsorshipChanged(self::smallTeam(), 30_00, self::january(), Initiator::PHPStan));
+    }
+
+    public function testCancelsOnceOnTheLastPaidDay(): void
+    {
+        $this
+            ->given(...self::active())
+            ->when(static function (Sponsorship $sponsorship): void {
+                $sponsorship->cancel(Initiator::PHPStan);
+                $sponsorship->cancel(Initiator::Sponsor);
+            })
+            ->then(new SponsorshipCancelled(self::january()->end, Initiator::PHPStan));
+    }
+
+    public function testCancellingDropsTheScheduledChange(): void
+    {
+        $this
+            ->given(...self::active(), ...[new SponsorshipChangeScheduled(self::smallTeam(), 30_00, self::january()->end)])
+            ->when(static fn (Sponsorship $sponsorship) => $sponsorship->cancel(Initiator::Sponsor))
+            ->then(new ScheduledChangeDropped(), new SponsorshipCancelled(self::january()->end, Initiator::Sponsor));
+    }
+
+    /** @param list<object> $given */
+    #[DataProvider('notCancellable')]
+    public function testRefusesToCancel(array $given): void
+    {
+        $this
+            ->given(...$given)
+            ->when(static fn (Sponsorship $sponsorship) => $sponsorship->cancel(Initiator::Sponsor))
+            ->expectsException(SponsorshipRefused::class);
+    }
+
+    /** @return iterable<string, array{list<object>}> */
+    public static function notCancellable(): iterable
+    {
+        yield 'before the first payment' => [[self::started()]];
+        yield 'one-time' => [self::paidOneTime()];
+        yield 'ended' => [[...self::active(), new SponsorshipEnded(EndReason::NotPaid)]];
+    }
+
+    public function testResumesUntilTheLastMoment(): void
+    {
+        $this
+            ->given(...self::cancelled())
+            ->when(static function (Sponsorship $sponsorship): void {
+                $sponsorship->resume(new DateTimeImmutable('2027-01-31T23:59:59Z'));
+                $sponsorship->change(self::gold());
+            })
+            ->then(
+                new SponsorshipResumed(self::january()->end),
+                new SponsorshipChangeRequested(self::bronze(), self::gold(), 500_00),
+            );
+    }
+
+    /** @param list<object> $given */
+    #[DataProvider('notResumable')]
+    public function testRefusesToResume(array $given, string $now): void
+    {
+        $this
+            ->given(...$given)
+            ->when(static fn (Sponsorship $sponsorship) => $sponsorship->resume(new DateTimeImmutable($now)))
+            ->expectsException(SponsorshipRefused::class);
+    }
+
+    /** @return iterable<string, array{list<object>, string}> */
+    public static function notResumable(): iterable
+    {
+        yield 'not cancelled' => [self::active(), '2027-01-15T00:00:00Z'];
+        yield 'the period is over' => [self::cancelled(), '2027-02-01T00:00:00Z'];
+    }
+
+    public function testNothingToDropIsRefused(): void
+    {
+        $this
+            ->given(...self::active())
+            ->when(static fn (Sponsorship $sponsorship) => $sponsorship->dropScheduledChange())
+            ->expectsException(SponsorshipRefused::class);
+    }
+
+    /** @param list<object> $given */
+    #[DataProvider('running')]
+    public function testEndsOnce(array $given): void
+    {
+        $this
+            ->given(...$given)
+            ->when(static function (Sponsorship $sponsorship): void {
+                $sponsorship->end(EndReason::DisputeLost);
+                $sponsorship->end(EndReason::Cancelled);
+            })
+            ->then(new SponsorshipEnded(EndReason::DisputeLost));
+    }
+
+    /** @return iterable<string, array{list<object>}> */
+    public static function running(): iterable
+    {
+        yield 'active' => [self::active()];
+        yield 'overdue' => [[...self::active(), new SponsorshipFellOverdue(null)]];
+        yield 'cancelled' => [self::cancelled()];
+        yield 'one-time' => [self::paidOneTime()];
+    }
+
+    public function testNothingFromStripeRevivesAnEndedSponsorship(): void
+    {
+        $this
+            ->given(...self::active(), ...[new SponsorshipEnded(EndReason::NotPaid)])
+            ->when(static function (Sponsorship $sponsorship): void {
+                $sponsorship->periodPaid(self::february());
+                $sponsorship->renewalFailed(null);
+                $sponsorship->changedInStripe(self::gold(), self::february());
+                $sponsorship->changePaid(self::february());
+                $sponsorship->oneTimePaymentArrived();
+                $sponsorship->firstPaymentAbandoned();
+            })
+            ->then();
+    }
+
+    /** @return list<object> */
+    private static function active(): array
+    {
+        return [self::started(), new SponsorshipActivated(self::january())];
+    }
+
+    /** @return list<object> */
+    private static function cancelled(): array
+    {
+        return [...self::active(), new SponsorshipCancelled(self::january()->end, Initiator::Sponsor)];
+    }
+
+    /** @return list<object> */
+    private static function paidOneTime(): array
+    {
+        return [new OneTimeSponsorshipStarted(self::id(), self::sponsorId(), 50_00), new SponsorshipActivated(null)];
+    }
+
+    private static function started(): SponsorshipStarted
+    {
+        return new SponsorshipStarted(self::id(), self::sponsorId(), self::bronze(), 100_00);
+    }
+
+    private static function id(): SponsorshipId
+    {
+        return SponsorshipId::fromString(self::ID);
+    }
+
+    private static function sponsorId(): SponsorId
+    {
+        return SponsorId::fromString(self::SPONSOR_ID);
+    }
+
+    private static function smallTeam(): Plan
+    {
+        return new Plan(Tier::SmallTeam, Frequency::Monthly);
+    }
+
+    private static function bronze(): Plan
+    {
+        return new Plan(Tier::BronzeCompany, Frequency::Monthly);
+    }
+
+    private static function gold(): Plan
+    {
+        return new Plan(Tier::GoldCompany, Frequency::Monthly);
+    }
+
+    private static function silverAnnually(): Plan
+    {
+        return new Plan(Tier::SilverCompany, Frequency::Annual);
+    }
+
+    private static function january(): Period
+    {
+        return new Period(new DateTimeImmutable('2027-01-01T00:00:00Z'), new DateTimeImmutable('2027-02-01T00:00:00Z'));
+    }
+
+    private static function february(): Period
+    {
+        return new Period(new DateTimeImmutable('2027-02-01T00:00:00Z'), new DateTimeImmutable('2027-03-01T00:00:00Z'));
+    }
+
+    private static function march(): Period
+    {
+        return new Period(new DateTimeImmutable('2027-03-01T00:00:00Z'), new DateTimeImmutable('2027-04-01T00:00:00Z'));
+    }
+}

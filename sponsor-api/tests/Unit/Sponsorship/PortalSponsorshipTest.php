@@ -1,0 +1,113 @@
+<?php declare(strict_types = 1);
+
+namespace App\Tests\Unit\Sponsorship;
+
+use App\Sponsor\SponsorId;
+use App\Sponsorship\EndReason;
+use App\Sponsorship\Event\OneTimeSponsorshipStarted;
+use App\Sponsorship\Event\ScheduledChangeDropped;
+use App\Sponsorship\Event\SponsorshipAbandoned;
+use App\Sponsorship\Event\SponsorshipActivated;
+use App\Sponsorship\Event\SponsorshipCancelled;
+use App\Sponsorship\Event\SponsorshipChanged;
+use App\Sponsorship\Event\SponsorshipChangeScheduled;
+use App\Sponsorship\Event\SponsorshipEnded;
+use App\Sponsorship\Event\SponsorshipFellOverdue;
+use App\Sponsorship\Event\SponsorshipRenewed;
+use App\Sponsorship\Event\SponsorshipResumed;
+use App\Sponsorship\Event\SponsorshipStarted;
+use App\Sponsorship\Frequency;
+use App\Sponsorship\Initiator;
+use App\Sponsorship\Period;
+use App\Sponsorship\Plan;
+use App\Sponsorship\PortalSponsorship;
+use App\Sponsorship\SponsorshipId;
+use App\Sponsorship\SponsorshipStatus;
+use App\Sponsorship\Tier;
+use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesNamespace;
+use PHPUnit\Framework\TestCase;
+use stdClass;
+
+#[CoversClass(PortalSponsorship::class)]
+#[UsesNamespace('App\Sponsorship')]
+final class PortalSponsorshipTest extends TestCase
+{
+    private const string ID = '01941f29-7c00-7000-8000-000000000001';
+    private const string SPONSOR_ID = '01941f29-7c00-7000-8000-000000000002';
+
+    public function testStart(): void
+    {
+        $id = SponsorshipId::fromString(self::ID);
+        $sponsorId = SponsorId::fromString(self::SPONSOR_ID);
+
+        self::assertEquals(
+            new PortalSponsorship(self::ID, self::SPONSOR_ID, self::bronze(), 100_00, SponsorshipStatus::Started),
+            PortalSponsorship::project(null, new SponsorshipStarted($id, $sponsorId, self::bronze(), 100_00)),
+        );
+        self::assertEquals(
+            new PortalSponsorship(self::ID, self::SPONSOR_ID, null, 50_00, SponsorshipStatus::Started),
+            PortalSponsorship::project(null, new OneTimeSponsorshipStarted($id, $sponsorId, 50_00)),
+        );
+    }
+
+    public function testIgnoresEventsBeforeTheStart(): void
+    {
+        self::assertNull(PortalSponsorship::project(null, new SponsorshipAbandoned()));
+    }
+
+    #[DataProvider('events')]
+    public function testEvent(PortalSponsorship $before, object $event, PortalSponsorship $after): void
+    {
+        self::assertEquals($after, PortalSponsorship::project($before, $event));
+    }
+
+    /** @return iterable<string, array{PortalSponsorship, object, PortalSponsorship}> */
+    public static function events(): iterable
+    {
+        $february = new DateTimeImmutable('2027-02-01T00:00:00Z');
+        $march = new DateTimeImmutable('2027-03-01T00:00:00Z');
+        $next = new Period($february, $march);
+
+        yield 'activated' => [self::row(SponsorshipStatus::Started), new SponsorshipActivated($next), self::row(SponsorshipStatus::Active, $march)];
+        yield 'one-time activated' => [self::row(SponsorshipStatus::Started), new SponsorshipActivated(null), self::row(SponsorshipStatus::Active)];
+        yield 'abandoned' => [self::row(SponsorshipStatus::Started), new SponsorshipAbandoned(), self::row(SponsorshipStatus::Abandoned)];
+        yield 'renewed' => [self::row(SponsorshipStatus::Active, $february), new SponsorshipRenewed($next), self::row(SponsorshipStatus::Active, $march)];
+        yield 'renewed late' => [self::row(SponsorshipStatus::Overdue, $february), new SponsorshipRenewed($next), self::row(SponsorshipStatus::Active, $march)];
+        yield 'renewed after cancelling' => [self::row(SponsorshipStatus::Cancelled, $february), new SponsorshipRenewed($next), self::row(SponsorshipStatus::Cancelled, $march)];
+        yield 'overdue' => [self::row(SponsorshipStatus::Active, $february), new SponsorshipFellOverdue(null), self::row(SponsorshipStatus::Overdue, $february)];
+        yield 'overdue after cancelling' => [self::row(SponsorshipStatus::Cancelled, $february), new SponsorshipFellOverdue(null), self::row(SponsorshipStatus::Cancelled, $february)];
+        yield 'changed' => [
+            self::row(SponsorshipStatus::Active, $february, self::gold()),
+            new SponsorshipChanged(self::gold(), 500_00, $next, Initiator::Sponsor),
+            new PortalSponsorship(self::ID, self::SPONSOR_ID, self::gold(), 500_00, SponsorshipStatus::Active, $march),
+        ];
+        yield 'change scheduled' => [
+            self::row(SponsorshipStatus::Active, $february),
+            new SponsorshipChangeScheduled(self::gold(), 500_00, $february),
+            self::row(SponsorshipStatus::Active, $february, self::gold()),
+        ];
+        yield 'change dropped' => [self::row(SponsorshipStatus::Active, $february, self::gold()), new ScheduledChangeDropped(), self::row(SponsorshipStatus::Active, $february)];
+        yield 'cancelled' => [self::row(SponsorshipStatus::Active, $february), new SponsorshipCancelled($february, Initiator::Sponsor), self::row(SponsorshipStatus::Cancelled, $february)];
+        yield 'resumed' => [self::row(SponsorshipStatus::Cancelled, $february), new SponsorshipResumed($february), self::row(SponsorshipStatus::Active, $february)];
+        yield 'ended' => [self::row(SponsorshipStatus::Overdue, $february), new SponsorshipEnded(EndReason::NotPaid), self::row(SponsorshipStatus::Ended, $february)];
+        yield 'an event the portal does not show' => [self::row(SponsorshipStatus::Active), new stdClass(), self::row(SponsorshipStatus::Active)];
+    }
+
+    private static function row(SponsorshipStatus $status, ?DateTimeImmutable $paidUntil = null, ?Plan $scheduledPlan = null): PortalSponsorship
+    {
+        return new PortalSponsorship(self::ID, self::SPONSOR_ID, self::bronze(), 100_00, $status, $paidUntil, $scheduledPlan);
+    }
+
+    private static function bronze(): Plan
+    {
+        return new Plan(Tier::BronzeCompany, Frequency::Monthly);
+    }
+
+    private static function gold(): Plan
+    {
+        return new Plan(Tier::GoldCompany, Frequency::Monthly);
+    }
+}
