@@ -9,7 +9,7 @@ export const data = {
 	permalink: isPublished ? '/sponsor/manage.html' : false,
 	title: 'Manage your sponsorship',
 	pageType: 'sponsor',
-	sitemapIgnore: true,
+	eleventyExcludeFromCollections: true,
 };
 
 export function render(data: PageData) {
