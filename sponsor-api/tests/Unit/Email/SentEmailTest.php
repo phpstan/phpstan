@@ -24,7 +24,7 @@ final class SentEmailTest extends AggregateRootTestCase
     public function testSent(): void
     {
         $this
-            ->when(static fn () => SentEmail::sent(EmailId::ofPayment(PaymentId::fromString('in_1')), 'message-1'))
-            ->then(new EmailSent(EmailId::fromString('payment-in_1'), 'message-1'));
+            ->when(static fn () => SentEmail::sent(EmailId::ofPayment(PaymentId::fromString('in_1'), 42), 'message-1'))
+            ->then(new EmailSent(EmailId::fromString('payment-in_1-42'), 'message-1'));
     }
 }

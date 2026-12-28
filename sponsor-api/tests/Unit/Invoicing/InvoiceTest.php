@@ -54,7 +54,7 @@ final class InvoiceTest extends AggregateRootTestCase
                 $invoice->pdfStored('in_1.pdf');
                 self::assertNull($invoice->nextTask());
                 self::assertSame('in_1.pdf', $invoice->pdfPath());
-                self::assertEquals(new SendPaymentEmail('in_1', '2027-0001', 'in_1.pdf'), $invoice->nextMessage());
+                self::assertEquals(new SendPaymentEmail('in_1', 42, '2027-0001', 'in_1.pdf'), $invoice->nextMessage());
             })
             ->then(new InvoiceSettled('2027-01-01'), new InvoiceNumberShared('2027-0001'), new DocumentPdfStored(42, 'in_1.pdf'));
     }
@@ -77,6 +77,21 @@ final class InvoiceTest extends AggregateRootTestCase
                 $invoice->pdfStored('other.pdf');
             })
             ->then();
+    }
+
+    public function testAnotherInvoiceReplacesADeletedOne(): void
+    {
+        $this
+            ->given(self::issued(), new DocumentPdfStored(42, 'in_1-42.pdf'))
+            ->when(static function (Invoice $invoice): void {
+                $invoice->issuedAgain(new FakturoidInvoice(42, '2027-0001'), VatTreatment::Czech, ['customer-cz']);
+                self::assertSame('in_1-42.pdf', $invoice->pdfPath());
+                $invoice->issuedAgain(new FakturoidInvoice(43, '2027-0002'), VatTreatment::EuropeanUnion, ['customer-eu']);
+                self::assertNull($invoice->pdfPath());
+                $invoice->pdfStored('in_1-43.pdf');
+                self::assertEquals(new SendPaymentEmail('in_1', 43, '2027-0002', 'in_1-43.pdf'), $invoice->nextMessage());
+            })
+            ->then(new InvoiceIssued(PaymentId::fromString('in_1'), 43, '2027-0002', VatTreatment::EuropeanUnion, ['customer-eu']), new DocumentPdfStored(43, 'in_1-43.pdf'));
     }
 
     private static function issued(): InvoiceIssued

@@ -60,7 +60,7 @@ function sponsorshipPanel(vm: SponsorPortalViewModel, sponsorship: SponsorshipRe
 					? `${{overdue: isTransfer ? 'Renews on' : 'Payment due since', cancelled: 'Ends on'}[sponsorship.status as string] ?? 'Renews on'} ${day}`
 					: `Changes to ${tierName(next)}, ${cents(planPrice(next))} ${per(next.frequency)}, on ${day}`}
 			</p>
-			{isTransfer && sponsorship.status === 'overdue' ? <p class="mt-1 text-sm font-medium text-red-700">Invoice overdue</p> : null}
+			{isTransfer && sponsorship.status === 'overdue' ? <p class="mt-1 text-sm font-medium text-red-700">Payment overdue</p> : null}
 			<div class="mt-4 flex flex-wrap gap-2">
 				{sponsorship.status === 'active' ? <button type="button" class={smallButton} ko-click={() => vm.startChange(sponsorship)}>Change</button> : null}
 				{next === null ? null : <button type="button" class={smallButton} ko-disable={vm.isBusy} ko-click={() => void vm.dropScheduledChange()}>Undo Change</button>}
@@ -78,7 +78,7 @@ function cancelPanel(vm: SponsorPortalViewModel, sponsorship: SponsorshipRespons
 	return (
 		<div class={panel}>
 			<h3 class="text-lg font-semibold">Cancel sponsorship?</h3>
-			<p class="mt-1 text-sm text-gray-600">{endsToday ? 'It ends today.' : `It ends on ${formatDay(sponsorship.paidUntil!)}.`}</p>
+			<p class="mt-1 text-sm text-gray-600">{endsToday ? 'It ends today.' : `It ends on ${formatDay(sponsorship.paidUntil!)}.${sponsorship.collection === 'bank-transfer' ? ' If you haven’t paid for it yet, it ends today.' : ''}`}</p>
 			<button type="button" class={dangerButton} ko-disable={vm.isBusy} ko-click={() => void vm.cancel()}>Cancel Sponsorship</button>
 			<button type="button" class={`mt-3 text-sm text-gray-700 ${link}`} ko-disable={vm.isBusy} ko-click={() => vm.isCancelling(false)}>Close</button>
 		</div>
@@ -130,7 +130,7 @@ function changeSummary(change: SponsorshipChange, {now, renewal}: ChangePricesRe
 						<dd>{cents(now.price.total)}</dd>
 					</div>
 				</dl>
-				{change.isTransfer ? <p class="mt-3 text-sm text-gray-600">We’ll email you the invoice. It’s due in 14 days.</p> : null}
+				{change.isTransfer ? <p class="mt-3 text-sm text-gray-600">We’ll email you a proforma invoice. It’s due in 14 days.</p> : null}
 				<p class="mt-3 text-sm text-gray-600">{`Then ${renewalPrice}${withVat(renewal.vat)} from ${formatDay(now.paidUntil)}`}</p>
 				{changeError(change)}
 				<button

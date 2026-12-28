@@ -4,7 +4,7 @@ namespace App\Payment\Event;
 
 use Patchlevel\EventSourcing\Attribute\Event;
 
-/** We removed a bank transfer in Fakturoid that belonged to another invoice. */
+/** We deleted the invoice in Fakturoid, because the bank transfer belonged to another one. */
 #[Event('payment.reverted')]
 final readonly class PaymentReverted
 {

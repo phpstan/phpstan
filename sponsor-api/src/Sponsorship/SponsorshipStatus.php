@@ -68,7 +68,7 @@ enum SponsorshipStatus: string
         ],
         self::Cancelled->value => [
             SponsorshipResumed::class => self::Active,
-            // the first year is invoiced even when it is cancelled at once
+            // the sponsor may cancel before Fakturoid answers
             FakturoidGeneratorLinked::class => self::Cancelled,
             UpgradeInvoiced::class => self::Cancelled,
             // a payment that was on its way when the sponsor cancelled

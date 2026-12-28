@@ -19,7 +19,7 @@ final readonly class TransferEmail
             return new Email()
                 ->from(new Address('sponsor@phpstan.org', 'PHPStan'))
                 ->to('sponsor@phpstan.org')
-                ->subject(sprintf('Invoice %s of %s is long overdue', $message->invoiceNumber, $billing->name))
+                ->subject(sprintf('Proforma invoice %s of %s is long overdue', $message->proformaNumber, $billing->name))
                 ->text(sprintf(
                     "%s was due on %s and has not arrived: %s\n\nTo end the sponsorship, delete its recurring invoice in Fakturoid.\n",
                     Price::format($payment->totalAmount),
@@ -29,7 +29,7 @@ final readonly class TransferEmail
         }
 
         $isOverdue = $message->notice === TransferNotice::Overdue;
-        $title = $isOverdue ? 'Your PHPStan invoice is overdue' : 'Invoice for your PHPStan sponsorship';
+        $title = $isOverdue ? 'Your PHPStan sponsorship payment is overdue' : 'Proforma invoice for your PHPStan sponsorship';
 
         return new TemplatedEmail()
             ->from(new Address('sponsor@phpstan.org', 'PHPStan'))
@@ -43,7 +43,7 @@ final readonly class TransferEmail
                 'rows' => [
                     'Sponsorship' => $payment->tier?->label() ?? '',
                     'Period' => $payment->period?->toString() ?? '',
-                    'Invoice' => $message->invoiceNumber,
+                    'Proforma invoice' => $message->proformaNumber,
                     'To pay' => Price::format($payment->totalAmount),
                     'Due date' => self::day($message->dueOn),
                     'IBAN' => $message->iban,
@@ -51,7 +51,7 @@ final readonly class TransferEmail
                     'Payment reference' => $message->variableSymbol,
                 ],
             ])
-            ->attach($pdf, sprintf('PHPStan-invoice-%s.pdf', $message->invoiceNumber), 'application/pdf');
+            ->attach($pdf, sprintf('PHPStan-proforma-invoice-%s.pdf', $message->proformaNumber), 'application/pdf');
     }
 
     private static function day(string $date): string

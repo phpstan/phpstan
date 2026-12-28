@@ -35,7 +35,7 @@ final readonly class SendPaymentEmailHandler
     public function __invoke(SendPaymentEmail $message): void
     {
         $paymentId = PaymentId::fromString($message->paymentId);
-        $this->emails->sendOnce(EmailId::ofPayment($paymentId), function () use ($paymentId, $message): Email {
+        $this->emails->sendOnce(EmailId::ofPayment($paymentId, $message->fakturoidId), function () use ($paymentId, $message): Email {
             $payment = $this->payments->load($paymentId)->details();
             $billing = $this->personalData->billingDetails($this->sponsors->load($payment->sponsorId)->detailsId());
 

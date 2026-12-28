@@ -7,7 +7,7 @@ use App\Sponsorship\Tier;
 use App\Sponsorship\TransferUpgrade;
 use App\Vat\VatTreatment;
 
-/** What we ask Fakturoid to put on the yearly invoices for a bank transfer. */
+/** What we ask Fakturoid to put on the yearly proforma invoices for a bank transfer. The invoice that follows the payment repeats it. */
 final readonly class TransferDraft
 {
     private const array TO_OUR_ACCOUNT = ['due' => 14, 'payment_method' => 'bank', 'iban_visibility' => 'always'];
@@ -28,12 +28,13 @@ final readonly class TransferDraft
             'name' => 'PHPStan Sponsorship ' . $id->toString(),
             'start_date' => $startDate,
             'months_period' => 12,
-            // ours has the invoice
+            'proforma' => true,
+            // ours has the PDF
             'send_email' => false,
         ] + $this->update($subjectId, $bankAccountId);
     }
 
-    /** @return array<string, mixed> the body of PATCH recurring_generators/1.json, for the invoices after it */
+    /** @return array<string, mixed> the body of PATCH recurring_generators/1.json, for the ones after it */
     public function update(int $subjectId, int $bankAccountId, ?int $lineId = null): array
     {
         // Fakturoid fills in the day on which it issues the invoice
@@ -48,13 +49,13 @@ final readonly class TransferDraft
         return array_diff($this->tags(), $generator->tags) === [] && array_diff($generator->tags, $this->tags()) === [];
     }
 
-    /** @return array<string, mixed> the body of POST invoices.json, for the rest of a year whose first invoice was for a lower tier */
+    /** @return array<string, mixed> the body of POST invoices.json, for the rest of a year that started with a lower tier */
     public static function upgrade(string $reference, TransferUpgrade $upgrade, VatTreatment $treatment, int $subjectId, int $bankAccountId): array
     {
         $tier = $upgrade->plan->tier;
         $line = sprintf('PHPStan Sponsorship: %s, %s, less the unused time of the previous plan', $tier->label(), $upgrade->period->toString());
 
-        return ['custom_id' => $reference] + self::TO_OUR_ACCOUNT
+        return ['document_type' => 'proforma', 'custom_id' => $reference] + self::TO_OUR_ACCOUNT
             + InvoiceFields::of($subjectId, $bankAccountId, $line, $upgrade->netAmount, $treatment, InvoiceFields::tags($tier->value, $treatment));
     }
 

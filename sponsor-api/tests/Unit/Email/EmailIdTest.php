@@ -19,7 +19,12 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Ending::class)]
 final class EmailIdTest extends TestCase
 {
-    public function testEachTransferNoticeIsSentOnceForEachInvoice(): void
+    public function testThanksAreSentOnceForEachInvoice(): void
+    {
+        self::assertSame('payment-fakturoid-42-43', EmailId::ofPayment(PaymentId::ofFakturoidInvoice(42), 43)->toString());
+    }
+
+    public function testEachTransferNoticeIsSentOnceForEachProformaInvoice(): void
     {
         self::assertSame('transfer-overdue-fakturoid-42', EmailId::ofTransfer(PaymentId::ofFakturoidInvoice(42), TransferNotice::Overdue)->toString());
     }

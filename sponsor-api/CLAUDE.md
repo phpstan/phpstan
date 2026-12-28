@@ -86,7 +86,7 @@ VIES has to confirm a VAT ID before every payment without VAT. A confirmation co
 A cancelled sponsorship runs until the end of the paid period, and until then the sponsor can resume it (`CancellationHandler`).
 
 - A card that has not paid for the renewal leaves no paid period to run, so cancelling ends the sponsorship at once. The unpaid invoice is voided first, because Stripe goes on charging it after the subscription ends.
-- A bank transfer always runs to the end of the invoiced year, and its invoice stays due. The sync pauses the generator, activates it again after resuming, and deletes it after the last day.
+- A bank transfer runs to the end of the year if that year is paid. The sync pauses the generator, activates it again after resuming, and deletes it after the last day. If the year is not paid, the sync ends the sponsorship at once.
 - We may also cancel and resume in the Stripe Dashboard. `customer.subscription.updated` comes after the portal's own calls too, so `StripeCatalog::CANCELLED_BY` on the subscription says that it was the sponsor.
 - `SendEndingEmail` may be dispatched whenever something could have ended. `Sponsorship::ending()` decides whether there is anything to say.
 
@@ -98,14 +98,15 @@ A cancelled sponsorship runs until the end of the paid period, and until then th
 
 ## Bank transfers
 
-An annual sponsorship from Bronze up can be paid by bank transfer in the SEPA countries (`BankTransfer`). Stripe never hears about it. The sponsorship is active at once, and a recurring generator in Fakturoid issues an invoice every year.
+An annual sponsorship from Bronze up can be paid by bank transfer in the SEPA countries (`BankTransfer`). Stripe never hears about it. The sponsorship is active at once, and a recurring generator in Fakturoid issues a proforma invoice every year. When we mark it as paid there, Fakturoid issues the invoice, dated by the day of payment.
 
-- `SyncTransferHandler` does everything: it creates the generator, issues the extra invoice for an upgrade, records what happened to the invoices, sends the emails, and tells the generator about another tier or VAT. It runs after each change in the portal, and `app:transfers:sync` runs it for every running transfer once a day. Repeating it changes nothing, but two must not run for one sponsorship at the same time.
-- Every yearly invoice copies the `custom_id` of its generator, which is the ID of the sponsorship. The one for an upgrade has `TransferUpgrade::reference()`. The payment is named after the invoice in Fakturoid.
-- The tags of an invoice say its tier and VAT, and the sync reads them back. Do not rename them.
-- An unpaid invoice makes the sponsorship overdue but never ends it. We end it by deleting the generator in Fakturoid. The sponsor is then told that the payment has not arrived.
-- An invoice of a VAT payer cannot be cancelled in Fakturoid. Marking it as uncollectible or issuing a correction stops the reminders.
-- Fakturoid would repeat last year's VAT, so in the 14 days before each invoice the sync asks VIES and updates the generator.
+- `SyncTransferHandler` does everything: it creates the generator, issues the extra proforma invoice for an upgrade, records what happened to them and to the invoices that followed, sends the emails, and tells the generator about another tier or VAT. It runs after each change in the portal, and `app:transfers:sync` runs it for every running transfer once a day. Repeating it changes nothing, but two must not run for one sponsorship at the same time.
+- Every yearly proforma invoice copies the `custom_id` of its generator, which is the ID of the sponsorship. The one for an upgrade has `TransferUpgrade::reference()`. The invoice copies it again, so only `document_type` and `related_id` tell the two apart. The payment is named after the proforma invoice, and the `Invoice` aggregate holds the invoice.
+- The tags of a proforma invoice say its tier and VAT, and the sync reads them back. Do not rename them.
+- An unpaid proforma invoice makes the sponsorship overdue but never ends it. We end it by deleting the generator in Fakturoid. The sponsor is then told that the payment has not arrived.
+- When a sponsorship ends, the sync cancels what is still unpaid. Cancelling a proforma invoice by hand, or marking it as uncollectible, stops the reminders.
+- To take back a payment matched by mistake, delete the invoice in Fakturoid. That opens the proforma invoice again, and the next payment gets another invoice.
+- Fakturoid would repeat last year's VAT, so in the 14 days before each proforma invoice the sync asks VIES and updates the generator.
 
 `tests/Sandbox/TransferTest.php` goes through all that. The test account allows one recurring generator at a time, so no other test may create one.
 

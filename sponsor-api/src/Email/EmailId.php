@@ -14,9 +14,10 @@ final readonly class EmailId implements AggregateRootId
 {
     use CustomIdBehaviour;
 
-    public static function ofPayment(PaymentId $paymentId): self
+    /** One for each invoice, because a payment matched by mistake may have had one before. */
+    public static function ofPayment(PaymentId $paymentId, int $fakturoidId): self
     {
-        return new self('payment-' . $paymentId->toString());
+        return new self(sprintf('payment-%s-%d', $paymentId->toString(), $fakturoidId));
     }
 
     public static function ofTransfer(PaymentId $paymentId, TransferNotice $notice): self

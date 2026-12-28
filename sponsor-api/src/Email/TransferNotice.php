@@ -2,7 +2,7 @@
 
 namespace App\Email;
 
-/** What we write about an invoice for a bank transfer. */
+/** What we write about a proforma invoice for a bank transfer. */
 enum TransferNotice: string
 {
     case Issued = 'issued';

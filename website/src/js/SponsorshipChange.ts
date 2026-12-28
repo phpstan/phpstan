@@ -86,7 +86,7 @@ export class SponsorshipChange {
 			}
 
 			await this.reload();
-			this.done(prices.now === null ? 'Change scheduled.' : 'Thank you! We’ll email you the invoice.');
+			this.done(prices.now === null ? 'Change scheduled.' : `Thank you! We’ll email you ${this.isTransfer ? 'a proforma' : 'the'} invoice.`);
 		});
 	}
 

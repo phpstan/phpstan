@@ -32,6 +32,7 @@ final class TransferDraftTest extends TestCase
             'name' => 'PHPStan Sponsorship ' . self::ID,
             'start_date' => '2027-01-01',
             'months_period' => 12,
+            'proforma' => true,
             'send_email' => false,
             'due' => 14,
             'payment_method' => 'bank',
@@ -82,7 +83,7 @@ final class TransferDraftTest extends TestCase
         );
         $body = TransferDraft::upgrade('reference', $upgrade, VatTreatment::Czech, 7, 8);
 
-        self::assertSame(['reference', 14, 'bank', 'always', 7, 8], [$body['custom_id'], $body['due'], $body['payment_method'], $body['iban_visibility'], $body['subject_id'], $body['bank_account_id']]);
+        self::assertSame(['proforma', 'reference', 14, 'bank', 'always', 7, 8], [$body['document_type'], $body['custom_id'], $body['due'], $body['payment_method'], $body['iban_visibility'], $body['subject_id'], $body['bank_account_id']]);
         self::assertSame(['phpstan-sponsorship', 'silver-company', 'customer-cz'], $body['tags']);
         self::assertSame([[
             'name' => 'PHPStan Sponsorship: Silver Company Sponsor, April 11th, 2027 - January 1st, 2028, less the unused time of the previous plan',

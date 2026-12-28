@@ -2,14 +2,14 @@
 
 namespace App\Email;
 
-/** An invoice for a bank transfer was issued or is overdue, and we have its PDF. */
+/** A proforma invoice for a bank transfer was issued or is overdue, and we have its PDF. */
 final readonly class SendTransferEmail
 {
     /** @param string $dueOn as YYYY-MM-DD */
     public function __construct(
         public TransferNotice $notice,
         public string $paymentId,
-        public string $invoiceNumber,
+        public string $proformaNumber,
         public string $pdfPath,
         public string $dueOn,
         public string $iban,

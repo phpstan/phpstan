@@ -27,8 +27,8 @@ use Symfony\Component\Mime\Email;
 #[UsesNamespace('App')]
 final class TransferEmailTest extends TestCase
 {
-    #[TestWith([TransferNotice::Issued, 'Invoice for your PHPStan sponsorship', false])]
-    #[TestWith([TransferNotice::Overdue, 'Your PHPStan invoice is overdue', true])]
+    #[TestWith([TransferNotice::Issued, 'Proforma invoice for your PHPStan sponsorship', false])]
+    #[TestWith([TransferNotice::Overdue, 'Your PHPStan sponsorship payment is overdue', true])]
     public function testToTheSponsor(TransferNotice $notice, string $title, bool $isOverdue): void
     {
         $email = self::create($notice);
@@ -41,7 +41,7 @@ final class TransferEmailTest extends TestCase
         self::assertSame(['title' => $title, 'is_overdue' => $isOverdue, 'rows' => [
             'Sponsorship' => 'Bronze Company Sponsor',
             'Period' => 'January 1st, 2027 - January 1st, 2028',
-            'Invoice' => '2027-0001',
+            'Proforma invoice' => '1-2027-0001',
             'To pay' => '€1,452.00',
             'Due date' => 'January 15th, 2027',
             'IBAN' => 'CZ65 0800',
@@ -49,7 +49,7 @@ final class TransferEmailTest extends TestCase
             'Payment reference' => '20270001',
         ]], $email->getContext());
         $attachment = $email->getAttachments()[0];
-        self::assertSame(['%PDF-', 'PHPStan-invoice-2027-0001.pdf', 'application/pdf'], [$attachment->getBody(), $attachment->getFilename(), $attachment->getContentType()]);
+        self::assertSame(['%PDF-', 'PHPStan-proforma-invoice-1-2027-0001.pdf', 'application/pdf'], [$attachment->getBody(), $attachment->getFilename(), $attachment->getContentType()]);
     }
 
     public function testToUs(): void
@@ -58,7 +58,7 @@ final class TransferEmailTest extends TestCase
 
         self::assertEquals([new Address('sponsor@phpstan.org', 'PHPStan')], $email->getFrom());
         self::assertEquals([new Address('sponsor@phpstan.org')], $email->getTo());
-        self::assertSame('Invoice 2027-0001 of Beispiel GmbH is long overdue', $email->getSubject());
+        self::assertSame('Proforma invoice 1-2027-0001 of Beispiel GmbH is long overdue', $email->getSubject());
         self::assertSame(
             "€1,452.00 was due on January 15th, 2027 and has not arrived: https://app.fakturoid.cz/42\n\nTo end the sponsorship, delete its recurring invoice in Fakturoid.\n",
             $email->getTextBody(),
@@ -80,7 +80,7 @@ final class TransferEmailTest extends TestCase
                 VatTreatment::EuropeanUnion,
                 new Period(new DateTimeImmutable('2027-01-01T00:00:00Z'), new DateTimeImmutable('2028-01-01T00:00:00Z')),
             ),
-            new SendTransferEmail($notice, 'fakturoid-42', '2027-0001', 'fakturoid-42.pdf', '2027-01-15', 'CZ65 0800', 'GIBACZPX', '20270001', 'https://app.fakturoid.cz/42'),
+            new SendTransferEmail($notice, 'fakturoid-42', '1-2027-0001', 'fakturoid-42-proforma.pdf', '2027-01-15', 'CZ65 0800', 'GIBACZPX', '20270001', 'https://app.fakturoid.cz/42'),
             '%PDF-',
         );
     }

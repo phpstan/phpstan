@@ -68,7 +68,7 @@ final readonly class FakturoidClient
         return new FakturoidInvoice($invoice['id'], $invoice['number']);
     }
 
-    /** @return list<TransferInvoice> the invoices for a sponsorship paid by bank transfer, the oldest first */
+    /** @return list<TransferInvoice> of a sponsorship paid by bank transfer, the oldest first */
     public function transferInvoices(SponsorId $sponsorId, SponsorshipId $sponsorshipId): array
     {
         /** @var list<array{id: int}> $subjects */
@@ -77,15 +77,11 @@ final readonly class FakturoidClient
             return [];
         }
 
-        // Fakturoid returns the latest 40, which are at least two dozen years
-        /** @var list<Json> $invoices */
-        $invoices = $this->request('GET', 'invoices.json', ['query' => ['subject_id' => $subjects[0]['id'], 'document_type' => 'invoice']])->toArray();
-        usort($invoices, static fn (array $a, array $b) => $a['id'] <=> $b['id']);
+        // Fakturoid returns the latest 40, so what is missing was settled years ago
+        /** @var list<Json> $documents */
+        $documents = $this->request('GET', 'invoices.json', ['query' => ['subject_id' => $subjects[0]['id']]])->toArray();
 
-        return array_values(array_filter(array_map(
-            static fn (array $invoice) => TransferInvoice::fromFakturoid($invoice, $sponsorshipId),
-            $invoices,
-        )));
+        return TransferInvoice::listFromFakturoid($documents, $sponsorshipId);
     }
 
     /** @return ?FakturoidGenerator null when we deleted it there */
@@ -126,6 +122,12 @@ final readonly class FakturoidClient
     public function deleteGenerator(int $id): void
     {
         $this->request('DELETE', sprintf('recurring_generators/%d.json', $id));
+    }
+
+    /** Refused when it has been paid in the meantime. */
+    public function cancelProforma(int $id): void
+    {
+        $this->request('POST', sprintf('invoices/%d/fire.json', $id), ['query' => ['event' => 'cancel']]);
     }
 
     public function settleInvoice(int $id, string $paidOn): void

@@ -83,7 +83,7 @@ final class SampleEmailsTest extends KernelTestCase
         return TransferEmail::create(
             self::billing($name),
             self::requested(PaymentPurpose::FirstPeriod, Tier::BronzeCompany, 1452_00),
-            new SendTransferEmail($notice, 'fakturoid-1', '2027-0001', '', '2027-01-15', 'CZ65 0800 0000 1920 0014 5399', 'GIBACZPX', '20270001', ''),
+            new SendTransferEmail($notice, 'fakturoid-1', '1-2027-0001', '', '2027-01-15', 'CZ65 0800 0000 1920 0014 5399', 'GIBACZPX', '20270001', ''),
             '%PDF-',
         );
     }

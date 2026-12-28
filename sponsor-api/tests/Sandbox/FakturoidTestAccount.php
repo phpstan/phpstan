@@ -9,7 +9,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 /**
  * Looks at what the app did in the Fakturoid test account, does there what we would do by hand, and cleans up.
  *
- * @phpstan-type TransferJson array{id: int, subject_id: int, custom_id: ?string, status: string, subtotal: numeric-string, total: numeric-string, issued_on: string, tags: list<string>, lines: list<array{name: string}>}
+ * @phpstan-type TransferJson array{id: int, document_type: string, related_id: ?int, number: string, subject_id: int, custom_id: ?string, status: string, subtotal: numeric-string, total: numeric-string, issued_on: string, tags: list<string>, lines: list<array{name: string}>}
  */
 final readonly class FakturoidTestAccount
 {
@@ -73,12 +73,41 @@ final readonly class FakturoidTestAccount
     }
 
     /** @return list<TransferJson> of our test sponsors, the oldest first */
-    public function transferInvoices(string $sponsorshipId): array
+    public function proformas(string $sponsorshipId): array
     {
-        /** @var list<TransferJson> $invoices */
-        $invoices = $this->get('invoices.json');
+        return array_values(array_filter($this->documents($sponsorshipId), static fn (array $document) => $document['document_type'] === 'proforma'));
+    }
 
-        return array_reverse(array_values(array_filter($invoices, static fn (array $invoice) => str_starts_with($invoice['custom_id'] ?? '', $sponsorshipId))));
+    /** @return list<TransferJson> what Fakturoid issued for the paid ones, the oldest first */
+    public function invoices(string $sponsorshipId): array
+    {
+        return array_values(array_filter($this->documents($sponsorshipId), static fn (array $document) => $document['document_type'] !== 'proforma'));
+    }
+
+    /** @return list<TransferJson> */
+    private function documents(string $sponsorshipId): array
+    {
+        /** @var list<TransferJson> $documents */
+        $documents = $this->get('invoices.json');
+        $documents = array_filter($documents, static fn (array $document) => str_starts_with($document['custom_id'] ?? '', $sponsorshipId));
+        usort($documents, static fn (array $a, array $b) => $a['id'] <=> $b['id']);
+
+        return $documents;
+    }
+
+    public function deleteInvoice(int $id): void
+    {
+        $this->client->request('DELETE', sprintf('invoices/%d.json', $id))->getContent();
+    }
+
+    public function deleteTransfers(string $sponsorshipId): void
+    {
+        // the invoice holds its proforma, which can be deleted only after it
+        foreach (array_reverse($this->documents($sponsorshipId)) as $document) {
+            $this->deleteInvoice($document['id']);
+            // refused while the subject has another invoice
+            $this->client->request('DELETE', sprintf('subjects/%d.json', $document['subject_id']))->getContent(false);
+        }
     }
 
     /** @param array<string, mixed> $body */
@@ -96,16 +125,6 @@ final readonly class FakturoidTestAccount
     public function payInvoice(int $id, string $paidOn): void
     {
         $this->client->request('POST', sprintf('invoices/%d/payments.json', $id), ['json' => ['paid_on' => $paidOn]])->getContent();
-    }
-
-    public function removePayment(int $id): void
-    {
-        $payments = $this->get(sprintf('invoices/%d.json', $id))['payments'] ?? [];
-        foreach (is_array($payments) ? $payments : [] as $payment) {
-            if (is_array($payment) && is_int($payment['id'])) {
-                $this->client->request('DELETE', sprintf('invoices/%d/payments/%d.json', $id, $payment['id']))->getContent();
-            }
-        }
     }
 
     /** @return array<mixed> */

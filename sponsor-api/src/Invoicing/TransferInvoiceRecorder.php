@@ -8,10 +8,10 @@ use App\Payment\PaymentPurpose;
 use App\Sponsorship\Sponsorship;
 use App\Sponsorship\SponsorshipId;
 
-/** Records what the current state of an invoice in Fakturoid means for its payment and its sponsorship. What we already know is not recorded again. */
+/** Records what the current state of a proforma invoice in Fakturoid means for its payment and its sponsorship. What we already know is not recorded again. */
 final readonly class TransferInvoiceRecorder
 {
-    /** @param ?Payment $payment null when we have not seen the invoice yet */
+    /** @param ?Payment $payment null when we have not seen it yet */
     public static function record(TransferInvoice $invoice, ?Payment $payment, SponsorshipId $sponsorshipId, Sponsorship $sponsorship): Payment
     {
         $payment ??= Payment::request(
@@ -33,7 +33,7 @@ final readonly class TransferInvoiceRecorder
         if ($invoice->isUpgrade) {
             $sponsorship->upgradeInvoiced($invoice->reference);
         } else {
-            // the next year starts with its invoice
+            // the next year starts before it is paid
             $sponsorship->periodPaid($invoice->period);
         }
 

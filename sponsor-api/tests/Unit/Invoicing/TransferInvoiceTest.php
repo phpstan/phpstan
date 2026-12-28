@@ -4,6 +4,7 @@ namespace App\Tests\Unit\Invoicing;
 
 use App\Email\SendTransferEmail;
 use App\Email\TransferNotice;
+use App\Invoicing\FakturoidInvoice;
 use App\Invoicing\TransferInvoice;
 use App\Invoicing\TransferInvoiceRecorder;
 use App\Payment\Event\PaymentAbandoned;
@@ -48,13 +49,13 @@ final class TransferInvoiceTest extends TestCase
     #[DataProvider('emails')]
     public function testEmails(array $change, string $now, array $notices): void
     {
-        $emails = self::invoice($change)->emails('fakturoid-42.pdf', new DateTimeImmutable($now));
+        $emails = self::invoice($change)->emails(new DateTimeImmutable($now));
 
         self::assertEquals(array_map(static fn (TransferNotice $notice) => new SendTransferEmail(
             $notice,
             'fakturoid-42',
-            '2027-0001',
-            'fakturoid-42.pdf',
+            '1-2027-0001',
+            'fakturoid-42-proforma.pdf',
             '2027-01-15',
             'CZ65 0800',
             'GIBACZPX',
@@ -73,12 +74,12 @@ final class TransferInvoiceTest extends TestCase
         yield 'long overdue' => [$overdue, '2027-02-14T00:00:00Z', [TransferNotice::Issued, TransferNotice::Overdue, TransferNotice::LongOverdue]];
         yield 'paid' => [['status' => 'paid', 'paid_on' => '2027-01-05'], '2027-03-01T00:00:00Z', []];
         yield 'uncollectible' => [['status' => 'uncollectible'], '2027-03-01T00:00:00Z', []];
-        yield 'corrected' => [['correction_id' => 43] + $overdue, '2027-03-01T00:00:00Z', []];
+        yield 'cancelled' => [['status' => 'cancelled'], '2027-03-01T00:00:00Z', []];
     }
 
     public function testMissingBankDetails(): void
     {
-        $email = self::invoice(['iban' => null, 'swift_bic' => null, 'variable_symbol' => null])->emails('', new DateTimeImmutable('2027-01-01'))[0];
+        $email = self::invoice(['iban' => null, 'swift_bic' => null, 'variable_symbol' => null])->emails(new DateTimeImmutable('2027-01-01'))[0];
 
         self::assertSame(['', '', ''], [$email->iban, $email->bic, $email->variableSymbol]);
     }
@@ -91,19 +92,48 @@ final class TransferInvoiceTest extends TestCase
         self::assertSame([8_29, 1_10], [$invoice->netAmount, $invoice->totalAmount]);
     }
 
-    public function testOverdueUnlessWrittenOff(): void
+    public function testOverdue(): void
     {
         self::assertFalse(self::invoice([])->isOverdue);
         self::assertTrue(self::invoice(['status' => 'overdue'])->isOverdue);
-        self::assertFalse(self::invoice(['status' => 'overdue', 'correction_id' => 43])->isOverdue);
     }
 
-    public function testInvoicesOfOthersAreIgnored(): void
+    public function testListPairsProformasWithTheirInvoices(): void
     {
-        $id = SponsorshipId::fromString(self::ID);
+        $list = self::list(
+            ['id' => 52, 'document_type' => 'final_invoice', 'number' => '2027-0008', 'related_id' => 44],
+            ['id' => 51, 'document_type' => 'invoice', 'number' => '2027-0007', 'custom_id' => 'in_1'],
+            ['id' => 45],
+            ['id' => 44, 'related_id' => 52],
+            ['id' => 43, 'custom_id' => null],
+            ['id' => 42, 'custom_id' => '01941f29-7c00-7000-8000-000000000009'],
+        );
 
-        self::assertNull(TransferInvoice::fromFakturoid(self::json(['custom_id' => 'in_1']), $id));
-        self::assertNull(TransferInvoice::fromFakturoid(self::json(['custom_id' => null]), $id));
+        self::assertSame([44, 45], array_map(static fn (TransferInvoice $invoice) => $invoice->proforma->id, $list));
+        self::assertEquals([new FakturoidInvoice(52, '2027-0008'), null], array_map(static fn (TransferInvoice $invoice) => $invoice->invoice, $list));
+    }
+
+    /** @param list<array<string, mixed>> $changes */
+    #[DataProvider('years')]
+    public function testIsYearUnpaid(array $changes, bool $expected): void
+    {
+        self::assertSame($expected, TransferInvoice::isYearUnpaid(self::list(...$changes)));
+    }
+
+    /** @return iterable<string, array{list<array<string, mixed>>, bool}> */
+    public static function years(): iterable
+    {
+        $paid = ['status' => 'paid', 'paid_on' => '2027-01-05'];
+
+        yield 'nothing yet' => [[], false];
+        yield 'open' => [[[]], true];
+        yield 'overdue' => [[['status' => 'overdue']], true];
+        yield 'paid' => [[$paid], false];
+        yield 'written off' => [[['status' => 'uncollectible']], false];
+        yield 'only an upgrade is unpaid' => [[$paid, ['id' => 43, 'custom_id' => self::UPGRADE]], false];
+        yield 'only the upgrade is paid' => [[[], $paid + ['id' => 43, 'custom_id' => self::UPGRADE]], true];
+        yield 'the next year is unpaid' => [[$paid, ['id' => 43]], true];
+        yield 'only the previous year is unpaid' => [[[], $paid + ['id' => 43]], false];
     }
 
     public function testUnknownTier(): void
@@ -206,10 +236,16 @@ final class TransferInvoiceTest extends TestCase
     /** @param array<string, mixed> $change */
     private static function invoice(array $change): TransferInvoice
     {
-        $invoice = TransferInvoice::fromFakturoid(self::json($change), SponsorshipId::fromString(self::ID));
-        self::assertNotNull($invoice);
+        return self::list($change)[0];
+    }
 
-        return $invoice;
+    /**
+     * @param array<string, mixed> ...$changes
+     * @return list<TransferInvoice>
+     */
+    private static function list(array ...$changes): array
+    {
+        return TransferInvoice::listFromFakturoid(array_map(self::json(...), array_values($changes)), SponsorshipId::fromString(self::ID));
     }
 
     /**
@@ -221,7 +257,9 @@ final class TransferInvoiceTest extends TestCase
         /** @var Json */
         return $change + [
             'id' => 42,
-            'number' => '2027-0001',
+            'document_type' => 'proforma',
+            'related_id' => null,
+            'number' => '1-2027-0001',
             'custom_id' => self::ID,
             'status' => 'open',
             'issued_on' => '2027-01-01',
@@ -233,7 +271,6 @@ final class TransferInvoiceTest extends TestCase
             'iban' => 'CZ65 0800',
             'swift_bic' => 'GIBACZPX',
             'variable_symbol' => '20270001',
-            'correction_id' => null,
             'html_url' => 'https://app.fakturoid.cz/42',
         ];
     }

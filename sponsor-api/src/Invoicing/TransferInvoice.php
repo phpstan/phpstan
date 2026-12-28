@@ -15,24 +15,26 @@ use DateTimeZone;
 use UnexpectedValueException;
 
 /**
- * The current state of an invoice for a bank transfer in Fakturoid.
+ * The current state of a proforma invoice for a bank transfer in Fakturoid. Once it is paid, Fakturoid issues the invoice.
  *
- * @phpstan-type Json array{id: int, number: string, custom_id: ?string, status: string, issued_on: string, due_on: string, paid_on: ?string, subtotal: numeric-string, total: numeric-string, tags: list<string>, iban: ?string, swift_bic: ?string, variable_symbol: ?string, correction_id: ?int, html_url: string}
+ * @phpstan-type Json array{id: int, document_type: string, related_id: ?int, number: string, custom_id: ?string, status: string, issued_on: string, due_on: string, paid_on: ?string, subtotal: numeric-string, total: numeric-string, tags: list<string>, iban: ?string, swift_bic: ?string, variable_symbol: ?string, html_url: string}
  */
 final readonly class TransferInvoice
 {
     private const string LONG_OVERDUE = '+30 days';
 
     /**
-     * @param string $reference the sponsorship for a yearly invoice, TransferUpgrade::reference() for an extra one
+     * @param ?FakturoidInvoice $invoice null until it is issued
+     * @param string $reference the sponsorship for a yearly one, TransferUpgrade::reference() for an extra one
      * @param int $netAmount euro cents
      * @param list<string> $tags
      * @param ?DateTimeImmutable $paidOn null while it is not paid
-     * @param bool $isWrittenOff whether we no longer wait for the money
+     * @param bool $isWrittenOff whether we no longer wait for the money, because it was cancelled or marked as uncollectible
      */
     private function __construct(
         public PaymentId $id,
-        public FakturoidInvoice $issued,
+        public FakturoidInvoice $proforma,
+        public ?FakturoidInvoice $invoice,
         public string $reference,
         public bool $isUpgrade,
         public Tier $tier,
@@ -54,48 +56,89 @@ final readonly class TransferInvoice
     }
 
     /**
-     * @param Json $invoice
-     * @return ?self null when it does not belong to the sponsorship
+     * @param list<Json> $documents of the sponsor, of any kind
+     * @return list<self> those of the sponsorship, the oldest first
      */
-    public static function fromFakturoid(array $invoice, SponsorshipId $sponsorshipId): ?self
+    public static function listFromFakturoid(array $documents, SponsorshipId $sponsorshipId): array
     {
-        $reference = $invoice['custom_id'] ?? '';
-        if (!str_starts_with($reference, $sponsorshipId->toString())) {
-            return null;
+        $issued = [];
+        $proformas = [];
+        foreach ($documents as $document) {
+            // both have the same custom_id
+            if ($document['document_type'] !== 'proforma') {
+                $issued[] = new FakturoidInvoice($document['id'], $document['number']);
+            } elseif (str_starts_with($document['custom_id'] ?? '', $sponsorshipId->toString())) {
+                $proformas[$document['id']] = $document;
+            }
         }
 
-        $utc = new DateTimeZone('UTC');
-        $issuedOn = new DateTimeImmutable($invoice['issued_on'], $utc);
-        $isUpgrade = $reference !== $sponsorshipId->toString();
-        // an invoice of a VAT payer cannot be cancelled, only corrected or marked as uncollectible
-        $isWrittenOff = $invoice['status'] === 'uncollectible' || $invoice['correction_id'] !== null;
+        ksort($proformas);
 
-        return new self(
-            PaymentId::ofFakturoidInvoice($invoice['id']),
-            new FakturoidInvoice($invoice['id'], $invoice['number']),
-            $reference,
-            $isUpgrade,
-            self::tier($invoice['tags']),
-            self::cents($invoice['subtotal']),
-            self::cents($invoice['total']),
-            VatTreatment::fromInvoiceTags($invoice['tags']),
-            $invoice['tags'],
-            $isUpgrade ? new Period($issuedOn, TransferUpgrade::endIn($reference)) : Period::yearFrom($issuedOn),
-            $invoice['paid_on'] === null ? null : new DateTimeImmutable($invoice['paid_on'], $utc),
-            $invoice['status'] === 'overdue' && !$isWrittenOff,
-            $isWrittenOff,
-            $invoice['due_on'],
-            $invoice['iban'] ?? '',
-            $invoice['swift_bic'] ?? '',
-            $invoice['variable_symbol'] ?? '',
-            $invoice['html_url'],
+        return array_map(
+            static fn (array $proforma) => self::fromProforma(
+                $proforma,
+                array_find($issued, static fn (FakturoidInvoice $invoice) => $invoice->id === $proforma['related_id']),
+                $sponsorshipId,
+            ),
+            array_values($proformas),
         );
     }
 
-    /** @return list<SendTransferEmail> each is sent once, so it does not matter how many times we ask */
-    public function emails(string $pdfPath, DateTimeImmutable $now): array
+    /** @param Json $proforma */
+    private static function fromProforma(array $proforma, ?FakturoidInvoice $invoice, SponsorshipId $sponsorshipId): self
     {
-        if ($this->paidOn !== null || $this->isWrittenOff) {
+        $reference = $proforma['custom_id'] ?? '';
+        $utc = new DateTimeZone('UTC');
+        $issuedOn = new DateTimeImmutable($proforma['issued_on'], $utc);
+        $isUpgrade = $reference !== $sponsorshipId->toString();
+
+        return new self(
+            PaymentId::ofFakturoidInvoice($proforma['id']),
+            new FakturoidInvoice($proforma['id'], $proforma['number']),
+            $invoice,
+            $reference,
+            $isUpgrade,
+            self::tier($proforma['tags']),
+            self::cents($proforma['subtotal']),
+            self::cents($proforma['total']),
+            VatTreatment::fromInvoiceTags($proforma['tags']),
+            $proforma['tags'],
+            $isUpgrade ? new Period($issuedOn, TransferUpgrade::endIn($reference)) : Period::yearFrom($issuedOn),
+            $proforma['paid_on'] === null ? null : new DateTimeImmutable($proforma['paid_on'], $utc),
+            $proforma['status'] === 'overdue',
+            in_array($proforma['status'], ['cancelled', 'uncollectible'], true),
+            $proforma['due_on'],
+            $proforma['iban'] ?? '',
+            $proforma['swift_bic'] ?? '',
+            $proforma['variable_symbol'] ?? '',
+            $proforma['html_url'],
+        );
+    }
+
+    public function isOpen(): bool
+    {
+        return $this->paidOn === null && !$this->isWrittenOff;
+    }
+
+    /**
+     * Whether a cancelled sponsorship has no paid year to run until the end of.
+     *
+     * @param list<self> $invoices the oldest first
+     */
+    public static function isYearUnpaid(array $invoices): bool
+    {
+        return array_find(array_reverse($invoices), static fn (self $invoice) => !$invoice->isUpgrade)?->isOpen() ?? false;
+    }
+
+    public function pdfPath(): string
+    {
+        return $this->id->toString() . '-proforma.pdf';
+    }
+
+    /** @return list<SendTransferEmail> each is sent once, so it does not matter how many times we ask */
+    public function emails(DateTimeImmutable $now): array
+    {
+        if (!$this->isOpen()) {
             return [];
         }
 
@@ -110,8 +153,8 @@ final readonly class TransferInvoice
         return array_map(fn (TransferNotice $notice) => new SendTransferEmail(
             $notice,
             $this->id->toString(),
-            $this->issued->number,
-            $pdfPath,
+            $this->proforma->number,
+            $this->pdfPath(),
             $this->dueOn,
             $this->iban,
             $this->bic,

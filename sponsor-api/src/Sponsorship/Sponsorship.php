@@ -186,7 +186,7 @@ final class Sponsorship extends BasicAggregateRoot
         }
     }
 
-    /** The payment for the first period or for a renewal arrived, or the next invoice for a bank transfer was issued. */
+    /** The payment for the first period or for a renewal arrived, or the next proforma invoice for a bank transfer was issued. */
     public function periodPaid(Period $period): void
     {
         if ($this->status->allows(SponsorshipActivated::class)) {

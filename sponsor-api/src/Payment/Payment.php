@@ -27,7 +27,7 @@ use Patchlevel\EventSourcing\Attribute\Apply;
 use Patchlevel\EventSourcing\Attribute\Id;
 
 /**
- * One invoice in Stripe, or in Fakturoid for a bank transfer. Everything here already happened there, so nothing is refused: a fact we know, or one that a
+ * One invoice in Stripe, or one proforma invoice in Fakturoid for a bank transfer. Everything here already happened there, so nothing is refused: a fact we know, or one that a
  * later fact replaced, is not recorded again.
  */
 #[Aggregate('payment')]
@@ -106,7 +106,7 @@ final class Payment extends BasicAggregateRoot
         return true;
     }
 
-    /** The transfer that was matched to the invoice belonged elsewhere. */
+    /** The transfer that was matched to the proforma invoice belonged elsewhere. */
     public function notPaidAfterAll(): void
     {
         if ($this->status === PaymentStatus::Succeeded) {

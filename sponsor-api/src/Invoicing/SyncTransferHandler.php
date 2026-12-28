@@ -3,8 +3,10 @@
 namespace App\Invoicing;
 
 use App\Email\SendEndingEmail;
+use App\Email\SendPaymentEmail;
 use App\Infrastructure\Database\Transaction;
 use App\Payment\Payment;
+use App\Payment\PaymentId;
 use App\Sponsor\PersonalDataRepository;
 use App\Sponsor\Sponsor;
 use App\Sponsor\SponsorId;
@@ -28,7 +30,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 /**
  * Asks Fakturoid for what the sponsorship needs, and records what happened there. Repeating it changes nothing.
  *
- * Two of these must not run for one sponsorship at the same time, because Fakturoid would create two invoices.
+ * Two of these must not run for one sponsorship at the same time, because Fakturoid would ask for the money twice.
  */
 #[AsMessageHandler]
 final readonly class SyncTransferHandler
@@ -79,7 +81,7 @@ final readonly class SyncTransferHandler
         } else {
             $generator = $this->fakturoid->findGenerator($generatorId);
             if ($generator === null) {
-                $this->end($id, $row->isCancelled() ? EndReason::Cancelled : EndReason::NotPaid);
+                $this->end($id, $sponsorId, $row->isCancelled() ? EndReason::Cancelled : EndReason::NotPaid);
 
                 return;
             }
@@ -87,16 +89,17 @@ final readonly class SyncTransferHandler
             $this->issueUpgrades($id, $sponsorId);
         }
 
-        $this->recordInvoices($id, $sponsorId);
+        $invoices = $this->recordInvoices($id, $sponsorId);
         if (!isset($generator)) {
             return;
         }
 
         // the renewal may have just been recorded
         $row = $this->portal->find($message->sponsorshipId) ?? $row;
-        if ($row->hasRunOut($this->clock->now())) {
+        if ($row->hasRunOut($this->clock->now()) || ($row->isCancelled() && TransferInvoice::isYearUnpaid($invoices))) {
+            // an interrupted attempt goes on above, where the generator is missing
             $this->fakturoid->deleteGenerator($generator->id);
-            $this->end($id, EndReason::Cancelled);
+            $this->end($id, $sponsorId, EndReason::Cancelled);
 
             return;
         }
@@ -110,9 +113,16 @@ final readonly class SyncTransferHandler
         }
     }
 
-    private function end(SponsorshipId $id, EndReason $reason): void
+    /** Nobody waits for the money after the end. */
+    private function end(SponsorshipId $id, SponsorId $sponsorId, EndReason $reason): void
     {
-        $this->sponsorships->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->end($reason));
+        foreach ($this->fakturoid->transferInvoices($sponsorId, $id) as $invoice) {
+            if ($invoice->isOpen()) {
+                $this->fakturoid->cancelProforma($invoice->proforma->id);
+            }
+        }
+
+        $this->recordInvoices($id, $sponsorId, $reason);
         $this->bus->dispatch(new SendEndingEmail($id->toString()));
     }
 
@@ -152,45 +162,76 @@ final readonly class SyncTransferHandler
         }
     }
 
-    private function recordInvoices(SponsorshipId $id, SponsorId $sponsorId): void
+    /**
+     * @param ?EndReason $end set when the sponsorship ends with it
+     * @return list<TransferInvoice>
+     */
+    private function recordInvoices(SponsorshipId $id, SponsorId $sponsorId, ?EndReason $end = null): array
     {
         $invoices = $this->fakturoid->transferInvoices($sponsorId, $id);
-        $this->sponsorships->update($id, function (Sponsorship $sponsorship) use ($id, $invoices): void {
+        $this->sponsorships->update($id, function (Sponsorship $sponsorship) use ($id, $invoices, $end): void {
             foreach ($invoices as $invoice) {
                 $payment = $this->payments->has($invoice->id) ? $this->payments->load($invoice->id) : null;
                 $this->payments->save(TransferInvoiceRecorder::record($invoice, $payment, $id, $sponsorship));
-                if (!$this->invoices->has($invoice->id)) {
-                    $this->invoices->save(Invoice::issue($invoice->id, $invoice->issued, $invoice->vatTreatment, $invoice->tags));
+                if ($invoice->invoice !== null) {
+                    $this->recordIssued($invoice, $invoice->invoice);
                 }
             }
 
-            $sponsorship->transfersChecked(array_any($invoices, static fn (TransferInvoice $invoice) => $invoice->isOverdue));
+            if ($end === null) {
+                $sponsorship->transfersChecked(array_any($invoices, static fn (TransferInvoice $invoice) => $invoice->isOverdue));
+            } else {
+                $sponsorship->end($end);
+            }
         });
 
         foreach ($invoices as $invoice) {
-            foreach ($invoice->emails($this->storePdf($invoice), $this->clock->now()) as $email) {
+            if ($invoice->invoice !== null) {
+                $this->bus->dispatch($this->storePdf($invoice->id, $invoice->invoice));
+            }
+
+            foreach ($invoice->emails($this->clock->now()) as $email) {
+                $this->storeProformaPdf($invoice);
                 $this->bus->dispatch($email);
             }
         }
+
+        return $invoices;
     }
 
-    /** @return string its path */
-    private function storePdf(TransferInvoice $invoice): string
+    private function recordIssued(TransferInvoice $transfer, FakturoidInvoice $issued): void
     {
-        $path = $this->invoices->load($invoice->id)->pdfPath();
-        if ($path !== null) {
-            return $path;
+        if ($this->invoices->has($transfer->id)) {
+            $invoice = $this->invoices->load($transfer->id);
+            $invoice->issuedAgain($issued, $transfer->vatTreatment, $transfer->tags);
+        } else {
+            $invoice = Invoice::issue($transfer->id, $issued, $transfer->vatTreatment, $transfer->tags);
         }
 
-        $path = $invoice->id->toString() . '.pdf';
-        $this->invoicesStorage->write($path, $this->fakturoid->downloadPdf($invoice->issued->id));
-        $this->transaction->run(function () use ($invoice, $path): void {
-            $stored = $this->invoices->load($invoice->id);
-            $stored->pdfStored($path);
-            $this->invoices->save($stored);
-        });
+        $this->invoices->save($invoice);
+    }
 
-        return $path;
+    /** @return SendPaymentEmail with it */
+    private function storePdf(PaymentId $id, FakturoidInvoice $issued): SendPaymentEmail
+    {
+        if ($this->invoices->load($id)->pdfPath() === null) {
+            $path = sprintf('%s-%d.pdf', $id->toString(), $issued->id);
+            $this->invoicesStorage->write($path, $this->fakturoid->downloadPdf($issued->id));
+            $this->transaction->run(function () use ($id, $path): void {
+                $invoice = $this->invoices->load($id);
+                $invoice->pdfStored($path);
+                $this->invoices->save($invoice);
+            });
+        }
+
+        return $this->invoices->load($id)->nextMessage();
+    }
+
+    private function storeProformaPdf(TransferInvoice $invoice): void
+    {
+        if (!$this->invoicesStorage->fileExists($invoice->pdfPath())) {
+            $this->invoicesStorage->write($invoice->pdfPath(), $this->fakturoid->downloadPdf($invoice->proforma->id));
+        }
     }
 
     /** Fakturoid repeats what we told it, so it has to hear about another tier, and before each invoice about the VAT. */

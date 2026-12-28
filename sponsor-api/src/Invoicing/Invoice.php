@@ -41,6 +41,18 @@ final class Invoice extends BasicAggregateRoot
         return $self;
     }
 
+    /**
+     * Deleting the invoice in Fakturoid takes the payment back from a proforma invoice, and the next payment gets another one.
+     *
+     * @param list<string> $tags
+     */
+    public function issuedAgain(FakturoidInvoice $issued, VatTreatment $vatTreatment, array $tags): void
+    {
+        if ($this->fakturoidId !== $issued->id) {
+            $this->recordThat(new InvoiceIssued($this->id, $issued->id, $issued->number, $vatTreatment, $tags));
+        }
+    }
+
     public function fakturoidId(): int
     {
         return $this->fakturoidId;
@@ -71,7 +83,7 @@ final class Invoice extends BasicAggregateRoot
     /** What to do once nothing is left to do about the invoice. */
     public function nextMessage(): SendPaymentEmail
     {
-        return new SendPaymentEmail($this->id->toString(), $this->number, $this->pdfPath ?? throw new LogicException('Store the PDF first.'));
+        return new SendPaymentEmail($this->id->toString(), $this->fakturoidId, $this->number, $this->pdfPath ?? throw new LogicException('Store the PDF first.'));
     }
 
     public function settled(string $paidOn): void
@@ -101,6 +113,7 @@ final class Invoice extends BasicAggregateRoot
         $this->id = $event->paymentId;
         $this->fakturoidId = $event->fakturoidId;
         $this->number = $event->number;
+        $this->pdfPath = null;
     }
 
     #[Apply(InvoiceSettled::class)]
