@@ -17,7 +17,6 @@ use App\Sponsorship\Tier;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Patchlevel\EventSourcing\Repository\Repository;
-use Patchlevel\EventSourcing\Repository\RepositoryManager;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -81,7 +80,6 @@ final class SavingEventsTest extends KernelTestCase
         $other = new Kernel(self::$kernel->getEnvironment(), self::$kernel->isDebug());
         $other->boot();
         $otherContainer = $other->getContainer()->get('test.service_container');
-        self::assertInstanceOf(ContainerInterface::class, $otherContainer);
 
         $attempts = 0;
         self::transaction()->run(function () use (&$attempts, $otherContainer): void {
@@ -135,7 +133,6 @@ final class SavingEventsTest extends KernelTestCase
     private function portal(): PortalSponsorship
     {
         $repository = self::getContainer()->get(PortalSponsorshipRepository::class);
-        self::assertInstanceOf(PortalSponsorshipRepository::class, $repository);
         $sponsorship = $repository->find($this->id->toString());
         self::assertNotNull($sponsorship);
 
@@ -144,25 +141,18 @@ final class SavingEventsTest extends KernelTestCase
 
     private static function connection(): Connection
     {
-        $connection = self::getContainer()->get(Connection::class);
-        self::assertInstanceOf(Connection::class, $connection);
-
-        return $connection;
+        return self::getContainer()->get(Connection::class);
     }
 
     private static function transaction(?ContainerInterface $container = null): Transaction
     {
-        $transaction = ($container ?? self::getContainer())->get(Transaction::class);
-        self::assertInstanceOf(Transaction::class, $transaction);
-
-        return $transaction;
+        return ($container ?? self::getContainer())->get(Transaction::class);
     }
 
     /** @return Repository<Sponsorship> */
     private static function repository(?ContainerInterface $container = null): Repository
     {
         $manager = ($container ?? self::getContainer())->get('test.repository_manager');
-        self::assertInstanceOf(RepositoryManager::class, $manager);
 
         return $manager->get(Sponsorship::class);
     }

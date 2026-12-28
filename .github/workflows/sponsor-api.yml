@@ -57,9 +57,13 @@ jobs:
       - name: "Composer"
         run: "composer validate --strict"
 
+      - name: "Composer dependencies"
+        if: "!cancelled()"
+        run: "vendor/bin/composer-dependency-analyser"
+
       - name: "PHPStan"
         if: "!cancelled()"
-        run: "vendor/bin/phpstan"
+        run: "APP_ENV=test bin/console cache:warmup && vendor/bin/phpstan"
 
       - name: "Coding standard"
         if: "!cancelled()"
