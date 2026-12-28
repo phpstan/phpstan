@@ -115,6 +115,12 @@ parameters:
 			path: repo/src/DbUtils.php
 
 		-
+			message: '#^Offset ''count'' might not exist on non\-empty\-array\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: repo/src/Glpi/Api/APIRest.php
+
+		-
 			message: '#^Access to undefined constant CommonDBTM\:\:SEEPRIVATE\.$#'
 			identifier: classConstant.notFound
 			count: 1

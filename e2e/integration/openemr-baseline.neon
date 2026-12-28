@@ -727,7 +727,31 @@ parameters:
 			path: repo/src/Billing/Claim.php
 
 		-
-			message: '#^Offset ''message'' might not exist on array\{type\?\: string, benefit_type\?\: mixed, start_date\: string, end_date\: string, coverage_level\?\: mixed, coverage_type\?\: mixed, plan_type\?\: mixed, plan_description\?\: string, \.\.\.\}\.$#'
+			message: '#^Offset ''context'' might not exist on array\{id\: int, parent\: int, error\: int, context\?\: literal\-string&non\-falsy\-string, start_date\?\: ''''\|non\-falsy\-string, end_date\?\: ''''\|non\-falsy\-string, 1\?\: string\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: repo/src/Billing/EDI270.php
+
+		-
+			message: '#^Offset ''context'' might not exist on array\{id\: int\<min, 0\>\|int\<3, max\>, parent\: int, error\: int, context\?\: literal\-string&non\-falsy\-string, start_date\?\: ''''\|non\-falsy\-string, end_date\?\: ''''\|non\-falsy\-string, 1\?\: string\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: repo/src/Billing/EDI270.php
+
+		-
+			message: '#^Offset ''end_date'' might not exist on array\{id\: int, parent\: int, error\: int, context\: ''EB'', start_date\?\: ''''\|non\-falsy\-string, end_date\?\: ''''\|non\-falsy\-string, 1\?\: string\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: repo/src/Billing/EDI270.php
+
+		-
+			message: '#^Offset ''message'' might not exist on array\{type\?\: string, benefit_type\?\: mixed, start_date\: ''''\|non\-falsy\-string, end_date\: ''''\|non\-falsy\-string, coverage_level\?\: mixed, coverage_type\?\: mixed, plan_type\?\: mixed, plan_description\?\: string, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: repo/src/Billing/EDI270.php
+
+		-
+			message: '#^Offset ''start_date'' might not exist on array\{id\: int, parent\: int, error\: int, context\: ''EB'', start_date\?\: ''''\|non\-falsy\-string, end_date\?\: ''''\|non\-falsy\-string, 1\?\: string\}\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
 			path: repo/src/Billing/EDI270.php
