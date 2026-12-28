@@ -67,7 +67,7 @@ final readonly class ChangeHandler
     public function change(SponsorId $sponsorId, Plan $new, ?int $expectedTotal): ?string
     {
         $id = $this->sponsorships->findRunning($sponsorId);
-        $this->finishPrevious($id);
+        $this->stopUnpaidUpgrade($id);
         $upgrade = $this->prices($sponsorId, $new)->now;
         if ($upgrade?->price->total !== $expectedTotal) {
             throw new PriceChanged('The price of the change is different now.');
@@ -121,7 +121,7 @@ final readonly class ChangeHandler
     }
 
     /** Somebody who left the payment of an upgrade unfinished may choose again. So may somebody whose request to Stripe failed. */
-    private function finishPrevious(SponsorshipId $id): void
+    public function stopUnpaidUpgrade(SponsorshipId $id): void
     {
         $sponsorship = $this->sponsorships->load($id);
         if ($sponsorship->requestedPlan() === null) {

@@ -3,13 +3,17 @@
 namespace App\Tests\Sandbox;
 
 use App\Infrastructure\Database\Transaction;
+use App\Sponsor\BillingDetails;
+use App\Sponsor\PersonalDataRepository;
 use App\Sponsor\SponsorId;
 use App\Sponsorship\Plan;
 use App\Sponsorship\Sponsorship;
 use App\Sponsorship\SponsorshipId;
 use App\Stripe\StripeSignupClient;
+use App\Tests\TestAccount;
 use App\Vat\VatTreatment;
 use DateTimeImmutable;
+use Doctrine\DBAL\Connection;
 use Patchlevel\EventSourcing\Repository\RepositoryManager;
 use PHPUnit\Framework\Assert;
 use Stripe\Invoice;
@@ -32,6 +36,34 @@ final readonly class ClockedSponsorship
         public Invoice $firstInvoice,
     )
     {
+    }
+
+    /** The only sponsorship in the database, of a sponsor from Czechia who is signed in for two months. */
+    public static function startAlone(
+        KernelBrowser $client,
+        StripeClient $stripe,
+        StripeSignupClient $signups,
+        RepositoryManager $repositories,
+        Transaction $transaction,
+        PersonalDataRepository $personalData,
+        Connection $connection,
+        Plan $plan,
+    ): self
+    {
+        foreach (['event_store', 'personal_data', 'portal_sponsorship', 'account', 'cache_items'] as $table) {
+            $connection->executeStatement('DELETE FROM ' . $table);
+        }
+
+        $account = TestAccount::create(
+            $repositories,
+            $transaction,
+            $personalData,
+            new BillingDetails('Test', 'test@example.com', 'Street 1', 'City', '11000', 'CZ', null),
+            new DateTimeImmutable('+1 month'),
+        );
+        $client->getCookieJar()->set($account->session);
+
+        return self::start($client, $stripe, $signups, $repositories, $transaction, $account->id, $plan, VatTreatment::Czech);
     }
 
     public static function start(
@@ -92,15 +124,21 @@ final readonly class ClockedSponsorship
         return $this->stripe->subscriptions->retrieve($this->subscriptionId);
     }
 
+    /** @param array<string, string> $metadata */
+    public function cancelAtPeriodEnd(bool $isCancelled, array $metadata = []): Subscription
+    {
+        return $this->stripe->subscriptions->update($this->subscriptionId, ['cancel_at_period_end' => $isCancelled, 'metadata' => $metadata]);
+    }
+
     /** @return non-empty-list<Invoice> the newest first */
     public function invoices(): array
     {
         return self::invoicesOf($this->stripe, $this->subscriptionId);
     }
 
-    public function send(string $type, Invoice $invoice): void
+    public function send(string $type, Invoice | Subscription $object): void
     {
-        $payload = json_encode(['object' => 'event', 'type' => $type, 'data' => ['object' => $invoice]], JSON_THROW_ON_ERROR);
+        $payload = json_encode(['object' => 'event', 'type' => $type, 'data' => ['object' => $object]], JSON_THROW_ON_ERROR);
         $this->client->request('POST', '/stripe/webhook', server: [
             'HTTP_STRIPE_SIGNATURE' => WebhookSignature::generateSignatureHeader($payload, 'whsec_missing'),
         ], content: $payload);

@@ -2,6 +2,7 @@
 
 namespace App\Invoicing;
 
+use App\Email\SendEndingEmail;
 use App\Infrastructure\Database\Transaction;
 use App\Payment\Payment;
 use App\Sponsor\PersonalDataRepository;
@@ -78,7 +79,7 @@ final readonly class SyncTransferHandler
         } else {
             $generator = $this->fakturoid->findGenerator($generatorId);
             if ($generator === null) {
-                $this->sponsorships->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->end(EndReason::NotPaid));
+                $this->end($id, $row->isCancelled() ? EndReason::Cancelled : EndReason::NotPaid);
 
                 return;
             }
@@ -87,10 +88,32 @@ final readonly class SyncTransferHandler
         }
 
         $this->recordInvoices($id, $sponsorId);
-        if (isset($generator)) {
-            // the renewal may have just been recorded
-            $this->updateGenerator($generator, $sponsorId, $this->portal->find($message->sponsorshipId) ?? $row);
+        if (!isset($generator)) {
+            return;
         }
+
+        // the renewal may have just been recorded
+        $row = $this->portal->find($message->sponsorshipId) ?? $row;
+        if ($row->hasRunOut($this->clock->now())) {
+            $this->fakturoid->deleteGenerator($generator->id);
+            $this->end($id, EndReason::Cancelled);
+
+            return;
+        }
+
+        if ($generator->isActive === $row->isCancelled()) {
+            $this->fakturoid->switchGenerator($generator->id, !$row->isCancelled());
+        }
+
+        if (!$row->isCancelled()) {
+            $this->updateGenerator($generator, $sponsorId, $row);
+        }
+    }
+
+    private function end(SponsorshipId $id, EndReason $reason): void
+    {
+        $this->sponsorships->update($id, static fn (Sponsorship $sponsorship) => $sponsorship->end($reason));
+        $this->bus->dispatch(new SendEndingEmail($id->toString()));
     }
 
     /** Its first invoice is issued within seconds. */

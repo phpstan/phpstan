@@ -5,18 +5,32 @@ namespace App\Tests\Unit\Email;
 use App\Email\EmailId;
 use App\Email\TransferNotice;
 use App\Payment\PaymentId;
+use App\Sponsorship\Ending;
+use App\Sponsorship\EndReason;
 use App\Sponsorship\SponsorshipId;
+use App\Sponsorship\Tier;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(EmailId::class)]
 #[CoversClass(PaymentId::class)]
+#[UsesClass(Ending::class)]
 final class EmailIdTest extends TestCase
 {
     public function testEachTransferNoticeIsSentOnceForEachInvoice(): void
     {
         self::assertSame('transfer-overdue-fakturoid-42', EmailId::ofTransfer(PaymentId::ofFakturoidInvoice(42), TransferNotice::Overdue)->toString());
+    }
+
+    public function testEveryCancellationAndTheEndAreConfirmedOnce(): void
+    {
+        $id = SponsorshipId::fromString('01941f29-7c00-7000-8000-000000000001');
+        $lastDay = new DateTimeImmutable('2027-02-01T12:00:00Z');
+
+        self::assertSame('ending-01941f29-7c00-7000-8000-000000000001-cancelled-2', EmailId::ofEnding($id, new Ending(Tier::SmallTeam, $lastDay, null, 2))->toString());
+        self::assertSame('ending-01941f29-7c00-7000-8000-000000000001-ended', EmailId::ofEnding($id, new Ending(Tier::SmallTeam, $lastDay, EndReason::Cancelled, 2))->toString());
     }
 
     public function testVatNoticeIsSentOnceForEachRenewal(): void

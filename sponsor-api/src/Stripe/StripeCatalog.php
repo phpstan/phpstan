@@ -2,10 +2,12 @@
 
 namespace App\Stripe;
 
+use App\Sponsorship\Initiator;
 use App\Sponsorship\Plan;
 use App\Sponsorship\Tier;
 use Stripe\Invoice;
 use Stripe\StripeObject;
+use Stripe\Subscription;
 
 /** The names under which our objects are found in the Stripe account that we share with PHPStan Pro. */
 final readonly class StripeCatalog
@@ -17,6 +19,9 @@ final readonly class StripeCatalog
 
     /** The VatTreatment that the tax rates on the subscription or invoice come from. */
     public const string VAT_TREATMENT = 'vat_treatment';
+
+    /** Set when the sponsor cancels in the portal, because Stripe tells us before we have recorded it. */
+    public const string CANCELLED_BY = 'cancelled_by';
 
     public const string ONE_TIME_PRODUCT = 'sponsorship-one-time';
 
@@ -46,6 +51,15 @@ final readonly class StripeCatalog
     public static function isOurs(array $metadata): bool
     {
         return ($metadata['app'] ?? null) === self::METADATA['app'];
+    }
+
+    /** @return ?Initiator null when the subscription will be renewed */
+    public static function cancelledBy(Subscription $subscription): ?Initiator
+    {
+        // cancel_at_period_end sets it too
+        return $subscription->cancel_at === null
+            ? null
+            : Initiator::tryFrom(self::metadata($subscription->metadata)[self::CANCELLED_BY] ?? '') ?? Initiator::PHPStan;
     }
 
     /** @return array<string, string> its own, and what the subscription said when the invoice was created */

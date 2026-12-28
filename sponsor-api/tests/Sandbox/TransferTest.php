@@ -22,7 +22,7 @@ use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\Mime\Email;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-/** The whole life of one sponsorship paid by bank transfer. There must be no other test that creates a recurring invoice. */
+/** The whole life of two sponsorships paid by bank transfer, one after the other. There must be no other test that creates a recurring invoice. */
 #[CoversNothing]
 final class TransferTest extends WebTestCase
 {
@@ -37,11 +37,14 @@ final class TransferTest extends WebTestCase
         $this->fakturoid = FakturoidTestAccount::connect();
         $this->fakturoid->deleteGenerators();
         $client = self::createClient();
+        $client->disableReboot();
         self::getContainer()->set(HttpClientInterface::class, new MockHttpClient([
             new JsonMockResponse(['valid' => true, 'requestIdentifier' => 'WAPIAAAAY1']),
             // asked by both daily commands before the renewal
             new JsonMockResponse(['valid' => false]),
             new JsonMockResponse(['valid' => false]),
+            // the second signup
+            new JsonMockResponse(['valid' => true, 'requestIdentifier' => 'WAPIAAAAY2']),
         ]));
         foreach (['event_store', 'personal_data', 'portal_sponsorship', 'account', 'cache_items'] as $table) {
             self::connection()->executeStatement('DELETE FROM ' . $table);
@@ -56,9 +59,10 @@ final class TransferTest extends WebTestCase
         } finally {
             Clock::set(new NativeClock());
             $this->fakturoid->deleteGenerators();
-            $id = self::connection()->fetchOne('SELECT id FROM portal_sponsorship');
-            foreach (is_string($id) ? $this->fakturoid->transferInvoices($id) : [] as $invoice) {
-                $this->fakturoid->takeInvoices((string) $invoice['custom_id']);
+            foreach (self::connection()->fetchFirstColumn('SELECT id FROM portal_sponsorship') as $id) {
+                foreach ($this->fakturoid->transferInvoices(self::string($id)) as $invoice) {
+                    $this->fakturoid->takeInvoices((string) $invoice['custom_id']);
+                }
             }
         }
     }
@@ -67,23 +71,13 @@ final class TransferTest extends WebTestCase
     {
         $today = new DateTimeImmutable('today', new DateTimeZone('Europe/Prague'));
 
-        // signing up
-        $client->jsonRequest('POST', '/sponsorships', [
-            'billing' => self::BILLING,
-            'plan' => ['tier' => 'bronze-company', 'frequency' => 'annual'],
-            'oneTimeAmount' => null,
-            'expectedTotal' => 1200_00,
-            'byTransfer' => true,
-        ]);
-        self::assertResponseStatusCodeSame(201);
-        self::assertSame('{"clientSecret":null}', $client->getResponse()->getContent());
+        self::signUp($client);
         self::assertSame([
             'sponsor.registered', 'access.signed_in', 'sponsor.vat_id_checked', 'sponsorship.started', 'sponsorship.activated',
             'sponsorship.fakturoid_generator_linked', 'payment.requested', 'invoice.issued', 'invoice.pdf_stored', 'email.sent',
         ], $this->newEvents());
 
-        $id = self::connection()->fetchOne('SELECT id FROM portal_sponsorship');
-        self::assertIsString($id);
+        $id = self::string(self::connection()->fetchOne('SELECT id FROM portal_sponsorship'));
         [$first] = $this->fakturoid->transferInvoices($id);
         $day = $today->format('d. m. Y');
         $nextYear = $today->modify('+1 year');
@@ -122,9 +116,8 @@ final class TransferTest extends WebTestCase
         $invoices = $this->fakturoid->transferInvoices($id);
         self::assertCount(2, $invoices);
         self::assertSame(2400.0, (float) $invoices[1]['total']);
-        $generatorId = self::connection()->fetchOne("SELECT event_payload::json->>'fakturoidGeneratorId' FROM event_store WHERE event_name = 'sponsorship.fakturoid_generator_linked'");
-        self::assertIsNumeric($generatorId);
-        $generator = $this->fakturoid->generator((int) $generatorId);
+        $generatorId = self::generatorId();
+        $generator = $this->fakturoid->generator($generatorId);
         self::assertSame(['3600.0', ['phpstan-sponsorship', 'silver-company', 'customer-eu', 'reverse-charge']], [$generator['subtotal'], $generator['tags']]);
         self::assertIsArray($generator['lines']);
         self::assertCount(1, $generator['lines']);
@@ -144,7 +137,7 @@ final class TransferTest extends WebTestCase
         Clock::set(new MockClock($nextYear->modify('-10 days')));
         $this->sync();
         self::assertSame(['sponsor.vat_id_checked'], $this->newEvents());
-        $generator = $this->fakturoid->generator((int) $generatorId);
+        $generator = $this->fakturoid->generator($generatorId);
         self::assertSame(
             ['4356.0', ['phpstan-sponsorship', 'silver-company', 'customer-eu'], false],
             [$generator['total'], $generator['tags'], $generator['transferred_tax_liability']],
@@ -171,11 +164,67 @@ final class TransferTest extends WebTestCase
         );
 
         // we end it by deleting the generator
-        $this->fakturoid->deleteGenerator((int) $generatorId);
+        $this->fakturoid->deleteGenerator($generatorId);
         $this->sync();
-        self::assertSame(['sponsorship.ended'], $this->newEvents());
+        self::assertSame(['sponsorship.ended', 'email.sent'], $this->newEvents());
         $this->sync();
         self::assertSame([], $this->newEvents());
+
+        $this->liveAgain($client, $nextYear);
+    }
+
+    /** The same sponsor starts another one, cancels it, and it runs out. */
+    private function liveAgain(KernelBrowser $client, DateTimeImmutable $nextYear): void
+    {
+        self::signUp($client);
+        self::assertSame([
+            'sponsor.vat_id_checked', 'sponsorship.started', 'sponsorship.activated',
+            'sponsorship.fakturoid_generator_linked', 'payment.requested', 'invoice.issued', 'invoice.pdf_stored', 'email.sent',
+        ], $this->newEvents());
+        $generatorId = self::generatorId();
+        self::assertTrue($this->fakturoid->generator($generatorId)['active']);
+
+        $client->request('POST', '/sponsorship/cancellation');
+        self::assertResponseStatusCodeSame(204);
+        self::assertSame(['sponsorship.cancelled', 'email.sent'], $this->newEvents());
+        self::assertFalse($this->fakturoid->generator($generatorId)['active']);
+        $this->sync();
+        self::assertSame([], $this->newEvents());
+
+        $client->request('DELETE', '/sponsorship/cancellation');
+        self::assertResponseStatusCodeSame(204);
+        self::assertSame(['sponsorship.resumed'], $this->newEvents());
+        $generator = $this->fakturoid->generator($generatorId);
+        self::assertSame([true, $nextYear->format('Y-m-d')], [$generator['active'], $generator['next_occurrence_on']]);
+
+        $client->request('POST', '/sponsorship/cancellation');
+        self::assertSame(['sponsorship.cancelled', 'email.sent'], $this->newEvents());
+        Clock::set(new MockClock($nextYear->modify('+1 day')));
+        $this->sync();
+        self::assertSame(['sponsorship.ended', 'email.sent'], $this->newEvents());
+        self::assertNotContains($generatorId, $this->fakturoid->generatorIds());
+    }
+
+    private static function signUp(KernelBrowser $client): void
+    {
+        $client->jsonRequest('POST', '/sponsorships', [
+            'billing' => self::BILLING,
+            'plan' => ['tier' => 'bronze-company', 'frequency' => 'annual'],
+            'oneTimeAmount' => null,
+            'expectedTotal' => 1200_00,
+            'byTransfer' => true,
+        ]);
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame('{"clientSecret":null}', $client->getResponse()->getContent());
+    }
+
+    /** Of the latest sponsorship. */
+    private static function generatorId(): int
+    {
+        $id = self::connection()->fetchOne("SELECT event_payload::json->>'fakturoidGeneratorId' FROM event_store WHERE event_name = 'sponsorship.fakturoid_generator_linked' ORDER BY id DESC LIMIT 1");
+        self::assertIsNumeric($id);
+
+        return (int) $id;
     }
 
     private function sync(): void

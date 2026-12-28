@@ -4,6 +4,7 @@ namespace App\Tests\Unit\Sponsorship;
 
 use App\Sponsor\SponsorId;
 use App\Sponsorship\Collection;
+use App\Sponsorship\Ending;
 use App\Sponsorship\EndReason;
 use App\Sponsorship\Event\OneTimeSponsorshipStarted;
 use App\Sponsorship\Event\ScheduledChangeDropped;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(Sponsorship::class)]
+#[CoversClass(Ending::class)]
 #[CoversClass(OneTimeSponsorshipStarted::class)]
 #[CoversClass(SponsorshipActivated::class)]
 #[CoversClass(SponsorshipCancelled::class)]
@@ -193,7 +195,7 @@ final class SponsorshipTest extends AggregateRootTestCase
             ->when(static function (Sponsorship $sponsorship): void {
                 $sponsorship->renewalFailed(null);
                 $sponsorship->periodPaid(self::february());
-                $sponsorship->cancel(Initiator::Sponsor);
+                $sponsorship->cancel(Initiator::Sponsor, self::midJanuary());
             })
             ->then(new SponsorshipRenewed(self::february()));
     }
@@ -372,8 +374,8 @@ final class SponsorshipTest extends AggregateRootTestCase
         $this
             ->given(...self::active())
             ->when(static function (Sponsorship $sponsorship): void {
-                $sponsorship->cancel(Initiator::PHPStan);
-                $sponsorship->cancel(Initiator::Sponsor);
+                $sponsorship->cancel(Initiator::PHPStan, self::midJanuary());
+                $sponsorship->cancel(Initiator::Sponsor, self::midJanuary());
             })
             ->then(new SponsorshipCancelled(self::january()->end, Initiator::PHPStan));
     }
@@ -382,8 +384,83 @@ final class SponsorshipTest extends AggregateRootTestCase
     {
         $this
             ->given(...self::active(), ...[new SponsorshipChangeScheduled(self::smallTeam(), 30_00, self::january()->end)])
-            ->when(static fn (Sponsorship $sponsorship) => $sponsorship->cancel(Initiator::Sponsor))
+            ->when(static fn (Sponsorship $sponsorship) => $sponsorship->cancel(Initiator::Sponsor, self::midJanuary()))
             ->then(new ScheduledChangeDropped(), new SponsorshipCancelled(self::january()->end, Initiator::Sponsor));
+    }
+
+    /** @param list<object> $given */
+    #[DataProvider('unpaidRenewals')]
+    public function testCancellingAfterThePaidPeriodEndsIt(array $given): void
+    {
+        $this
+            ->given(...$given)
+            ->when(static fn (Sponsorship $sponsorship) => $sponsorship->cancel(Initiator::Sponsor, self::january()->end))
+            ->then(new SponsorshipEnded(EndReason::Cancelled));
+    }
+
+    /** @return iterable<string, array{list<object>}> */
+    public static function unpaidRenewals(): iterable
+    {
+        yield 'Stripe has just drafted the invoice' => [[...self::active(), new SponsorshipChangeScheduled(self::smallTeam(), 30_00, self::january()->end)]];
+        yield 'the card was declined' => [[...self::active(), new SponsorshipFellOverdue(null)]];
+    }
+
+    public function testFollowsWhatWeDoInStripe(): void
+    {
+        $this
+            ->given(...self::active())
+            ->when(static function (Sponsorship $sponsorship): void {
+                $sponsorship->cancellationReported(null, self::midJanuary());
+                $sponsorship->cancellationReported(Initiator::PHPStan, self::midJanuary());
+                $sponsorship->cancellationReported(Initiator::PHPStan, self::midJanuary());
+                self::assertNotNull($sponsorship->ending());
+                $sponsorship->cancellationReported(null, self::midJanuary());
+                $sponsorship->cancellationReported(null, self::midJanuary());
+            })
+            ->then(new SponsorshipCancelled(self::january()->end, Initiator::PHPStan), new SponsorshipResumed(self::january()->end));
+    }
+
+    /** @param list<object> $given */
+    #[DataProvider('beforeTheNextPayment')]
+    public function testCancellationInStripeWaitsForThePaymentOnceThePeriodIsOver(array $given, ?Initiator $cancelledBy): void
+    {
+        $this
+            ->given(...$given)
+            ->when(static fn (Sponsorship $sponsorship) => $sponsorship->cancellationReported($cancelledBy, self::january()->end))
+            ->then();
+    }
+
+    /** @return iterable<string, array{list<object>, ?Initiator}> */
+    public static function beforeTheNextPayment(): iterable
+    {
+        yield 'cancelled while the card is charged again' => [[...self::active(), new SponsorshipFellOverdue(null)], Initiator::PHPStan];
+        yield 'late news about resuming' => [self::cancelled(), null];
+    }
+
+    /** @param list<object> $given */
+    #[DataProvider('endings')]
+    public function testSaysHowItEnds(array $given, ?Ending $ending): void
+    {
+        $this
+            ->given(...$given)
+            ->when(static fn (Sponsorship $sponsorship) => self::assertEquals($ending, $sponsorship->ending()))
+            ->then();
+    }
+
+    /** @return iterable<string, array{list<object>, ?Ending}> */
+    public static function endings(): iterable
+    {
+        $resumed = [...self::cancelled(), new SponsorshipResumed(self::january()->end)];
+        $cancelledAgain = [...$resumed, new SponsorshipCancelled(self::january()->end, Initiator::Sponsor)];
+
+        yield 'active' => [self::active(), null];
+        yield 'cancelled' => [self::cancelled(), new Ending(Tier::BronzeCompany, self::january()->end, null, 1)];
+        yield 'resumed' => [$resumed, null];
+        yield 'cancelled again' => [$cancelledAgain, new Ending(Tier::BronzeCompany, self::january()->end, null, 2)];
+        yield 'ended' => [[...$cancelledAgain, new SponsorshipEnded(EndReason::Cancelled)], new Ending(Tier::BronzeCompany, self::january()->end, EndReason::Cancelled, 2)];
+        yield 'not paid' => [[...self::active(), new SponsorshipEnded(EndReason::NotPaid)], new Ending(Tier::BronzeCompany, self::january()->end, EndReason::NotPaid, 0)];
+        yield 'abandoned' => [[self::started(), new SponsorshipAbandoned()], null];
+        yield 'one-time' => [[...self::paidOneTime(), new SponsorshipEnded(EndReason::DisputeLost)], null];
     }
 
     /** @param list<object> $given */
@@ -392,7 +469,7 @@ final class SponsorshipTest extends AggregateRootTestCase
     {
         $this
             ->given(...$given)
-            ->when(static fn (Sponsorship $sponsorship) => $sponsorship->cancel(Initiator::Sponsor))
+            ->when(static fn (Sponsorship $sponsorship) => $sponsorship->cancel(Initiator::Sponsor, self::midJanuary()))
             ->expectsException(SponsorshipRefused::class);
     }
 

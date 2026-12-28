@@ -3,13 +3,16 @@
 namespace App\Tests\Unit\Stripe;
 
 use App\Sponsorship\Frequency;
+use App\Sponsorship\Initiator;
 use App\Sponsorship\Plan;
 use App\Sponsorship\Tier;
 use App\Stripe\StripeCatalog;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Stripe\Invoice;
+use Stripe\Subscription;
 
 #[CoversClass(StripeCatalog::class)]
 #[CoversClass(Tier::class)]
@@ -50,6 +53,15 @@ final class StripeCatalogTest extends TestCase
         self::assertTrue(StripeCatalog::isOurs(['app' => 'phpstan-sponsors', 'sponsorship_id' => '1']));
         self::assertFalse(StripeCatalog::isOurs(['app' => 'pro']));
         self::assertFalse(StripeCatalog::isOurs([]));
+    }
+
+    /** @param array<string, string> $metadata */
+    #[TestWith([null, ['cancelled_by' => 'sponsor'], null])]
+    #[TestWith([1801440000, ['cancelled_by' => 'sponsor'], Initiator::Sponsor])]
+    #[TestWith([1801440000, [], Initiator::PHPStan])]
+    public function testCancelledBy(?int $cancelAt, array $metadata, ?Initiator $cancelledBy): void
+    {
+        self::assertSame($cancelledBy, StripeCatalog::cancelledBy(Subscription::constructFrom(['cancel_at' => $cancelAt, 'metadata' => $metadata])));
     }
 
     public function testItem(): void

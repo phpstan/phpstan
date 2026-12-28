@@ -3,14 +3,11 @@
 namespace App\Tests\Sandbox;
 
 use App\Infrastructure\Database\Transaction;
-use App\Sponsor\BillingDetails;
 use App\Sponsor\PersonalDataRepository;
 use App\Sponsorship\Frequency;
 use App\Sponsorship\Plan;
 use App\Sponsorship\Tier;
 use App\Stripe\StripeSignupClient;
-use App\Tests\TestAccount;
-use App\Vat\VatTreatment;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -162,30 +159,16 @@ final class ChangeTest extends WebTestCase
     private function start(Plan $plan): ClockedSponsorship
     {
         $container = self::getContainer();
-        $connection = $container->get(Connection::class);
-        foreach (['event_store', 'personal_data', 'portal_sponsorship', 'account', 'cache_items'] as $table) {
-            $connection->executeStatement('DELETE FROM ' . $table);
-        }
 
-        $repositories = $container->get('test.repository_manager');
-        $transaction = $container->get(Transaction::class);
-        $account = TestAccount::create(
-            $repositories,
-            $transaction,
-            $container->get(PersonalDataRepository::class),
-            new BillingDetails('Test', 'test@example.com', 'Street 1', 'City', '11000', 'CZ', null),
-        );
-        $this->client->getCookieJar()->set($account->session);
-
-        return $this->sponsorship = ClockedSponsorship::start(
+        return $this->sponsorship = ClockedSponsorship::startAlone(
             $this->client,
             $container->get(StripeClient::class),
             $container->get(StripeSignupClient::class),
-            $repositories,
-            $transaction,
-            $account->id,
+            $container->get('test.repository_manager'),
+            $container->get(Transaction::class),
+            $container->get(PersonalDataRepository::class),
+            $container->get(Connection::class),
             $plan,
-            VatTreatment::Czech,
         );
     }
 

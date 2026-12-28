@@ -3,6 +3,7 @@
 namespace App\Email;
 
 use App\Payment\PaymentId;
+use App\Sponsorship\Ending;
 use App\Sponsorship\SponsorshipId;
 use DateTimeImmutable;
 use Patchlevel\EventSourcing\Aggregate\AggregateRootId;
@@ -21,6 +22,12 @@ final readonly class EmailId implements AggregateRootId
     public static function ofTransfer(PaymentId $paymentId, TransferNotice $notice): self
     {
         return new self('transfer-' . $notice->value . '-' . $paymentId->toString());
+    }
+
+    /** One when it ends, and one each time it is cancelled before. */
+    public static function ofEnding(SponsorshipId $sponsorshipId, Ending $ending): self
+    {
+        return new self(sprintf('ending-%s-%s', $sponsorshipId->toString(), $ending->reason === null ? 'cancelled-' . $ending->cancellation : 'ended'));
     }
 
     /** One for each renewal. */

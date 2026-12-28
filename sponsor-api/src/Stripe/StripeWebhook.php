@@ -19,11 +19,12 @@ final readonly class StripeWebhook
         Event::INVOICE_PAYMENT_ACTION_REQUIRED,
         Event::INVOICE_VOIDED,
         Event::INVOICE_MARKED_UNCOLLECTIBLE,
+        Event::CUSTOMER_SUBSCRIPTION_UPDATED,
         Event::CUSTOMER_SUBSCRIPTION_DELETED,
     ];
 
-    /** @return StripeInvoiceChanged|StripeRenewalDrafted|StripeSubscriptionEnded|null null when the event is of no interest to us */
-    public static function message(Event $event): StripeInvoiceChanged | StripeRenewalDrafted | StripeSubscriptionEnded | null
+    /** @return StripeInvoiceChanged|StripeRenewalDrafted|StripeSubscriptionChanged|StripeSubscriptionEnded|null null when the event is of no interest to us */
+    public static function message(Event $event): StripeInvoiceChanged | StripeRenewalDrafted | StripeSubscriptionChanged | StripeSubscriptionEnded | null
     {
         if (!in_array($event->type, self::EVENTS, true)) {
             return null;
@@ -34,18 +35,26 @@ final readonly class StripeWebhook
             return self::invoiceMessage($event->type, $object);
         }
 
-        if ($object instanceof Subscription && StripeCatalog::isOurs(StripeCatalog::metadata($object->metadata))) {
-            return new StripeSubscriptionEnded(
-                StripeCatalog::metadata($object->metadata)[StripeCatalog::SPONSORSHIP_ID] ?? '',
-                match ($object->cancellation_details?->reason) {
-                    'payment_failed' => EndReason::NotPaid,
-                    'payment_disputed' => EndReason::DisputeLost,
-                    default => EndReason::Cancelled,
-                },
-            );
+        return $object instanceof Subscription ? self::subscriptionMessage($event->type, $object) : null;
+    }
+
+    private static function subscriptionMessage(string $type, Subscription $subscription): StripeSubscriptionChanged | StripeSubscriptionEnded | null
+    {
+        $metadata = StripeCatalog::metadata($subscription->metadata);
+        if (!StripeCatalog::isOurs($metadata)) {
+            return null;
         }
 
-        return null;
+        $sponsorshipId = $metadata[StripeCatalog::SPONSORSHIP_ID] ?? '';
+        if ($type === Event::CUSTOMER_SUBSCRIPTION_UPDATED) {
+            return new StripeSubscriptionChanged($subscription->id, $sponsorshipId);
+        }
+
+        return new StripeSubscriptionEnded($sponsorshipId, match ($subscription->cancellation_details?->reason) {
+            'payment_failed' => EndReason::NotPaid,
+            'payment_disputed' => EndReason::DisputeLost,
+            default => EndReason::Cancelled,
+        });
     }
 
     private static function invoiceMessage(string $type, Invoice $invoice): StripeInvoiceChanged | StripeRenewalDrafted | null

@@ -107,6 +107,7 @@ export type ViesAnswer = 'registered' | 'not-registered' | 'unavailable';
 
 export interface SponsorApi {
 	'DELETE /session': {request: undefined; response: undefined};
+	'DELETE /sponsorship/cancellation': {request: undefined; response: undefined};
 	'DELETE /sponsorship/change': {request: undefined; response: undefined};
 	'GET /account': {request: undefined; response: AccountResponse};
 	'GET /signup-form': {request: undefined; response: SignupFormResponse};
@@ -116,6 +117,7 @@ export interface SponsorApi {
 	[path: `POST /email-confirmations/${string}`]: {request: ConfirmEmailPayload; response: undefined};
 	'POST /session': {request: SignInPayload; response: undefined};
 	'POST /sign-in-links': {request: EmailPayload; response: undefined};
+	'POST /sponsorship/cancellation': {request: undefined; response: undefined};
 	'POST /sponsorship/change': {request: ChangePayload; response: PaymentResponse};
 	'POST /sponsorships': {request: Signup; response: PaymentResponse};
 }

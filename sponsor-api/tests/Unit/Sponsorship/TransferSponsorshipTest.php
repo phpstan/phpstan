@@ -15,6 +15,7 @@ use App\Sponsorship\Event\SponsorshipChangeScheduled;
 use App\Sponsorship\Event\SponsorshipEnded;
 use App\Sponsorship\Event\SponsorshipFellOverdue;
 use App\Sponsorship\Event\SponsorshipRenewed;
+use App\Sponsorship\Event\SponsorshipResumed;
 use App\Sponsorship\Event\SponsorshipStarted;
 use App\Sponsorship\Event\UpgradeInvoiced;
 use App\Sponsorship\Frequency;
@@ -131,6 +132,34 @@ final class TransferSponsorshipTest extends AggregateRootTestCase
             ->given(...self::active(), ...[new SponsorshipCancelled(self::year(2027)->end, Initiator::Sponsor)])
             ->when(static fn (Sponsorship $sponsorship) => $sponsorship->transfersChecked(true))
             ->then();
+    }
+
+    public function testCancelledYearIsNotRenewedEvenWhenItsInvoiceIsOverdue(): void
+    {
+        $december = new DateTimeImmutable('2027-12-31T21:59:59Z');
+        $this
+            ->given(...self::active(), ...[new SponsorshipFellOverdue(null)])
+            ->when(static function (Sponsorship $sponsorship) use ($december): void {
+                $sponsorship->cancel(Initiator::Sponsor, $december);
+                $sponsorship->resume($december);
+            })
+            ->then(new SponsorshipCancelled(self::year(2027)->end, Initiator::Sponsor), new SponsorshipResumed(self::year(2027)->end));
+    }
+
+    public function testCannotBeCancelledWhileFakturoidIssuesTheNextInvoice(): void
+    {
+        $this
+            ->given(...self::active())
+            ->when(static fn (Sponsorship $sponsorship) => $sponsorship->cancel(Initiator::Sponsor, new DateTimeImmutable('2027-12-31T22:00:00Z')))
+            ->expectsException(SponsorshipRefused::class);
+    }
+
+    public function testCannotBeResumedOnceFakturoidHasSkippedTheNextInvoice(): void
+    {
+        $this
+            ->given(...self::active(), ...[new SponsorshipCancelled(self::year(2027)->end, Initiator::Sponsor)])
+            ->when(static fn (Sponsorship $sponsorship) => $sponsorship->resume(new DateTimeImmutable('2027-12-31T22:00:00Z')))
+            ->expectsException(SponsorshipRefused::class);
     }
 
     public function testUpgradesStartAtOnceAndAreInvoicedOnce(): void

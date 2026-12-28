@@ -48,6 +48,7 @@
             <!-- Messages created by wiring -->
             <file>src/Access/SendConfirmationEmail.php</file>
             <file>src/Access/SendSignInLink.php</file>
+            <file>src/Email/SendEndingEmail.php</file>
             <file>src/Kernel.php</file>
         </exclude>
     </source>

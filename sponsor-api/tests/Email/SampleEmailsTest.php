@@ -3,6 +3,7 @@
 namespace App\Tests\Email;
 
 use App\Email\ConfirmationEmail;
+use App\Email\EndingEmail;
 use App\Email\PaymentEmail;
 use App\Email\SendTransferEmail;
 use App\Email\SignInEmail;
@@ -14,6 +15,8 @@ use App\Payment\PaymentId;
 use App\Payment\PaymentPurpose;
 use App\Sponsor\BillingDetails;
 use App\Sponsor\SponsorId;
+use App\Sponsorship\Ending;
+use App\Sponsorship\EndReason;
 use App\Sponsorship\Period;
 use App\Sponsorship\SponsorshipId;
 use App\Sponsorship\Tier;
@@ -51,6 +54,9 @@ final class SampleEmailsTest extends KernelTestCase
         yield 'payment-renewal' => [self::payment('payment-renewal', PaymentPurpose::Renewal, Tier::SmallTeam, 36_30)];
         yield 'payment-change' => [self::payment('payment-change', PaymentPurpose::Change, Tier::BronzeCompany, 45_08)];
         yield 'payment-one-time' => [self::payment('payment-one-time', PaymentPurpose::OneTime, null, 60_50)];
+        yield 'cancelled' => [self::ending('cancelled', null)];
+        yield 'ended' => [self::ending('ended', EndReason::Cancelled)];
+        yield 'ended-unpaid' => [self::ending('ended-unpaid', EndReason::NotPaid)];
         yield 'transfer' => [self::transfer('transfer', TransferNotice::Issued)];
         yield 'transfer-overdue' => [self::transfer('transfer-overdue', TransferNotice::Overdue)];
         yield 'vat-notice' => [self::vatNotice('vat-notice', ViesAnswer::NotRegistered)];
@@ -65,6 +71,11 @@ final class SampleEmailsTest extends KernelTestCase
             new DateTimeImmutable('2027-02-01T12:00:00Z'),
             $vies,
         );
+    }
+
+    private static function ending(string $name, ?EndReason $reason): TemplatedEmail
+    {
+        return EndingEmail::create(self::billing($name), new Ending(Tier::BronzeCompany, new DateTimeImmutable('2028-01-01T00:00:00Z'), $reason, 1));
     }
 
     private static function transfer(string $name, TransferNotice $notice): Email

@@ -55,6 +55,12 @@ final readonly class FakturoidTestAccount
         }
     }
 
+    /** @return list<mixed> */
+    public function generatorIds(): array
+    {
+        return array_column($this->get('recurring_generators.json'), 'id');
+    }
+
     public function deleteGenerator(int $id): void
     {
         $this->client->request('DELETE', sprintf('recurring_generators/%d.json', $id))->getContent();

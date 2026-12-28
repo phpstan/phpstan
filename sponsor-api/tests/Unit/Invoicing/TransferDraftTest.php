@@ -69,7 +69,7 @@ final class TransferDraftTest extends TestCase
     #[TestWith([['phpstan-sponsorship', 'bronze-company'], false], 'missing')]
     public function testMatches(array $tags, bool $expected): void
     {
-        self::assertSame($expected, self::draft(VatTreatment::EuropeanUnion)->matches(new FakturoidGenerator(1, 2, $tags)));
+        self::assertSame($expected, self::draft(VatTreatment::EuropeanUnion)->matches(new FakturoidGenerator(1, 2, $tags, true)));
     }
 
     public function testUpgrade(): void

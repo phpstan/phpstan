@@ -5,6 +5,7 @@ import {callSponsorApi, statusOf, tooManyEmails} from './sponsorApi';
 import type {AccountResponse, SponsorshipResponse} from './sponsorApiTypes';
 
 const genericError = 'Something went wrong. Please try again, or write to sponsor@phpstan.org.';
+const notNow = 'This isn’t possible right now. Please try again tomorrow.';
 
 // The page /sponsor/manage.
 export class SponsorPortalViewModel extends ko.Component {
@@ -17,6 +18,7 @@ export class SponsorPortalViewModel extends ko.Component {
 	readonly error = ko.observable<string | null>(null);
 	readonly message = ko.observable<string | null>(null);
 	readonly change = ko.observable<SponsorshipChange | null>(null);
+	readonly isCancelling = ko.observable(false);
 
 	/** The monthly or annual sponsorship. There is one at most. */
 	readonly sponsorship: ko.PureComputed<SponsorshipResponse | null>;
@@ -61,7 +63,9 @@ export class SponsorPortalViewModel extends ko.Component {
 			if (statusOf(e) !== 401) {
 				this.error(genericError);
 			}
+			this.account(null);
 			this.change(null);
+			this.isCancelling(false);
 			this.state('signed-out');
 		}
 
@@ -81,14 +85,37 @@ export class SponsorPortalViewModel extends ko.Component {
 			await callSponsorApi('DELETE /sponsorship/change');
 			await this.load();
 			this.message('Change undone.');
-		});
+		}, {422: notNow});
+	}
+
+	startCancelling(): void {
+		this.message(null);
+		this.error(null);
+		this.isCancelling(true);
+	}
+
+	async cancel(): Promise<void> {
+		await this.run(async () => {
+			await callSponsorApi('POST /sponsorship/cancellation');
+			await this.load();
+			this.isCancelling(false);
+			this.message('Sponsorship cancelled.');
+		}, {422: notNow, 429: 'Too many attempts. Please try again in an hour.'});
+	}
+
+	async resume(): Promise<void> {
+		await this.run(async () => {
+			await callSponsorApi('DELETE /sponsorship/cancellation');
+			await this.load();
+			this.message('Sponsorship resumed.');
+		}, {422: notNow});
 	}
 
 	async sendLink(): Promise<void> {
 		await this.run(async () => {
 			await callSponsorApi('POST /sign-in-links', {email: this.email()});
 			this.state('link-sent');
-		});
+		}, {422: 'Please check your email address.', 429: tooManyEmails});
 	}
 
 	async signOut(): Promise<void> {
@@ -98,10 +125,10 @@ export class SponsorPortalViewModel extends ko.Component {
 			this.change(null);
 			this.message(null);
 			this.state('signed-out');
-		});
+		}, {});
 	}
 
-	private async run(action: () => Promise<void>): Promise<void> {
+	private async run(action: () => Promise<void>, errors: Record<number, string>): Promise<void> {
 		if (this.isBusy()) {
 			return;
 		}
@@ -112,7 +139,17 @@ export class SponsorPortalViewModel extends ko.Component {
 		try {
 			await action();
 		} catch (e) {
-			this.error({422: 'Please check your email address.', 429: tooManyEmails}[statusOf(e) ?? 0] ?? genericError);
+			const status = statusOf(e) ?? 0;
+			if (this.state() === 'signed-in' && [401, 422].includes(status)) {
+				this.isCancelling(false);
+				await this.load();
+				if (this.sponsorship() === null) {
+					// the session expired or the sponsorship ended in the meantime, which the page shows now
+					return;
+				}
+			}
+
+			this.error(errors[status] ?? genericError);
 		} finally {
 			this.isBusy(false);
 		}

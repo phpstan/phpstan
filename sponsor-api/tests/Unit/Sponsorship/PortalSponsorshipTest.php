@@ -138,6 +138,17 @@ final class PortalSponsorshipTest extends TestCase
         self::assertFalse(self::row(SponsorshipStatus::Started)->renewsWithin('14 days', new DateTimeImmutable('2027-02-01T00:00:00Z')));
     }
 
+    public function testRunsOutAfterCancelling(): void
+    {
+        $lastDay = new DateTimeImmutable('2027-02-01T00:00:00Z');
+
+        self::assertTrue(self::row(SponsorshipStatus::Cancelled)->isCancelled());
+        self::assertFalse(self::row(SponsorshipStatus::Active)->isCancelled());
+        self::assertTrue(self::row(SponsorshipStatus::Cancelled, $lastDay)->hasRunOut($lastDay));
+        self::assertFalse(self::row(SponsorshipStatus::Cancelled, $lastDay)->hasRunOut($lastDay->modify('-1 second')));
+        self::assertFalse(self::row(SponsorshipStatus::Active, $lastDay)->hasRunOut($lastDay));
+    }
+
     public function testOneTimeSponsorshipIsNotRenewed(): void
     {
         $this->expectException(LogicException::class);

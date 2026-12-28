@@ -116,6 +116,18 @@ final readonly class FakturoidClient
         $this->request('PATCH', sprintf('recurring_generators/%d.json', $id), ['json' => $body]);
     }
 
+    /** Must not repeat what it already is. Fakturoid keeps the day of the next invoice. */
+    public function switchGenerator(int $id, bool $isActive): void
+    {
+        $this->request('PATCH', sprintf('recurring_generators/%d/%s.json', $id, $isActive ? 'activate' : 'pause'));
+    }
+
+    /** Its invoices stay. */
+    public function deleteGenerator(int $id): void
+    {
+        $this->request('DELETE', sprintf('recurring_generators/%d.json', $id));
+    }
+
     public function settleInvoice(int $id, string $paidOn): void
     {
         /** @var array{status: string} $invoice */
@@ -167,8 +179,8 @@ final readonly class FakturoidClient
     /** @param array<mixed> $json */
     private static function generator(array $json): FakturoidGenerator
     {
-        /** @var array{id: int, tags: list<string>, lines: array{array{id: int}}} $json */
-        return new FakturoidGenerator($json['id'], $json['lines'][0]['id'], $json['tags']);
+        /** @var array{id: int, tags: list<string>, lines: array{array{id: int}}, active: bool} $json */
+        return new FakturoidGenerator($json['id'], $json['lines'][0]['id'], $json['tags'], $json['active']);
     }
 
     private function token(): string

@@ -22,14 +22,20 @@ final readonly class TestAccount
     {
     }
 
-    public static function create(RepositoryManager $repositories, Transaction $transaction, PersonalDataRepository $personalData, BillingDetails $billing): self
+    public static function create(
+        RepositoryManager $repositories,
+        Transaction $transaction,
+        PersonalDataRepository $personalData,
+        BillingDetails $billing,
+        DateTimeImmutable $signedInAt = new DateTimeImmutable(),
+    ): self
     {
         $session = Token::generate(SponsorId::generate());
-        $transaction->run(static function () use ($repositories, $personalData, $billing, $session): void {
+        $transaction->run(static function () use ($repositories, $personalData, $billing, $session, $signedInAt): void {
             $detailsId = PersonalDataId::generate();
             $personalData->addBillingDetails($detailsId, $session->sponsorId, $billing);
             $repositories->get(Sponsor::class)->save(Sponsor::register($session->sponsorId, $detailsId, $billing->country));
-            $repositories->get(Access::class)->save(Access::open($session->sponsorId, $session->hash(), new DateTimeImmutable()));
+            $repositories->get(Access::class)->save(Access::open($session->sponsorId, $session->hash(), $signedInAt));
         });
 
         return new self($session->sponsorId, new Cookie(SessionCookie::NAME, $session->toString()));

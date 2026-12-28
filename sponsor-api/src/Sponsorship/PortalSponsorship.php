@@ -47,6 +47,17 @@ final readonly class PortalSponsorship
         return $this->paidUntil !== null && $now >= $this->paidUntil->modify('-' . $time);
     }
 
+    public function isCancelled(): bool
+    {
+        return $this->status === SponsorshipStatus::Cancelled;
+    }
+
+    /** Whether the last day of a cancelled sponsorship is over. */
+    public function hasRunOut(DateTimeImmutable $now): bool
+    {
+        return $this->isCancelled() && $this->paidUntil !== null && $now >= $this->paidUntil;
+    }
+
     /** One-time sponsorships never prevent another one. */
     public function isRunningPlan(): bool
     {

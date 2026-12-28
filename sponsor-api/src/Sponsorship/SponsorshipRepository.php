@@ -27,6 +27,11 @@ final readonly class SponsorshipRepository
         return SponsorshipId::fromString($running->id);
     }
 
+    public function has(SponsorshipId $id): bool
+    {
+        return $this->sponsorships->has($id);
+    }
+
     public function load(SponsorshipId $id): Sponsorship
     {
         return $this->sponsorships->load($id);

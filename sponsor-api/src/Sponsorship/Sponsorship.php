@@ -69,6 +69,10 @@ final class Sponsorship extends BasicAggregateRoot
     /** @var array<string, TransferUpgrade> by the reference of the invoice that has to be issued */
     private array $uninvoicedUpgrades = [];
 
+    private int $cancellations = 0;
+
+    private ?EndReason $endReason = null;
+
     public static function start(SponsorshipId $id, SponsorId $sponsorId, Plan $plan): self
     {
         $self = new self();
@@ -302,7 +306,8 @@ final class Sponsorship extends BasicAggregateRoot
         $this->recordThat(new ScheduledChangeDropped());
     }
 
-    public function cancel(Initiator $by): void
+    /** It runs until the end of the paid period. When a card has not paid for the next one, there is none, so it ends now. */
+    public function cancel(Initiator $by, DateTimeImmutable $now): void
     {
         if ($this->status === SponsorshipStatus::Cancelled) {
             return;
@@ -312,6 +317,14 @@ final class Sponsorship extends BasicAggregateRoot
             throw new SponsorshipRefused('Only a running monthly or annual sponsorship can be cancelled.');
         }
 
+        if ($this->isPaidByTransfer()) {
+            $this->assertNotRenewing($now);
+        } elseif ($this->isRenewing($now)) {
+            $this->end(EndReason::Cancelled);
+
+            return;
+        }
+
         if ($this->scheduledPlan !== null) {
             $this->recordThat(new ScheduledChangeDropped());
         }
@@ -319,9 +332,28 @@ final class Sponsorship extends BasicAggregateRoot
         $this->recordThat(new SponsorshipCancelled($this->paidUntil, $by));
     }
 
+    /**
+     * Stripe says whether it will renew the subscription. Once the paid period is over, Stripe already means the end of
+     * the next one, and only the payment decides what happens.
+     *
+     * @param ?Initiator $cancelledBy null when it will be renewed
+     */
+    public function cancellationReported(?Initiator $cancelledBy, DateTimeImmutable $now): void
+    {
+        if ($this->isRenewing($now)) {
+            return;
+        }
+
+        if ($cancelledBy !== null && $this->status->allows(SponsorshipCancelled::class)) {
+            $this->cancel($cancelledBy, $now);
+        } elseif ($cancelledBy === null && $this->status->allows(SponsorshipResumed::class)) {
+            $this->resume($now);
+        }
+    }
+
     public function resume(DateTimeImmutable $now): void
     {
-        if (!$this->status->allows(SponsorshipResumed::class) || $this->paidUntil === null || $now >= $this->paidUntil) {
+        if (!$this->status->allows(SponsorshipResumed::class) || $this->paidUntil === null || $this->isRenewing($now)) {
             throw new SponsorshipRefused('Only a cancelled sponsorship can be resumed, before its last day.');
         }
 
@@ -335,10 +367,27 @@ final class Sponsorship extends BasicAggregateRoot
         }
     }
 
-    /** Stripe drafts the invoice an hour before charging it, and by then its price is given. Fakturoid issues it at midnight in Prague. */
+    /** Null while there is no end in sight. */
+    public function ending(): ?Ending
+    {
+        return $this->plan !== null && $this->paidUntil !== null && ($this->status === SponsorshipStatus::Cancelled || $this->endReason !== null)
+            ? new Ending($this->plan->tier, $this->paidUntil, $this->endReason, $this->cancellations)
+            : null;
+    }
+
+    /**
+     * Whether the paid period is over and we have not heard about the next one.
+     *
+     * Stripe drafts the invoice an hour before charging it, and by then its price is given. Fakturoid issues it at midnight in Prague.
+     */
+    public function isRenewing(DateTimeImmutable $now): bool
+    {
+        return $this->paidUntil !== null && $now >= ($this->isPaidByTransfer() ? $this->paidUntil->modify('-2 hours') : $this->paidUntil);
+    }
+
     private function assertNotRenewing(DateTimeImmutable $now): void
     {
-        if ($this->paidUntil !== null && $now >= ($this->isPaidByTransfer() ? $this->paidUntil->modify('-2 hours') : $this->paidUntil)) {
+        if ($this->isRenewing($now)) {
             throw new SponsorshipRefused('The sponsorship is being renewed right now.');
         }
     }
@@ -440,10 +489,22 @@ final class Sponsorship extends BasicAggregateRoot
         $this->scheduledPlan = null;
     }
 
+    #[Apply]
+    protected function applyCancelled(SponsorshipCancelled $event): void
+    {
+        $this->status = $this->status->after($event);
+        $this->cancellations++;
+    }
+
+    #[Apply]
+    protected function applyEnded(SponsorshipEnded $event): void
+    {
+        $this->status = $this->status->after($event);
+        $this->endReason = $event->reason;
+    }
+
     #[Apply(OverdueResolved::class)]
     #[Apply(SponsorshipAbandoned::class)]
-    #[Apply(SponsorshipCancelled::class)]
-    #[Apply(SponsorshipEnded::class)]
     #[Apply(SponsorshipFellOverdue::class)]
     #[Apply(SponsorshipResumed::class)]
     protected function applyTransition(object $event): void

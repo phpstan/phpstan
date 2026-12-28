@@ -4,7 +4,7 @@ import type {ChangePricesResponse, Frequency, Plan, SponsorshipResponse} from '.
 import {frequencyButtons, summaryRow, tierOptions} from './sponsorComponents';
 import {formatPrice, tiers, transferPays} from './sponsorPrices';
 import type {SponsorshipChange} from './SponsorshipChange';
-import {button, input, label, link, panel, smallButton} from './sponsorStyles';
+import {button, dangerButton, input, label, link, panel, smallButton} from './sponsorStyles';
 import {when} from './tsx';
 
 // The template of SponsorPortalViewModel.
@@ -20,8 +20,9 @@ export function sponsorPortalTemplate(vm: SponsorPortalViewModel): JSX.Element {
 			{when(() => vm.state() === 'signed-out', () => signInForm(vm))}
 			{when(() => vm.state() === 'link-sent', () => <div class="rounded-md bg-green-50 p-4 text-green-800" role="status">Check your email for a sign-in link.</div>)}
 			{when(() => vm.message() !== null, () => <div class="mb-4 rounded-md bg-green-50 p-4 text-green-800" role="status" ko-text={vm.message}></div>)}
-			{when(() => vm.state() === 'signed-in' && vm.change() === null, () => sponsorshipPanel(vm, vm.sponsorship()))}
+			{when(() => vm.state() === 'signed-in' && vm.change() === null && !vm.isCancelling(), () => sponsorshipPanel(vm, vm.sponsorship()))}
 			{when(() => vm.change() !== null, () => changePanel(vm, vm.change()!))}
+			{when(() => vm.isCancelling(), () => cancelPanel(vm, vm.sponsorship()!))}
 		</section>
 	);
 }
@@ -60,14 +61,26 @@ function sponsorshipPanel(vm: SponsorPortalViewModel, sponsorship: SponsorshipRe
 					: `Changes to ${tierName(next)}, ${cents(planPrice(next))} ${per(next.frequency)}, on ${day}`}
 			</p>
 			{isTransfer && sponsorship.status === 'overdue' ? <p class="mt-1 text-sm font-medium text-red-700">Invoice overdue</p> : null}
-			{sponsorship.status !== 'active'
-				? null
-				: (
-						<div class="mt-4 flex flex-wrap gap-2">
-							<button type="button" class={smallButton} ko-click={() => vm.startChange(sponsorship)}>Change</button>
-							{next === null ? null : <button type="button" class={smallButton} ko-disable={vm.isBusy} ko-click={() => void vm.dropScheduledChange()}>Undo Change</button>}
-						</div>
-					)}
+			<div class="mt-4 flex flex-wrap gap-2">
+				{sponsorship.status === 'active' ? <button type="button" class={smallButton} ko-click={() => vm.startChange(sponsorship)}>Change</button> : null}
+				{next === null ? null : <button type="button" class={smallButton} ko-disable={vm.isBusy} ko-click={() => void vm.dropScheduledChange()}>Undo Change</button>}
+				{sponsorship.status === 'cancelled'
+					? <button type="button" class={smallButton} ko-disable={vm.isBusy} ko-click={() => void vm.resume()}>Resume</button>
+					: <button type="button" class={smallButton} ko-click={() => vm.startCancelling()}>Cancel</button>}
+			</div>
+		</div>
+	);
+}
+
+function cancelPanel(vm: SponsorPortalViewModel, sponsorship: SponsorshipResponse): JSX.Element {
+	// a renewal that a card has not paid is not waited for
+	const endsToday = sponsorship.collection === 'stripe' && new Date(sponsorship.paidUntil!) <= new Date();
+	return (
+		<div class={panel}>
+			<h3 class="text-lg font-semibold">Cancel sponsorship?</h3>
+			<p class="mt-1 text-sm text-gray-600">{endsToday ? 'It ends today.' : `It ends on ${formatDay(sponsorship.paidUntil!)}.`}</p>
+			<button type="button" class={dangerButton} ko-disable={vm.isBusy} ko-click={() => void vm.cancel()}>Cancel Sponsorship</button>
+			<button type="button" class={`mt-3 text-sm text-gray-700 ${link}`} ko-disable={vm.isBusy} ko-click={() => vm.isCancelling(false)}>Close</button>
 		</div>
 	);
 }
