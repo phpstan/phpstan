@@ -9,6 +9,10 @@ when@dev: &local
         env(STRIPE_PUBLISHABLE_KEY): 'pk_test_missing'
         env(STRIPE_WEBHOOK_SECRET): 'whsec_missing'
         env(MESSENGER_TRANSPORT_DSN): 'sync://'
+        env(FAKTUROID_ACCOUNT): 'missing'
+        env(FAKTUROID_CLIENT_ID): 'missing'
+        env(FAKTUROID_CLIENT_SECRET): 'missing'
+        env(FAKTUROID_BANK_ACCOUNT_ID): '0'
 
 when@test: *local
 

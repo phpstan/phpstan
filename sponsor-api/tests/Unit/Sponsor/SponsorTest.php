@@ -70,6 +70,18 @@ final class SponsorTest extends AggregateRootTestCase
             ->expectsException(LogicException::class);
     }
 
+    public function testKnowsItsCurrentDetails(): void
+    {
+        $this
+            ->given(self::registered())
+            ->when(static function (Sponsor $sponsor): void {
+                self::assertEquals(self::data(1), $sponsor->detailsId());
+                $sponsor->changeBillingDetails(self::data(2), 'SK');
+                self::assertEquals(self::data(2), $sponsor->detailsId());
+            })
+            ->then(new BillingDetailsChanged(self::data(2), 'SK'));
+    }
+
     public function testRecordsViesAnswersAboutCurrentDetailsOnly(): void
     {
         $now = self::now();

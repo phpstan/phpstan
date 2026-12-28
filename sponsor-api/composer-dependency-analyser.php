@@ -20,5 +20,6 @@ return new Configuration()
         // public/index.php and bin/console
         'symfony/runtime',
         // config/*.yaml
+        'league/flysystem-async-aws-s3',
         'symfony/yaml',
     ], [ErrorType::UNUSED_DEPENDENCY]);

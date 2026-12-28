@@ -46,4 +46,12 @@ final class StripeCatalogTest extends TestCase
         self::assertFalse(StripeCatalog::isOurs(['app' => 'pro']));
         self::assertFalse(StripeCatalog::isOurs([]));
     }
+
+    public function testTierOfAProduct(): void
+    {
+        self::assertNull(StripeCatalog::tier(StripeCatalog::ONE_TIME_PRODUCT));
+        foreach (Tier::cases() as $tier) {
+            self::assertSame($tier, StripeCatalog::tier(StripeCatalog::product($tier)));
+        }
+    }
 }

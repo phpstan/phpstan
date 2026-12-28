@@ -16,6 +16,7 @@ use App\Payment\Event\RefundFailed;
 use App\Sponsor\SponsorId;
 use App\Sponsorship\Period;
 use App\Sponsorship\SponsorshipId;
+use App\Sponsorship\Tier;
 use App\Vat\VatTreatment;
 use DateTimeImmutable;
 use LogicException;
@@ -36,6 +37,10 @@ final class Payment extends BasicAggregateRoot
 
     private PaymentStatus $status;
 
+    private PaymentRequested $request;
+
+    private ?PaymentSucceeded $success = null;
+
     private bool $confirmationRequested = false;
 
     private int $lastFailedAttempt = 0;
@@ -51,6 +56,7 @@ final class Payment extends BasicAggregateRoot
         SponsorId $sponsorId,
         SponsorshipId $sponsorshipId,
         PaymentPurpose $purpose,
+        ?Tier $tier,
         int $netAmount,
         int $totalAmount,
         VatTreatment $vatTreatment,
@@ -58,9 +64,19 @@ final class Payment extends BasicAggregateRoot
     ): self
     {
         $self = new self();
-        $self->recordThat(new PaymentRequested($id, $sponsorId, $sponsorshipId, $purpose, $netAmount, $totalAmount, $vatTreatment, $period));
+        $self->recordThat(new PaymentRequested($id, $sponsorId, $sponsorshipId, $purpose, $tier, $netAmount, $totalAmount, $vatTreatment, $period));
 
         return $self;
+    }
+
+    public function details(): PaymentRequested
+    {
+        return $this->request;
+    }
+
+    public function receipt(): PaymentSucceeded
+    {
+        return $this->success ?? throw new PaymentNotSucceededYet();
     }
 
     public function confirmationRequested(): void
@@ -166,6 +182,7 @@ final class Payment extends BasicAggregateRoot
     {
         $this->id = $event->id;
         $this->status = PaymentStatus::Requested;
+        $this->request = $event;
     }
 
     #[Apply(PaymentConfirmationRequested::class)]
@@ -180,9 +197,10 @@ final class Payment extends BasicAggregateRoot
         $this->status = PaymentStatus::Processing;
     }
 
-    #[Apply(PaymentSucceeded::class)]
-    protected function applySucceeded(): void
+    #[Apply]
+    protected function applySucceeded(PaymentSucceeded $event): void
     {
+        $this->success = $event;
         $this->status = PaymentStatus::Succeeded;
     }
 

@@ -47,6 +47,12 @@ final class Sponsor extends BasicAggregateRoot
         return $self;
     }
 
+    /** The current billing details, in PersonalDataRepository. */
+    public function detailsId(): PersonalDataId
+    {
+        return $this->detailsId;
+    }
+
     public function linkStripeCustomer(string $stripeCustomerId): void
     {
         if ($this->stripeCustomerId === $stripeCustomerId) {

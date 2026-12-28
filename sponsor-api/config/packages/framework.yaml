@@ -2,7 +2,15 @@ framework:
     secret: '%env(APP_SECRET)%'
     http_method_override: false
     handle_all_throwables: true
-    http_client: ~
+    http_client:
+        scoped_clients:
+            fakturoid.client:
+                base_uri: 'https://app.fakturoid.cz/api/v3/'
+                headers:
+                    Accept: 'application/json'
+                    # Fakturoid requires a contact
+                    User-Agent: 'PHPStan Sponsors (ondrej@mirtes.cz)'
+                timeout: 30
     exceptions:
         App\Sponsorship\SignupPriceChanged:
             log_level: info

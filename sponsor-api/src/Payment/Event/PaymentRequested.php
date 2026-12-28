@@ -7,6 +7,7 @@ use App\Payment\PaymentPurpose;
 use App\Sponsor\SponsorId;
 use App\Sponsorship\Period;
 use App\Sponsorship\SponsorshipId;
+use App\Sponsorship\Tier;
 use App\Vat\VatTreatment;
 use Patchlevel\EventSourcing\Attribute\Event;
 
@@ -19,6 +20,8 @@ final readonly class PaymentRequested
         public SponsorId $sponsorId,
         public SponsorshipId $sponsorshipId,
         public PaymentPurpose $purpose,
+        /** Null for a one-time sponsorship. */
+        public ?Tier $tier,
         public int $netAmount,
         public int $totalAmount,
         public VatTreatment $vatTreatment,

@@ -2,16 +2,19 @@
 
 namespace App\Stripe;
 
+use App\Invoicing\IssueInvoice;
 use App\Payment\PaymentId;
 use App\Payment\PaymentMethodType;
 use App\Payment\PaymentPurpose;
 use App\Sponsorship\Period;
 use App\Sponsorship\SponsorshipId;
+use App\Sponsorship\Tier;
 use App\Vat\Price;
 use App\Vat\VatTreatment;
 use DateTimeImmutable;
 use Stripe\Charge;
 use Stripe\Invoice;
+use Stripe\InvoiceLineItem;
 use Stripe\PaymentIntent;
 use Stripe\StripeObject;
 use UnexpectedValueException;
@@ -28,6 +31,7 @@ final readonly class StripeInvoice
         public PaymentId $id,
         public SponsorshipId $sponsorshipId,
         public PaymentPurpose $purpose,
+        public ?Tier $tier,
         public int $netAmount,
         public int $totalAmount,
         public VatTreatment $vatTreatment,
@@ -55,6 +59,7 @@ final readonly class StripeInvoice
             default => throw new UnexpectedValueException(sprintf('Invoice %s was created for %s.', $invoice->id, $invoice->billing_reason ?? 'no reason')),
         };
 
+        $line = $invoice->lines->first() ?? throw new UnexpectedValueException(sprintf('Invoice %s is empty.', $invoice->id));
         $net = $invoice->total_excluding_tax ?? $invoice->total;
         $treatment = VatTreatment::from($metadata[StripeCatalog::VAT_TREATMENT] ?? '');
         if (Price::of($net, $treatment)->total !== $invoice->total) {
@@ -76,10 +81,11 @@ final readonly class StripeInvoice
             PaymentId::fromString($invoice->id),
             SponsorshipId::fromString($metadata[StripeCatalog::SPONSORSHIP_ID] ?? ''),
             $purpose,
+            StripeCatalog::tier(self::product($line)),
             $net,
             $invoice->total,
             $treatment,
-            $purpose === PaymentPurpose::OneTime ? null : self::period($invoice),
+            $purpose === PaymentPurpose::OneTime ? null : new Period(self::time($line->period->start), self::time($line->period->end)),
             $status,
             max(1, $invoice->attempt_count),
             $invoice->next_payment_attempt === null ? null : self::time($invoice->next_payment_attempt),
@@ -96,18 +102,25 @@ final readonly class StripeInvoice
         );
     }
 
+    /** What to do once the state of the invoice is recorded. */
+    public function nextMessage(): ?IssueInvoice
+    {
+        return $this->status === StripeInvoiceStatus::Paid ? new IssueInvoice($this->id->toString()) : null;
+    }
+
+    private static function product(InvoiceLineItem $line): string
+    {
+        $details = $line->pricing['price_details'] ?? null;
+        $product = $details instanceof StripeObject ? $details['product'] : null;
+
+        return is_string($product) ? $product : throw new UnexpectedValueException(sprintf('Line %s has no product.', $line->id));
+    }
+
     private static function failure(StripeObject $error): string
     {
         $reason = $error['decline_code'] ?? $error['code'] ?? null;
 
         return is_string($reason) ? $reason : 'unknown';
-    }
-
-    private static function period(Invoice $invoice): Period
-    {
-        $line = $invoice->lines->first() ?? throw new UnexpectedValueException(sprintf('Invoice %s is empty.', $invoice->id));
-
-        return new Period(self::time($line->period->start), self::time($line->period->end));
     }
 
     private static function time(int $timestamp): DateTimeImmutable

@@ -9,9 +9,9 @@
         <testsuite name="Integration">
             <directory>tests/Integration</directory>
         </testsuite>
-        <!-- Signups paid in the Stripe sandbox of STRIPE_SECRET_KEY, after app:stripe:set-up -->
-        <testsuite name="Stripe">
-            <directory>tests/Stripe</directory>
+        <!-- Signups paid in the Stripe sandbox of STRIPE_*, after app:stripe:set-up, and invoiced in the Fakturoid test account of FAKTUROID_* -->
+        <testsuite name="Sandbox">
+            <directory>tests/Sandbox</directory>
         </testsuite>
     </testsuites>
     <php>

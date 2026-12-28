@@ -21,6 +21,7 @@ use App\Payment\PaymentPurpose;
 use App\Sponsor\SponsorId;
 use App\Sponsorship\Period;
 use App\Sponsorship\SponsorshipId;
+use App\Sponsorship\Tier;
 use App\Vat\VatTreatment;
 use DateTimeImmutable;
 use LogicException;
@@ -57,6 +58,7 @@ final class PaymentTest extends AggregateRootTestCase
                 $requested->sponsorId,
                 $requested->sponsorshipId,
                 $requested->purpose,
+                $requested->tier,
                 $requested->netAmount,
                 $requested->totalAmount,
                 $requested->vatTreatment,
@@ -211,6 +213,27 @@ final class PaymentTest extends AggregateRootTestCase
         return [self::requested(), new PaymentSucceeded(new DateTimeImmutable('2027-01-01T00:00:00Z'), PaymentMethodType::Card, 'ch_1')];
     }
 
+    public function testKnowsWhatTheInvoiceNeeds(): void
+    {
+        $requested = self::requested();
+        $succeeded = new PaymentSucceeded(new DateTimeImmutable('2027-01-01T00:00:05Z'), PaymentMethodType::Card, 'ch_1');
+        $this
+            ->given($requested, $succeeded)
+            ->when(static function (Payment $payment) use ($requested, $succeeded): void {
+                self::assertEquals($requested, $payment->details());
+                self::assertEquals($succeeded, $payment->receipt());
+            })
+            ->then();
+    }
+
+    public function testHasNoReceiptBeforeItSucceeds(): void
+    {
+        $this
+            ->given(self::requested())
+            ->when(static fn (Payment $payment) => $payment->receipt())
+            ->expectsException(PaymentNotSucceededYet::class);
+    }
+
     private static function requested(): PaymentRequested
     {
         return new PaymentRequested(
@@ -218,6 +241,7 @@ final class PaymentTest extends AggregateRootTestCase
             SponsorId::fromString('01941f29-7c00-7000-8000-000000000002'),
             SponsorshipId::fromString('01941f29-7c00-7000-8000-000000000001'),
             PaymentPurpose::FirstPeriod,
+            Tier::BronzeCompany,
             100_00,
             121_00,
             VatTreatment::Czech,

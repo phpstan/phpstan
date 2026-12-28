@@ -32,7 +32,7 @@ bin/console doctrine:migrations:migrate -n           # APP_ENV=test
 vendor/bin/phpunit                                   # DATABASE_* point to PostgreSQL
 vendor/bin/phpunit --testsuite=Unit --coverage-clover=build/coverage.xml && bin/check-coverage build/coverage.xml
 vendor/bin/infection --threads=max                  # after cache:warmup, as PHPStan below
-vendor/bin/phpunit --testsuite=Stripe                # pays in the Stripe sandbox of STRIPE_SECRET_KEY, after app:stripe:set-up
+vendor/bin/phpunit --testsuite=Sandbox               # needs STRIPE_* of a sandbox after app:stripe:set-up, and FAKTUROID_* of a test account
 APP_ENV=test bin/console cache:warmup && vendor/bin/phpstan   # also finds dead code
 vendor/bin/composer-dependency-analyser
 vendor/bin/phpcs
@@ -49,6 +49,10 @@ The account is shared with PHPStan Pro. Everything we create there carries `Stri
 When one step has to follow another, its handler dispatches the next message after its own transaction, whether or not it recorded anything. A message that failed halfway is delivered again and then reaches the next step.
 
 `MESSENGER_TRANSPORT_DSN` is `sync://` outside production.
+
+## Invoices
+
+`IssueInvoiceHandler` runs once a payment arrived. It issues the Fakturoid invoice, marks it as paid, writes its number to the Stripe invoice for the payout report of PHPStan Pro, and saves the PDF to `invoices.storage` (S3 in production, `var/invoices` elsewhere). `Invoice::nextTask()` says where to go on after an interruption. Fakturoid accepts two invoices with the same `custom_id`, so messages about one payment must never run at the same time.
 
 ## The form
 

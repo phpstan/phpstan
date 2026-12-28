@@ -3,6 +3,7 @@
 namespace App\Sponsor;
 
 use Doctrine\DBAL\Connection;
+use RuntimeException;
 
 /** Rows are only added, because events point to them, and all rows of a sponsor are deleted when they ask for it. */
 final readonly class PersonalDataRepository
@@ -24,5 +25,16 @@ final readonly class PersonalDataRepository
             'country' => $details->country,
             'vat_id' => $details->vatId,
         ]);
+    }
+
+    public function billingDetails(PersonalDataId $id): BillingDetails
+    {
+        /** @var array{name: string, email: string, street: string, city: string, postal_code: string, country: string, vat_id: ?string}|false $row */
+        $row = $this->connection->fetchAssociative('SELECT * FROM personal_data WHERE id = ?', [$id->toString()]);
+        if ($row === false) {
+            throw new RuntimeException(sprintf('The billing details %s were deleted.', $id->toString()));
+        }
+
+        return new BillingDetails($row['name'], $row['email'], $row['street'], $row['city'], $row['postal_code'], $row['country'], $row['vat_id']);
     }
 }

@@ -1,0 +1,109 @@
+<?php declare(strict_types = 1);
+
+namespace App\Invoicing;
+
+use App\Invoicing\Event\DocumentPdfStored;
+use App\Invoicing\Event\InvoiceIssued;
+use App\Invoicing\Event\InvoiceNumberShared;
+use App\Invoicing\Event\InvoiceSettled;
+use App\Payment\PaymentId;
+use App\Vat\VatTreatment;
+use Patchlevel\EventSourcing\Aggregate\BasicAggregateRoot;
+use Patchlevel\EventSourcing\Attribute\Aggregate;
+use Patchlevel\EventSourcing\Attribute\Apply;
+use Patchlevel\EventSourcing\Attribute\Id;
+
+/** The Fakturoid invoice of one payment. Each step happens once, so an interrupted one can be repeated. */
+#[Aggregate('invoice')]
+final class Invoice extends BasicAggregateRoot
+{
+    #[Id]
+    private PaymentId $id;
+
+    private int $fakturoidId;
+
+    private string $number;
+
+    private bool $settled = false;
+
+    private bool $numberShared = false;
+
+    private bool $pdfStored = false;
+
+    /** @param list<string> $tags */
+    public static function issue(PaymentId $paymentId, FakturoidInvoice $issued, VatTreatment $vatTreatment, array $tags): self
+    {
+        $self = new self();
+        $self->recordThat(new InvoiceIssued($paymentId, $issued->id, $issued->number, $vatTreatment, $tags));
+
+        return $self;
+    }
+
+    public function fakturoidId(): int
+    {
+        return $this->fakturoidId;
+    }
+
+    public function number(): string
+    {
+        return $this->number;
+    }
+
+    /** The PDF comes after the settlement, because it shows the invoice as paid. */
+    public function nextTask(): ?InvoiceTask
+    {
+        return match (true) {
+            !$this->settled => InvoiceTask::Settle,
+            !$this->numberShared => InvoiceTask::ShareNumber,
+            !$this->pdfStored => InvoiceTask::StorePdf,
+            default => null,
+        };
+    }
+
+    public function settled(string $paidOn): void
+    {
+        if (!$this->settled) {
+            $this->recordThat(new InvoiceSettled($paidOn));
+        }
+    }
+
+    public function numberShared(): void
+    {
+        if (!$this->numberShared) {
+            $this->recordThat(new InvoiceNumberShared($this->number));
+        }
+    }
+
+    public function pdfStored(string $path): void
+    {
+        if (!$this->pdfStored) {
+            $this->recordThat(new DocumentPdfStored($this->fakturoidId, $path));
+        }
+    }
+
+    #[Apply]
+    protected function applyIssued(InvoiceIssued $event): void
+    {
+        $this->id = $event->paymentId;
+        $this->fakturoidId = $event->fakturoidId;
+        $this->number = $event->number;
+    }
+
+    #[Apply(InvoiceSettled::class)]
+    protected function applySettled(): void
+    {
+        $this->settled = true;
+    }
+
+    #[Apply(InvoiceNumberShared::class)]
+    protected function applyNumberShared(): void
+    {
+        $this->numberShared = true;
+    }
+
+    #[Apply(DocumentPdfStored::class)]
+    protected function applyPdfStored(): void
+    {
+        $this->pdfStored = true;
+    }
+}

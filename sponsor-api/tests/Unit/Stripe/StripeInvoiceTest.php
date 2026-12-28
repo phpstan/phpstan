@@ -2,9 +2,11 @@
 
 namespace App\Tests\Unit\Stripe;
 
+use App\Invoicing\IssueInvoice;
 use App\Payment\PaymentMethodType;
 use App\Payment\PaymentPurpose;
 use App\Sponsorship\Period;
+use App\Sponsorship\Tier;
 use App\Stripe\StripeCatalog;
 use App\Stripe\StripeInvoice;
 use App\Stripe\StripeInvoiceStatus;
@@ -22,10 +24,12 @@ use ValueError;
 
 /** The arrays are cut from what the sandbox returned. */
 #[CoversClass(StripeInvoice::class)]
+#[CoversClass(IssueInvoice::class)]
 #[UsesClass(StripeCatalog::class)]
 #[UsesClass(Price::class)]
 #[UsesClass(VatTreatment::class)]
 #[UsesClass(Period::class)]
+#[UsesClass(Tier::class)]
 final class StripeInvoiceTest extends TestCase
 {
     private const string SPONSORSHIP = '01a2bc0b-40b2-72a3-b9ca-f5aaa95630cb';
@@ -37,6 +41,7 @@ final class StripeInvoiceTest extends TestCase
         self::assertSame('in_1', $invoice->id->toString());
         self::assertSame(self::SPONSORSHIP, $invoice->sponsorshipId->toString());
         self::assertSame(PaymentPurpose::FirstPeriod, $invoice->purpose);
+        self::assertSame(Tier::SmallTeam, $invoice->tier);
         self::assertSame([30_00, 36_30], [$invoice->netAmount, $invoice->totalAmount]);
         self::assertSame(VatTreatment::Czech, $invoice->vatTreatment);
         self::assertEquals(new Period(new DateTimeImmutable('2026-12-28T09:46:24Z'), new DateTimeImmutable('2027-01-28T09:46:24Z')), $invoice->period);
@@ -48,6 +53,7 @@ final class StripeInvoiceTest extends TestCase
         self::assertEquals(new DateTimeImmutable('2026-12-28T09:46:28Z'), $invoice->paidAt);
         self::assertSame(PaymentMethodType::Card, $invoice->paidBy);
         self::assertSame('ch_1', $invoice->chargeId);
+        self::assertEquals(new IssueInvoice('in_1'), $invoice->nextMessage());
     }
 
     public function testPaidOneTimeWithoutVat(): void
@@ -59,12 +65,14 @@ final class StripeInvoiceTest extends TestCase
                 'total_excluding_tax' => 123_00,
                 'parent' => null,
                 'metadata' => self::metadata(VatTreatment::OutsideEuropeanUnion),
+                'lines' => ['object' => 'list', 'data' => [self::line('sponsorship-one-time')]],
             ]),
             self::payment(['latest_charge' => ['object' => 'charge', 'id' => 'ch_2', 'created' => 1798450443, 'payment_method_details' => ['type' => 'sepa_debit']]]),
         );
 
         self::assertSame(self::SPONSORSHIP, $invoice->sponsorshipId->toString());
         self::assertSame(PaymentPurpose::OneTime, $invoice->purpose);
+        self::assertNull($invoice->tier);
         self::assertSame([123_00, 123_00], [$invoice->netAmount, $invoice->totalAmount]);
         self::assertNull($invoice->period);
         self::assertSame(PaymentMethodType::SepaDebit, $invoice->paidBy);
@@ -88,6 +96,7 @@ final class StripeInvoiceTest extends TestCase
         self::assertNull($invoice->paidAt);
         self::assertNull($invoice->paidBy);
         self::assertNull($invoice->chargeId, 'the charge of the failed attempt');
+        self::assertNull($invoice->nextMessage());
     }
 
     /** @return iterable<array{array<string, string>, string}> */
@@ -138,6 +147,7 @@ final class StripeInvoiceTest extends TestCase
             'Invoice in_1 was paid by an unknown method.',
         ];
         yield [['lines' => ['object' => 'list', 'data' => []]], self::payment(), 'Invoice in_1 is empty.'];
+        yield [['lines' => ['object' => 'list', 'data' => [['pricing' => null] + self::line('')]]], self::payment(), 'Line il_1 has no product.'];
     }
 
     public function testRefusesUnknownVatTreatment(): void
@@ -161,7 +171,7 @@ final class StripeInvoiceTest extends TestCase
             'next_payment_attempt' => null,
             'metadata' => [],
             'parent' => ['type' => 'subscription_details', 'subscription_details' => ['metadata' => self::metadata(VatTreatment::Czech), 'subscription' => 'sub_1']],
-            'lines' => ['object' => 'list', 'data' => [['object' => 'line_item', 'id' => 'il_1', 'period' => ['start' => 1798451184, 'end' => 1801129584]]]],
+            'lines' => ['object' => 'list', 'data' => [self::line('sponsorship-small-team')]],
         ]);
     }
 
@@ -175,6 +185,17 @@ final class StripeInvoiceTest extends TestCase
             'last_payment_error' => null,
             'latest_charge' => ['object' => 'charge', 'id' => 'ch_1', 'created' => 1798451188, 'payment_method_details' => ['type' => 'card']],
         ]);
+    }
+
+    /** @return array<string, mixed> */
+    private static function line(string $product): array
+    {
+        return [
+            'object' => 'line_item',
+            'id' => 'il_1',
+            'period' => ['start' => 1798451184, 'end' => 1801129584],
+            'pricing' => ['type' => 'price_details', 'price_details' => ['product' => $product]],
+        ];
     }
 
     /** @return array<string, string> */

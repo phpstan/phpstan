@@ -2,6 +2,7 @@
 
 namespace App\Stripe;
 
+use App\Payment\PaymentId;
 use Stripe\PaymentIntent;
 use Stripe\StripeClient;
 
@@ -23,5 +24,11 @@ final readonly class StripeInvoiceClient
         }
 
         return StripeInvoice::fromStripe($invoice, $payment instanceof PaymentIntent ? $payment : null);
+    }
+
+    /** The payout report of PHPStan Pro reads the number from this key. */
+    public function shareInvoiceNumber(PaymentId $id, string $number): void
+    {
+        $this->stripe->invoices->update($id->toString(), ['metadata' => ['fakturoid_number' => $number]]);
     }
 }

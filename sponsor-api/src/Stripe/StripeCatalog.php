@@ -24,6 +24,12 @@ final readonly class StripeCatalog
         return 'sponsorship-' . $tier->value;
     }
 
+    /** @return ?Tier null for the one-time product */
+    public static function tier(string $product): ?Tier
+    {
+        return $product === self::ONE_TIME_PRODUCT ? null : Tier::from(str_replace('sponsorship-', '', $product));
+    }
+
     /** @param array<string, string> $metadata */
     public static function isOurs(array $metadata): bool
     {

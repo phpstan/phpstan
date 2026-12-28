@@ -9,6 +9,7 @@ use Patchlevel\EventSourcing\Repository\Repository;
 use Patchlevel\EventSourcing\Repository\RepositoryManager;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Symfony\Component\Messenger\MessageBusInterface;
 
 #[AsMessageHandler]
 final readonly class StripeInvoiceChangedHandler
@@ -23,6 +24,7 @@ final readonly class StripeInvoiceChangedHandler
         RepositoryManager $repositories,
         private Transaction $transaction,
         private StripeInvoiceClient $stripe,
+        private MessageBusInterface $bus,
         private LoggerInterface $logger,
     )
     {
@@ -33,7 +35,8 @@ final readonly class StripeInvoiceChangedHandler
     public function __invoke(StripeInvoiceChanged $message): void
     {
         $invoice = $this->stripe->find($message->invoiceId);
-        $this->transaction->run(function () use ($invoice): void {
+        $next = null;
+        $this->transaction->run(function () use ($invoice, &$next): void {
             // A signup is saved before Stripe hears about it, so this one belongs to another database of the same sandbox
             if (!$this->sponsorships->has($invoice->sponsorshipId)) {
                 $this->logger->warning('Stripe invoice {invoice} is for an unknown sponsorship.', ['invoice' => $invoice->id->toString()]);
@@ -50,6 +53,11 @@ final readonly class StripeInvoiceChangedHandler
             );
             $this->payments->save($payment);
             $this->sponsorships->save($sponsorship);
+            $next = $invoice->nextMessage();
         });
+
+        if ($next !== null) {
+            $this->bus->dispatch($next);
+        }
     }
 }

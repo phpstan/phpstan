@@ -1,0 +1,18 @@
+flysystem:
+    storages:
+        invoices.storage:
+            local:
+                directory: '%kernel.project_dir%/var/invoices'
+
+when@prod:
+    flysystem:
+        storages:
+            invoices.storage:
+                asyncaws:
+                    client: AsyncAws\S3\S3Client
+                    bucket: '%env(INVOICES_BUCKET)%'
+
+    services:
+        AsyncAws\S3\S3Client:
+            arguments:
+                - region: '%env(AWS_REGION)%'

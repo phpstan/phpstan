@@ -64,6 +64,7 @@ final class StripeInvoiceRecorderTest extends TestCase
                 $this->sponsorId,
                 $this->sponsorshipId,
                 PaymentPurpose::FirstPeriod,
+                Tier::SmallTeam,
                 30_00,
                 36_30,
                 VatTreatment::Czech,
@@ -225,7 +226,11 @@ final class StripeInvoiceRecorderTest extends TestCase
     /** @return array<string, mixed> */
     private static function lines(int $start, int $end): array
     {
-        return ['object' => 'list', 'data' => [['object' => 'line_item', 'period' => ['start' => $start, 'end' => $end]]]];
+        return ['object' => 'list', 'data' => [[
+            'object' => 'line_item',
+            'period' => ['start' => $start, 'end' => $end],
+            'pricing' => ['price_details' => ['product' => 'sponsorship-small-team']],
+        ]]];
     }
 
     private static function period(int $start, int $end): Period

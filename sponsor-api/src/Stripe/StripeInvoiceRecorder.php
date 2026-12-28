@@ -23,6 +23,7 @@ final readonly class StripeInvoiceRecorder
             $sponsorId,
             $invoice->sponsorshipId,
             $invoice->purpose,
+            $invoice->tier,
             $invoice->netAmount,
             $invoice->totalAmount,
             $invoice->vatTreatment,
