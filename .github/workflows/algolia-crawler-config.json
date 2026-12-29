@@ -9,6 +9,7 @@
   ],
   "exclusionPatterns": [
     "https://phpstan.org/merch*",
+    "https://phpstan.org/sponsor-terms",
     "https://phpstan.org/r/*",
     "https://apiref.phpstan.org/*/source-*"
   ],

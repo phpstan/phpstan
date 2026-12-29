@@ -107,6 +107,7 @@ function paymentStep(vm: SponsorFormViewModel): JSX.Element {
 				</dl>
 				{alert(vm.error)}
 				<button type="submit" class={button} ko-enable={ko.pureComputed(() => (vm.method() === 'bank-transfer' || vm.isPaymentReady()) && !vm.isPaying())} ko-text={ko.pureComputed(() => payLabel(vm, `Pay ${formatPrice(total)}${period}`))}></button>
+				<p class="mt-3 text-sm text-gray-600">By continuing, you accept the <a class={link} href="/sponsor-terms" target="_blank">terms</a>.</p>
 			</div>
 			{backButton(vm)}
 		</form>

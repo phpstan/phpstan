@@ -5,19 +5,21 @@ import { trimDotHtml } from './format';
 
 interface Props {
 	data: PageData;
+	/** The page that this one belongs to. */
+	parent: { title: string; href: string };
 	/** The page's name in the breadcrumb. */
 	breadcrumb: string;
 	children: Children;
 }
 
-/** A legal page of the merchandise sale, under a breadcrumb back to the sale. */
-export function MerchLegalPage({ data, breadcrumb, children }: Props) {
-	return <Base title={data.title} pageType={data.pageType} mainMenu={data.mainMenu} script="/js/merch-privacy-policy.ts">
+/** A legal page under a breadcrumb back to what it is about. */
+export function LegalPage({ data, parent, breadcrumb, children }: Props) {
+	return <Base title={data.title} pageType={data.pageType} mainMenu={data.mainMenu} script="/js/legal.ts">
 		<nav class="flex mt-24" aria-label="Breadcrumb">
 			<ol role="list" class="flex items-center space-x-4">
 				<li>
 					<div class="flex items-center">
-						<a href="/merch" class="text-sm font-medium text-gray-500 hover:text-gray-700">Merchandise Sale</a>
+						<a href={parent.href} class="text-sm font-medium text-gray-500 hover:text-gray-700" safe>{parent.title}</a>
 					</div>
 				</li>
 

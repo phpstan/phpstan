@@ -69,6 +69,10 @@ module.exports = async function (eleventyConfig) {
 	eleventyConfig.addExtension(['11ty.tsx', '11ty.ts'], { key: '11ty.js' });
 	eleventyConfig.addTemplateFormats(['11ty.tsx', '11ty.ts']);
 	eleventyConfig.ignores.add("src/_posts/CLAUDE.md");
+	if (!process.env.SPONSOR_API_URL) {
+		// built together with the form on /sponsor (see sponsor.11ty.tsx)
+		eleventyConfig.ignores.add("src/sponsor-terms.md");
+	}
 	eleventyConfig.addPassthroughCopy('src/images');
 	eleventyConfig.addPassthroughCopy('src/images-emails');
 	eleventyConfig.addPassthroughCopy('src/images-emails-2');

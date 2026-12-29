@@ -2,3 +2,4 @@ twig:
     strict_variables: true
     globals:
         manage_url: '%app.manage_url%'
+        terms_url: '%env(WEBSITE_URL)%/sponsor-terms'

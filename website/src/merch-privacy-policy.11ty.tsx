@@ -1,5 +1,5 @@
 import type { PageData } from './_tsx/eleventy';
-import { MerchLegalPage } from './_tsx/MerchLegalPage';
+import { LegalPage } from './_tsx/LegalPage';
 
 export const data = {
 	title: 'PHPStan 2.0 Merchandise Sale Privacy Policy',
@@ -8,7 +8,7 @@ export const data = {
 };
 
 export function render(data: PageData) {
-	return <MerchLegalPage data={data} breadcrumb="Privacy Policy">
+	return <LegalPage data={data} parent={{ title: 'Merchandise Sale', href: '/merch' }} breadcrumb="Privacy Policy">
 		<h1>Privacy Policy for PHPStan 2.0 Merchandise Sale</h1>
 
 		<p>At PHPStan's website, accessible from https://phpstan.org/, one of our main priorities is the privacy of our visitors. This Privacy Policy document contains types of information that is collected and recorded by PHPStan's website and how we use it.</p>
@@ -72,5 +72,5 @@ export function render(data: PageData) {
 		<p>The right to object to processing – You have the right to object to our processing of your personal data, under certain conditions.</p>
 		<p>The right to data portability – You have the right to request that we transfer the data that we have collected to another organization, or directly to you, under certain conditions.</p>
 		<p>If you make a request, we have one month to respond to you. If you would like to exercise any of these rights, please contact us.</p>
-	</MerchLegalPage>;
+	</LegalPage>;
 }

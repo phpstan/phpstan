@@ -2,6 +2,9 @@
 <script setup lang="ts">
 import { readFileSync } from 'node:fs'
 
+// Emails that confirm a new sponsorship link to its terms
+defineProps<{ terms?: boolean }>()
+
 // In its own <style>, because Gmail drops the whole one when it does not like something in it
 const font = `<style>
 @font-face {
@@ -32,6 +35,7 @@ const font = `<style>
 				</Section>
 				<Text class="m-0 mt-6 text-sm text-gray-500 dark:text-gray-400">
 					<Link href="{{ manage_url }}" class="text-gray-500 dark:text-gray-400 underline">Manage your sponsorship</Link>
+					<template v-if="terms"> · <Link href="{{ terms_url }}" class="text-gray-500 dark:text-gray-400 underline">Terms</Link></template>
 				</Text>
 			</Container>
 		</Body>

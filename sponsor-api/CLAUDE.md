@@ -130,7 +130,7 @@ An annual sponsorship from Bronze up can be paid by bank transfer in the SEPA co
 
 `TeamEmail` tells us in plain text about new, cancelled and ended sponsorships, about disputes to answer, and about logos to place.
 
-`emails/` is a Maizzle project that builds the Twig templates in `templates/emails`, which are not committed. A pure class such as `PaymentEmail` decides the content, its handler sends it. `EmailId` is made of what the email is about, so that repeating a message does not send it again. A button for something in the Billing tab links to `{{ manage_url }}#billing`. Add every new email to `tests/Email/SampleEmailsTest.php` and `emails/visual-tests/emails.spec.ts`.
+`emails/` is a Maizzle project that builds the Twig templates in `templates/emails`, which are not committed. A pure class such as `PaymentEmail` decides the content, its handler sends it. `EmailId` is made of what the email is about, so that repeating a message does not send it again. A button for something in the Billing tab links to `{{ manage_url }}#billing`. `<SponsorEmail terms>` links to the terms, for the emails that confirm a new sponsorship. Add every new email to `tests/Email/SampleEmailsTest.php` and `emails/visual-tests/emails.spec.ts`.
 
 `emails/fonts/inter.woff2` is embedded in every email, so it has only Latin characters and the weights 400 to 700. Gmail cuts messages over 102 KB. Clients without web fonts, such as Gmail and Outlook, show the next font of `--font-sans`. It was made with fonttools from `inter-latin-wght-normal.woff2` of `@fontsource-variable/inter`:
 
@@ -194,7 +194,7 @@ Nobody is listed before they say under which name, after paying on /sponsor or i
 
 ## The form and the portal
 
-`website/src/js/SponsorForm*` is the form on /sponsor, and `SponsorPortal*` is /sponsor/manage. They exist only when the website is built with `SPONSOR_API_URL`. To try it, run the API on port 8000 with `STRIPE_SECRET_KEY` and `STRIPE_PUBLISHABLE_KEY` of a sandbox, `MAILER_DSN` of a Mailpit and `WEBSITE_URL` for the links in emails, then in `website/`:
+`website/src/js/SponsorForm*` is the form on /sponsor, and `SponsorPortal*` is /sponsor/manage. `website/src/sponsor-terms.md` has the terms and the privacy notice. They describe what the app does, so a change of prices, renewals, cancelling, refunds or stored data may have to change them too. All of it exists only when the website is built with `SPONSOR_API_URL`. To try it, run the API on port 8000 with `STRIPE_SECRET_KEY` and `STRIPE_PUBLISHABLE_KEY` of a sandbox, `MAILER_DSN` of a Mailpit and `WEBSITE_URL` for the links in emails, then in `website/`:
 
 ```sh
 SPONSOR_API_URL=/sponsor-api npm run build && SPONSOR_API_URL=/sponsor-api npx vite preview --config vite.config.js
