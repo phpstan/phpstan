@@ -19,6 +19,10 @@ export class PlanAmount {
 	readonly range: ko.PureComputed<string>;
 	/** The tier that an amount outside the range belongs to. */
 	readonly fittingTier: ko.PureComputed<Tier | undefined>;
+	/** Whether the input is shown instead of the price. */
+	readonly isEditable: ko.PureComputed<boolean>;
+
+	private readonly isEditing = ko.observable(false);
 
 	/** Filled in whenever its tier is chosen. */
 	private initial: Amount & {tier: Tier};
@@ -56,6 +60,8 @@ export class PlanAmount {
 			? undefined
 			: offered.find((other) => this.value() >= lowestPrice(other, frequency()) && this.value() <= highestPrice(other, frequency())));
 
+		this.isEditable = ko.pureComputed(() => this.isEditing() || frequency() === 'once');
+
 		this.input.subscribe((text) => {
 			if (text === this.filledIn) {
 				return;
@@ -71,9 +77,14 @@ export class PlanAmount {
 		frequency.subscribe((next: Frequency) => this.fillIn(next === 'once' ? this.oneTime : String(this.convert(this.recurring))));
 	}
 
+	edit(): void {
+		this.isEditing(true);
+	}
+
 	/** @param euros by default the price of the tier, or what the sponsor pays for it now */
 	choose(tier: Tier, euros?: number): void {
 		this.tier(tier);
+		this.isEditing(false);
 		this.recurring = euros === undefined && tier === this.initial.tier
 			? this.initial
 			: {euros: euros ?? lowestPrice(tier, this.frequency()), frequency: this.frequency()};

@@ -97,6 +97,11 @@ declare module '@tko/build.reference' {
 			templateSizeLimit: number;
 		};
 
+		const tasks: {
+			/** Updates what deferUpdates would update a moment later. */
+			runEarly(): void;
+		};
+
 		const utils: {
 			domData: {
 				get(node: Node, key: string): any;

@@ -36,7 +36,7 @@ export function choiceButtons<T extends string>(label: string, values: T[], name
 	);
 }
 
-/** The price of the selected tier is a field. */
+/** The price of the selected tier can be changed. */
 export function tierOptions(amount: PlanAmount): JSX.Element {
 	return (
 		<div class="grid gap-3">
@@ -61,38 +61,24 @@ export function tierOptions(amount: PlanAmount): JSX.Element {
 export function selectedOption(amount: PlanAmount, name: string, note: string): JSX.Element {
 	return (
 		<div id="sponsor-selected-option" role="group" aria-label={name} class="rounded-lg border border-indigo-600 bg-white px-4 py-3 ring-1 ring-indigo-600 focus:outline-none" ko-attr={{tabindex: '-1', 'aria-current': 'true'}}>
-			<div class="flex flex-col justify-between gap-x-4 gap-y-2 sm:flex-row sm:items-center">
-				<span class="font-semibold">{name}</span>
-				<div class="flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-row-reverse">
-					<div class="flex items-center gap-2">
-						<span class="relative block w-28">
-							<span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-600" aria-hidden="true">€</span>
-							<input
-								type="text"
-								id="sponsor-amount"
-								autocomplete="off"
-								aria-label="Amount in EUR"
-								aria-describedby="sponsor-amount-range"
-								class="block w-full rounded-md py-1.5 pl-7 font-bold shadow-sm"
-								ko-css={{
-									'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500': amount.isValid,
-									'border-red-600 focus:border-red-600 focus:ring-red-600': ko.pureComputed(() => !amount.isValid()),
-								}}
-								ko-attr={{inputmode: 'numeric', 'aria-invalid': ko.pureComputed(() => String(!amount.isValid()))}}
-								ko-textInput={amount.input}
-							/>
-						</span>
-						{when(() => amount.frequency() !== 'once', () => <span class="text-sm whitespace-nowrap text-gray-700" ko-text={ko.pureComputed(() => period(amount))}></span>)}
-					</div>
-					<span
-						id="sponsor-amount-range"
-						class="text-sm whitespace-nowrap"
-						ko-css={{'text-gray-600': amount.isValid, 'font-medium text-red-700': ko.pureComputed(() => !amount.isValid())}}
-						ko-text={amount.range}
-					>
-					</span>
+			{when(() => !amount.isEditable(), () => (
+				<div class="flex items-baseline justify-between gap-4">
+					<span class="font-semibold">{name}</span>
+					<button type="button" class="group flex items-baseline gap-1.5 rounded-sm font-bold whitespace-nowrap" title="Change amount" ko-click={() => editAmount(amount)}>
+						<svg class="size-4 self-center text-gray-500 group-hover:text-indigo-700" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+							<path d="m2.695 14.762-1.262 3.155a.5.5 0 0 0 .65.65l3.155-1.262a4 4 0 0 0 1.343-.886L17.5 5.501a2.121 2.121 0 0 0-3-3L3.58 13.419a4 4 0 0 0-.885 1.343Z" />
+						</svg>
+						<span class="sr-only">Change amount:</span>
+						<span ko-text={ko.pureComputed(() => `${formatPrice(amount.value())} ${period(amount)}`)}></span>
+					</button>
 				</div>
-			</div>
+			))}
+			{when(amount.isEditable, () => (
+				<div class="flex flex-col justify-between gap-x-4 gap-y-2 sm:flex-row sm:items-center">
+					<span class="font-semibold">{name}</span>
+					{amountField(amount)}
+				</div>
+			))}
 			<p class="mt-1 text-sm text-gray-600">{note}</p>
 			{when(() => amount.fittingTier() !== undefined, () => {
 				const tier = amount.fittingTier()!;
@@ -100,6 +86,52 @@ export function selectedOption(amount: PlanAmount, name: string, note: string): 
 			})}
 		</div>
 	);
+}
+
+function amountField(amount: PlanAmount): JSX.Element {
+	return (
+		<div class="flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-row-reverse">
+			<div class="flex items-center gap-2">
+				<span class="relative block w-28">
+					<span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-600" aria-hidden="true">€</span>
+					<input
+						type="text"
+						id="sponsor-amount"
+						autocomplete="off"
+						aria-label="Amount in EUR"
+						aria-describedby="sponsor-amount-range"
+						class="block w-full rounded-md py-1.5 pl-7 font-bold shadow-sm"
+						ko-css={{
+							'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500': amount.isValid,
+							'border-red-600 focus:border-red-600 focus:ring-red-600': ko.pureComputed(() => !amount.isValid()),
+						}}
+						ko-attr={{inputmode: 'numeric', 'aria-invalid': ko.pureComputed(() => String(!amount.isValid()))}}
+						ko-textInput={amount.input}
+					/>
+				</span>
+				{when(() => amount.frequency() !== 'once', () => <span class="text-sm whitespace-nowrap text-gray-700" ko-text={ko.pureComputed(() => period(amount))}></span>)}
+			</div>
+			<span
+				id="sponsor-amount-range"
+				class="text-sm whitespace-nowrap"
+				ko-css={{'text-gray-600': amount.isValid, 'font-medium text-red-700': ko.pureComputed(() => !amount.isValid())}}
+				ko-text={amount.range}
+			>
+			</span>
+		</div>
+	);
+}
+
+/** The field takes over the focus of the clicked button. */
+function editAmount(amount: PlanAmount): void {
+	amount.edit();
+	// now and not in a timeout, in which iOS would not open the keyboard
+	ko.tasks.runEarly();
+	const field = document.getElementById('sponsor-amount');
+	if (field instanceof HTMLInputElement) {
+		field.focus();
+		field.select();
+	}
 }
 
 /** The clicked button is replaced by the selected option, which takes over its focus. */
