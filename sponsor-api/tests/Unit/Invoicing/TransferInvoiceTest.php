@@ -225,6 +225,7 @@ final class TransferInvoiceTest extends TestCase
             $total,
             VatTreatment::Czech,
             $period,
+            '2027-01-15',
         );
     }
 

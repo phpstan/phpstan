@@ -43,6 +43,7 @@ final readonly class AccountController
             $this->personalData->billingDetails($details->detailsId()),
             $details->paymentMethod()?->toResponse(),
             array_map(static fn (PortalSponsorship $sponsorship) => $sponsorship->toResponse(), $this->sponsorships->findBySponsor($sponsor->id)),
+            $this->invoices->findDueOn($sponsor->id),
             $this->invoices->findBySponsor($sponsor->id),
             $this->listings->show($sponsor->id),
         );

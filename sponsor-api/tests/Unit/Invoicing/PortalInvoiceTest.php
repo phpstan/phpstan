@@ -7,6 +7,7 @@ use App\Invoicing\Event\DocumentPdfStored;
 use App\Invoicing\Event\InvoiceIssued;
 use App\Invoicing\Event\InvoiceSettled;
 use App\Invoicing\PortalInvoice;
+use App\Payment\Event\PaymentAbandoned;
 use App\Payment\Event\PaymentRequested;
 use App\Payment\Event\PaymentReverted;
 use App\Payment\Event\PaymentSucceeded;
@@ -15,6 +16,7 @@ use App\Payment\PaymentMethodType;
 use App\Payment\PaymentPurpose;
 use App\Sponsor\SponsorId;
 use App\Sponsorship\SponsorshipId;
+use App\Sponsorship\Tier;
 use App\Vat\VatTreatment;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -67,6 +69,27 @@ final class PortalInvoiceTest extends TestCase
             new PortalInvoice('fakturoid-1', self::SPONSOR_ID, 1452_00, null, '2026-0002', null),
             $reverted->after(new InvoiceIssued(PaymentId::ofFakturoidInvoice(1), 3, '2026-0002', VatTreatment::Czech, [])),
         );
+    }
+
+    public function testNobodyWaitsForAWrittenOffProforma(): void
+    {
+        $id = PaymentId::ofFakturoidInvoice(1);
+        $requested = new PaymentRequested(
+            $id,
+            SponsorId::fromString(self::SPONSOR_ID),
+            SponsorshipId::generate(),
+            PaymentPurpose::FirstPeriod,
+            Tier::BronzeCompany,
+            1200_00,
+            1452_00,
+            VatTreatment::Czech,
+            null,
+            '2027-01-11',
+        );
+
+        $open = new PortalInvoice('fakturoid-1')->after($requested);
+        self::assertEquals(new PortalInvoice('fakturoid-1', self::SPONSOR_ID, 1452_00, dueOn: '2027-01-11'), $open);
+        self::assertEquals(new PortalInvoice('fakturoid-1', self::SPONSOR_ID, 1452_00), $open->after(new PaymentAbandoned()));
     }
 
     public function testCreditNoteIsNegative(): void

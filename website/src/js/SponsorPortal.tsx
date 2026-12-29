@@ -4,10 +4,11 @@ import type {PaymentMethodChange} from './PaymentMethodChange';
 import countries from './data/countries.json';
 import type {SponsorPortalViewModel, Tab} from './SponsorPortalViewModel';
 import {invoicePdfUrl} from './sponsorApi';
-import type {AccountResponse, BillingDetails, PaymentMethodResponse, ChangePricesResponse, Frequency, InvoiceResponse, Plan, Price, SponsorshipResponse} from './sponsorApiTypes';
+import type {AccountResponse, BillingDetails, PaymentMethodResponse, ChangePricesResponse, InvoiceResponse, Price, SponsorshipResponse} from './sponsorApiTypes';
 import {alert, billingFields, formatDay, frequencyButtons, listingPanels, summaryRow, tierOptions} from './sponsorComponents';
-import {formatPrice, tiers, transferPays} from './sponsorPrices';
+import {cents, per, tierName, tiers, transferPays} from './sponsorPrices';
 import type {SponsorshipChange} from './SponsorshipChange';
+import {sponsorshipPanel} from './SponsorshipStatus';
 import {button, dangerButton, input, label, link, panel, smallButton} from './sponsorStyles';
 import {when} from './tsx';
 
@@ -25,7 +26,7 @@ export function sponsorPortalTemplate(vm: SponsorPortalViewModel): JSX.Element {
 			{when(() => vm.state() === 'loading', () => <div class="mx-auto w-12 h-12 my-12"><div class="spinner"></div></div>)}
 			{when(() => vm.state() === 'signed-out', () => signInForm(vm))}
 			{when(() => vm.state() === 'link-sent', () => <div class="rounded-md bg-green-50 p-4 text-green-800" role="status">Check your email for a sign-in link.</div>)}
-			{when(() => vm.state() === 'signed-in' && vm.tab() === 'sponsorship' && vm.change() === null && !vm.isCancelling(), () => sponsorshipPanel(vm, vm.sponsorship()))}
+			{when(() => vm.account() !== null && vm.tab() === 'sponsorship' && vm.change() === null && !vm.isCancelling(), () => sponsorshipPanel(vm, vm.account()!))}
 			{when(() => vm.listing() !== null && vm.tab() === 'sponsorship' && vm.change() === null && !vm.isCancelling(), () => <div class="mt-4">{listingPanels(vm.listing()!)}</div>)}
 			{when(() => vm.change() !== null, () => changePanel(vm, vm.change()!))}
 			{when(() => vm.isCancelling() && vm.sponsorship() !== null, () => cancelPanel(vm, vm.sponsorship()!))}
@@ -67,54 +68,6 @@ function signInForm(vm: SponsorPortalViewModel): JSX.Element {
 			<input type="email" id="sponsor-sign-in-email" autocomplete="email" class={input} ko-attr={{required: 'required'}} ko-textInput={vm.email} />
 			<button type="submit" class={button} ko-disable={vm.isBusy}>Email Me a Sign-in Link</button>
 		</form>
-	);
-}
-
-function sponsorshipPanel(vm: SponsorPortalViewModel, sponsorship: SponsorshipResponse | null): JSX.Element {
-	if (sponsorship === null) {
-		return (
-			<div class={panel}>
-				<p>You don’t have an active sponsorship.</p>
-				<a class={`${button} block text-center`} href="/sponsor#sponsor-form">Sponsor PHPStan</a>
-			</div>
-		);
-	}
-
-	const plan = sponsorship.plan!;
-	if (sponsorship.isDebitSent) {
-		const requested = sponsorship.requestedPlan;
-		return (
-			<div class={panel}>
-				<p class="text-lg font-semibold">{tierName(plan)}</p>
-				<p class="mt-1 text-sm text-gray-600">{`${cents(sponsorship.netPrice)} ${per(plan.frequency)}`}</p>
-				{requested === null ? null : <p class="mt-1 text-sm text-gray-600">{`Changes to ${tierName(requested)}, ${cents(requested.price)} ${per(requested.frequency)}, once your payment arrives`}</p>}
-				<p class="mt-1 text-sm font-medium text-gray-900">Payment pending. It can take up to two weeks.</p>
-			</div>
-		);
-	}
-
-	const day = formatDay(sponsorship.paidUntil!);
-	const next = sponsorship.scheduledPlan;
-	const isTransfer = sponsorship.collection === 'bank-transfer';
-	return (
-		<div class={panel}>
-			<p class="text-lg font-semibold">{tierName(plan)}</p>
-			<p class="mt-1 text-sm text-gray-600">{`${cents(sponsorship.netPrice)} ${per(plan.frequency)}`}</p>
-			<p class="mt-1 text-sm text-gray-600">
-				{next === null
-					? `${{overdue: isTransfer ? 'Renews on' : 'Payment due since', cancelled: 'Ends on'}[sponsorship.status as string] ?? 'Renews on'} ${day}`
-					: `Changes to ${tierName(next)}, ${cents(next.price)} ${per(next.frequency)}, on ${day}`}
-			</p>
-			{isTransfer && sponsorship.status === 'overdue' ? <p class="mt-1 text-sm font-medium text-red-700">Payment overdue</p> : null}
-			<div class="mt-4 flex flex-wrap gap-2">
-				{!isTransfer && sponsorship.status === 'overdue' ? <button type="button" class={smallButton} ko-click={() => vm.editPaymentMethod()}>Pay</button> : null}
-				{sponsorship.status === 'active' ? <button type="button" class={smallButton} ko-click={() => vm.startChange(sponsorship)}>Change</button> : null}
-				{next === null ? null : <button type="button" class={smallButton} ko-disable={vm.isBusy} ko-click={() => void vm.dropScheduledChange()}>Undo Change</button>}
-				{sponsorship.status === 'cancelled'
-					? <button type="button" class={smallButton} ko-disable={vm.isBusy} ko-click={() => void vm.resume()}>Resume</button>
-					: <button type="button" class={smallButton} ko-click={() => vm.startCancelling()}>Cancel</button>}
-			</div>
-		</div>
 	);
 }
 
@@ -293,20 +246,8 @@ function changeSummary(change: SponsorshipChange, {now, renewal}: ChangePricesRe
 	);
 }
 
-function cents(amount: number): string {
-	return formatPrice(amount / 100);
-}
-
-function per(frequency: Frequency): string {
-	return frequency === 'annual' ? 'a year' : 'a month';
-}
-
 function withVat(vat: number): string {
 	return vat === 0 ? '' : ' with VAT';
-}
-
-function tierName(plan: Plan): string {
-	return tiers.find((tier) => tier.id === plan.tier)!.name;
 }
 
 export function formatRenewal(sponsorship: SponsorshipResponse, {total, vat}: Price): string {

@@ -11,6 +11,7 @@ use App\Sponsorship\Event\SponsorshipChanged;
 use App\Sponsorship\Event\SponsorshipChangeFailed;
 use App\Sponsorship\Event\SponsorshipChangeRequested;
 use App\Sponsorship\Event\SponsorshipChangeScheduled;
+use App\Sponsorship\Event\SponsorshipEnded;
 use App\Sponsorship\Event\SponsorshipRenewed;
 use App\Sponsorship\Event\SponsorshipStarted;
 use DateTimeImmutable;
@@ -30,6 +31,7 @@ final readonly class PortalSponsorship
         public ?Collection $collection = null,
         public bool $isDebitSent = false,
         public ?Plan $requestedPlan = null,
+        public ?DateTimeImmutable $endedOn = null,
     )
     {
     }
@@ -96,6 +98,7 @@ final readonly class PortalSponsorship
             $this->collection,
             $this->isDebitSent,
             $this->requestedPlan,
+            $this->endedOn,
         );
     }
 
@@ -105,7 +108,7 @@ final readonly class PortalSponsorship
     }
 
     /** The row after the event. Null only before the sponsorship started. */
-    public static function project(?self $row, object $event): ?self
+    public static function project(?self $row, object $event, DateTimeImmutable $recordedOn): ?self
     {
         if ($event instanceof SponsorshipStarted) {
             return new self($event->id->toString(), $event->sponsorId->toString(), $event->plan, $event->plan->price, SponsorshipStatus::Started, collection: $event->collection);
@@ -119,6 +122,8 @@ final readonly class PortalSponsorship
             return null;
         }
 
+        // we may hear about the last day of a cancelled sponsorship later
+        $endedOn = $row->hasRunOut($recordedOn) ? $row->paidUntil : $recordedOn;
         $row = clone($row, [
             'status' => $row->status->after($event),
             'isDebitSent' => SponsorshipStatus::isDebitSentAfter($event, $row->isDebitSent),
@@ -138,6 +143,7 @@ final readonly class PortalSponsorship
             SponsorshipChangeFailed::class => clone($row, ['requestedPlan' => null]),
             SponsorshipChangeScheduled::class => clone($row, ['scheduledPlan' => $event->plan]),
             ScheduledChangeDropped::class => clone($row, ['scheduledPlan' => null]),
+            SponsorshipEnded::class => clone($row, ['endedOn' => $endedOn]),
             default => $row,
         };
     }

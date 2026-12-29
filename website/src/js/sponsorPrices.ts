@@ -1,7 +1,7 @@
 // The prices and VAT rules of sponsor-api (Tier, Frequency and VatTreatment).
 // The API refuses a signup whose total differs from its own.
 
-import type {Frequency as RecurringFrequency, PaymentMethodType, Tier as TierId, ViesAnswer} from './sponsorApiTypes';
+import type {Frequency as RecurringFrequency, PaymentMethodType, Plan, Tier as TierId, ViesAnswer} from './sponsorApiTypes';
 
 export type Frequency = RecurringFrequency | 'once';
 export type ViesState = ViesAnswer | 'none' | 'checking';
@@ -100,4 +100,16 @@ export function price(net: number, country: string, vies: ViesState): Price {
 
 export function formatPrice(euros: number): string {
 	return (euros < 0 ? '-€' : '€') + Math.abs(euros).toLocaleString('en-US', {minimumFractionDigits: Number.isInteger(euros) ? 0 : 2, maximumFractionDigits: 2});
+}
+
+export function cents(amount: number): string {
+	return formatPrice(amount / 100);
+}
+
+export function per(frequency: RecurringFrequency): string {
+	return frequency === 'annual' ? 'a year' : 'a month';
+}
+
+export function tierName(plan: Plan): string {
+	return tiers.find(({id}) => id === plan.tier)!.name;
 }

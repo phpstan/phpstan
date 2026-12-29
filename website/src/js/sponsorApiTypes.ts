@@ -4,6 +4,7 @@ export interface AccountResponse {
 	billing: BillingDetails;
 	paymentMethod: PaymentMethodResponse | null;
 	sponsorships: SponsorshipResponse[];
+	transferDueOn: string | null;
 	invoices: InvoiceResponse[];
 	listing: ListingResponse;
 }
@@ -132,6 +133,7 @@ export interface SponsorshipResponse {
 	collection: Collection | null;
 	isDebitSent: boolean;
 	requestedPlan: Plan | null;
+	endedOn: string | null;
 }
 
 export type SponsorshipStatus = 'started' | 'pending' | 'active' | 'overdue' | 'cancelled' | 'ended' | 'abandoned';

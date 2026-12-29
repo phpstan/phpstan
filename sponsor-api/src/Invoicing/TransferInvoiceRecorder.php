@@ -28,6 +28,7 @@ final readonly class TransferInvoiceRecorder
             $invoice->totalAmount,
             $invoice->vatTreatment,
             $invoice->period,
+            $invoice->dueOn,
         );
 
         if ($invoice->isUpgrade) {

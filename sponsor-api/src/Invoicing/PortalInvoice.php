@@ -5,6 +5,7 @@ namespace App\Invoicing;
 use App\Invoicing\Event\CreditNoteIssued;
 use App\Invoicing\Event\DocumentPdfStored;
 use App\Invoicing\Event\InvoiceIssued;
+use App\Payment\Event\PaymentAbandoned;
 use App\Payment\Event\PaymentRequested;
 use App\Payment\Event\PaymentReverted;
 use App\Payment\Event\PaymentSucceeded;
@@ -22,6 +23,7 @@ final readonly class PortalInvoice
      * @param ?int $total euro cents, negative on a credit note
      * @param ?string $paidOn the day in Prague, as YYYY-MM-DD
      * @param ?string $creditedPaymentId set on a credit note
+     * @param ?string $dueOn of a proforma invoice, as YYYY-MM-DD; null when nobody waits for the money
      */
     public function __construct(
         public string $id,
@@ -31,6 +33,7 @@ final readonly class PortalInvoice
         public ?string $number = null,
         public ?string $pdfPath = null,
         public ?string $creditedPaymentId = null,
+        public ?string $dueOn = null,
     )
     {
     }
@@ -43,9 +46,10 @@ final readonly class PortalInvoice
     public function after(object $event): self
     {
         return match ($event::class) {
-            PaymentRequested::class => clone($this, ['sponsorId' => $event->sponsorId->toString(), 'total' => $event->totalAmount]),
+            PaymentRequested::class => clone($this, ['sponsorId' => $event->sponsorId->toString(), 'total' => $event->totalAmount, 'dueOn' => $event->dueOn]),
             PaymentSucceeded::class => clone($this, ['paidOn' => $event->paidAt->setTimezone(new DateTimeZone('Europe/Prague'))->format('Y-m-d')]),
             PaymentReverted::class => clone($this, ['paidOn' => null]),
+            PaymentAbandoned::class => clone($this, ['dueOn' => null]),
             InvoiceIssued::class => clone($this, ['number' => $event->number, 'pdfPath' => null]),
             DocumentPdfStored::class => clone($this, ['pdfPath' => $event->path]),
             default => $this,

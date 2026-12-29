@@ -5,6 +5,7 @@ namespace App\Tests\Integration;
 use App\Infrastructure\Database\Transaction;
 use App\Kernel;
 use App\Sponsor\SponsorId;
+use App\Sponsorship\EndReason;
 use App\Sponsorship\Frequency;
 use App\Sponsorship\Period;
 use App\Sponsorship\Plan;
@@ -108,8 +109,14 @@ final class SavingEventsTest extends KernelTestCase
     public function testRebuildGivesTheSameProjection(): void
     {
         self::pay($this->id, self::period(1));
+        self::transaction()->run(function (): void {
+            $sponsorship = self::repository()->load($this->id);
+            $sponsorship->end(EndReason::DisputeLost);
+            self::repository()->save($sponsorship);
+        });
         $before = $this->portal();
-        self::connection()->executeStatement("UPDATE portal_sponsorship SET status = 'ended', net_price = 1");
+        self::assertNotNull($before->endedOn);
+        self::connection()->executeStatement("UPDATE portal_sponsorship SET status = 'active', net_price = 1, ended_on = NULL");
 
         self::assertNotNull(self::$kernel);
         new CommandTester(new Application(self::$kernel)->find('app:projections:rebuild'))->execute([]);

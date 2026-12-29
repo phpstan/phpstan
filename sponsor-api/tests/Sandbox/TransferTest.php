@@ -89,6 +89,7 @@ final class TransferTest extends WebTestCase
         self::assertSame('Proforma invoice for your PHPStan sponsorship', $email->getSubject());
         self::assertStringContainsString('IBAN', self::string($email->getTextBody()));
         self::assertStringStartsWith('%PDF-', $email->getAttachments()[0]->getBody());
+        self::assertSame($today->modify('+14 days')->format('Y-m-d'), self::transferDueOn($client));
 
         $this->sync();
         self::assertSame([], $this->newEvents(), 'nothing is done twice');
@@ -177,11 +178,22 @@ final class TransferTest extends WebTestCase
         $this->sync();
         self::assertSame(['payment.abandoned', 'sponsorship.ended', 'email.sent', 'email.sent'], $this->newEvents());
         self::assertSame(['paid', 'paid', 'cancelled'], array_column($this->fakturoid->proformas($id), 'status'));
+        self::assertNull(self::transferDueOn($client));
         $this->sync();
         self::assertSame([], $this->newEvents());
 
         $this->liveAgain($client, $nextYear);
         $this->endUnpaid($client);
+    }
+
+    private static function transferDueOn(KernelBrowser $client): mixed
+    {
+        $client->request('GET', '/account');
+        self::assertResponseIsSuccessful();
+        $account = json_decode(self::string($client->getResponse()->getContent()), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($account);
+
+        return $account['transferDueOn'];
     }
 
     /** The same sponsor starts another one, cancels it, and it runs out. */

@@ -66,6 +66,7 @@ final class PaymentTest extends AggregateRootTestCase
                 $requested->totalAmount,
                 $requested->vatTreatment,
                 $requested->period,
+                $requested->dueOn,
             ))
             ->then($requested);
     }
@@ -295,6 +296,7 @@ final class PaymentTest extends AggregateRootTestCase
             121_00,
             VatTreatment::Czech,
             new Period(new DateTimeImmutable('2027-01-01T00:00:00Z'), new DateTimeImmutable('2027-02-01T00:00:00Z')),
+            '2027-01-15',
         );
     }
 }

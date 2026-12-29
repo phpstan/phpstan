@@ -13,12 +13,14 @@ final readonly class AccountResponse
     /**
      * @param ?PaymentMethodResponse $paymentMethod that pays for the sponsorship
      * @param list<SponsorshipResponse> $sponsorships the oldest first
+     * @param ?string $transferDueOn when an unpaid proforma invoice is due, as YYYY-MM-DD
      * @param list<InvoiceResponse> $invoices the latest first
      */
     public function __construct(
         public BillingDetails $billing,
         public ?PaymentMethodResponse $paymentMethod,
         public array $sponsorships,
+        public ?string $transferDueOn,
         public array $invoices,
         public ListingResponse $listing,
     )

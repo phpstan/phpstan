@@ -30,6 +30,7 @@ final readonly class TransferInvoice
      * @param list<string> $tags
      * @param ?DateTimeImmutable $paidOn null while it is not paid
      * @param bool $isWrittenOff whether we no longer wait for the money, because it was cancelled or marked as uncollectible
+     * @param string $dueOn as YYYY-MM-DD
      */
     private function __construct(
         public PaymentId $id,
@@ -46,7 +47,7 @@ final readonly class TransferInvoice
         public ?DateTimeImmutable $paidOn,
         public bool $isOverdue,
         public bool $isWrittenOff,
-        private string $dueOn,
+        public string $dueOn,
         private string $iban,
         private string $bic,
         private string $variableSymbol,

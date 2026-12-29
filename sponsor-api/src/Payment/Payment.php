@@ -65,10 +65,11 @@ final class Payment extends BasicAggregateRoot
         int $totalAmount,
         VatTreatment $vatTreatment,
         ?Period $period,
+        ?string $dueOn = null,
     ): self
     {
         $self = new self();
-        $self->recordThat(new PaymentRequested($id, $sponsorId, $sponsorshipId, $purpose, $tier, $netAmount, $totalAmount, $vatTreatment, $period));
+        $self->recordThat(new PaymentRequested($id, $sponsorId, $sponsorshipId, $purpose, $tier, $netAmount, $totalAmount, $vatTreatment, $period, $dueOn));
 
         return $self;
     }

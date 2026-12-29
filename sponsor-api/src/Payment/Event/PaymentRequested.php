@@ -26,6 +26,8 @@ final readonly class PaymentRequested
         public int $totalAmount,
         public VatTreatment $vatTreatment,
         public ?Period $period,
+        /** Of a proforma invoice, as YYYY-MM-DD. Null when Stripe charges the payment. */
+        public ?string $dueOn = null,
     )
     {
     }

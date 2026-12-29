@@ -15,10 +15,10 @@ final readonly class PortalInvoiceRepository
 
     public function find(string $id): ?PortalInvoice
     {
-        /** @var array{id: string, sponsor_id: ?string, total: ?int, paid_on: ?string, number: ?string, pdf_path: ?string, credited_payment_id: ?string}|false $row */
+        /** @var array{id: string, sponsor_id: ?string, total: ?int, paid_on: ?string, number: ?string, pdf_path: ?string, credited_payment_id: ?string, due_on: ?string}|false $row */
         $row = $this->connection->fetchAssociative('SELECT * FROM portal_invoice WHERE id = ?', [$id]);
 
-        return $row === false ? null : new PortalInvoice($row['id'], $row['sponsor_id'], $row['total'], $row['paid_on'], $row['number'], $row['pdf_path'], $row['credited_payment_id']);
+        return $row === false ? null : new PortalInvoice($row['id'], $row['sponsor_id'], $row['total'], $row['paid_on'], $row['number'], $row['pdf_path'], $row['credited_payment_id'], $row['due_on']);
     }
 
     /** @return list<InvoiceResponse> the latest first */
@@ -55,6 +55,13 @@ final readonly class PortalInvoiceRepository
         return $row === false ? null : $row;
     }
 
+    /** @return ?string when the oldest unpaid proforma invoice is due, as YYYY-MM-DD */
+    public function findDueOn(SponsorId $sponsorId): ?string
+    {
+        /** @var ?string */
+        return $this->connection->fetchOne('SELECT MIN(due_on) FROM portal_invoice WHERE sponsor_id = ? AND paid_on IS NULL', [$sponsorId->toString()]);
+    }
+
     public function save(PortalInvoice $invoice): void
     {
         $row = [
@@ -65,6 +72,7 @@ final readonly class PortalInvoiceRepository
             'number' => $invoice->number,
             'pdf_path' => $invoice->pdfPath,
             'credited_payment_id' => $invoice->creditedPaymentId,
+            'due_on' => $invoice->dueOn,
         ];
         if ($this->connection->update('portal_invoice', $row, ['id' => $invoice->id]) === 0) {
             $this->connection->insert('portal_invoice', $row);
@@ -73,7 +81,7 @@ final readonly class PortalInvoiceRepository
 
     public function forgetPayment(string $paymentId): void
     {
-        $this->connection->update('portal_invoice', ['sponsor_id' => null, 'total' => null, 'paid_on' => null], ['id' => $paymentId]);
+        $this->connection->update('portal_invoice', ['sponsor_id' => null, 'total' => null, 'paid_on' => null, 'due_on' => null], ['id' => $paymentId]);
     }
 
     public function forgetInvoice(string $paymentId): void

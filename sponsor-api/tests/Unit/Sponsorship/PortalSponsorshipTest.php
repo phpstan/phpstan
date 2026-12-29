@@ -61,11 +61,11 @@ final class PortalSponsorshipTest extends TestCase
 
         self::assertEquals(
             new PortalSponsorship(self::ID, self::SPONSOR_ID, self::bronze(), 100_00, SponsorshipStatus::Started, collection: Collection::BankTransfer),
-            PortalSponsorship::project(null, new SponsorshipStarted($id, $sponsorId, self::bronze(), Collection::BankTransfer)),
+            PortalSponsorship::project(null, new SponsorshipStarted($id, $sponsorId, self::bronze(), Collection::BankTransfer), self::now()),
         );
         self::assertEquals(
             new PortalSponsorship(self::ID, self::SPONSOR_ID, null, 50_00, SponsorshipStatus::Started),
-            PortalSponsorship::project(null, new OneTimeSponsorshipStarted($id, $sponsorId, 50_00)),
+            PortalSponsorship::project(null, new OneTimeSponsorshipStarted($id, $sponsorId, 50_00), self::now()),
         );
     }
 
@@ -97,13 +97,13 @@ final class PortalSponsorshipTest extends TestCase
 
     public function testIgnoresEventsBeforeTheStart(): void
     {
-        self::assertNull(PortalSponsorship::project(null, new SponsorshipAbandoned()));
+        self::assertNull(PortalSponsorship::project(null, new SponsorshipAbandoned(), self::now()));
     }
 
     #[DataProvider('events')]
     public function testEvent(PortalSponsorship $before, object $event, PortalSponsorship $after): void
     {
-        self::assertEquals($after, PortalSponsorship::project($before, $event));
+        self::assertEquals($after, PortalSponsorship::project($before, $event, self::now()));
     }
 
     /** @return iterable<string, array{PortalSponsorship, object, PortalSponsorship}> */
@@ -133,7 +133,9 @@ final class PortalSponsorshipTest extends TestCase
         yield 'change dropped' => [self::row(SponsorshipStatus::Active, $february, self::gold()), new ScheduledChangeDropped(), self::row(SponsorshipStatus::Active, $february)];
         yield 'cancelled' => [self::row(SponsorshipStatus::Active, $february), new SponsorshipCancelled($february, Initiator::Sponsor), self::row(SponsorshipStatus::Cancelled, $february)];
         yield 'resumed' => [self::row(SponsorshipStatus::Cancelled, $february), new SponsorshipResumed($february), self::row(SponsorshipStatus::Active, $february)];
-        yield 'ended' => [self::row(SponsorshipStatus::Overdue, $february), new SponsorshipEnded(EndReason::NotPaid), self::row(SponsorshipStatus::Ended, $february)];
+        yield 'ended without a payment' => [self::row(SponsorshipStatus::Overdue, $february), new SponsorshipEnded(EndReason::NotPaid), self::ended($february, self::now())];
+        yield 'ran out after cancelling' => [self::row(SponsorshipStatus::Cancelled, $february), new SponsorshipEnded(EndReason::Cancelled), self::ended($february, $february)];
+        yield 'ended before the last day' => [self::row(SponsorshipStatus::Cancelled, $march), new SponsorshipEnded(EndReason::Cancelled), self::ended($march, self::now())];
         $upgrading = self::pending(SponsorshipStatus::Active, $february, self::gold());
         yield 'first debit sent' => [self::row(SponsorshipStatus::Started), new DebitSent(), self::pending(SponsorshipStatus::Pending)];
         yield 'first debit arrived' => [self::pending(SponsorshipStatus::Pending), new SponsorshipActivated($next), self::row(SponsorshipStatus::Active, $march)];
@@ -166,9 +168,9 @@ final class PortalSponsorshipTest extends TestCase
     public function testResponse(): void
     {
         $paidUntil = new DateTimeImmutable('2027-02-01T00:00:00Z');
-        $row = new PortalSponsorship(self::ID, self::SPONSOR_ID, self::bronze(), 100_00, SponsorshipStatus::Active, $paidUntil, self::gold(), Collection::Stripe, true, self::silver());
+        $row = new PortalSponsorship(self::ID, self::SPONSOR_ID, self::bronze(), 100_00, SponsorshipStatus::Active, $paidUntil, self::gold(), Collection::Stripe, true, self::silver(), self::now());
 
-        self::assertEquals(new SponsorshipResponse(self::bronze(), 100_00, SponsorshipStatus::Active, $paidUntil, self::gold(), Collection::Stripe, true, self::silver()), $row->toResponse());
+        self::assertEquals(new SponsorshipResponse(self::bronze(), 100_00, SponsorshipStatus::Active, $paidUntil, self::gold(), Collection::Stripe, true, self::silver(), self::now()), $row->toResponse());
     }
 
     public function testRenewsWithin(): void
@@ -201,6 +203,17 @@ final class PortalSponsorshipTest extends TestCase
     private static function row(SponsorshipStatus $status, ?DateTimeImmutable $paidUntil = null, ?Plan $scheduledPlan = null): PortalSponsorship
     {
         return new PortalSponsorship(self::ID, self::SPONSOR_ID, self::bronze(), 100_00, $status, $paidUntil, $scheduledPlan);
+    }
+
+    private static function ended(DateTimeImmutable $paidUntil, DateTimeImmutable $endedOn): PortalSponsorship
+    {
+        return new PortalSponsorship(self::ID, self::SPONSOR_ID, self::bronze(), 100_00, SponsorshipStatus::Ended, $paidUntil, endedOn: $endedOn);
+    }
+
+    /** When the events are recorded. */
+    private static function now(): DateTimeImmutable
+    {
+        return new DateTimeImmutable('2027-02-02T10:00:00Z');
     }
 
     private static function pending(SponsorshipStatus $status, ?DateTimeImmutable $paidUntil = null, ?Plan $requestedPlan = null, bool $isDebitSent = true): PortalSponsorship

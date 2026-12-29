@@ -7,7 +7,7 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Ramsey\Uuid\Uuid;
 
-/** @phpstan-type Row array{id: string, sponsor_id: string, tier: ?string, frequency: ?string, net_price: int, status: string, paid_until: ?string, scheduled_tier: ?string, scheduled_frequency: ?string, scheduled_price: ?int, collection: ?string, is_debit_sent: ?bool, requested_tier: ?string, requested_frequency: ?string, requested_price: ?int} */
+/** @phpstan-type Row array{id: string, sponsor_id: string, tier: ?string, frequency: ?string, net_price: int, status: string, paid_until: ?string, scheduled_tier: ?string, scheduled_frequency: ?string, scheduled_price: ?int, collection: ?string, is_debit_sent: ?bool, requested_tier: ?string, requested_frequency: ?string, requested_price: ?int, ended_on: ?string} */
 final readonly class PortalSponsorshipRepository
 {
     public function __construct(private Connection $connection)
@@ -102,6 +102,7 @@ final readonly class PortalSponsorshipRepository
             'requested_tier' => $sponsorship->requestedPlan?->tier->value,
             'requested_frequency' => $sponsorship->requestedPlan?->frequency->value,
             'requested_price' => $sponsorship->requestedPlan?->price,
+            'ended_on' => $sponsorship->endedOn?->format(DATE_ATOM),
         ];
         if ($this->connection->update('portal_sponsorship', $row, ['id' => $sponsorship->id]) === 0) {
             $this->connection->insert('portal_sponsorship', $row);
@@ -127,6 +128,7 @@ final readonly class PortalSponsorshipRepository
             $row['collection'] === null ? null : Collection::from($row['collection']),
             $row['is_debit_sent'] === true,
             $this->plan($row['requested_tier'], $row['requested_frequency'], $row['requested_price']),
+            $row['ended_on'] === null ? null : new DateTimeImmutable($row['ended_on']),
         );
     }
 

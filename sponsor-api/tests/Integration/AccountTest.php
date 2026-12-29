@@ -63,7 +63,7 @@ final class AccountTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(204);
         self::assertSame(['access.signed_in', 'sponsor.registered'], self::events());
-        self::assertSame(['billing' => self::BILLING, 'paymentMethod' => null, 'sponsorships' => [], 'invoices' => [], 'listing' => ['details' => null, 'logoSentAt' => null]], $this->get('/account'));
+        self::assertSame(['billing' => self::BILLING, 'paymentMethod' => null, 'sponsorships' => [], 'transferDueOn' => null, 'invoices' => [], 'listing' => ['details' => null, 'logoSentAt' => null]], $this->get('/account'));
         self::assertSame(['billing' => self::BILLING, 'isSponsoring' => false], $this->get('/signup-form')['account']);
 
         // the code works once
@@ -365,8 +365,9 @@ final class AccountTest extends WebTestCase
         $this->createAccount();
         $sponsorId = self::connection()->fetchOne('SELECT sponsor_id FROM account');
         self::assertIsString($sponsorId);
-        $paid = self::savePayment(SponsorId::fromString($sponsorId), true);
-        $unpaid = self::savePayment(SponsorId::fromString($sponsorId), false);
+        $paid = self::savePayment(SponsorId::fromString($sponsorId), true, '2026-12-01');
+        $unpaid = self::savePayment(SponsorId::fromString($sponsorId), false, '2027-01-11');
+        self::savePayment(SponsorId::generate(), false, '2026-12-02');
         $foreign = self::savePayment(SponsorId::generate(), true);
         $creditNote = 're_' . substr($paid, 3);
         $invoices = [
@@ -374,10 +375,12 @@ final class AccountTest extends WebTestCase
             ['id' => $paid, 'number' => '2026-0001', 'paidOn' => '2026-12-28', 'total' => 60_50, 'hasPdf' => true, 'isCreditNote' => false],
         ];
 
-        self::assertSame($invoices, $this->get('/account')['invoices']);
+        $account = $this->get('/account');
+        self::assertSame($invoices, $account['invoices']);
+        self::assertSame('2027-01-11', $account['transferDueOn']);
         self::assertNotNull(self::$kernel);
         new CommandTester(new Application(self::$kernel)->find('app:projections:rebuild'))->execute([]);
-        self::assertSame($invoices, $this->get('/account')['invoices']);
+        self::assertSame($account, $this->get('/account'));
 
         $this->client->request('GET', sprintf('/invoices/%s/pdf', $paid));
         self::assertResponseIsSuccessful();
@@ -398,12 +401,12 @@ final class AccountTest extends WebTestCase
         self::assertResponseStatusCodeSame(401);
     }
 
-    private static function savePayment(SponsorId $sponsorId, bool $isPaid): string
+    private static function savePayment(SponsorId $sponsorId, bool $isPaid, ?string $dueOn = null): string
     {
         $id = PaymentId::fromString('in_' . bin2hex(random_bytes(8)));
         $repositories = self::getContainer()->get('test.repository_manager');
-        self::getContainer()->get(Transaction::class)->run(static function () use ($repositories, $id, $sponsorId, $isPaid): void {
-            $payment = Payment::request($id, $sponsorId, SponsorshipId::generate(), PaymentPurpose::OneTime, null, 50_00, 60_50, VatTreatment::Czech, null);
+        self::getContainer()->get(Transaction::class)->run(static function () use ($repositories, $id, $sponsorId, $isPaid, $dueOn): void {
+            $payment = Payment::request($id, $sponsorId, SponsorshipId::generate(), PaymentPurpose::OneTime, null, 50_00, 60_50, VatTreatment::Czech, null, $dueOn);
             if ($isPaid) {
                 $payment->succeeded(new DateTimeImmutable('2026-12-28T12:00:00Z'), PaymentMethodType::Card, null);
                 $invoice = Invoice::issue($id, new FakturoidInvoice(1, '2026-0001'), VatTreatment::Czech, []);

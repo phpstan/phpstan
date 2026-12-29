@@ -194,6 +194,8 @@ Nobody is listed before they say under which name, after paying on /sponsor or i
 SPONSOR_API_URL=/sponsor-api npm run build && SPONSOR_API_URL=/sponsor-api npx vite preview --config vite.config.js
 ```
 
+`SponsorshipStatus.tsx` is the first panel of the portal. Its badge says whether the sponsorship is active, and every state that is not simply active also says whether the sponsorship still runs and what to do. A new status or a new kind of payment needs its case there.
+
 Controllers take a DTO through `#[MapRequestPayload]` and return one through `#[Serialize]`; the classes that are only returned end with `Response`. `bin/generate-api-types` turns the routes and their DTOs into `website/src/js/sponsorApiTypes.ts`, and `callSponsorApi()` accepts nothing else. Run it after changing either, CI fails when the file is out of date.
 
 In browser scripts, wait until the Pay button stops moving before clicking it. Stripe's fields resize after they are filled, and Playwright then clicks into Stripe's iframe instead.

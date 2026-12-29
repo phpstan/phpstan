@@ -4,6 +4,7 @@ namespace App\Sponsorship;
 
 use App\Infrastructure\Projection\Projector;
 use Patchlevel\EventSourcing\Message\Message;
+use Patchlevel\EventSourcing\Store\Header\RecordedOnHeader;
 use Patchlevel\EventSourcing\Store\Header\StreamNameHeader;
 
 final readonly class PortalSponsorshipProjector implements Projector
@@ -21,7 +22,7 @@ final readonly class PortalSponsorshipProjector implements Projector
             return;
         }
 
-        $sponsorship = PortalSponsorship::project($this->repository->find($id), $message->event());
+        $sponsorship = PortalSponsorship::project($this->repository->find($id), $message->event(), $message->header(RecordedOnHeader::class)->recordedOn);
         if ($sponsorship !== null) {
             $this->repository->save($sponsorship);
         }
