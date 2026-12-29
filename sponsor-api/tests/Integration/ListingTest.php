@@ -40,14 +40,7 @@ final class ListingTest extends WebTestCase
             self::getContainer()->get(Connection::class)->executeStatement('DELETE FROM ' . $table);
         }
 
-        $account = TestAccount::create(
-            self::getContainer()->get('test.repository_manager'),
-            self::getContainer()->get(Transaction::class),
-            self::getContainer()->get(PersonalDataRepository::class),
-            new BillingDetails('Beispiel GmbH', 'billing@beispiel.example', 'Hauptstraße 1', 'Berlin', '10115', 'DE', null),
-        );
-        $this->sponsorId = $account->id;
-        $this->client->getCookieJar()->set($account->session);
+        $this->sponsorId = $this->signInAsNewSponsor('billing@beispiel.example');
     }
 
     public function testOnlyRunningSponsorsWhoAskedAreListed(): void
@@ -86,21 +79,41 @@ final class ListingTest extends WebTestCase
         $this->request('PUT', '/account/listing', self::DETAILS, 401);
         $this->request('DELETE', '/account/listing', [], 401);
         $this->request('POST', '/account/logo', ['content' => base64_encode('<svg/>')], 401);
+        $this->client->request('GET', '/account/logo');
+        self::assertResponseStatusCodeSame(401);
     }
 
     public function testLogoBelongsToCompanyTiers(): void
     {
-        $logo = ['content' => base64_encode('<svg xmlns="http://www.w3.org/2000/svg"/>')];
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg"/>';
+        $logo = ['content' => base64_encode($svg)];
         $this->request('POST', '/account/logo', $logo, 422);
         $this->startSponsorship(Tier::BronzeCompany);
         $this->request('POST', '/account/logo', ['content' => base64_encode('GIF89a')], 422);
         self::assertQueuedEmailCount(0);
+        $this->client->request('GET', '/account/logo');
+        self::assertResponseStatusCodeSame(404);
         $this->request('POST', '/account/logo', $logo, 204);
 
         $listing = $this->get('/account')['listing'];
         self::assertIsArray($listing);
         self::assertIsString($listing['logoSentAt']);
-        self::assertSame(1, self::getContainer()->get(Connection::class)->fetchOne("SELECT COUNT(*) FROM event_store WHERE event_name = 'email.sent'"));
+        self::assertSame(1, $this->sentEmails());
+        $this->request('POST', '/account/logo', $logo, 204);
+        self::assertSame(1, $this->sentEmails(), 'the same logo again');
+
+        $this->assertLogo($svg, 'image/svg+xml');
+        $png = "\x89PNG\r\n\x1a\nrest";
+        $this->request('POST', '/account/logo', ['content' => base64_encode($png)], 204);
+        $this->assertLogo($png, 'image/png');
+        $this->request('POST', '/account/logo', $logo, 204);
+        $this->assertLogo($svg, 'image/svg+xml');
+        self::assertSame(3, $this->sentEmails(), 'back to the first logo');
+
+        // nobody else sees it
+        $this->signInAsNewSponsor('other@beispiel.example');
+        $this->client->request('GET', '/account/logo');
+        self::assertResponseStatusCodeSame(404);
     }
 
     /** As .github/workflows/sponsors.yml does it. */
@@ -125,6 +138,33 @@ final class ListingTest extends WebTestCase
         $this->updateBackers($path, '{"backers":[]}');
         self::assertStringContainsString("\n<!-- direct-bronze --><!-- direct-bronze -->\n", (string) file_get_contents($path));
         unlink($path);
+    }
+
+    private function sentEmails(): mixed
+    {
+        return self::getContainer()->get(Connection::class)->fetchOne("SELECT COUNT(*) FROM event_store WHERE event_name = 'email.sent'");
+    }
+
+    private function signInAsNewSponsor(string $email): SponsorId
+    {
+        $account = TestAccount::create(
+            self::getContainer()->get('test.repository_manager'),
+            self::getContainer()->get(Transaction::class),
+            self::getContainer()->get(PersonalDataRepository::class),
+            new BillingDetails('Beispiel GmbH', $email, 'Hauptstraße 1', 'Berlin', '10115', 'DE', null),
+        );
+        $this->client->getCookieJar()->set($account->session);
+
+        return $account->id;
+    }
+
+    private function assertLogo(string $content, string $type): void
+    {
+        $this->client->request('GET', '/account/logo');
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Content-Type', $type);
+        self::assertStringEndsWith('; sandbox', (string) $this->client->getResponse()->headers->get('Content-Security-Policy'));
+        self::assertSame($content, $this->client->getResponse()->getContent());
     }
 
     private function updateBackers(string $path, string $response): void

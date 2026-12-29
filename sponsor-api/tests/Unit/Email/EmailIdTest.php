@@ -102,9 +102,11 @@ final class EmailIdTest extends TestCase
         self::assertSame('team-new-01941f29-7c00-7000-8000-000000000001', EmailId::ofNewSponsorship($id)->toString());
         self::assertSame('team-ending-01941f29-7c00-7000-8000-000000000001-cancelled-2', EmailId::ofTeamEnding($id, $ending)->toString());
         self::assertSame('team-dispute-dp_1', EmailId::ofDispute('dp_1')->toString());
-        self::assertSame(
-            'team-logo-01941f29-7c00-7000-8000-000000000002-' . hash('sha256', '<svg>'),
-            EmailId::ofLogo(SponsorId::fromString('01941f29-7c00-7000-8000-000000000002'), Logo::fromBase64(base64_encode('<svg>')))->toString(),
-        );
+
+        $sponsorId = SponsorId::fromString('01941f29-7c00-7000-8000-000000000002');
+        $logo = Logo::fromBase64(base64_encode('<svg>'));
+        $logoId = 'team-logo-01941f29-7c00-7000-8000-000000000002-' . hash('sha256', '<svg>');
+        self::assertSame($logoId . '-0', EmailId::ofLogo($sponsorId, $logo, null)->toString());
+        self::assertSame($logoId . '-1798761600', EmailId::ofLogo($sponsorId, $logo, new DateTimeImmutable('2027-01-01T00:00:00Z'))->toString());
     }
 }

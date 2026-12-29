@@ -156,6 +156,7 @@ export interface SponsorApi {
 	'DELETE /sponsorship/cancellation': {request: undefined; response: undefined};
 	'DELETE /sponsorship/change': {request: undefined; response: undefined};
 	'GET /account': {request: undefined; response: AccountResponse};
+	'GET /account/logo': {request: undefined; response: undefined};
 	[path: `GET /invoices/${string}/pdf`]: {request: undefined; response: undefined};
 	'GET /signup-form': {request: undefined; response: SignupFormResponse};
 	[path: `GET /sponsorship/change/${string}/${string}/${string}`]: {request: undefined; response: ChangePricesResponse};

@@ -22,6 +22,8 @@ final class Listing extends BasicAggregateRoot
 
     private ?PersonalDataId $detailsId = null;
 
+    private ?string $logoPath = null;
+
     private ?DateTimeImmutable $logoSubmittedAt = null;
 
     /** Of a sponsor who has not asked for anything yet. The first event says whose it is. */
@@ -42,15 +44,21 @@ final class Listing extends BasicAggregateRoot
         }
     }
 
-    public function submitLogo(SponsorId $sponsorId, DateTimeImmutable $now): void
+    public function submitLogo(SponsorId $sponsorId, string $path, DateTimeImmutable $now): void
     {
-        $this->recordThat(new LogoSubmitted($sponsorId, $now));
+        $this->recordThat(new LogoSubmitted($sponsorId, $path, $now));
     }
 
     /** The name and the link, in PersonalDataRepository. Null when the sponsor is not listed. */
     public function detailsId(): ?PersonalDataId
     {
         return $this->detailsId;
+    }
+
+    /** Where the latest logo is stored. */
+    public function logoPath(): ?string
+    {
+        return $this->logoPath;
     }
 
     /** When we got the latest logo. */
@@ -76,6 +84,7 @@ final class Listing extends BasicAggregateRoot
     protected function applyLogoSubmitted(LogoSubmitted $event): void
     {
         $this->id = $event->sponsorId;
+        $this->logoPath = $event->path;
         $this->logoSubmittedAt = $event->at;
     }
 }

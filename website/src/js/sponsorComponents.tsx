@@ -2,6 +2,7 @@ import ko from '@tko/build.reference';
 import type {BillingFields} from './BillingFields';
 import type {PlanAmount} from './PlanAmount';
 import type {SponsorListing} from './SponsorListing';
+import {logoUrl} from './sponsorApi';
 import {formatPrice, Frequency, hasVatId, highestPrice, includesLogo, lowestPrice, Tier, tiers} from './sponsorPrices';
 import {input, label as labelClass, link, panel, smallButton} from './sponsorStyles';
 import {when} from './tsx';
@@ -176,7 +177,15 @@ function logoPanel(listing: SponsorListing): JSX.Element {
 	return (
 		<form class={panel} ko-submit={(form) => void listing.sendLogo(form)}>
 			<h3 class="text-lg font-semibold">Your logo</h3>
-			{when(() => listing.logoSentAt() !== null, () => <p class="mt-1 text-sm text-green-700" role="status">{`Received on ${formatDay(listing.logoSentAt()!)}. We’ll add it to the README and the homepage.`}</p>)}
+			{when(() => listing.logoSentAt() !== null, () => (
+				<div>
+					<p class="mt-1 text-sm text-green-700" role="status">{`Received on ${formatDay(listing.logoSentAt()!)}. We’ll add it to the README and the homepage.`}</p>
+					{/* white in both themes, as on the homepage */}
+					<div class="mt-4 flex justify-center rounded-md border border-gray-300 bg-[#fff] p-4">
+						<img class="h-24 max-w-full object-contain" src={logoUrl(listing.logoSentAt()!)} alt="Your logo" />
+					</div>
+				</div>
+			))}
 			<label for="sponsor-logo" class={`mt-4 ${labelClass}`}>SVG or PNG, up to 2 MB</label>
 			<input type="file" id="sponsor-logo" class="block w-full text-sm text-gray-700 file:mr-3 file:rounded-md file:border file:border-solid file:border-gray-300 file:bg-white file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-50" ko-attr={{required: 'required', accept: '.svg,.png,image/svg+xml,image/png'}} />
 			{alert(listing.logoError)}

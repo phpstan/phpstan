@@ -5,12 +5,14 @@ import * as events from 'aws-cdk-lib/aws-events';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import { Construct } from 'constructs';
 
-// The production database and the invoice PDFs. The recorded events cannot be
-// recreated from anywhere else, so nothing here can be deleted by a deploy, and
-// Aurora DSQL, which has no automatic backups, is backed up daily.
+// The production database, the invoice PDFs and the logos of sponsors. The
+// recorded events cannot be recreated from anywhere else, so nothing here can be
+// deleted by a deploy, and Aurora DSQL, which has no automatic backups, is backed
+// up daily.
 export class DataStack extends cdk.Stack {
 	readonly cluster: dsql.CfnCluster;
 	readonly invoices: s3.Bucket;
+	readonly logos: s3.Bucket;
 
 	constructor(scope: Construct, id: string, props: cdk.StackProps) {
 		super(scope, id, { ...props, terminationProtection: true });
@@ -44,6 +46,16 @@ export class DataStack extends cdk.Stack {
 			blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
 			encryption: s3.BucketEncryption.S3_MANAGED,
 			versioned: true,
+			removalPolicy: cdk.RemovalPolicy.RETAIN,
+			enforceSSL: true,
+		});
+
+		// As the sponsors sent them. Not in the bucket above, because invoices
+		// have to be kept, while a logo may be deleted.
+		this.logos = new s3.Bucket(this, 'Logos', {
+			bucketName: 'phpstan-org-sponsors-logos',
+			blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
+			encryption: s3.BucketEncryption.S3_MANAGED,
 			removalPolicy: cdk.RemovalPolicy.RETAIN,
 			enforceSSL: true,
 		});

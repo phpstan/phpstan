@@ -34,6 +34,7 @@ final class ListingTest extends AggregateRootTestCase
             ->when(static function (): Listing {
                 $listing = Listing::none();
                 self::assertNull($listing->detailsId());
+                self::assertNull($listing->logoPath());
                 self::assertNull($listing->logoSubmittedAt());
                 $listing->changeName(self::id(), self::details(1));
 
@@ -47,19 +48,20 @@ final class ListingTest extends AggregateRootTestCase
         $this
             ->when(static function (): Listing {
                 $listing = Listing::none();
-                $listing->submitLogo(self::id(), self::now());
+                $listing->submitLogo(self::id(), 'a.svg', self::now());
 
                 return $listing;
             })
-            ->then(new LogoSubmitted(self::id(), self::now()));
+            ->then(new LogoSubmitted(self::id(), 'a.svg', self::now()));
     }
 
     public function testNameChanges(): void
     {
         $this
-            ->given(new LogoSubmitted(self::id(), self::now()), new ListingNameChanged(self::id(), self::details(1)))
+            ->given(new LogoSubmitted(self::id(), 'a.svg', self::now()), new LogoSubmitted(self::id(), 'b.png', self::now()), new ListingNameChanged(self::id(), self::details(1)))
             ->when(static function (Listing $listing): void {
                 self::assertEquals(self::details(1), $listing->detailsId());
+                self::assertSame('b.png', $listing->logoPath());
                 self::assertEquals(self::now(), $listing->logoSubmittedAt());
                 $listing->changeName(self::id(), self::details(2));
                 self::assertEquals(self::details(2), $listing->detailsId());

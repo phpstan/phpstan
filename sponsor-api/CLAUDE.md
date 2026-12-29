@@ -183,7 +183,8 @@ Nobody is listed before they say under which name, after paying on /sponsor or i
 
 - `GET /backers` is public. It lists the sponsors with a running monthly or annual sponsorship, so whoever stops paying disappears by themselves.
 - `.github/workflows/sponsors.yml` passes its answer to `bin/update-backers` every day, once the repository variable `SPONSOR_API_URL` is set. The script escapes what the sponsors wrote and fills the `direct-*` markers of `BACKERS.md`. It has to run without Composer and on an older PHP.
-- A logo (`Logo`) is only emailed to us, and we place it by hand. We do not store it. An SVG may contain scripts, so look at it before publishing it, and only use it in `<img>`.
+- A logo (`Logo`) is saved to `logos.storage` (S3 in production, `var/logos` elsewhere) and emailed to us, and we place it by hand. `LogoSubmitted` holds its path. A replaced logo stays in the storage. Sending the current logo again changes nothing.
+- An SVG may contain scripts, so look at it before publishing it, and only use it in `<img>`. `LogoController` shows it to its sponsor only, with a `Content-Security-Policy` that stops the scripts. Bref needs `BREF_BINARY_RESPONSES=1` for it, as for the PDFs.
 
 ## The form and the portal
 
@@ -205,7 +206,7 @@ In browser scripts, wait until the Pay button stops moving before clicking it. S
 
 | Stack | Holds |
 | --- | --- |
-| `PhpstanOrgSponsorsData` | The production cluster with its daily backups, and the bucket with invoice PDFs |
+| `PhpstanOrgSponsorsData` | The production cluster with its daily backups, and the buckets with invoice PDFs and logos |
 | `PhpstanOrgSponsorsTest` | The cluster and invoice bucket for tests, and the role GitHub Actions uses for them |
 
 The `dsql` CI job runs once the repository variable `SPONSORS_TEST_DATABASE_HOST` holds the `Endpoint` output of the test stack.

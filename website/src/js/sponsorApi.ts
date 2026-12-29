@@ -26,6 +26,11 @@ export function invoicePdfUrl(id: string): string {
 	return `${__SPONSOR_API_URL__}/invoices/${encodeURIComponent(id)}/pdf`;
 }
 
+/** @param sentAt so that the browser loads the file again after another one replaced it */
+export function logoUrl(sentAt: string): string {
+	return `${__SPONSOR_API_URL__}/account/logo?${encodeURIComponent(sentAt)}`;
+}
+
 /** The HTTP status of a failed call. Undefined when the error is something else. */
 export function statusOf(e: unknown): number | undefined {
 	return (e as Partial<JQuery.jqXHR>).status;

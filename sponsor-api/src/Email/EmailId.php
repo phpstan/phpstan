@@ -92,8 +92,9 @@ final readonly class EmailId implements AggregateRootId
     }
 
     /** One for each file. */
-    public static function ofLogo(SponsorId $sponsorId, Logo $logo): self
+    /** @param ?DateTimeImmutable $replacedAt when we got the logo before it, because a sponsor may go back to an older one */
+    public static function ofLogo(SponsorId $sponsorId, Logo $logo, ?DateTimeImmutable $replacedAt): self
     {
-        return new self(sprintf('team-logo-%s-%s', $sponsorId->toString(), $logo->hash()));
+        return new self(sprintf('team-logo-%s-%s-%d', $sponsorId->toString(), $logo->hash(), $replacedAt?->getTimestamp() ?? 0));
     }
 }

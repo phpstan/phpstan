@@ -36,7 +36,7 @@ describe('DataStack', () => {
 	});
 });
 
-describe('Invoice buckets', () => {
+describe('Buckets', () => {
 	const data = Template.fromStack(new DataStack(new App(), 'Data', { env }));
 	const test = Template.fromStack(new TestStack(new App(), 'Test', {
 		env,
@@ -47,6 +47,7 @@ describe('Invoice buckets', () => {
 
 	it.each([['production', data], ['test', test]])('blocks public access and plain HTTP in %s', (_, template) => {
 		template.hasResourceProperties('AWS::S3::Bucket', {
+			BucketName: Match.stringLikeRegexp('-invoices$'),
 			PublicAccessBlockConfiguration: {
 				BlockPublicAcls: true,
 				BlockPublicPolicy: true,
@@ -64,10 +65,27 @@ describe('Invoice buckets', () => {
 		});
 	});
 
+	it('keeps the logos in a private bucket of their own', () => {
+		data.resourceCountIs('AWS::S3::Bucket', 2);
+		data.hasResource('AWS::S3::Bucket', {
+			DeletionPolicy: 'Retain',
+			Properties: {
+				BucketName: 'phpstan-org-sponsors-logos',
+				PublicAccessBlockConfiguration: {
+					BlockPublicAcls: true,
+					BlockPublicPolicy: true,
+					IgnorePublicAcls: true,
+					RestrictPublicBuckets: true,
+				},
+			},
+		});
+	});
+
 	it('never deletes a production invoice', () => {
 		data.hasResource('AWS::S3::Bucket', {
 			DeletionPolicy: 'Retain',
 			Properties: {
+				BucketName: 'phpstan-org-sponsors-invoices',
 				VersioningConfiguration: { Status: 'Enabled' },
 				LifecycleConfiguration: Match.absent(),
 			},

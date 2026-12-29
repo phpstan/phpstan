@@ -2,9 +2,10 @@
 
 namespace App\Listing;
 
+use App\Sponsor\SponsorId;
 use App\Sponsor\SponsorRefused;
 
-/** The file goes to us by email and is never shown by the website before we look at it. */
+/** We keep the file and get it by email. Only the sponsor sees it before we look at it. */
 final readonly class Logo
 {
     private const string PNG_SIGNATURE = "\x89PNG\r\n\x1a\n";
@@ -23,6 +24,12 @@ final readonly class Logo
             preg_match('~<svg[\s>]~', $content) === 1 => new self($content, 'svg'),
             default => throw new SponsorRefused('The logo has to be an SVG or a PNG file.'),
         };
+    }
+
+    /** The same file always has the same path, so storing it again changes nothing. */
+    public function path(SponsorId $sponsorId): string
+    {
+        return sprintf('%s/%s.%s', $sponsorId->toString(), $this->hash(), $this->extension);
     }
 
     public function hash(): string

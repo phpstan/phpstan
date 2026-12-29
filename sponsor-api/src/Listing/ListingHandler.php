@@ -14,6 +14,7 @@ use App\Sponsor\SponsorRefused;
 use App\Sponsorship\PortalSponsorship;
 use App\Sponsorship\PortalSponsorshipRepository;
 use Closure;
+use League\Flysystem\FilesystemOperator;
 use Patchlevel\EventSourcing\Repository\Repository;
 use Patchlevel\EventSourcing\Repository\RepositoryManager;
 use Psr\Clock\ClockInterface;
@@ -33,6 +34,7 @@ final readonly class ListingHandler
         private Transaction $transaction,
         private EmailClient $emails,
         private ClockInterface $clock,
+        private FilesystemOperator $logosStorage,
     )
     {
         $this->listings = $repositories->get(Listing::class);
@@ -62,7 +64,7 @@ final readonly class ListingHandler
         }
     }
 
-    /** We place logos by hand, so the file is only sent to us. */
+    /** We place logos by hand, so we get the file by email too. */
     public function submitLogo(SponsorId $sponsorId, Logo $logo): void
     {
         $sponsorship = array_find($this->sponsorships->findBySponsor($sponsorId), static fn (PortalSponsorship $sponsorship) => $sponsorship->includesLogo());
@@ -70,13 +72,26 @@ final readonly class ListingHandler
             throw new SponsorRefused('The sponsorship does not include a logo.');
         }
 
-        $this->emails->sendOnce(EmailId::ofLogo($sponsorId, $logo), fn () => TeamEmail::logo(
+        $listing = $this->load($sponsorId);
+        $path = $logo->path($sponsorId);
+        if ($path === $listing->logoPath()) {
+            return;
+        }
+
+        $this->logosStorage->write($path, $logo->content);
+        $this->emails->sendOnce(EmailId::ofLogo($sponsorId, $logo, $listing->logoSubmittedAt()), fn () => TeamEmail::logo(
             $this->personalData->billingDetails($this->sponsors->load($sponsorId)->detailsId()),
             $sponsorship->plan->tier,
-            $this->details($this->load($sponsorId)),
+            $this->details($listing),
             $logo,
         ));
-        $this->change($sponsorId, fn (Listing $listing) => $listing->submitLogo($sponsorId, $this->clock->now()));
+        $this->change($sponsorId, fn (Listing $listing) => $listing->submitLogo($sponsorId, $path, $this->clock->now()));
+    }
+
+    /** @return ?string where the latest logo is stored */
+    public function logoPath(SponsorId $sponsorId): ?string
+    {
+        return $this->load($sponsorId)->logoPath();
     }
 
     /** @param Closure(Listing): void $change */

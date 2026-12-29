@@ -3,6 +3,9 @@ flysystem:
         invoices.storage:
             local:
                 directory: '%kernel.project_dir%/var/invoices'
+        logos.storage:
+            local:
+                directory: '%kernel.project_dir%/var/logos'
 
 when@prod:
     flysystem:
@@ -11,6 +14,10 @@ when@prod:
                 asyncaws:
                     client: AsyncAws\S3\S3Client
                     bucket: '%env(INVOICES_BUCKET)%'
+            logos.storage:
+                asyncaws:
+                    client: AsyncAws\S3\S3Client
+                    bucket: '%env(LOGOS_BUCKET)%'
 
     services:
         AsyncAws\S3\S3Client:

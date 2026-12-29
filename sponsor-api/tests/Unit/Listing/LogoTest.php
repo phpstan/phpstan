@@ -3,12 +3,15 @@
 namespace App\Tests\Unit\Listing;
 
 use App\Listing\Logo;
+use App\Sponsor\SponsorId;
 use App\Sponsor\SponsorRefused;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Logo::class)]
+#[UsesClass(SponsorId::class)]
 final class LogoTest extends TestCase
 {
     #[DataProvider('files')]
@@ -18,6 +21,8 @@ final class LogoTest extends TestCase
 
         self::assertSame([$content, $extension], [$logo->content, $logo->extension]);
         self::assertSame(hash('sha256', $content), $logo->hash());
+        $sponsorId = '01941f29-7c00-7000-8000-000000000002';
+        self::assertSame($sponsorId . '/' . hash('sha256', $content) . '.' . $extension, $logo->path(SponsorId::fromString($sponsorId)));
     }
 
     /** @return iterable<string, array{string, string}> */
