@@ -87,8 +87,13 @@ final readonly class FakturoidTestAccount
     /** @return list<TransferJson> */
     private function documents(string $sponsorshipId): array
     {
-        /** @var list<TransferJson> $documents */
-        $documents = $this->get('invoices.json');
+        $documents = [];
+        for ($page = 1; $page === 1 || count($found) === 40; $page++) {
+            /** @var list<TransferJson> $found */
+            $found = $this->get('invoices.json?page=' . $page);
+            $documents = [...$documents, ...$found];
+        }
+
         $documents = array_filter($documents, static fn (array $document) => str_starts_with($document['custom_id'] ?? '', $sponsorshipId));
         usort($documents, static fn (array $a, array $b) => $a['id'] <=> $b['id']);
 
