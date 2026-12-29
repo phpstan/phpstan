@@ -55,6 +55,12 @@ parameters:
 			path: repo/src/Core/Content/MailTemplate/Service/MailDataSimulator.php
 
 		-
+			rawMessage: 'Strict comparison using === between non-empty-string and null will always evaluate to false.'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: repo/src/Core/Content/Media/File/SvgContentValidator.php
+
+		-
 			rawMessage: 'Parameter #1 $rules of method Shopware\Core\Content\Product\SalesChannel\Price\ProductPriceCalculator::filterRulePrices() expects Shopware\Core\Framework\DataAbstractionLayer\EntityCollection<Shopware\Core\Content\Product\Aggregate\ProductPrice\ProductPriceEntity|Shopware\Core\Framework\DataAbstractionLayer\PartialEntity>, Shopware\Core\Framework\DataAbstractionLayer\EntityCollection<*> given.'
 			identifier: argument.type
 			count: 1

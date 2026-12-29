@@ -3825,6 +3825,12 @@ parameters:
 			path: repo/src/Symfony/Component/ExpressionLanguage/Lexer.php
 
 		-
+			message: '#^Property Symfony\\Component\\ExpressionLanguage\\Node\\GetAttrNode\:\:\$attributes \(array\{type\: 1\|2\|3, is_null_coalesce\: bool, is_short_circuited\: bool, is_null_safe\: bool\}\) does not accept non\-empty\-array\<mixed, mixed\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: repo/src/Symfony/Component/ExpressionLanguage/Node/GetAttrNode.php
+
+		-
 			message: '#^If condition is always false\.$#'
 			identifier: if.alwaysFalse
 			count: 1

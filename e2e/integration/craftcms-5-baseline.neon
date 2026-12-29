@@ -1,2 +1,25 @@
 parameters:
-	ignoreErrors: []
+	ignoreErrors:
+		-
+			message: '#^Comparison operation "\<" between craft\\enums\\CmsEdition and craft\\enums\\CmsEdition\:\:Pro is always false\.$#'
+			identifier: smaller.alwaysFalse
+			count: 2
+			path: repo/src/elements/User.php
+
+		-
+			message: '#^Comparison operation "\<" between craft\\enums\\CmsEdition and craft\\enums\\CmsEdition\:\:Pro is always false\.$#'
+			identifier: smaller.alwaysFalse
+			count: 1
+			path: repo/src/gql/resolvers/elements/User.php
+
+		-
+			message: '#^Comparison operation "\<" between craft\\enums\\CmsEdition and craft\\enums\\CmsEdition\:\:Pro is always false\.$#'
+			identifier: smaller.alwaysFalse
+			count: 1
+			path: repo/src/helpers/Cp.php
+
+		-
+			message: '#^Comparison operation "\<" between craft\\enums\\CmsEdition and craft\\enums\\CmsEdition\:\:Pro is always false\.$#'
+			identifier: smaller.alwaysFalse
+			count: 1
+			path: repo/src/widgets/NewUsers.php

@@ -1,6 +1,18 @@
 parameters:
 	ignoreErrors:
 		-
+			message: '#^Comparison operation "\<" between CraftCms\\Cms\\Edition and CraftCms\\Cms\\Edition\:\:Pro is always false\.$#'
+			identifier: smaller.alwaysFalse
+			count: 1
+			path: repo/src/Cp/Alerts.php
+
+		-
+			message: '#^Comparison operation "\<" between CraftCms\\Cms\\Edition and CraftCms\\Cms\\Edition\:\:Pro is always false\.$#'
+			identifier: smaller.alwaysFalse
+			count: 1
+			path: repo/src/Gql/Resolvers/Elements/User.php
+
+		-
 			message: '#^Method CraftCms\\Cms\\Http\\Controllers\\App\\HealthCheckController\:\:__invoke\(\) should return Illuminate\\Http\\Response but returns Symfony\\Component\\HttpFoundation\\Response\.$#'
 			identifier: return.type
 			count: 1
@@ -41,3 +53,9 @@ parameters:
 			identifier: argument.templateType
 			count: 1
 			path: repo/src/ProjectConfig/ConfigRebuilder.php
+
+		-
+			message: '#^Comparison operation "\<" between CraftCms\\Cms\\Edition and CraftCms\\Cms\\Edition\:\:Pro is always false\.$#'
+			identifier: smaller.alwaysFalse
+			count: 2
+			path: repo/src/User/Elements/User.php
