@@ -36,6 +36,12 @@ final readonly class PortalSponsorship
     {
     }
 
+    /** @param list<self> $sponsorships the oldest first */
+    public static function lastPlan(array $sponsorships): ?Plan
+    {
+        return array_find(array_reverse($sponsorships), static fn (self $sponsorship) => $sponsorship->plan !== null)?->plan;
+    }
+
     public function renewalPlan(): Plan
     {
         return $this->scheduledPlan ?? $this->plan ?? throw new LogicException('A one-time sponsorship is not renewed.');

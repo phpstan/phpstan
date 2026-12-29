@@ -116,6 +116,7 @@ export interface Signup {
 export interface SignupFormAccountResponse {
 	billing: BillingDetails;
 	isSponsoring: boolean;
+	lastPlan: Plan | null;
 }
 
 export interface SignupFormResponse {

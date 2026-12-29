@@ -48,6 +48,14 @@ final class PlanTest extends TestCase
         yield 'fifty cents' => [Tier::BronzeCompany, Frequency::Monthly, 150_50, false];
     }
 
+    public function testAsOffered(): void
+    {
+        $custom = new Plan(Tier::BronzeCompany, Frequency::Annual, 1500_00);
+
+        self::assertEquals($custom, $custom->asOffered());
+        self::assertEquals(new Plan(Tier::BronzeCompany, Frequency::Annual, 1200_00), new Plan(Tier::BronzeCompany, Frequency::Annual, 900_00)->asOffered());
+    }
+
     public function testPrices(): void
     {
         self::assertSame([5_00, 30_00, 100_00, 300_00, 500_00], array_map(static fn (Tier $tier) => $tier->monthlyPrice(), Tier::cases()));

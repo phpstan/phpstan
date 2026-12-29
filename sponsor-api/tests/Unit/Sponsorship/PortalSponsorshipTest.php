@@ -153,6 +153,15 @@ final class PortalSponsorshipTest extends TestCase
         yield 'an event the portal does not show' => [self::row(SponsorshipStatus::Started), new StripeSubscriptionLinked('sub_1'), self::row(SponsorshipStatus::Started)];
     }
 
+    public function testLastPlan(): void
+    {
+        $oneTime = new PortalSponsorship(self::ID, self::SPONSOR_ID, null, 50_00, SponsorshipStatus::Active);
+        $gold = new PortalSponsorship(self::ID, self::SPONSOR_ID, self::gold(), 500_00, SponsorshipStatus::Ended);
+
+        self::assertNull(PortalSponsorship::lastPlan([$oneTime]));
+        self::assertEquals(self::gold(), PortalSponsorship::lastPlan([self::row(SponsorshipStatus::Ended), $gold, $oneTime]));
+    }
+
     public function testRenewal(): void
     {
         $row = self::row(SponsorshipStatus::Active);

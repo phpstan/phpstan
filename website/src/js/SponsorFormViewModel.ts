@@ -5,7 +5,7 @@ import {PlanAmount} from './PlanAmount';
 import {SponsorListing} from './SponsorListing';
 import {sponsorFormTemplate} from './SponsorForm';
 import {callSponsorApi, statusOf, tooManyEmails} from './sponsorApi';
-import type {PaymentMethodType, Signup, SignupFormResponse} from './sponsorApiTypes';
+import type {PaymentMethodType, Plan, Signup, SignupFormResponse} from './sponsorApiTypes';
 import {loadStripeJs, mountPayment, paymentAppearance, paymentParameters} from './sponsorPayment';
 import {formatPrice, Frequency, maximumAmount, minimumAmount, oneTimeAmount, paymentMethods, Price, price, Tier, tiers} from './sponsorPrices';
 
@@ -67,11 +67,15 @@ export class SponsorFormViewModel extends ko.Component {
 		});
 		this.price = ko.pureComputed(() => price(this.netAmount(), this.billing.country() ?? '', this.billing.vies()));
 
+		const untouched = this.chosen();
 		this.loadSetup().then((setup) => {
 			if (setup.account !== null) {
 				this.billing.fillIn(setup.account.billing);
 				this.confirmedEmail = setup.account.billing.email;
 				this.isSponsoring = setup.account.isSponsoring;
+				if (setup.account.lastPlan !== null && this.chosen() === untouched) {
+					this.preselect(setup.account.lastPlan);
+				}
 				return;
 			}
 
@@ -105,6 +109,16 @@ export class SponsorFormViewModel extends ko.Component {
 
 	get template(): JSX.Element {
 		return sponsorFormTemplate(this);
+	}
+
+	private chosen(): string {
+		return `${this.step()} ${this.frequency()} ${this.tier().id} ${this.amount.input()}`;
+	}
+
+	private preselect({tier, frequency, price: cents}: Plan): void {
+		this.tier(tiers.find(({id}) => id === tier)!);
+		this.frequency(frequency);
+		this.amount.startFrom(cents / 100);
 	}
 
 	back(): void {

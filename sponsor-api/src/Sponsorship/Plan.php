@@ -23,6 +23,12 @@ final readonly class Plan
             && ($next === null ? $this->price <= Sponsorship::MAXIMUM_AMOUNT : $this->price < $next->monthlyPrice() * $months);
     }
 
+    /** With the price of the tier when its own is no longer offered. */
+    public function asOffered(): self
+    {
+        return $this->isOffered() ? $this : new self($this->tier, $this->frequency, $this->tier->monthlyPrice() * $this->frequency->months());
+    }
+
     public function equals(self $other): bool
     {
         return $this->tier === $other->tier && $this->frequency === $other->frequency && $this->price === $other->price;

@@ -45,6 +45,7 @@ final readonly class SignupFormController
             $sponsor === null ? null : new SignupFormAccountResponse(
                 $this->personalData->billingDetails($this->sponsors->load($sponsor->id)->detailsId()),
                 $this->sponsorships->hasRunningPlan($sponsor->id),
+                PortalSponsorship::lastPlan($this->sponsorships->findBySponsor($sponsor->id))?->asOffered(),
             ),
             $this->stripePublishableKey,
         );

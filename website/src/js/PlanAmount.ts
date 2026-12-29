@@ -10,9 +10,12 @@ export class PlanAmount {
 	/** What to enter, null when the amount belongs to the tier. */
 	readonly error: ko.PureComputed<string | null>;
 
-	/** @param initial for the tier and frequency that are selected now */
-	constructor(tier: ko.Observable<Tier>, frequency: ko.Observable<Frequency> | ko.Observable<RecurringFrequency>, initial = lowestPrice(tier(), frequency())) {
-		this.input = ko.observable(String(initial));
+	private initial: {tier: Tier; frequency: Frequency; amount: number};
+
+	/** @param amount for the tier and frequency that are selected now */
+	constructor(private readonly tier: ko.Observable<Tier>, private readonly frequency: ko.Observable<Frequency> | ko.Observable<RecurringFrequency>, amount = lowestPrice(tier(), frequency())) {
+		this.initial = {tier: tier(), frequency: frequency(), amount};
+		this.input = ko.observable(String(amount));
 		this.value = ko.pureComputed(() => this.input().trim() === '' ? NaN : Number(this.input()));
 		this.error = ko.pureComputed(() => {
 			const lowest = lowestPrice(tier(), frequency());
@@ -22,11 +25,17 @@ export class PlanAmount {
 				: `Enter a whole amount from ${formatPrice(lowest)} to ${formatPrice(highest)}.`;
 		});
 
-		const [initialTier, initialFrequency] = [tier(), frequency()];
 		const reset = (): void => {
-			this.input(String(tier() === initialTier && frequency() === initialFrequency ? initial : lowestPrice(tier(), frequency())));
+			const {initial} = this;
+			this.input(String(tier() === initial.tier && frequency() === initial.frequency ? initial.amount : lowestPrice(tier(), frequency())));
 		};
 		tier.subscribe(reset);
 		frequency.subscribe(reset);
+	}
+
+	/** @param amount for the tier and frequency that have just been selected, and whenever they are selected again */
+	startFrom(amount: number): void {
+		this.initial = {tier: this.tier(), frequency: this.frequency(), amount};
+		this.input(String(amount));
 	}
 }

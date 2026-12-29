@@ -7,7 +7,8 @@ use App\Sponsor\BillingDetails;
 /** What the form knows about a visitor who is signed in. */
 final readonly class SignupFormAccountResponse
 {
-    public function __construct(public BillingDetails $billing, public bool $isSponsoring)
+    /** @param ?Plan $lastPlan of the latest monthly or annual sponsorship, as it is offered now */
+    public function __construct(public BillingDetails $billing, public bool $isSponsoring, public ?Plan $lastPlan)
     {
     }
 }
