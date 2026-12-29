@@ -12,6 +12,7 @@
 		"deploy": "cdk deploy --all"
 	},
 	"devDependencies": {
+		"@bref.sh/constructs": "^2.0.6",
 		"@types/node": "^24.19.2",
 		"aws-cdk": "^2.1122.0",
 		"aws-cdk-lib": "2.274.0",

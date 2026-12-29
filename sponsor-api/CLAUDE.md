@@ -54,7 +54,13 @@ An invoice marked as paid outside Stripe in the Dashboard counts as a bank trans
 
 When one step has to follow another, its handler dispatches the next message after its own transaction, whether or not it recorded anything. A message that failed halfway is delivered again and then reaches the next step.
 
-Messages about one sponsorship must be handled one at a time, otherwise Fakturoid gets two invoices for one payment. In production that takes a FIFO queue grouped by sponsorship. Everywhere else `MESSENGER_TRANSPORT_DSN` is `sync://`, so run the local API with a single worker (no `PHP_CLI_SERVER_WORKERS`): a request from the portal and the webhook that it causes would otherwise overlap.
+Everything after a webhook goes through the queue. Each message belongs to a group (`MessageGroup`), and the queue handles one message of a group at a time:
+
+- `IssueInvoice` and `IssueCreditNote` are grouped by payment and `SyncTransfer` by sponsorship, because Fakturoid would accept two invoices for one payment. A new message that creates something in Fakturoid needs a group too.
+- Messages that bring us in line with Stripe share one group. Many of them do not know their sponsorship.
+- Any other message waits only for an equal one, because `EmailClient::sendOnce()` cannot tell that the same email is being sent right now.
+
+A failed message is repeated every 3 minutes for half an hour, holds up its group meanwhile, and then goes to the dead-letter queue. Outside production `MESSENGER_TRANSPORT_DSN` is `sync://`, which has no groups, so run the local API with a single worker (no `PHP_CLI_SERVER_WORKERS`).
 
 ## Accounts
 
@@ -209,6 +215,28 @@ In browser scripts, wait until the Pay button stops moving before clicking it. S
 | Stack | Holds |
 | --- | --- |
 | `PhpstanOrgSponsorsData` | The production cluster with its daily backups, and the buckets with invoice PDFs and logos |
+| `PhpstanOrgSponsorsApi` | The Lambda functions, their queue, `sponsor-api.phpstan.org`, the daily commands and the alarms |
 | `PhpstanOrgSponsorsTest` | The cluster and invoice bucket for tests, and the role GitHub Actions uses for them |
 
 The `dsql` CI job runs once the repository variable `SPONSORS_TEST_DATABASE_HOST` holds the `Endpoint` output of the test stack.
+
+### Deployment
+
+The `Deploy` job of `.github/workflows/sponsor-api.yml` deploys every push to `2.4.x` that passed the other jobs, once the repository variable `SPONSOR_API_DEPLOY` is `true`. The package needs the built emails, `composer install --no-dev` and a warm `prod` cache, so do not deploy from a development checkout.
+
+Before the first deploy:
+
+1. Create the SecureStrings listed as `secrets` in `infra/lib/api-stack.ts` in Parameter Store in `eu-west-1`, under `/phpstan-org/sponsors/`. Every function fails to start while one of them is missing. After changing one, deploy again or wait until Lambda replaces the running functions.
+2. The value of `STRIPE_WEBHOOK_SECRET` comes from a webhook endpoint for `https://sponsor-api.phpstan.org/stripe/webhook` with the events of `StripeWebhook::EVENTS`.
+
+After it, confirm the email from AWS that subscribes you to the alarms, and create the products and the VAT rate in Stripe with `app:stripe:set-up`.
+
+- `bin/migrate.php` migrates the database before the functions get the new code. The old code still runs then, so a migration must not break it: remove a column one deploy after the code stops using it.
+- A rebuild is not a part of it. Run `app:projections:rebuild` by hand after a deploy that changes a projection.
+- Any command runs in the console function:
+
+```sh
+aws lambda invoke --region eu-west-1 --function-name phpstan-org-sponsors-console --cli-binary-format raw-in-base64-out --payload '"app:stripe:set-up"' /dev/stdout
+```
+
+An alarm about `FailedMessages` means that a message is in the dead-letter queue. The log of the worker says why. Once that is fixed, start a redrive of the queue in the SQS console. Repeating a message is always safe.

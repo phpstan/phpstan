@@ -39,6 +39,7 @@
             <directory suffix="Command.php">src</directory>
             <directory suffix="Controller.php">src</directory>
             <directory suffix="Handler.php">src</directory>
+            <directory suffix="Middleware.php">src</directory>
             <!-- Requests with nothing but validation -->
             <directory suffix="Payload.php">src</directory>
             <!-- What the API returns, without any logic -->

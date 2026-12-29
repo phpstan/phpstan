@@ -2,10 +2,11 @@
 
 namespace App;
 
+use Bref\SymfonyBridge\BrefKernel;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
-use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 
-final class Kernel extends BaseKernel
+/** Lambda can write only to /tmp, where BrefKernel puts the cache. */
+final class Kernel extends BrefKernel
 {
     use MicroKernelTrait;
 }

@@ -29,6 +29,17 @@ when@prod:
         App\Infrastructure\Dsql\DsqlMiddleware: &dsql
             tags: [doctrine.middleware]
 
+        # The handler of the worker's Lambda function. It gets one message at a time and lets SQS repeat a failed one:
+        # Messenger would send a new message instead, which others of its group could overtake.
+        Bref\Symfony\Messenger\Service\Sqs\SqsConsumer:
+            public: true
+            arguments:
+                $busDriver: '@Bref\Symfony\Messenger\Service\SimpleBusDriver'
+                $bus: '@messenger.routable_message_bus'
+                $serializer: '@messenger.default_serializer'
+                $transportName: 'async'
+                $logger: '@logger'
+
 when@test:
     services:
         logger:

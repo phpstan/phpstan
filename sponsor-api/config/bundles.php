@@ -8,5 +8,6 @@ return [
     Doctrine\Bundle\DoctrineBundle\DoctrineBundle::class => ['all' => true],
     Doctrine\Bundle\MigrationsBundle\DoctrineMigrationsBundle::class => ['all' => true],
     Patchlevel\EventSourcingBundle\PatchlevelEventSourcingBundle::class => ['all' => true],
+    Bref\Symfony\Messenger\BrefMessengerBundle::class => ['prod' => true],
     TacticMedia\RdsAuthBundle\RdsAuthBundle::class => ['prod' => true, 'dsql' => true],
 ];

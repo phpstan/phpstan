@@ -14,6 +14,7 @@
 		]
 	},
 	"context": {
+		"@aws-cdk/core:defaultCrossStackReferences": "strong",
 		"@aws-cdk/aws-lambda:recognizeLayerVersion": true,
 		"@aws-cdk/core:checkSecretUsage": true,
 		"@aws-cdk/core:target-partitions": ["aws"],

@@ -31,6 +31,12 @@ framework:
             log_level: critical
             status_code: 502
 
+when@prod:
+    framework:
+        # Bref hands over requests from API Gateway, which adds the address of the visitor to the end of the header
+        trusted_proxies: '127.0.0.1'
+        trusted_headers: ['x-forwarded-for', 'x-forwarded-proto', 'x-forwarded-port']
+
 when@test: &test
     framework:
         test: true

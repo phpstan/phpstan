@@ -343,3 +343,72 @@ jobs:
 
       - name: "CDK synth"
         run: "npx cdk synth --quiet"
+
+  deploy:
+    name: "Deploy"
+    runs-on: "ubuntu-latest"
+    timeout-minutes: 45
+    needs: [lint, unit, postgresql, dsql, emails, infra]
+    # set the variable to true once the secrets are in Parameter Store, see sponsor-api/CLAUDE.md
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/2.4.x' && vars.SPONSOR_API_DEPLOY == 'true'"
+    # CloudFormation refuses a second deploy of the same stack
+    concurrency:
+      group: sponsor-api-deploy
+      cancel-in-progress: false
+    permissions:
+      id-token: write # to assume the AWS deploy role via OIDC
+      contents: read
+
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "Install PHP"
+        uses: "shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962" # 2.40.0
+        with:
+          coverage: "none"
+          php-version: "8.5"
+          extensions: pdo_pgsql
+          ini-file: production
+
+      # no caches here: a poisoned one would end up in production
+      - name: "Install production dependencies"
+        run: "composer install --no-dev --classmap-authoritative --no-interaction --no-progress"
+
+      - name: "Install Node"
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: "Build emails"
+        working-directory: ./sponsor-api/emails
+        run: "npm ci && npm run build"
+
+      - name: "Warm up the cache"
+        run: "bin/console cache:warmup"
+        env:
+          APP_ENV: "prod"
+          APP_DEBUG: "0"
+
+      - name: "Install CDK"
+        working-directory: ./sponsor-api/infra
+        run: "npm ci"
+
+      - name: "Configure AWS credentials"
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.INFRA_DEPLOY_ROLE_ARN }}
+          aws-region: eu-west-1
+
+      # together with PhpstanOrgSponsorsData, which it depends on
+      - name: "CDK deploy"
+        working-directory: ./sponsor-api/infra
+        run: "npx cdk deploy PhpstanOrgSponsorsApi --require-approval never"

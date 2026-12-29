@@ -10,6 +10,8 @@ return new Configuration()
     // the implementation behind symfony/http-client-contracts; only tests name its classes
     ->ignoreErrorsOnPackage('symfony/http-client', [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
     ->ignoreErrorsOnPackages([
+        // reads the secrets of the Lambda functions
+        'bref/secrets-loader',
         // MapRequestPayload
         'symfony/property-access',
         'symfony/property-info',

@@ -1,5 +1,9 @@
 framework:
     messenger:
+        buses:
+            messenger.bus.default:
+                middleware:
+                    - App\Queue\MessageGroupMiddleware
         transports:
             # sync:// outside production, which handles a message where it is dispatched
             async: '%env(MESSENGER_TRANSPORT_DSN)%'

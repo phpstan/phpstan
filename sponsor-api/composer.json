@@ -6,6 +6,9 @@
     "require": {
         "php": "^8.5",
         "ext-pdo_pgsql": "*",
+        "bref/secrets-loader": "^1.3",
+        "bref/symfony-bridge": "^3.0",
+        "bref/symfony-messenger": "^1.4",
         "doctrine/dbal": "^4.6",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/doctrine-migrations-bundle": "^4.0",
@@ -20,6 +23,7 @@
         "psr/log": "^3.0",
         "ramsey/uuid": "^4.10",
         "stripe/stripe-php": "^24.0",
+        "symfony/amazon-sqs-messenger": "^8.2",
         "symfony/cache-contracts": "^3.8",
         "symfony/console": "^8.2",
         "symfony/dependency-injection": "^8.2",

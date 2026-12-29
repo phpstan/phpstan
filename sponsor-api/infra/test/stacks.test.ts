@@ -1,6 +1,10 @@
 import { App } from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
+import { Code } from 'aws-cdk-lib/aws-lambda';
+import { globSync, readFileSync } from 'node:fs';
+import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { ApiStack, secrets } from '../lib/api-stack';
 import { DataStack } from '../lib/data-stack';
 import { TestStack } from '../lib/test-stack';
 
@@ -139,5 +143,71 @@ describe('TestStack', () => {
 				})],
 			},
 		});
+	});
+});
+
+describe('ApiStack', () => {
+	const app = new App();
+	const template = Template.fromStack(new ApiStack(app, 'Api', {
+		env,
+		data: new DataStack(app, 'Data', { env }),
+		code: Code.fromAsset(__dirname),
+		hostedZoneId: 'Z1',
+		hostedZoneName: 'example.com',
+		domainName: 'api.example.com',
+		websiteOrigin: 'https://example.com',
+		alarmEmail: 'alarm@example.com',
+	}));
+	const [web, worker, console] = ['web', 'worker', 'console'].map((name) => {
+		const [lambda] = Object.values(template.findResources('AWS::Lambda::Function', { Properties: { FunctionName: `phpstan-org-sponsors-${name}` } }));
+		return lambda;
+	});
+
+	it('gives the app every environment variable that it reads', () => {
+		const root = path.join(__dirname, '..', '..');
+		const read = globSync('{config,src}/**/*.{php,yaml}', { cwd: root, exclude: ['config/reference.php', 'config/packages/local_env.yaml'] })
+			.flatMap((file) => [...readFileSync(path.join(root, file), 'utf8').matchAll(/%env\((?:\w*:)*(\w+)\)%|env: '(?:\w*:)*(\w+)'/g)])
+			.map(([, inConfig, inCode]) => inConfig ?? inCode);
+		// the first one only outside Lambda, the second has a default, and Lambda sets the third
+		const others = ['DATABASE_PASSWORD', 'WEBSITE_URL', 'AWS_REGION'];
+		expect(read).toEqual(expect.arrayContaining(secrets));
+		for (const lambda of [web, worker, console]) {
+			expect([...Object.keys(lambda.Properties.Environment.Variables), ...others]).toEqual(expect.arrayContaining(read));
+		}
+	});
+
+	it('keeps secrets out of the template', () => {
+		for (const lambda of [web, worker, console]) {
+			for (const secret of secrets) {
+				expect(lambda.Properties.Environment.Variables[secret]).toMatch(/^bref-ssm:/);
+			}
+		}
+	});
+
+	it('migrates the database before new code starts', () => {
+		const [trigger] = Object.keys(template.findResources('Custom::Trigger'));
+		for (const lambda of [web, worker, console]) {
+			expect(lambda.DependsOn).toContain(trigger);
+		}
+	});
+
+	it('never hands over a message that is still being handled', () => {
+		const [queue] = Object.values(template.findResources('AWS::SQS::Queue', { Properties: { RedrivePolicy: Match.anyValue() } }));
+		expect(queue.Properties.FifoQueue).toBe(true);
+		expect(queue.Properties.VisibilityTimeout).toBeGreaterThan(worker.Properties.Timeout);
+		template.hasResourceProperties('AWS::Lambda::EventSourceMapping', { BatchSize: 1 });
+	});
+
+	it('answers browsers only on the website', () => {
+		template.hasResourceProperties('AWS::ApiGatewayV2::Api', {
+			CorsConfiguration: Match.objectLike({ AllowOrigins: ['https://example.com'], AllowCredentials: true }),
+			DisableExecuteApiEndpoint: true,
+		});
+	});
+
+	it('may not delete an invoice', () => {
+		for (const policy of Object.values(template.findResources('AWS::IAM::Policy'))) {
+			expect(JSON.stringify(policy)).not.toMatch(/s3:(\*|Delete)/);
+		}
 	});
 });
