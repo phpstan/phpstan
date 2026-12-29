@@ -6,7 +6,7 @@ import type {SponsorPortalViewModel, Tab} from './SponsorPortalViewModel';
 import {invoicePdfUrl} from './sponsorApi';
 import type {AccountResponse, BillingDetails, PaymentMethodResponse, ChangePricesResponse, InvoiceResponse, Price, SponsorshipResponse} from './sponsorApiTypes';
 import {alert, billingFields, formatDay, frequencyButtons, listingPanels, summaryRow, tierOptions} from './sponsorComponents';
-import {cents, per, tierName, tiers, transferPays} from './sponsorPrices';
+import {cents, per, tierName} from './sponsorPrices';
 import type {SponsorshipChange} from './SponsorshipChange';
 import {sponsorshipPanel} from './SponsorshipStatus';
 import {button, dangerButton, input, label, link, panel, smallButton} from './sponsorStyles';
@@ -193,10 +193,10 @@ function changePanel(vm: SponsorPortalViewModel, change: SponsorshipChange): JSX
 			{when(() => !change.needsCard(), () => (
 				<div>
 					{change.isAnnualOnly ? null : frequencyButtons(['monthly', 'annual'], change.frequency)}
-					{tierOptions(change.tier, change.frequency, change.amount, change.isTransfer ? tiers.filter(transferPays) : tiers)}
+					{tierOptions(change.amount)}
 				</div>
 			))}
-			{when(() => !change.isCurrentPlan() && change.prices() === null && change.error() === null, () => <div class="mx-auto w-8 h-8 my-6"><div class="spinner"></div></div>)}
+			{when(() => !change.isCurrentPlan() && change.amount.isValid() && change.prices() === null && change.error() === null, () => <div class="mx-auto w-8 h-8 my-6"><div class="spinner"></div></div>)}
 			{when(() => change.prices() !== null, () => changeSummary(change, change.prices()!))}
 			{when(() => change.prices() === null, () => <div>{alert(change.error)}</div>)}
 			<button type="button" class={`mt-3 text-sm text-gray-700 ${link}`} ko-disable={change.isBusy} ko-click={() => vm.change(null)}>Close</button>

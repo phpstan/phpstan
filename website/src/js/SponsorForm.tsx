@@ -1,7 +1,7 @@
 import ko from '@tko/build.reference';
 import type {SponsorFormViewModel} from './SponsorFormViewModel';
-import {alert, billingFields, choiceButtons, frequencyButtons, listingPanels, option, summaryRow, tierOptions} from './sponsorComponents';
-import {formatPrice, oneTimeAmount} from './sponsorPrices';
+import {alert, billingFields, choiceButtons, frequencyButtons, listingPanels, selectedOption, summaryRow, tierOptions} from './sponsorComponents';
+import {formatPrice} from './sponsorPrices';
 import {button, input, label as labelClass, link, panel} from './sponsorStyles';
 import {when} from './tsx';
 
@@ -42,28 +42,13 @@ function tierStep(vm: SponsorFormViewModel): JSX.Element {
 	return (
 		<form ko-submit={() => vm.confirmTier()}>
 			{frequencyButtons(['monthly', 'annual', 'once'], vm.frequency)}
-			{when(() => vm.frequency() !== 'once', () => tierOptions(vm.tier, vm.frequency, vm.amount))}
-			{when(() => vm.frequency() === 'once', () => oneTimeOptions(vm))}
+			{when(() => vm.frequency() !== 'once', () => tierOptions(vm.amount))}
+			{when(() => vm.frequency() === 'once', () => selectedOption(vm.amount, 'One-time Sponsorship', 'PHPStan helped you find a really tricky bug'))}
 			{alert(vm.error)}
 			{when(() => vm.alreadySponsors(), () => <div class="mt-4 rounded-md bg-red-50 p-4 text-sm font-medium text-red-800" role="alert">You already have a sponsorship. <a class={link} href="/sponsor/manage">Manage it</a></div>)}
 			<button type="submit" class={button}>Continue</button>
 			<p class="mt-6 text-sm text-gray-600">Already paying for GitHub? Sponsor through <a class={link} href="https://github.com/sponsors/phpstan">GitHub Sponsors</a> instead.</p>
 		</form>
-	);
-}
-
-function oneTimeOptions(vm: SponsorFormViewModel): JSX.Element {
-	return (
-		<div class="grid gap-3">
-			{option(() => !vm.isCustomAmount(), () => vm.isCustomAmount(false), 'One-time Sponsorship', formatPrice(oneTimeAmount), 'PHPStan helped you find a really tricky bug')}
-			{option(vm.isCustomAmount, () => vm.isCustomAmount(true), 'Your Own Amount', '', '')}
-			{when(vm.isCustomAmount, () => (
-				<div>
-					<label for="sponsor-amount" class={labelClass}>Amount in EUR</label>
-					<input type="number" min="5" step="1" id="sponsor-amount" class={input} ko-textInput={vm.customAmount} />
-				</div>
-			))}
-		</div>
 	);
 }
 

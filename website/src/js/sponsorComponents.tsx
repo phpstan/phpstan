@@ -3,7 +3,7 @@ import type {BillingFields} from './BillingFields';
 import type {PlanAmount} from './PlanAmount';
 import type {SponsorListing} from './SponsorListing';
 import {logoUrl} from './sponsorApi';
-import {formatPrice, Frequency, hasVatId, highestPrice, includesLogo, lowestPrice, Tier, tiers} from './sponsorPrices';
+import {formatPrice, Frequency, hasVatId, includesLogo, lowestPrice, Tier} from './sponsorPrices';
 import {input, label as labelClass, link, panel, smallButton} from './sponsorStyles';
 import {when} from './tsx';
 
@@ -36,57 +36,80 @@ export function choiceButtons<T extends string>(label: string, values: T[], name
 	);
 }
 
-export function tierOptions(selected: ko.Observable<Tier>, frequency: () => Frequency, amount: PlanAmount, offered: Tier[] = tiers): JSX.Element {
-	const period = (): string => frequency() === 'annual' ? 'a year' : 'a month';
+/** The price of the selected tier is a field. */
+export function tierOptions(amount: PlanAmount): JSX.Element {
 	return (
 		<div class="grid gap-3">
-			{offered.map((tier) => (
+			{amount.offered.map((tier) => (
 				<div>
-					{option(
-						() => selected() === tier,
-						() => selected(tier),
-						tier.name,
-						ko.pureComputed(() => `${formatPrice(lowestPrice(tier, frequency()))} ${period()}`),
-						tier.reward,
-					)}
-					{when(() => selected() === tier, () => (
-						<div class="mt-3 px-4">
-							<label for="sponsor-plan-amount" class={labelClass} ko-text={ko.pureComputed(() => `Amount in EUR ${period()}`)}></label>
-							<input
-								type="number"
-								step="1"
-								id="sponsor-plan-amount"
-								class={input}
-								ko-attr={{min: ko.pureComputed(() => lowestPrice(tier, frequency())), max: ko.pureComputed(() => highestPrice(tier, frequency()))}}
-								ko-textInput={amount.input}
-							/>
-						</div>
+					{when(() => amount.tier() !== tier, () => (
+						<button type="button" class="block w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-left hover:border-gray-400" ko-click={() => chooseTier(amount, tier)}>
+							<span class="flex items-baseline justify-between gap-4">
+								<span class="font-semibold">{tier.name}</span>
+								<span class="font-bold whitespace-nowrap" ko-text={ko.pureComputed(() => `${formatPrice(lowestPrice(tier, amount.frequency()))} ${period(amount)}`)}></span>
+							</span>
+							<span class="mt-1 block text-sm text-gray-600">{tier.reward}</span>
+						</button>
 					))}
+					{when(() => amount.tier() === tier, () => selectedOption(amount, tier.name, tier.reward))}
 				</div>
 			))}
 		</div>
 	);
 }
 
-export function option(isSelected: () => boolean, select: () => void, name: string, price: string | ko.Subscribable<string>, note: string): JSX.Element {
+export function selectedOption(amount: PlanAmount, name: string, note: string): JSX.Element {
 	return (
-		<button
-			type="button"
-			class="w-full rounded-lg border bg-white px-4 py-3 text-left"
-			ko-css={{
-				'border-indigo-600 ring-1 ring-indigo-600': ko.pureComputed(isSelected),
-				'border-gray-300 hover:border-gray-400': ko.pureComputed(() => !isSelected()),
-			}}
-			ko-attr={{'aria-pressed': ko.pureComputed(() => String(isSelected()))}}
-			ko-click={select}
-		>
-			<span class="flex items-baseline justify-between gap-4">
+		<div id="sponsor-selected-option" role="group" aria-label={name} class="rounded-lg border border-indigo-600 bg-white px-4 py-3 ring-1 ring-indigo-600 focus:outline-none" ko-attr={{tabindex: '-1', 'aria-current': 'true'}}>
+			<div class="flex flex-col justify-between gap-x-4 gap-y-2 sm:flex-row sm:items-center">
 				<span class="font-semibold">{name}</span>
-				<span class="font-bold whitespace-nowrap" ko-text={price}></span>
-			</span>
-			{note === '' ? null : <span class="mt-1 block text-sm text-gray-600">{note}</span>}
-		</button>
+				<div class="flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-row-reverse">
+					<div class="flex items-center gap-2">
+						<span class="relative block w-28">
+							<span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-600" aria-hidden="true">€</span>
+							<input
+								type="text"
+								id="sponsor-amount"
+								autocomplete="off"
+								aria-label="Amount in EUR"
+								aria-describedby="sponsor-amount-range"
+								class="block w-full rounded-md py-1.5 pl-7 font-bold shadow-sm"
+								ko-css={{
+									'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500': amount.isValid,
+									'border-red-600 focus:border-red-600 focus:ring-red-600': ko.pureComputed(() => !amount.isValid()),
+								}}
+								ko-attr={{inputmode: 'numeric', 'aria-invalid': ko.pureComputed(() => String(!amount.isValid()))}}
+								ko-textInput={amount.input}
+							/>
+						</span>
+						{when(() => amount.frequency() !== 'once', () => <span class="text-sm whitespace-nowrap text-gray-700" ko-text={ko.pureComputed(() => period(amount))}></span>)}
+					</div>
+					<span
+						id="sponsor-amount-range"
+						class="text-sm whitespace-nowrap"
+						ko-css={{'text-gray-600': amount.isValid, 'font-medium text-red-700': ko.pureComputed(() => !amount.isValid())}}
+						ko-text={amount.range}
+					>
+					</span>
+				</div>
+			</div>
+			<p class="mt-1 text-sm text-gray-600">{note}</p>
+			{when(() => amount.fittingTier() !== undefined, () => {
+				const tier = amount.fittingTier()!;
+				return <button type="button" class={`mt-2 text-sm font-medium text-indigo-700 ${link}`} ko-click={() => chooseTier(amount, tier, amount.value())}>{`Switch to ${tier.name}`}</button>;
+			})}
+		</div>
 	);
+}
+
+/** The clicked button is replaced by the selected option, which takes over its focus. */
+function chooseTier(amount: PlanAmount, tier: Tier, euros?: number): void {
+	amount.choose(tier, euros);
+	setTimeout(() => document.getElementById('sponsor-selected-option')?.focus({preventScroll: true}));
+}
+
+function period(amount: PlanAmount): string {
+	return amount.frequency() === 'annual' ? 'a year' : 'a month';
 }
 
 export function summaryRow(label: string, amount: string): JSX.Element {

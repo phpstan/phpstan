@@ -3,7 +3,7 @@ import type {Stripe, StripeElements} from '@stripe/stripe-js';
 import {PlanAmount} from './PlanAmount';
 import {callSponsorApi, statusOf} from './sponsorApi';
 import type {BillingDetails, ChangePricesResponse, Frequency, Plan, SponsorshipResponse} from './sponsorApiTypes';
-import {formatPrice, maximumDebit, Tier, tiers} from './sponsorPrices';
+import {formatPrice, maximumDebit, Tier, tiers, transferPays} from './sponsorPrices';
 
 const genericError = 'Something went wrong. Please try again, or write to sponsor@phpstan.org.';
 
@@ -45,7 +45,7 @@ export class SponsorshipChange {
 		const plan = sponsorship.plan!;
 		this.frequency = ko.observable(plan.frequency);
 		this.tier = ko.observable(tiers.find((tier) => tier.id === plan.tier)!);
-		this.amount = new PlanAmount(this.tier, this.frequency, plan.price / 100);
+		this.amount = new PlanAmount(this.tier, this.frequency, plan.price / 100, this.isTransfer ? tiers.filter(transferPays) : tiers);
 		this.isCurrentPlan = ko.pureComputed(() => this.isSelected(plan));
 		const selection = ko.pureComputed(() => JSON.stringify(this.plan()));
 		selection.subscribe(() => {
@@ -67,12 +67,7 @@ export class SponsorshipChange {
 
 	private async loadPrices(): Promise<void> {
 		this.prices(null);
-		if (this.isCurrentPlan()) {
-			return;
-		}
-
-		if (this.amount.error() !== null) {
-			this.error(this.amount.error());
+		if (this.isCurrentPlan() || !this.amount.isValid()) {
 			return;
 		}
 

@@ -7,7 +7,7 @@ import {sponsorFormTemplate} from './SponsorForm';
 import {callSponsorApi, statusOf, tooManyEmails} from './sponsorApi';
 import type {PaymentMethodType, Plan, Signup, SignupFormResponse} from './sponsorApiTypes';
 import {loadStripeJs, mountPayment, paymentAppearance, paymentParameters} from './sponsorPayment';
-import {formatPrice, Frequency, maximumAmount, minimumAmount, oneTimeAmount, paymentMethods, Price, price, Tier, tiers} from './sponsorPrices';
+import {Frequency, paymentMethods, Price, price, Tier, tiers} from './sponsorPrices';
 
 export type Step = 1 | 2 | 3 | 4;
 
@@ -21,8 +21,6 @@ export class SponsorFormViewModel extends ko.Component {
 	readonly frequency = ko.observable<Frequency>('annual');
 	readonly tier = ko.observable<Tier>(tiers[2]);
 	readonly amount = new PlanAmount(this.tier, this.frequency);
-	readonly isCustomAmount = ko.observable(false);
-	readonly customAmount = ko.observable('100');
 
 	readonly billing = new BillingFields();
 
@@ -40,7 +38,6 @@ export class SponsorFormViewModel extends ko.Component {
 	/** Shown after paying for a monthly or annual sponsorship. */
 	readonly listing = ko.observable<SponsorListing | null>(null);
 
-	readonly netAmount: ko.PureComputed<number>;
 	readonly price: ko.PureComputed<Price>;
 
 	private setup: Promise<SignupFormResponse> | null = null;
@@ -58,14 +55,7 @@ export class SponsorFormViewModel extends ko.Component {
 	constructor() {
 		super();
 
-		this.netAmount = ko.pureComputed(() => {
-			if (this.frequency() === 'once') {
-				return this.isCustomAmount() ? Number(this.customAmount()) : oneTimeAmount;
-			}
-
-			return this.amount.value();
-		});
-		this.price = ko.pureComputed(() => price(this.netAmount(), this.billing.country() ?? '', this.billing.vies()));
+		this.price = ko.pureComputed(() => price(this.amount.value(), this.billing.country() ?? '', this.billing.vies()));
 
 		const untouched = this.chosen();
 		this.loadSetup().then((setup) => {
@@ -94,7 +84,7 @@ export class SponsorFormViewModel extends ko.Component {
 			}
 		}));
 		this.subscribe(ko.pureComputed(() => `${this.frequency()} ${this.tier().id}`), () => this.alreadySponsors(false));
-		this.subscribe(ko.pureComputed(() => `${this.amount.input()} ${this.customAmount()}`), () => this.error(null));
+		this.subscribe(this.amount.input, () => this.error(null));
 		this.subscribe(this.method, () => {
 			this.error(null);
 			void this.showFields();
@@ -116,9 +106,8 @@ export class SponsorFormViewModel extends ko.Component {
 	}
 
 	private preselect({tier, frequency, price: cents}: Plan): void {
-		this.tier(tiers.find(({id}) => id === tier)!);
 		this.frequency(frequency);
-		this.amount.startFrom(cents / 100);
+		this.amount.startFrom(tiers.find(({id}) => id === tier)!, cents / 100);
 	}
 
 	back(): void {
@@ -129,14 +118,8 @@ export class SponsorFormViewModel extends ko.Component {
 
 	confirmTier(): void {
 		this.error(null);
-		if (this.frequency() !== 'once' && this.amount.error() !== null) {
-			this.error(this.amount.error());
-			return;
-		}
-
-		const amount = this.netAmount();
-		if (!Number.isInteger(amount) || amount < minimumAmount || amount > maximumAmount) {
-			this.error(`Enter a whole amount from ${formatPrice(minimumAmount)} to ${formatPrice(maximumAmount)}.`);
+		if (!this.amount.isValid()) {
+			document.getElementById('sponsor-amount')?.focus();
 			return;
 		}
 
@@ -201,7 +184,7 @@ export class SponsorFormViewModel extends ko.Component {
 	}
 
 	paymentMethods(): PaymentMethodType[] {
-		return paymentMethods(this.tier(), this.frequency(), this.netAmount(), this.billing.country() ?? '');
+		return paymentMethods(this.tier(), this.frequency(), this.amount.value(), this.billing.country() ?? '');
 	}
 
 	private async showPayment(): Promise<void> {
@@ -307,8 +290,8 @@ export class SponsorFormViewModel extends ko.Component {
 		const frequency = this.frequency();
 		return {
 			billing: this.billing.value(),
-			plan: frequency === 'once' ? null : {tier: this.tier().id, frequency, price: this.netAmount() * 100},
-			oneTimeAmount: frequency === 'once' ? this.netAmount() * 100 : null,
+			plan: frequency === 'once' ? null : {tier: this.tier().id, frequency, price: this.amount.value() * 100},
+			oneTimeAmount: frequency === 'once' ? this.amount.value() * 100 : null,
 			expectedTotal: this.totalCents(),
 			method: this.method(),
 		};
