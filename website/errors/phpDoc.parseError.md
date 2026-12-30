@@ -37,3 +37,14 @@ Fix the PHPDoc syntax:
  {
  }
 ```
+
+### PHPMD `@SuppressWarnings` annotations
+
+If PHPStan reports a parse error for a PHPMD annotation containing an unquoted rule name with a dot, quote the rule name. This keeps the PHPMD suppression in place without ignoring the PHPStan diagnostic:
+
+```diff-php
+- * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
++ * @SuppressWarnings("PHPMD.BooleanArgumentFlag")
+```
+
+An inline `@phpstan-ignore` only applies to the line PHPStan reports. Adding it elsewhere in the docblock or on the declaration does not suppress an error reported on the annotation line. If you cannot edit the annotation, use an [`ignoreErrors` entry narrowed by identifier, message and path](/user-guide/ignoring-errors#ignoring-in-configuration-file) rather than ignoring all PHPDoc parse errors.
