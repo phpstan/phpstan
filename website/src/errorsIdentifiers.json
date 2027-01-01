@@ -14300,12 +14300,12 @@
     "paramClosureThis.nonClosure": {
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L184"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L188"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyHookPhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L184"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L188"
             ]
         }
     },
@@ -14642,12 +14642,12 @@
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L141"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L145"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyHookPhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L141"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L145"
             ]
         },
         "PHPStan\\Rules\\Properties\\OverridingPropertyRule": {
@@ -14674,12 +14674,14 @@
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L64"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L209",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L68"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyHookPhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L64"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L209",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L68"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\MethodAssertRule": {
@@ -14752,14 +14754,14 @@
     "parameter.phpDocType": {
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L158",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L167"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L162",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L171"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyHookPhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L158",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L167"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L162",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L171"
             ]
         }
     },
@@ -14903,12 +14905,12 @@
     "parameter.unresolvableType": {
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L71"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L75"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyHookPhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L71"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L75"
             ]
         }
     },
@@ -18241,14 +18243,14 @@
     "return.phpDocType": {
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L220",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L227"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L243",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L250"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyHookPhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L220",
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L227"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L243",
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L250"
             ]
         }
     },
@@ -18416,12 +18418,12 @@
     "return.unresolvableType": {
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L196"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L219"
             ]
         },
         "PHPStan\\Rules\\PhpDoc\\IncompatiblePropertyHookPhpDocTypeRule": {
             "phpstan/phpstan-src": [
-                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L196"
+                "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/PhpDoc/IncompatiblePhpDocTypeCheck.php#L219"
             ]
         }
     },
