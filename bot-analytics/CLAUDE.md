@@ -15,6 +15,7 @@ The data come from `website/infra`: it logs the requests and every hour adds the
 - Organized by domain: `src/Traffic` says what is counted and for which period, `src/Report` turns that into what the dashboard shows, `src/Access` decides who may see it.
 - **Business logic is pure.** It gets DTOs and returns DTOs, without the clock, the container or any reading of data: `Period`, `TrafficQuery`, `TrafficCounter`, `ReportBuilder`, `PasskeyVerifier`. Controllers put these together.
 - Business logic has unit tests with 100 % coverage and 100 MSI in Infection, where PHPStan kills mutants as well. Controllers, storages, repositories, DTOs and the sample data are left out by the ends of their names in `phpunit.xml` and `infection.json5`. Integration tests cover them, except for `AthenaTrafficRepository`, because Athena does not run locally.
+- Athena understands some SQL differently from Trino, so a query that works in a local Trino may still fail. After changing `TrafficQuery`, run its SQL in the workgroup `phpstan-org-access-logs`.
 - `TrafficRepository` reads from Athena in `prod`. In `dev` and `test`, it makes the numbers up (`src/Sample`).
 - A report ends with the last hour that is over, and is compared with a period of the same length. Days are in UTC, as in the logs.
 - Classes that end with `Response` are what the API returns. Classes that end with `Payload` are what it accepts. After changing them or `ReportQuery`, run `bin/generate-api-types`, which writes `app/src/apiTypes.ts`.
