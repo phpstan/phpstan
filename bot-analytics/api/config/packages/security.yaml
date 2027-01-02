@@ -1,5 +1,23 @@
 security:
+    providers:
+        amp:
+            id: App\Access\AmpUserProvider
     firewalls:
+        mcp:
+            pattern: ^/api/mcp$
+            stateless: true
+            provider: amp
+            # a token that Amp signs for each call, see AmpUserProvider
+            access_token:
+                token_handler:
+                    oidc:
+                        discovery:
+                            base_uri: https://ampcode.com/api/workload-identity/
+                        issuers: ['https://ampcode.com/api/workload-identity']
+                        audience: '%env(ORIGIN)%'
+                        algorithms: ['RS256']
+                        # Amp sends an ID token, whose type is only JWT
+                        enforce_at_jwt_type: false
         main:
             lazy: true
             stateless: true
@@ -7,6 +25,7 @@ security:
                 - App\Access\SessionAuthenticator
             entry_point: App\Access\SessionAuthenticator
     access_control:
+        - {path: ^/api/mcp$, roles: ROLE_AMP}
         - {path: '^/api/(session|passkey)(/|$)', roles: PUBLIC_ACCESS}
         # everything else, including what will be added
         - {path: ^/, roles: ROLE_OWNER}

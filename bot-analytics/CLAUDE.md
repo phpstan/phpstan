@@ -12,9 +12,9 @@ The data come from `website/infra`: it logs the requests and every hour adds the
 
 ## API
 
-- Organized by domain: `src/Traffic` says what is counted and for which period, `src/Report` turns that into what the dashboard shows, `src/Access` decides who may see it.
+- Organized by domain: `src/Traffic` says what is counted and for which period, `src/Report` turns that into what the dashboard shows, `src/Access` decides who may see it, `src/Mcp` answers agents.
 - **Business logic is pure.** It gets DTOs and returns DTOs, without the clock, the container or any reading of data: `Period`, `TrafficQuery`, `TrafficCounter`, `ReportBuilder`, `PasskeyVerifier`. Controllers put these together.
-- Business logic has unit tests with 100 % coverage and 100 MSI in Infection, where PHPStan kills mutants as well. Controllers, storages, repositories, DTOs and the sample data are left out by the ends of their names in `phpunit.xml` and `infection.json5`. Integration tests cover them, except for `AthenaTrafficRepository`, because Athena does not run locally.
+- Business logic has unit tests with 100 % coverage and 100 MSI in Infection, where PHPStan kills mutants as well. Controllers, MCP tools, storages, repositories, DTOs and the sample data are left out by the ends of their names in `phpunit.xml` and `infection.json5`. Integration tests cover them with made-up answers of Athena (`tests/FakeHttpClient.php`), because it does not run locally. `AthenaTrafficRepository` has none.
 - Athena understands some SQL differently from Trino, so a query that works in a local Trino may still fail. After changing `TrafficQuery`, run its SQL in the workgroup `phpstan-org-access-logs`.
 - `TrafficRepository` reads from Athena in `prod`. In `dev` and `test`, it makes the numbers up (`src/Sample`).
 - A report ends with the last hour that is over, and is compared with a period of the same length. Days are in UTC, as in the logs.
@@ -29,6 +29,17 @@ The data come from `website/infra`: it logs the requests and every hour adds the
 - **To replace a lost passkey, delete all items of the table `phpstan-org-bot-analytics`.** It also signs out every browser. The setup code then works again.
 - The passkey belongs to the domain in `ORIGIN`. After a change of the domain, it has to be created again.
 - Everything except `/api/session` and `/api/passkey` needs a session (`config/packages/security.yaml`).
+
+### MCP server
+
+`/api/mcp` lets agents in Amp ask about the production data: `report` returns what the dashboard shows, `query` runs any SQL over the counts and the raw access logs, `query_result` returns the rows of a slow one, and `saved_queries` has those from `website/infra/lib/access-logs-queries.ts`.
+
+- Amp signs a token for each call ([Workload Identity](https://ampcode.com/docs/customize/mcp#amp-workload-identity)), so there is no key to store. Symfony checks the signature, the issuer, the audience (`ORIGIN`) and the expiry. `AmpUserProvider` then allows only private threads of one user in one project, both set in `infra/bin/infra.ts`.
+- It is added to the project in Amp with the authentication `workload-identity`. A token from `amp orb id-token` is refused, because any program in an orb can get one.
+- **The IAM role is what makes SQL read-only.** Never let the function write to Glue or to the buckets of the tables.
+- IP addresses in results are replaced (`QueryResult`). This prevents accidents, not a query that hides them on purpose.
+- It has no sessions, because each request may reach another instance of the function.
+- Agents read the PHPDoc of `TrafficTools`. Update the columns in `query` when the tables change.
 
 Tests and development need DynamoDB Local on port 8001.
 

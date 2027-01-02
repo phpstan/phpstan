@@ -3,7 +3,7 @@
     // The same business logic that phpunit.xml requires coverage of
     "source": {
         "directories": ["src"],
-        "excludes": ["Sample", "{.*(Authenticator|Controller|Cookie|Payload|Repository|Response|Storage)\\.php}", "Kernel.php"]
+        "excludes": ["Sample", "{.*(Authenticator|Controller|Cookie|Payload|Repository|Response|Storage|Tools)\\.php}", "Kernel.php"]
     },
     "testFrameworkOptions": "--testsuite=Unit",
     // A mutant that PHPStan reports is killed too

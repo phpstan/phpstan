@@ -2,9 +2,6 @@
 
 namespace App\Report;
 
-use App\Traffic\Period;
-use App\Traffic\TrafficRepository;
-use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
@@ -15,11 +12,8 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final readonly class ReportController
 {
-    public function __construct(
-        private TrafficRepository $traffic,
-        private ReportBuilder $reports,
-        private ClockInterface $clock,
-    ) {
+    public function __construct(private ReportRepository $reports)
+    {
     }
 
     #[Route('/api/report', name: 'report', methods: ['GET'], format: 'json')]
@@ -28,10 +22,6 @@ final readonly class ReportController
         #[MapQueryString(validationFailedStatusCode: Response::HTTP_UNPROCESSABLE_ENTITY)]
         ReportQuery $query,
     ): ReportResponse {
-        $period = Period::ofDays($query->from, $query->to, $this->clock->now());
-        $compared = $period->comparedTo($query->compare);
-        $counts = $this->traffic->count($query->filter(), $period, ...($compared === null ? [] : [$compared]));
-
-        return $this->reports->build($period, $counts[0], $compared, $counts[1] ?? null);
+        return $this->reports->get($query);
     }
 }

@@ -20,5 +20,8 @@ new AnalyticsStack(app, 'PhpstanOrgBotAnalytics', {
 	hostedZoneId: 'Z3OJGVJEUUWZDN',
 	hostedZoneName: 'phpstan.org',
 	domainName: 'botanalytics.phpstan.org',
+	// https://ampcode.com/@ondrejmirtes/phpstan-dist; these are not secret, because Amp signs them
+	mcpProjectId: '018af33b-9e94-4573-8b76-d3dbcb731b69',
+	mcpUserId: 'user_01M5T6QG56AKHERCKEY4ARM40N',
 	description: 'The traffic dashboard of phpstan.org: its API on Lambda, the app on CloudFront and the passkey in DynamoDB.',
 });

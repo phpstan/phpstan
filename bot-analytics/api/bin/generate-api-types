@@ -103,7 +103,10 @@ $router = $kernel->getContainer()->get('router');
 assert($router instanceof RouterInterface);
 
 $endpoints = [];
-foreach ($router->getRouteCollection() as $route) {
+foreach ($router->getRouteCollection() as $name => $route) {
+    if ($name === 'mcp') {
+        continue; // for agents, not for the app
+    }
     [$class, $method] = explode('::', $route->getDefault('_controller')) + [1 => '__invoke'];
     $controller = new ReflectionMethod($class, $method);
     $query = $request = 'undefined';

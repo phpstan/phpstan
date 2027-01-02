@@ -5,19 +5,25 @@
     "license": "MIT",
     "require": {
         "php": "^8.5",
+        "ext-filter": "*",
         "async-aws/athena": "^3.5",
+        "async-aws/core": "^1.30",
         "async-aws/dynamo-db": "^3.12",
         "bref/symfony-bridge": "^3.0",
+        "mcp/sdk": "^0.10",
+        "nyholm/psr7": "^1.8",
         "psr/clock": "^1.0",
         "psr/log": "^3.0",
         "symfony/clock": "^8.2",
         "symfony/console": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/framework-bundle": "^8.2",
+        "symfony/http-client": "^8.2",
         "symfony/http-foundation": "^8.2",
         "symfony/http-kernel": "^8.2",
         "symfony/property-access": "^8.2",
         "symfony/property-info": "^8.2",
+        "symfony/psr-http-message-bridge": "^8.2",
         "symfony/routing": "^8.2",
         "symfony/runtime": "^8.2",
         "symfony/security-bundle": "^8.2",
@@ -26,7 +32,8 @@
         "symfony/serializer": "^8.2",
         "symfony/validator": "^8.2",
         "symfony/yaml": "^8.2",
-        "web-auth/webauthn-lib": "^6.0"
+        "web-auth/webauthn-lib": "^6.0",
+        "web-token/jwt-library": "^5.0"
     },
     "require-dev": {
         "ext-openssl": "*",
@@ -42,7 +49,8 @@
         "shipmonk/composer-dependency-analyser": "^1.8",
         "shipmonk/dead-code-detector": "^1.6",
         "slevomat/coding-standard": "^8.32",
-        "symfony/browser-kit": "^8.2"
+        "symfony/browser-kit": "^8.2",
+        "symfony/http-client-contracts": "^3.8"
     },
     "autoload": {
         "psr-4": {

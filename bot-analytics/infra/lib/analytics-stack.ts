@@ -24,6 +24,9 @@ export interface AnalyticsStackProps extends cdk.StackProps {
 	readonly hostedZoneId: string;
 	readonly hostedZoneName: string;
 	readonly domainName: string;
+	/** Whose threads in Amp may use the MCP server, and in which project. */
+	readonly mcpProjectId: string;
+	readonly mcpUserId: string;
 }
 
 // The app and its API share one domain, because the session cookie is only for that
@@ -105,24 +108,27 @@ export class AnalyticsStack extends cdk.Stack {
 				ACCESS_TABLE: table.tableName,
 				ATHENA_WORKGROUP: 'phpstan-org-access-logs',
 				ORIGIN: `https://${props.domainName}`,
+				MCP_PROJECT_ID: props.mcpProjectId,
+				MCP_USER_ID: props.mcpUserId,
 				// Whoever can read the variables of the function can read the secret too, and it works only once.
 				SETUP_CODE: setupCode.secretValue.unsafeUnwrap(),
 			},
 		});
 
 		table.grant(fn, 'dynamodb:GetItem', 'dynamodb:PutItem', 'dynamodb:DeleteItem');
-		// website/infra creates the workgroup, the table and its bucket
+		// website/infra creates the workgroup, the tables and their buckets. Agents run any SQL
+		// through the MCP server, so these permissions are what keeps it from changing anything.
 		fn.addToRolePolicy(new iam.PolicyStatement({
-			actions: ['athena:StartQueryExecution', 'athena:GetQueryExecution', 'athena:GetQueryResults'],
+			actions: ['athena:StartQueryExecution', 'athena:GetQueryExecution', 'athena:GetQueryResults', 'athena:ListNamedQueries', 'athena:GetNamedQuery'],
 			resources: [`arn:aws:athena:${this.region}:${this.account}:workgroup/phpstan-org-access-logs`],
 		}));
 		fn.addToRolePolicy(new iam.PolicyStatement({
-			actions: ['glue:GetDatabase', 'glue:GetTable'],
-			resources: ['catalog', 'database/phpstan_org', 'table/phpstan_org/page_requests'].map((resource) => `arn:aws:glue:${this.region}:${this.account}:${resource}`),
+			actions: ['glue:GetDatabase', 'glue:GetTable', 'glue:GetTables', 'glue:GetPartitions'],
+			resources: ['catalog', 'database/phpstan_org', 'table/phpstan_org/*'].map((resource) => `arn:aws:glue:${this.region}:${this.account}:${resource}`),
 		}));
 		fn.addToRolePolicy(new iam.PolicyStatement({
 			actions: ['s3:GetObject', 's3:ListBucket', 's3:GetBucketLocation'],
-			resources: ['arn:aws:s3:::phpstan-org-page-requests', 'arn:aws:s3:::phpstan-org-page-requests/*'],
+			resources: ['phpstan-org-page-requests', 'phpstan-org-access-logs'].flatMap((name) => [`arn:aws:s3:::${name}`, `arn:aws:s3:::${name}/*`]),
 		}));
 
 		return fn;

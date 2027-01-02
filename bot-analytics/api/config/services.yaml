@@ -27,3 +27,6 @@ when@test:
         App\Traffic\TrafficRepository: '@App\Sample\SampleTrafficRepository'
         logger:
             class: Psr\Log\NullLogger
+        App\Tests\FakeHttpClient:
+            decorates: http_client
+            arguments: ['@.inner']
