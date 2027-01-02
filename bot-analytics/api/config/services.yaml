@@ -1,0 +1,29 @@
+parameters:
+    # without the code, nobody can create the passkey
+    env(SETUP_CODE): ''
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+
+    # configured by the variables of AWS SDKs, such as AWS_ENDPOINT_URL
+    AsyncAws\DynamoDb\DynamoDbClient: ~
+    AsyncAws\Athena\AthenaClient: ~
+
+    App\Traffic\TrafficRepository: '@App\Traffic\AthenaTrafficRepository'
+
+when@dev:
+    services:
+        App\Traffic\TrafficRepository: '@App\Sample\SampleTrafficRepository'
+
+when@test:
+    services:
+        App\Traffic\TrafficRepository: '@App\Sample\SampleTrafficRepository'
+        logger:
+            class: Psr\Log\NullLogger

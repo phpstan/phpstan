@@ -1,0 +1,12 @@
+security:
+    firewalls:
+        main:
+            lazy: true
+            stateless: true
+            custom_authenticators:
+                - App\Access\SessionAuthenticator
+            entry_point: App\Access\SessionAuthenticator
+    access_control:
+        - {path: '^/api/(session|passkey)(/|$)', roles: PUBLIC_ACCESS}
+        # everything else, including what will be added
+        - {path: ^/, roles: ROLE_OWNER}

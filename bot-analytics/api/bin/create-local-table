@@ -1,0 +1,14 @@
+#!/usr/bin/env php
+<?php declare(strict_types = 1);
+
+// Creates an empty table in DynamoDB Local, so that the dashboard asks to create the passkey again.
+// Usage: AWS_ENDPOINT_URL=http://127.0.0.1:8001 ACCESS_TABLE=analytics bin/create-local-table
+
+use App\Tests\LocalTable;
+use AsyncAws\DynamoDb\DynamoDbClient;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+// never the real table, which it would delete
+$endpoint = getenv('AWS_ENDPOINT_URL') ?: throw new LogicException('Set AWS_ENDPOINT_URL to DynamoDB Local.');
+LocalTable::recreate(new DynamoDbClient(['endpoint' => $endpoint]), getenv('ACCESS_TABLE') ?: throw new LogicException('Set ACCESS_TABLE.'));

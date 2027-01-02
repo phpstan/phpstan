@@ -14,7 +14,7 @@ Both stacks deploy to `us-east-1` (required for CloudFront + ACM).
 | Stack | Defined in | Resources |
 | --- | --- | --- |
 | `PhpstanOrgGithubOidc` | `lib/github-oidc-stack.ts` | GitHub OIDC provider + `phpstan-org-infra-deploy` role (used by `website-infra.yml` to deploy this CDK app) |
-| `PhpstanOrgWebsite` | `lib/website-stack.ts` | S3 bucket (OAC, private, versioned), CloudFront distribution carrying all three aliases (apex + www + `new.phpstan.org`), CF Function 2.0, Response Headers Policy, ACM cert (DNS-validated, covers all 3 hostnames), the `new.phpstan.org` Route 53 record, the access logs bucket and their delivery, and `phpstan-org-website-deploy` role (used by `website.yml` to sync content + invalidate) |
+| `PhpstanOrgWebsite` | `lib/website-stack.ts` | S3 bucket (OAC, private, versioned), CloudFront distribution carrying all three aliases (apex + www + `new.phpstan.org`), CF Function 2.0, Response Headers Policy, ACM cert (DNS-validated, covers all 3 hostnames), the `new.phpstan.org` Route 53 record, the access logs bucket, their delivery, their Athena table and its saved queries, the hourly counts of requests for the traffic dashboard, and `phpstan-org-website-deploy` role (used by `website.yml` to sync content + invalidate) |
 
 `bin/infra.ts` is the CDK app entrypoint. It hard-codes the account/region/repo/zone constants. No runtime flags.
 
@@ -66,9 +66,21 @@ as W3C files with tab-separated fields. They show visits by AI agents and crawle
 which Fathom Analytics can't see because they don't run its JavaScript. The bucket
 deletes them after 90 days because they contain IP addresses.
 
-- The fields are listed in `recordFields` in `lib/website-stack.ts`. A new field is only in logs written after the change.
+- The fields are listed in `accessLogFields` in `lib/website-stack.ts`. A new field is only in logs written after the change.
 - `viewer-request-log-data` is URL-encoded JSON written by the edge function, or `-`. An `Accept` with `text/markdown` gives away agents that send a browser's User-Agent.
 - A distribution can have only one delivery source, so don't turn on logging (v2) in the console as well.
+
+### Athena
+
+The table `phpstan_org.access_logs` reads the files as they are. In the Athena console in
+`us-east-1`, choose the workgroup `phpstan-org-access-logs`; its saved queries are in
+`lib/access-logs-queries.ts`.
+
+- Always filter by `day` (`yyyy/MM/dd` in UTC), because Athena charges for the data it reads. The workgroup stops a query that would read more than 10 GB.
+- The table tells the fields apart by their order. **Add a new field to the end of `accessLogFields`**, otherwise the files written before the change are read wrong.
+- `phpstan_org.page_requests` holds the number of requests by hour, page, audience, bot, referrer, country and format. It has no IP addresses, so it is never deleted. The dashboard in `bot-analytics/` reads it.
+- EventBridge Scheduler updates it at the 20th minute of every hour with the `MERGE` from `lib/access-logs-queries.ts`, which counts yesterday and today (UTC) again. When the updates fail for longer, the days in between have to be added by hand while their logs still exist. A failure sends an email.
+- Each request has one audience: people, AI agents, AI search, AI training, other bots or scripts. The names of bots are also in `bot-analytics/api/src/Traffic/Bot.php`.
 
 ## Project layout
 
@@ -77,6 +89,7 @@ website/infra/
 ├── bin/infra.ts              # CDK app entrypoint — wires both stacks
 ├── lib/
 │   ├── github-oidc-stack.ts  # OIDC provider + infra-deploy role
+│   ├── access-logs-queries.ts # saved Athena queries about AI agents
 │   └── website-stack.ts      # everything that serves traffic
 ├── functions/
 │   └── phpstan-org-edge.js   # CloudFront Function 2.0 source
@@ -105,7 +118,7 @@ website/infra/
 ```sh
 npm ci             # install (run after pulling)
 npm run check      # tsc --noEmit
-npm test           # vitest run — 36 tests (edge function + stack assertions)
+npm test           # vitest run — 39 tests (edge function + stack assertions)
 npm run synth      # cdk synth --all (no AWS creds needed)
 npm run diff       # cdk diff --all (needs AWS creds for the target account)
 npm run deploy     # cdk deploy --all
@@ -129,7 +142,7 @@ function unit test or a CDK synth error blocks the deploy.
 
 - **Changing edge logic** (URL rewrites, redirects, headers in JS) → `functions/phpstan-org-edge.js` + add a test case to `test/phpstan-org-edge.test.ts`.
 - **Changing security headers** → `lib/website-stack.ts` (the `responseHeadersPolicy` block), not the function.
-- **Changing what the access logs contain** → `recordFields` in `lib/website-stack.ts`; for another request header, `logRequest()` in `functions/phpstan-org-edge.js`.
+- **Changing what the access logs contain** → `accessLogFields` in `lib/website-stack.ts`; for another request header, `logRequest()` in `functions/phpstan-org-edge.js`.
 - **Adding cache behaviors, origins, or new functions** → `lib/website-stack.ts`. If the change is non-obvious, extend `test/website-stack.test.ts` with an assertion.
 - **Changing the trust policy** (e.g. allowing another branch to deploy) → `lib/github-oidc-stack.ts`.
 - **Toggling test/production mode** → `cdk.json` `context.productionAliases`. This is the cutover knob; see `README.md` for the full sequence.

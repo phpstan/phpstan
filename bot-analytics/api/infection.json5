@@ -1,0 +1,22 @@
+{
+    "$schema": "vendor/infection/infection/resources/schema.json",
+    // The same business logic that phpunit.xml requires coverage of
+    "source": {
+        "directories": ["src"],
+        "excludes": ["Sample", "{.*(Authenticator|Controller|Cookie|Payload|Repository|Response|Storage)\\.php}", "Kernel.php"]
+    },
+    "testFrameworkOptions": "--testsuite=Unit",
+    // A mutant that PHPStan reports is killed too
+    "staticAnalysisTool": "phpstan",
+    "minMsi": 100,
+    "minCoveredMsi": 100,
+    "logs": {
+        "text": "build/infection.log",
+        "github": true
+    },
+    "mutators": {
+        "@default": true,
+        // The validator calls the method by reflection, so its visibility makes no difference
+        "PublicVisibility": {"ignore": ["App\\Report\\ReportQuery::validate"]}
+    }
+}

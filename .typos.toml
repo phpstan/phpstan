@@ -18,3 +18,4 @@ pararm = "pararm"
 aray = "aray"
 SELCT = "SELCT"
 nmae = "nmae"
+Ser = "Ser" # SerDe
