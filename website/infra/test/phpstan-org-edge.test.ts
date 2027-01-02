@@ -1,6 +1,12 @@
-import { describe, expect, it } from 'vitest';
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const { handler } = require('../functions/phpstan-org-edge.js');
+import { readFileSync } from 'node:fs';
+import * as path from 'node:path';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+// The `cloudfront` module exists only in the CloudFront Functions runtime, so the
+// source is evaluated with a fake one in place of the import.
+const cf = { logCustomData: vi.fn() };
+const source = readFileSync(path.join(__dirname, '..', 'functions', 'phpstan-org-edge.js'), 'utf8');
+const handler = new Function('cf', `${source.replace("import cf from 'cloudfront';", '')}\nreturn handler;`)(cf);
 
 interface CfEvent {
 	request: {
@@ -166,6 +172,44 @@ describe('phpstan-org-edge handler', () => {
 			const result = handler(makeEvent('/'));
 			expect(result.uri).toBe('/');
 			expect(result.statusCode).toBeUndefined();
+		});
+	});
+
+	describe('access log data', () => {
+		beforeEach(() => {
+			cf.logCustomData.mockReset();
+		});
+
+		function loggedData(): unknown {
+			expect(cf.logCustomData).toHaveBeenCalledTimes(1);
+			return JSON.parse(cf.logCustomData.mock.calls[0][0]);
+		}
+
+		it('logs the headers that identify agents and the path before the rewrite', () => {
+			const event = makeEvent('/r/abc');
+			event.request.headers.accept = { value: 'text/markdown, text/html, */*' };
+			event.request.headers['sec-fetch-mode'] = { value: 'navigate' };
+			event.request.headers['signature-agent'] = { value: '"https://chatgpt.com"' };
+			event.request.headers.cookie = { value: 'secret' };
+			expect(handler(event).uri).toBe('/try.html');
+			expect(loggedData()).toEqual({
+				accept: 'text/markdown, text/html, */*',
+				'sec-fetch-mode': 'navigate',
+				'signature-agent': '"https://chatgpt.com"',
+				uri: '/r/abc',
+			});
+		});
+
+		it('logs redirected requests and leaves out missing headers', () => {
+			expect(handler(makeEvent('/blog/')).statusCode).toBe(301);
+			expect(loggedData()).toEqual({ uri: '/blog/' });
+		});
+
+		it('serves the page even when logging fails', () => {
+			cf.logCustomData.mockImplementation(() => {
+				throw new Error();
+			});
+			expect(handler(makeEvent('/blog')).uri).toBe('/blog.html');
 		});
 	});
 });

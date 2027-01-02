@@ -162,4 +162,26 @@ describe('WebsiteStack', () => {
 			}),
 		});
 	});
+
+	it('delivers access logs to a private bucket that deletes them after 90 days', () => {
+		template.hasResourceProperties('AWS::S3::Bucket', {
+			BucketName: 'phpstan-org-access-logs',
+			PublicAccessBlockConfiguration: {
+				BlockPublicAcls: true,
+				BlockPublicPolicy: true,
+				IgnorePublicAcls: true,
+				RestrictPublicBuckets: true,
+			},
+			LifecycleConfiguration: {
+				Rules: [{ ExpirationInDays: 90, Status: 'Enabled' }],
+			},
+			VersioningConfiguration: Match.absent(), // old versions would outlive the expiration
+		});
+		template.hasResourceProperties('AWS::Logs::DeliverySource', {
+			LogType: 'ACCESS_LOGS',
+		});
+		template.hasResourceProperties('AWS::Logs::Delivery', {
+			RecordFields: Match.arrayWith(['cs(User-Agent)', 'viewer-request-log-data']),
+		});
+	});
 });
