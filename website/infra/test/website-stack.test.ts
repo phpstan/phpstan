@@ -14,6 +14,7 @@ const baseProps = {
 	apexDomain: 'phpstan.org',
 	wwwDomain: 'www.phpstan.org',
 	testDomain: 'new.phpstan.org',
+	alarmEmail: 'alarms@example.com',
 };
 
 function synthesize(): Template {
@@ -182,6 +183,53 @@ describe('WebsiteStack', () => {
 		});
 		template.hasResourceProperties('AWS::Logs::Delivery', {
 			RecordFields: Match.arrayWith(['cs(User-Agent)', 'viewer-request-log-data']),
+		});
+	});
+
+	it('makes the access logs a table with saved queries', () => {
+		template.hasResourceProperties('AWS::Glue::Table', {
+			TableInput: {
+				Parameters: Match.objectLike({
+					'skip.header.line.count': '2',
+					'storage.location.template': {
+						'Fn::Join': ['', ['s3://', Match.anyValue(), '/AWSLogs/928192134594/CloudFront/${day}']],
+					},
+				}),
+				StorageDescriptor: Match.objectLike({
+					// in the order of the logged fields
+					Columns: Match.arrayWith([
+						{ Name: 'c_ip', Type: 'string' },
+						{ Name: 'sc_status', Type: 'int' },
+						{ Name: 'cs_user_agent', Type: 'string' },
+						{ Name: 'viewer_request_log_data', Type: 'string' },
+					]),
+				}),
+			},
+		});
+		template.hasResourceProperties('AWS::Athena::NamedQuery', { Name: 'AI agents by day' });
+	});
+
+	it('counts the logged requests every hour', () => {
+		template.hasResourceProperties('AWS::Glue::Table', {
+			Name: 'page_requests',
+			OpenTableFormatInput: { IcebergInput: Match.objectLike({ MetadataOperation: 'CREATE' }) },
+			// CloudFormation refuses both at once
+			TableInput: Match.absent(),
+		});
+		template.hasResourceProperties('AWS::Scheduler::Schedule', {
+			Name: 'phpstan-org-page-requests-update',
+			ScheduleExpression: 'cron(20 * * * ? *)',
+			Target: Match.objectLike({
+				Arn: { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':scheduler:::aws-sdk:athena:startQueryExecution']] },
+				Input: Match.stringLikeRegexp('"QueryString":"MERGE INTO phpstan_org.page_requests .*"WorkGroup":"phpstan-org-page-requests"'),
+			}),
+		});
+	});
+
+	it('keeps the counts after the access logs are deleted', () => {
+		template.hasResourceProperties('AWS::S3::Bucket', {
+			BucketName: 'phpstan-org-page-requests',
+			LifecycleConfiguration: Match.absent(),
 		});
 	});
 });

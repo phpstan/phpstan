@@ -38,6 +38,7 @@ new WebsiteStack(app, 'PhpstanOrgWebsite', {
 	apexDomain,
 	wwwDomain,
 	testDomain,
+	alarmEmail: 'ondrej@mirtes.cz',
 	description: 'phpstan.org website (S3 + CloudFront + CF Function)',
 });
 
