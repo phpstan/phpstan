@@ -439,6 +439,12 @@ parameters:
 			path: repo/interface/patient_file/transaction/add_transaction.php
 
 		-
+			message: '#^Binary operation "\*" between non\-falsy\-string and 16 results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: repo/interface/procedure_tools/labcorp/gen_hl7_order.inc.php
+
+		-
 			message: '#^Parameter \#1 \$string of function mb_convert_encoding expects array\<\*RECURSION\*\|bool\|float\|int\|string\|null\>\|string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
