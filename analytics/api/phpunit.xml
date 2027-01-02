@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd" bootstrap="vendor/autoload.php" cacheDirectory=".phpunit.cache" colors="true" requireCoverageMetadata="true" beStrictAboutCoverageMetadata="true" failOnRisky="true" failOnWarning="true" failOnDeprecation="true">
+    <testsuites>
+        <!-- Business logic without the framework: 100 % coverage and MSI -->
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <!-- Wiring, and the sample data -->
+        <testsuite name="Integration">
+            <directory>tests/Integration</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <env name="APP_ENV" value="test"/>
+        <env name="KERNEL_CLASS" value="App\Kernel"/>
+        <!-- DynamoDB Local -->
+        <env name="AWS_ENDPOINT_URL" value="http://127.0.0.1:8001"/>
+        <env name="AWS_REGION" value="eu-west-1"/>
+        <env name="AWS_ACCESS_KEY_ID" value="test"/>
+        <env name="AWS_SECRET_ACCESS_KEY" value="test"/>
+        <env name="ACCESS_TABLE" value="analytics-test"/>
+        <env name="ORIGIN" value="https://analytics.example.com"/>
+        <env name="SETUP_CODE" value="test-setup-code"/>
+    </php>
+    <source ignoreIndirectDeprecations="true">
+        <include>
+            <directory>src</directory>
+        </include>
+        <exclude>
+            <!-- Made-up data for development and tests -->
+            <directory>src/Sample</directory>
+            <directory suffix="Controller.php">src</directory>
+            <directory suffix="Authenticator.php">src</directory>
+            <directory suffix="Cookie.php">src</directory>
+            <directory suffix="Storage.php">src</directory>
+            <directory suffix="Repository.php">src</directory>
+            <!-- What the API accepts and returns, without any logic -->
+            <directory suffix="Payload.php">src</directory>
+            <directory suffix="Response.php">src</directory>
+            <file>src/Kernel.php</file>
+        </exclude>
+    </source>
+</phpunit>

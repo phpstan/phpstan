@@ -1,0 +1,7 @@
+/.phpcs.cache
+/.phpunit.cache
+/config/reference.php
+/build
+/config/schema.json
+/var
+/vendor

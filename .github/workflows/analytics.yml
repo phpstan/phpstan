@@ -1,0 +1,286 @@
+# https://help.github.com/en/categories/automating-your-workflow-with-github-actions
+
+name: "Analytics"
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/analytics.yml'
+      - 'analytics/**'
+      # what the app takes from the website
+      - 'website/eslint-known-bindings.mjs'
+      - 'website/src/js/jsx.d.ts'
+      - 'website/src/js/tko.d.ts'
+      - 'website/src/js/tsx.ts'
+      - 'website/src/palette.pcss'
+      - 'website/tsconfig.json'
+  push:
+    branches:
+      - "2.4.x"
+    paths:
+      - '.github/workflows/analytics.yml'
+      - 'analytics/**'
+      # what the app takes from the website
+      - 'website/eslint-known-bindings.mjs'
+      - 'website/src/js/jsx.d.ts'
+      - 'website/src/js/tko.d.ts'
+      - 'website/src/js/tsx.ts'
+      - 'website/src/palette.pcss'
+      - 'website/tsconfig.json'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: "API: lint"
+    runs-on: "ubuntu-latest"
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ./analytics/api
+
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "Install PHP"
+        uses: "shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962" # 2.40.0
+        with:
+          coverage: "none"
+          php-version: "8.5"
+          ini-file: development
+
+      - uses: "ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda" # v4.0.0
+        with:
+          working-directory: "analytics/api"
+
+      - name: "Composer"
+        run: "composer validate --strict"
+
+      - name: "Composer dependencies"
+        if: "!cancelled()"
+        run: "vendor/bin/composer-dependency-analyser"
+
+      - name: "Container for PHPStan"
+        if: "!cancelled()"
+        run: "bin/console cache:warmup"
+        env:
+          APP_ENV: "test"
+
+      - name: "TypeScript types of the API"
+        if: "!cancelled()"
+        run: "bin/generate-api-types && git diff --exit-code ../app/src/apiTypes.ts"
+        env:
+          APP_ENV: "test"
+
+      - name: "PHPStan"
+        if: "!cancelled()"
+        run: "vendor/bin/phpstan"
+
+      - name: "Coding standard"
+        if: "!cancelled()"
+        run: "vendor/bin/phpcs"
+
+  tests:
+    name: "API: tests and mutation testing"
+    runs-on: "ubuntu-latest"
+    timeout-minutes: 15
+    services:
+      dynamodb:
+        image: "amazon/dynamodb-local:3.3.2@sha256:6ada631ec7aa5fc83446855eb17233e3dad184fec47477e8140c6c569cfe0c86"
+        ports:
+          - 8001:8000
+    defaults:
+      run:
+        working-directory: ./analytics/api
+
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "Install PHP"
+        uses: "shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962" # 2.40.0
+        with:
+          coverage: "pcov"
+          php-version: "8.5"
+          ini-file: development
+
+      - uses: "ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda" # v4.0.0
+        with:
+          working-directory: "analytics/api"
+
+      - name: "Tests"
+        run: "vendor/bin/phpunit"
+
+      - name: "Container for PHPStan"
+        run: "bin/console cache:warmup"
+        env:
+          APP_ENV: "test"
+
+      - name: "Infection"
+        run: "vendor/bin/infection --threads=max --no-progress --show-mutations=max"
+
+  app:
+    name: "App"
+    runs-on: "ubuntu-latest"
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ./analytics/app
+
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "Install Node"
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: analytics/app/package-lock.json
+
+      - name: "Install dependencies"
+        run: "npm ci"
+
+      - name: "TypeScript check and ESLint"
+        run: "npm run check"
+
+      - name: "Tests"
+        run: "npm test"
+
+      - name: "Build"
+        run: "npm run build"
+
+  infra:
+    name: "Infrastructure"
+    runs-on: "ubuntu-latest"
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ./analytics/infra
+
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "Install Node"
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: analytics/infra/package-lock.json
+
+      - name: "Install dependencies"
+        run: "npm ci"
+
+      - name: "TypeScript check"
+        run: "npm run check"
+
+      - name: "Tests"
+        run: "npm test"
+
+      # the app is built only for the deploy
+      - name: "CDK synth"
+        run: "mkdir -p ../app/dist && npx cdk synth --quiet"
+
+  deploy:
+    name: "Deploy"
+    runs-on: "ubuntu-latest"
+    timeout-minutes: 45
+    needs: [lint, tests, app, infra]
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/2.4.x'"
+    # CloudFormation refuses a second deploy of the same stack
+    concurrency:
+      group: analytics-deploy
+      cancel-in-progress: false
+    permissions:
+      id-token: write # to assume the AWS deploy role via OIDC
+      contents: read
+    defaults:
+      run:
+        working-directory: ./analytics/infra
+
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "Install PHP"
+        uses: "shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962" # 2.40.0
+        with:
+          coverage: "none"
+          php-version: "8.5"
+          ini-file: production
+
+      # no caches here: a poisoned one would end up in production
+      - name: "Install production dependencies"
+        working-directory: ./analytics/api
+        run: "composer install --no-dev --classmap-authoritative --no-interaction --no-progress"
+
+      - name: "Warm up the cache"
+        working-directory: ./analytics/api
+        run: "bin/console cache:warmup"
+        env:
+          APP_ENV: "prod"
+          APP_DEBUG: "0"
+
+      - name: "Install Node"
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: "Build the app"
+        working-directory: ./analytics/app
+        run: "npm ci && npm run build"
+
+      - name: "Install CDK"
+        run: "npm ci"
+
+      - name: "Configure AWS credentials"
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.INFRA_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: "CDK deploy"
+        run: "npx cdk deploy --require-approval never"

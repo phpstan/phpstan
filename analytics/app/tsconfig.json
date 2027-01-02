@@ -1,0 +1,15 @@
+{
+	"extends": "../../website/tsconfig.json",
+	"compilerOptions": {
+		"lib": ["dom", "dom.iterable", "es2023"],
+		"types": ["node", "vite/client"],
+		"allowImportingTsExtensions": true,
+		"noEmit": true
+	},
+	"include": [
+		"src/**/*",
+		"vite.config.ts",
+		"../../website/src/js/jsx.d.ts",
+		"../../website/src/js/tko.d.ts"
+	]
+}

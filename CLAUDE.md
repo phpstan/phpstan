@@ -17,6 +17,7 @@ PHPStan finds errors in PHP code without running it. It catches bugs before test
 ├── bootstrap.php              # PHAR autoloader with PHP version polyfills
 ├── composer.json              # Package definition (requires PHP ^7.4|^8.0)
 ├── .phar-checksum             # MD5 + SHA1 checksums for reproducible builds
+├── analytics/                 # Traffic dashboard of phpstan.org including AI agents (Symfony + TKO)
 ├── conf/
 │   └── bleedingEdge.neon      # Bleeding edge configuration profile
 ├── e2e/                       # End-to-end tests (~67 test scenarios)

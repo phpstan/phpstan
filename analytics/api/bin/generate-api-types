@@ -1,0 +1,135 @@
+#!/usr/bin/env php
+<?php declare(strict_types = 1);
+
+// Writes analytics/app/src/apiTypes.ts: what each endpoint accepts and returns, read from the routes and their classes.
+// Usage: APP_ENV=test bin/generate-api-types
+
+use App\Kernel;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\TypeInfo\Type;
+use Symfony\Component\TypeInfo\TypeIdentifier;
+use Symfony\Component\TypeInfo\TypeResolver\TypeResolver;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+$types = new class {
+    /** @var array<string, array{class-string, string}> TypeScript name => the PHP class and its declaration */
+    private array $declarations = [];
+
+    private readonly TypeResolver $resolver;
+
+    public function __construct()
+    {
+        $this->resolver = TypeResolver::create();
+    }
+
+    /** @param class-string $class */
+    public function reference(string $class): string
+    {
+        $name = new ReflectionClass($class)->getShortName();
+        if (!isset($this->declarations[$name])) {
+            // before its properties, which may refer back to it
+            $this->declarations[$name] = [$class, ''];
+            $this->declarations[$name][1] = is_subclass_of($class, BackedEnum::class) ? $this->enum($name, $class) : $this->interface($name, $class);
+        } elseif ($this->declarations[$name][0] !== $class) {
+            throw new LogicException(sprintf('%s and %s would have the same name.', $this->declarations[$name][0], $class));
+        }
+
+        return $name;
+    }
+
+    /** @return list<string> */
+    public function declarations(): array
+    {
+        ksort($this->declarations);
+
+        return array_column($this->declarations, 1);
+    }
+
+    /** @param class-string<BackedEnum> $enum */
+    private function enum(string $name, string $enum): string
+    {
+        $values = array_map(static fn (BackedEnum $case) => "'" . $case->value . "'", $enum::cases());
+
+        return sprintf('export type %s = %s;', $name, implode(' | ', $values));
+    }
+
+    /** @param class-string $class */
+    private function interface(string $name, string $class): string
+    {
+        $lines = [];
+        $reflection = new ReflectionClass($class);
+        $optional = [];
+        foreach ($reflection->getConstructor()?->getParameters() ?? [] as $parameter) {
+            $optional[$parameter->getName()] = $parameter->isDefaultValueAvailable();
+        }
+        foreach ($reflection->getProperties(ReflectionProperty::IS_PUBLIC) as $property) {
+            $lines[] = sprintf(
+                "\t%s%s: %s;\n",
+                $property->getName(),
+                $optional[$property->getName()] ?? false ? '?' : '',
+                $this->type($this->resolver->resolve($property)),
+            );
+        }
+
+        return sprintf("export interface %s {\n%s}", $name, implode('', $lines));
+    }
+
+    private function type(Type $type): string
+    {
+        return match (true) {
+            $type instanceof Type\NullableType => $this->type($type->getWrappedType()) . ' | null',
+            $type instanceof Type\CollectionType && $type->isList() => $this->type($type->getCollectionValueType()) . '[]',
+            // as the serializer formats it
+            $type instanceof Type\ObjectType && is_a($type->getClassName(), DateTimeInterface::class, true) => 'string',
+            $type instanceof Type\ObjectType => $this->reference($type->getClassName()),
+            $type instanceof Type\BuiltinType => match ($type->getTypeIdentifier()) {
+                TypeIdentifier::INT, TypeIdentifier::FLOAT => 'number',
+                TypeIdentifier::STRING => 'string',
+                TypeIdentifier::BOOL => 'boolean',
+                default => throw new LogicException('Unsupported type ' . $type),
+            },
+            default => throw new LogicException('Unsupported type ' . $type),
+        };
+    }
+};
+
+$kernel = new Kernel('test', false);
+$kernel->boot();
+$router = $kernel->getContainer()->get('router');
+assert($router instanceof RouterInterface);
+
+$endpoints = [];
+foreach ($router->getRouteCollection() as $route) {
+    [$class, $method] = explode('::', $route->getDefault('_controller')) + [1 => '__invoke'];
+    $controller = new ReflectionMethod($class, $method);
+    $query = $request = 'undefined';
+    foreach ($controller->getParameters() as $parameter) {
+        if ($parameter->getAttributes(MapQueryString::class) !== []) {
+            $query = $types->reference($parameter->getType()->getName());
+        }
+        if ($parameter->getAttributes(MapRequestPayload::class) !== []) {
+            $request = $types->reference($parameter->getType()->getName());
+        }
+    }
+
+    $returned = $controller->getReturnType()->getName();
+    $endpoints[] = sprintf(
+        "\t'%s %s': {query: %s; request: %s; response: %s};\n",
+        $route->getMethods()[0],
+        $route->getPath(),
+        $query,
+        $request,
+        is_a($returned, Response::class, true) ? 'undefined' : $types->reference($returned),
+    );
+}
+
+sort($endpoints);
+file_put_contents(dirname(__DIR__, 2) . '/app/src/apiTypes.ts', implode("\n\n", [
+    '// Generated from the classes in analytics/api by its bin/generate-api-types. Do not edit.',
+    ...$types->declarations(),
+    "export interface AnalyticsApi {\n" . implode('', $endpoints) . '}',
+]) . "\n");

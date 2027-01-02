@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="robots" content="noindex">
+		<title>phpstan.org traffic</title>
+		<link rel="icon" href="https://phpstan.org/favicon.ico">
+		<script>
+			// before the page is painted; main.tsx switches it
+			document.documentElement.classList.toggle(
+				'dark',
+				(localStorage.getItem('theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark',
+			);
+		</script>
+	</head>
+	<body class="bg-gray-50 text-gray-900">
+		<div id="app"></div>
+		<script type="module" src="/src/main.tsx"></script>
+	</body>
+</html>

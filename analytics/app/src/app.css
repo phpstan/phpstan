@@ -1,0 +1,26 @@
+@import "tailwindcss";
+@import '../../../website/src/palette.pcss';
+@plugin "@tailwindcss/forms";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+	--font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+	/* One color for each audience, in both themes. People are gray, so that the bots stand out. */
+	--color-people: #b4bcc8;
+	--color-ai-agents: #4f46e5;
+	--color-ai-search: #0ea5e9;
+	--color-ai-training: #f59e0b;
+	--color-other-bots: #10b981;
+	--color-scripts: #ec4899;
+}
+
+html.dark {
+	--color-people: #4b5563;
+	--color-ai-agents: #818cf8;
+	--color-ai-search: #38bdf8;
+	--color-ai-training: #fbbf24;
+	--color-other-bots: #34d399;
+	--color-scripts: #f472b6;
+}

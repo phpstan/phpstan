@@ -1,0 +1,24 @@
+{
+	"name": "phpstan-analytics-infra",
+	"version": "1.0.0",
+	"license": "MIT",
+	"private": true,
+	"scripts": {
+		"check": "tsc -p tsconfig.json --noEmit",
+		"test": "vitest run",
+		"cdk": "cdk",
+		"synth": "cdk synth",
+		"diff": "cdk diff --all",
+		"deploy": "cdk deploy --all"
+	},
+	"devDependencies": {
+		"@bref.sh/constructs": "^2.0.6",
+		"@types/node": "^24.19.2",
+		"aws-cdk": "^2.1122.0",
+		"aws-cdk-lib": "2.274.0",
+		"constructs": "^10.4.2",
+		"ts-node": "^10.9.2",
+		"typescript": "^6.0.0",
+		"vitest": "^5.0.0"
+	}
+}
