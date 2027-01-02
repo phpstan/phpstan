@@ -141,7 +141,7 @@ export const accessLogsQueries: Query[] = [
 	count(DISTINCT asn) AS networks,
 	map_entries(approx_most_frequent(20, asn, 1000)) AS top_networks,
 	count_if(referrer <> '') AS with_referrer,
-	count_if(referrer IN ('phpstan.org', 'www.phpstan.org')) AS from_phpstan_org,
+	count_if(regexp_like(referrer, '(^|\\.)phpstan\\.(org|com|dev)$')) AS from_own_websites,
 	map_entries(approx_most_frequent(20, NULLIF(referrer, ''), 1000)) AS top_referrers,
 	count_if(cs_uri_query <> '-') AS with_query_string,
 	map_entries(histogram(sc_status)) AS requests_by_status,

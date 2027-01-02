@@ -32,8 +32,8 @@ final class TrafficQueryTest extends TestCase
                     ROW('series', audience, date_diff('hour', TIMESTAMP '2026-12-30 00:00:00', hour) / 24),
                     ROW('bots', NULLIF(bot, ''), 0),
                     ROW(IF(not_found, 'missing_pages', 'pages'), page, 0),
-                    -- a link from one page of the website to another is not where people come from
-                    ROW('referrers', IF(audience = 'people' AND referrer NOT IN ('phpstan.org', 'www.phpstan.org'), referrer), 0),
+                    -- links between our own websites, and domains that redirect here, are not where people come from
+                    ROW('referrers', IF(audience = 'people' AND NOT regexp_like(referrer, '(^|\.)phpstan\.(org|com|dev)$'), referrer), 0),
                     ROW('countries', country, 0),
                     ROW('formats', format, 0)
                 ]) AS dimensions (dimension, value, position)
