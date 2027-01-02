@@ -78,9 +78,9 @@ The table `phpstan_org.access_logs` reads the files as they are. In the Athena c
 
 - Always filter by `day` (`yyyy/MM/dd` in UTC), because Athena charges for the data it reads. The workgroup stops a query that would read more than 10 GB.
 - The table tells the fields apart by their order. **Add a new field to the end of `accessLogFields`**, otherwise the files written before the change are read wrong.
-- `phpstan_org.page_requests` holds the number of requests by hour, page, audience, bot, referrer, country and format. It has no IP addresses, so it is never deleted. The dashboard in `analytics/` reads it.
+- `phpstan_org.page_requests` holds the number of requests by hour, page, audience, bot, referrer, country and format. It has no IP addresses, so it is never deleted. The dashboard in `bot-analytics/` reads it.
 - EventBridge Scheduler updates it at the 20th minute of every hour with the `MERGE` from `lib/access-logs-queries.ts`, which counts yesterday and today (UTC) again. When the updates fail for longer, the days in between have to be added by hand while their logs still exist. A failure sends an email.
-- Each request has one audience: people, AI agents, AI search, AI training, other bots or scripts. The names of bots are also in `analytics/api/src/Traffic/Bot.php`.
+- Each request has one audience: people, AI agents, AI search, AI training, other bots or scripts. The names of bots are also in `bot-analytics/api/src/Traffic/Bot.php`.
 
 ## Project layout
 

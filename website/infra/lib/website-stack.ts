@@ -338,7 +338,7 @@ export class WebsiteStack extends cdk.Stack {
 
 	// How many times each page was requested in each hour, by whom and from where. Unlike
 	// the access logs it has no IP addresses, so it is kept after they are deleted. The
-	// dashboard in analytics/ reads it.
+	// dashboard in bot-analytics/ reads it.
 	private createPageRequestsTable(database: glue.CfnDatabase, accessLogs: s3.Bucket, alarmEmail: string): void {
 		const bucket = new s3.Bucket(this, 'PageRequestsBucket', {
 			bucketName: 'phpstan-org-page-requests',

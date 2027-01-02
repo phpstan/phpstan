@@ -11,7 +11,7 @@ const analytics = path.join(__dirname, '..', '..');
 new AnalyticsStack(app, 'PhpstanOrgBotAnalytics', {
 	// where website/infra has the access logs, and where CloudFront needs its certificate
 	env: { account: '928192134594', region: 'us-east-1' },
-	// Only what production needs, see .github/workflows/analytics.yml
+	// Only what production needs, see .github/workflows/bot-analytics.yml
 	apiCode: packagePhpCode(path.join(analytics, 'api'), {
 		ignoreMode: cdk.IgnoreMode.GIT,
 		exclude: ['/.phpcs.cache', '/.phpunit.cache', '/build', '/tests', '/var/*', '!/var/cache', '/var/cache/*', '!/var/cache/prod'],

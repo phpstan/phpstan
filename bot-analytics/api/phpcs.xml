@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<ruleset name="Analytics API">
+<ruleset name="Bot Analytics API">
     <config name="php_version" value="80500"/>
     <arg name="colors"/>
     <arg name="extensions" value="php"/>

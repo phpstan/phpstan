@@ -1,4 +1,4 @@
-// Generated from the classes in analytics/api by its bin/generate-api-types. Do not edit.
+// Generated from the classes in bot-analytics/api by its bin/generate-api-types. Do not edit.
 
 export type Audience = 'people' | 'ai_agents' | 'ai_search' | 'ai_training' | 'other_bots' | 'scripts';
 

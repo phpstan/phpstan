@@ -1,12 +1,12 @@
 # https://help.github.com/en/categories/automating-your-workflow-with-github-actions
 
-name: "Analytics"
+name: "Bot Analytics"
 
 on:
   pull_request:
     paths:
-      - '.github/workflows/analytics.yml'
-      - 'analytics/**'
+      - '.github/workflows/bot-analytics.yml'
+      - 'bot-analytics/**'
       # what the app takes from the website
       - 'website/eslint-known-bindings.mjs'
       - 'website/src/js/jsx.d.ts'
@@ -18,8 +18,8 @@ on:
     branches:
       - "2.4.x"
     paths:
-      - '.github/workflows/analytics.yml'
-      - 'analytics/**'
+      - '.github/workflows/bot-analytics.yml'
+      - 'bot-analytics/**'
       # what the app takes from the website
       - 'website/eslint-known-bindings.mjs'
       - 'website/src/js/jsx.d.ts'
@@ -42,7 +42,7 @@ jobs:
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: ./analytics/api
+        working-directory: ./bot-analytics/api
 
     steps:
       - name: Harden the runner (Audit all outbound calls)
@@ -64,7 +64,7 @@ jobs:
 
       - uses: "ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda" # v4.0.0
         with:
-          working-directory: "analytics/api"
+          working-directory: "bot-analytics/api"
 
       - name: "Composer"
         run: "composer validate --strict"
@@ -104,7 +104,7 @@ jobs:
           - 8001:8000
     defaults:
       run:
-        working-directory: ./analytics/api
+        working-directory: ./bot-analytics/api
 
     steps:
       - name: Harden the runner (Audit all outbound calls)
@@ -126,7 +126,7 @@ jobs:
 
       - uses: "ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda" # v4.0.0
         with:
-          working-directory: "analytics/api"
+          working-directory: "bot-analytics/api"
 
       - name: "Tests"
         run: "vendor/bin/phpunit"
@@ -145,7 +145,7 @@ jobs:
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: ./analytics/app
+        working-directory: ./bot-analytics/app
 
     steps:
       - name: Harden the runner (Audit all outbound calls)
@@ -163,7 +163,7 @@ jobs:
         with:
           node-version: "24"
           cache: "npm"
-          cache-dependency-path: analytics/app/package-lock.json
+          cache-dependency-path: bot-analytics/app/package-lock.json
 
       - name: "Install dependencies"
         run: "npm ci"
@@ -183,7 +183,7 @@ jobs:
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: ./analytics/infra
+        working-directory: ./bot-analytics/infra
 
     steps:
       - name: Harden the runner (Audit all outbound calls)
@@ -201,7 +201,7 @@ jobs:
         with:
           node-version: "24"
           cache: "npm"
-          cache-dependency-path: analytics/infra/package-lock.json
+          cache-dependency-path: bot-analytics/infra/package-lock.json
 
       - name: "Install dependencies"
         run: "npm ci"
@@ -224,14 +224,14 @@ jobs:
     if: "github.event_name == 'push' && github.ref == 'refs/heads/2.4.x'"
     # CloudFormation refuses a second deploy of the same stack
     concurrency:
-      group: analytics-deploy
+      group: bot-analytics-deploy
       cancel-in-progress: false
     permissions:
       id-token: write # to assume the AWS deploy role via OIDC
       contents: read
     defaults:
       run:
-        working-directory: ./analytics/infra
+        working-directory: ./bot-analytics/infra
 
     steps:
       - name: Harden the runner (Audit all outbound calls)
@@ -253,11 +253,11 @@ jobs:
 
       # no caches here: a poisoned one would end up in production
       - name: "Install production dependencies"
-        working-directory: ./analytics/api
+        working-directory: ./bot-analytics/api
         run: "composer install --no-dev --classmap-authoritative --no-interaction --no-progress"
 
       - name: "Warm up the cache"
-        working-directory: ./analytics/api
+        working-directory: ./bot-analytics/api
         run: "bin/console cache:warmup"
         env:
           APP_ENV: "prod"
@@ -270,7 +270,7 @@ jobs:
           package-manager-cache: false
 
       - name: "Build the app"
-        working-directory: ./analytics/app
+        working-directory: ./bot-analytics/app
         run: "npm ci && npm run build"
 
       - name: "Install CDK"

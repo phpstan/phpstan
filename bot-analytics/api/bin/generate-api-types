@@ -1,7 +1,7 @@
 #!/usr/bin/env php
 <?php declare(strict_types = 1);
 
-// Writes analytics/app/src/apiTypes.ts: what each endpoint accepts and returns, read from the routes and their classes.
+// Writes bot-analytics/app/src/apiTypes.ts: what each endpoint accepts and returns, read from the routes and their classes.
 // Usage: APP_ENV=test bin/generate-api-types
 
 use App\Kernel;
@@ -129,7 +129,7 @@ foreach ($router->getRouteCollection() as $route) {
 
 sort($endpoints);
 file_put_contents(dirname(__DIR__, 2) . '/app/src/apiTypes.ts', implode("\n\n", [
-    '// Generated from the classes in analytics/api by its bin/generate-api-types. Do not edit.',
+    '// Generated from the classes in bot-analytics/api by its bin/generate-api-types. Do not edit.',
     ...$types->declarations(),
     "export interface AnalyticsApi {\n" . implode('', $endpoints) . '}',
 ]) . "\n");

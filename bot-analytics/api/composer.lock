@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ade75974fe02315aa053775abce09bb2",
+    "content-hash": "78014230f4da37068f4b4a85070bef2d",
     "packages": [
         {
             "name": "async-aws/athena",

@@ -1,5 +1,5 @@
 {
-    "name": "phpstan/analytics-api",
+    "name": "phpstan/bot-analytics-api",
     "description": "Traffic of phpstan.org including AI agents",
     "type": "project",
     "license": "MIT",

@@ -1,4 +1,4 @@
-# Traffic dashboard of phpstan.org
+# Bot Analytics
 
 <https://botanalytics.phpstan.org> shows who reads phpstan.org, including AI agents and other bots, which Fathom Analytics cannot see. Only the owner of its passkey can open it.
 
@@ -34,7 +34,7 @@ Tests and development need DynamoDB Local on port 8001.
 ```sh
 docker run -p 8001:8000 amazon/dynamodb-local
 
-cd analytics/api
+cd bot-analytics/api
 composer install
 export APP_ENV=test
 bin/console cache:warmup
@@ -56,13 +56,13 @@ bin/generate-api-types
 - The typings of TKO and JSX, `mount()`, `when()`, the colors and the ESLint rule for bindings come from `website/`.
 
 ```sh
-cd analytics/app
+cd bot-analytics/app
 npm ci
 npm run check      # tsc and ESLint
 npm test
 npm run dev        # expects the API on port 8000, or set API_URL
 
-# in analytics/api, with the setup code "local"
+# in bot-analytics/api, with the setup code "local"
 export AWS_ENDPOINT_URL=http://127.0.0.1:8001 AWS_REGION=us-east-1 AWS_ACCESS_KEY_ID=x AWS_SECRET_ACCESS_KEY=x
 export APP_ENV=dev ACCESS_TABLE=analytics ORIGIN=http://localhost:5173 SETUP_CODE=local
 bin/create-local-table
@@ -71,10 +71,10 @@ PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8000 -t public public/index.php
 
 ## Deployment
 
-`.github/workflows/analytics.yml` runs all checks and deploys every push to `2.4.x` that changes `analytics/`. CloudFront serves the app from S3 and passes `/api/*` to API Gateway and the Lambda function, so both are on one domain.
+`.github/workflows/bot-analytics.yml` runs all checks and deploys every push to `2.4.x` that changes `bot-analytics/`. CloudFront serves the app from S3 and passes `/api/*` to API Gateway and the Lambda function, so both are on one domain.
 
 ```sh
-cd analytics/infra
+cd bot-analytics/infra
 npm ci
 npm run check
 npm test

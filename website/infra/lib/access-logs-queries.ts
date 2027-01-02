@@ -1,4 +1,4 @@
-/** What the User-Agent of each bot contains. analytics/api/src/Traffic/Bot.php has the same names. */
+/** What the User-Agent of each bot contains. bot-analytics/api/src/Traffic/Bot.php has the same names. */
 const bots = {
 	// fetch a page because their user has just asked about something
 	ai_agents: [
@@ -80,7 +80,7 @@ function pageRequests(days: number): string {
 
 /**
  * Counts the requests of yesterday and today again and saves them in phpstan_org.page_requests,
- * which the dashboard in analytics/ reads. Logs may come hours late, so a count that is already
+ * which the dashboard in bot-analytics/ reads. Logs may come hours late, so a count that is already
  * there is replaced. Older days stay as they are, also after their logs are deleted.
  *
  * A file may hold requests from the end of the previous day. Without the condition on "date",
