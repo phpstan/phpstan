@@ -28,15 +28,19 @@ final class TrafficQueryTest extends TestCase
             WITH counted AS (
                 SELECT dimension, value, position, sum(requests) AS requests
                 FROM phpstan_org.page_requests
-                CROSS JOIN UNNEST(ARRAY[
-                    ROW('series', audience, date_diff('hour', TIMESTAMP '2026-12-30 00:00:00', hour) / 24),
-                    ROW('bots', NULLIF(bot, ''), 0),
-                    ROW(IF(not_found, 'missing_pages', 'pages'), page, 0),
-                    -- links between our own websites, and domains that redirect here, are not where people come from
-                    ROW('referrers', IF(audience = 'people' AND NOT regexp_like(referrer, '(^|\.)phpstan\.(org|com|dev)$'), referrer), 0),
-                    ROW('countries', country, 0),
-                    ROW('formats', format, 0)
-                ]) AS dimensions (dimension, value, position)
+                CROSS JOIN UNNEST(
+                    ARRAY['series', 'bots', IF(not_found, 'missing_pages', 'pages'), 'referrers', 'countries', 'formats'],
+                    ARRAY[
+                        audience,
+                        NULLIF(bot, ''),
+                        page,
+                        -- links between our own websites, and domains that redirect here, are not where people come from
+                        IF(audience = 'people' AND NOT regexp_like(referrer, '(^|\.)phpstan\.(org|com|dev)$'), referrer),
+                        country,
+                        format
+                    ],
+                    ARRAY[date_diff('hour', TIMESTAMP '2026-12-30 00:00:00', hour) / 24, 0, 0, 0, 0, 0]
+                ) AS dimensions (dimension, value, position)
                 WHERE value IS NOT NULL AND hour >= TIMESTAMP '2026-12-30 00:00:00' AND hour < TIMESTAMP '2027-01-02 11:00:00'
                 GROUP BY dimension, value, position
             ), ranked AS (
