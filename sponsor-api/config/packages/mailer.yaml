@@ -1,0 +1,5 @@
+framework:
+    mailer:
+        dsn: '%env(MAILER_DSN)%'
+        # a handler sends the email itself, and the queue repeats the handler
+        message_bus: false

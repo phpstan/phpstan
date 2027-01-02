@@ -60,12 +60,14 @@ declare global {
 		for?: ReactiveAttribute;
 		href?: ReactiveAttribute;
 		id?: ReactiveAttribute;
+		min?: ReactiveAttribute;
 		name?: ReactiveAttribute;
 		placeholder?: ReactiveAttribute;
 		rel?: ReactiveAttribute;
 		role?: ReactiveAttribute;
 		rows?: ReactiveAttribute;
 		src?: ReactiveAttribute;
+		step?: ReactiveAttribute;
 		style?: ReactiveAttribute;
 		target?: ReactiveAttribute;
 		title?: ReactiveAttribute;

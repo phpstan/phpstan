@@ -164,6 +164,14 @@ jobs:
           marker: 'gold-org'
           template: ${{ env.SPONSOR_TEMPLATE }}
 
+      # The API lists only names that sponsors asked us to publish
+      - name: "Generate direct sponsors"
+        if: vars.SPONSOR_API_URL != ''
+        shell: bash
+        run: curl -fsS --retry 5 "$SPONSOR_API_URL/backers" | php sponsor-api/bin/update-backers BACKERS.md
+        env:
+          SPONSOR_API_URL: ${{ vars.SPONSOR_API_URL }}
+
       - name: "Commit changes"
         uses: "stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6" # v7.3.1
         id: "commit"

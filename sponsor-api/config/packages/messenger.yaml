@@ -1,0 +1,36 @@
+framework:
+    messenger:
+        buses:
+            messenger.bus.default:
+                middleware:
+                    - App\Queue\MessageGroupMiddleware
+        transports:
+            # sync:// outside production, which handles a message where it is dispatched
+            async: '%env(MESSENGER_TRANSPORT_DSN)%'
+        routing:
+            App\Access\SendConfirmationEmail: async
+            App\Access\SendEmailChangeLink: async
+            App\Access\SendOldAddressNotice: async
+            App\Access\SendSignInLink: async
+            App\Email\SendCreditNoteEmail: async
+            App\Email\SendDebitEmail: async
+            App\Email\SendDisputeEmail: async
+            App\Email\SendEndingEmail: async
+            App\Email\SendPaymentEmail: async
+            App\Email\SendPaymentFailedEmail: async
+            App\Email\SendPaymentMethodEmail: async
+            App\Email\SendScheduledChangeEmail: async
+            App\Email\SendTransferEmail: async
+            App\Invoicing\IssueCreditNote: async
+            App\Invoicing\IssueInvoice: async
+            App\Invoicing\SyncTransfer: async
+            App\Payment\AbandonOneTimePayment: async
+            App\Payment\GiveUpDebit: async
+            App\Sponsorship\CheckRenewal: async
+            App\Sponsorship\EndUnpaidRenewal: async
+            App\Stripe\StripeInvoiceChanged: async
+            App\Stripe\StripeMoneyReturned: async
+            App\Stripe\StripePaymentChanged: async
+            App\Stripe\StripeRenewalDrafted: async
+            App\Stripe\StripeSubscriptionChanged: async
+            App\Stripe\StripeSubscriptionEnded: async

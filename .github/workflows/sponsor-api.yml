@@ -1,0 +1,414 @@
+# https://help.github.com/en/categories/automating-your-workflow-with-github-actions
+
+name: "Sponsor API"
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/sponsor-api.yml'
+      - 'sponsor-api/**'
+      - 'website/src/js/sponsorApiTypes.ts'
+  push:
+    branches:
+      - "2.4.x"
+    paths:
+      - '.github/workflows/sponsor-api.yml'
+      - 'sponsor-api/**'
+      - 'website/src/js/sponsorApiTypes.ts'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: ./sponsor-api
+
+jobs:
+  lint:
+    name: "Lint"
+    runs-on: "ubuntu-latest"
+    timeout-minutes: 15
+
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "Install PHP"
+        uses: "shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962" # 2.40.0
+        with:
+          coverage: "none"
+          php-version: "8.5"
+          extensions: pdo_pgsql
+          ini-file: development
+
+      - uses: "ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda" # v4.0.0
+        with:
+          working-directory: "sponsor-api"
+
+      - name: "Composer"
+        run: "composer validate --strict"
+
+      - name: "Composer dependencies"
+        if: "!cancelled()"
+        run: "vendor/bin/composer-dependency-analyser"
+
+      - name: "Container for PHPStan"
+        if: "!cancelled()"
+        run: "bin/console cache:warmup"
+        env:
+          APP_ENV: "test"
+
+      - name: "TypeScript types of the API"
+        if: "!cancelled()"
+        run: "bin/generate-api-types && git diff --exit-code ../website/src/js/sponsorApiTypes.ts"
+
+      - name: "PHPStan"
+        if: "!cancelled()"
+        run: "vendor/bin/phpstan"
+
+      - name: "Coding standard"
+        if: "!cancelled()"
+        run: "vendor/bin/phpcs"
+
+      - name: "Production container"
+        if: "!cancelled()"
+        run: "APP_ENV=prod APP_DEBUG=0 bin/console lint:container"
+
+  unit:
+    name: "Unit tests, coverage and mutation testing"
+    runs-on: "ubuntu-latest"
+    timeout-minutes: 15
+
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "Install PHP"
+        uses: "shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962" # 2.40.0
+        with:
+          coverage: "pcov"
+          php-version: "8.5"
+          extensions: pdo_pgsql
+          ini-file: development
+
+      - uses: "ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda" # v4.0.0
+        with:
+          working-directory: "sponsor-api"
+
+      - name: "Coverage"
+        run: "vendor/bin/phpunit --testsuite=Unit --coverage-clover=build/coverage.xml && bin/check-coverage build/coverage.xml"
+
+      - name: "Container for PHPStan"
+        run: "bin/console cache:warmup"
+        env:
+          APP_ENV: "test"
+
+      - name: "Infection"
+        run: "vendor/bin/infection --threads=max --no-progress --show-mutations=max"
+
+  postgresql:
+    name: "Integration tests on PostgreSQL"
+    runs-on: "ubuntu-latest"
+    timeout-minutes: 15
+    env:
+      APP_ENV: "test"
+      DATABASE_HOST: "127.0.0.1"
+      DATABASE_NAME: "postgres"
+      DATABASE_USER: "postgres"
+      DATABASE_PASSWORD: "postgres"
+
+    services:
+      database:
+        # Aurora DSQL is compatible with PostgreSQL 16
+        image: "postgres:16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084" # 16.16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: '--health-cmd="pg_isready -U postgres" --health-interval=5s --health-timeout=5s --health-retries=10'
+
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "Install PHP"
+        uses: "shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962" # 2.40.0
+        with:
+          coverage: "none"
+          php-version: "8.5"
+          extensions: pdo_pgsql
+          ini-file: development
+
+      - uses: "ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda" # v4.0.0
+        with:
+          working-directory: "sponsor-api"
+
+      - name: "Migrate"
+        run: "bin/console doctrine:migrations:migrate --no-interaction && bin/console app:database:wait-for-indexes"
+
+      - name: "Tests"
+        run: "vendor/bin/phpunit --testsuite=Integration"
+
+  dsql:
+    name: "Integration tests on Aurora DSQL"
+    runs-on: "ubuntu-latest"
+    timeout-minutes: 15
+    # the variable is the Endpoint output of the PhpstanOrgSponsorsTest stack; forks cannot log in to AWS
+    if: "vars.SPONSORS_TEST_DATABASE_HOST != '' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)"
+    # the tests share one database
+    concurrency:
+      group: sponsor-api-dsql
+      cancel-in-progress: false
+    permissions:
+      id-token: write # to assume the AWS test role via OIDC
+      contents: read
+    env:
+      APP_ENV: "dsql"
+      DATABASE_HOST: ${{ vars.SPONSORS_TEST_DATABASE_HOST }}
+      DATABASE_NAME: "postgres"
+      DATABASE_USER: "admin"
+      RDS_IAM_USERNAME: "admin"
+
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "Install PHP"
+        uses: "shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962" # 2.40.0
+        with:
+          coverage: "none"
+          php-version: "8.5"
+          extensions: pdo_pgsql
+          ini-file: development
+
+      - uses: "ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda" # v4.0.0
+        with:
+          working-directory: "sponsor-api"
+
+      - name: "Configure AWS credentials"
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: "arn:aws:iam::928192134594:role/phpstan-org-sponsors-test"
+          aws-region: eu-west-1
+
+      - name: "Migrate"
+        run: "bin/console doctrine:migrations:migrate --no-interaction && bin/console app:database:wait-for-indexes"
+
+      - name: "Tests"
+        run: "vendor/bin/phpunit --testsuite=Integration --filter=SavingEventsTest"
+
+  emails:
+    name: "Emails"
+    runs-on: "ubuntu-latest"
+    timeout-minutes: 15
+    env:
+      APP_ENV: "test"
+      MAILER_DSN: "smtp://127.0.0.1:1025"
+
+    services:
+      mailpit:
+        image: "axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721"
+        ports:
+          - 1025:1025
+          - 8025:8025
+
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "Install PHP"
+        uses: "shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962" # 2.40.0
+        with:
+          coverage: "none"
+          php-version: "8.5"
+          extensions: pdo_pgsql
+          ini-file: development
+
+      - uses: "ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda" # v4.0.0
+        with:
+          working-directory: "sponsor-api"
+
+      - name: "Install Node"
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: sponsor-api/emails/package-lock.json
+
+      - name: "Install dependencies"
+        working-directory: ./sponsor-api/emails
+        run: "npm ci"
+
+      - name: "Install Playwright browser"
+        working-directory: ./sponsor-api/emails
+        run: "npx playwright install --with-deps chromium"
+
+      - name: "Build templates"
+        working-directory: ./sponsor-api/emails
+        run: "npm run build"
+
+      - name: "Send every email to Mailpit"
+        run: "vendor/bin/phpunit --testsuite=Email"
+
+      - name: "Compare screenshots"
+        working-directory: ./sponsor-api/emails
+        run: "npm run test:visual"
+
+      - name: "Take new screenshots"
+        if: failure()
+        working-directory: ./sponsor-api/emails
+        run: "npm run test:visual -- --update-snapshots=all"
+
+      - name: "Upload new screenshots"
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: email-screenshots
+          path: sponsor-api/emails/visual-tests/__screenshots__/
+          retention-days: 7
+
+  infra:
+    name: "Infrastructure"
+    runs-on: "ubuntu-latest"
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ./sponsor-api/infra
+
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "Install Node"
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: sponsor-api/infra/package-lock.json
+
+      - name: "Install dependencies"
+        run: "npm ci"
+
+      - name: "TypeScript check"
+        run: "npm run check"
+
+      - name: "Tests"
+        run: "npm test"
+
+      - name: "CDK synth"
+        run: "npx cdk synth --quiet"
+
+  deploy:
+    name: "Deploy"
+    runs-on: "ubuntu-latest"
+    timeout-minutes: 45
+    needs: [lint, unit, postgresql, dsql, emails, infra]
+    # set the variable to true once the secrets are in Parameter Store, see sponsor-api/CLAUDE.md
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/2.4.x' && vars.SPONSOR_API_DEPLOY == 'true'"
+    # CloudFormation refuses a second deploy of the same stack
+    concurrency:
+      group: sponsor-api-deploy
+      cancel-in-progress: false
+    permissions:
+      id-token: write # to assume the AWS deploy role via OIDC
+      contents: read
+
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "Install PHP"
+        uses: "shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962" # 2.40.0
+        with:
+          coverage: "none"
+          php-version: "8.5"
+          extensions: pdo_pgsql
+          ini-file: production
+
+      # no caches here: a poisoned one would end up in production
+      - name: "Install production dependencies"
+        run: "composer install --no-dev --classmap-authoritative --no-interaction --no-progress"
+
+      - name: "Install Node"
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: "Build emails"
+        working-directory: ./sponsor-api/emails
+        run: "npm ci && npm run build"
+
+      - name: "Warm up the cache"
+        run: "bin/console cache:warmup"
+        env:
+          APP_ENV: "prod"
+          APP_DEBUG: "0"
+
+      - name: "Install CDK"
+        working-directory: ./sponsor-api/infra
+        run: "npm ci"
+
+      - name: "Configure AWS credentials"
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.INFRA_DEPLOY_ROLE_ARN }}
+          aws-region: eu-west-1
+
+      # together with PhpstanOrgSponsorsData, which it depends on
+      - name: "CDK deploy"
+        working-directory: ./sponsor-api/infra
+        run: "npx cdk deploy PhpstanOrgSponsorsApi --require-approval never"

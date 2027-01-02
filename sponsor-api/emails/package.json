@@ -1,0 +1,19 @@
+{
+	"name": "phpstan-sponsor-api-emails",
+	"version": "1.0.0",
+	"license": "MIT",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#tailwind.css": "./tailwind.css"
+	},
+	"scripts": {
+		"build": "maizzle build",
+		"dev": "maizzle serve",
+		"test:visual": "playwright test"
+	},
+	"devDependencies": {
+		"@maizzle/framework": "^6.4.5",
+		"@playwright/test": "1.66.0"
+	}
+}

@@ -10,6 +10,8 @@ the logo of your company in PHPStan's README and the website.
 
 <ul>
 <li><a href="https://github.com/check24">CHECK24</a></li>
+<!-- direct-gold --><!-- direct-gold -->
+
 <!-- gold --><li><a href="https://github.com/m">Matt Mullenweg (m)</a></li>
 <!-- gold -->
 
@@ -24,6 +26,8 @@ the logo of your company in PHPStan's README and the website.
 <ul>
 <li><a href="https://www.startupjobs.cz/startup/shipmonk">Shipmonk</a></li>
 <li><a href="https://www.shopware.com/en/">Shopware</a></li>
+<!-- direct-silver --><!-- direct-silver -->
+
 <!-- silver --><!-- silver -->
 
 <!-- silver-org --><!-- silver-org -->
@@ -36,6 +40,8 @@ the logo of your company in PHPStan's README and the website.
 <li><a href="https://www.contentkingapp.com/?ref=php-developer&utm_source=phpstan&utm_medium=referral&utm_campaign=sponsorship">ContentKing</a></li>
 <li><a href="https://www.campoint.net">campoint AG</a></li>
 <li><a href="https://www.shoptet.cz/">Shoptet</a></li>
+<!-- direct-bronze --><!-- direct-bronze -->
+
 <!-- bronze --><li><a href="https://github.com/blackfireio">Blackfire (blackfireio)</a></li>
 <li><a href="https://github.com/RightCapitalHQ">RightCapital (RightCapitalHQ)</a></li>
 <li><a href="https://github.com/TicketSwap">TicketSwap (TicketSwap)</a></li>
@@ -57,6 +63,8 @@ the logo of your company in PHPStan's README and the website.
 # Small Teams
 
 <ul>
+<!-- direct-small --><!-- direct-small -->
+
 <!-- small --><li><a href="https://github.com/glami">GLAMI (glami)</a></li>
 <li><a href="https://github.com/visol">visol (visol)</a></li>
 <!-- small -->
@@ -70,6 +78,8 @@ the logo of your company in PHPStan's README and the website.
 # Individual Developers
 
 <ul>
+<!-- direct-indi --><!-- direct-indi -->
+
 <!-- indi --><li><a href="https://github.com/canvural">Can Vural (canvural)</a></li>
 <li><a href="https://github.com/adamlundrigan">Adam Lundrigan (adamlundrigan)</a></li>
 <li><a href="https://github.com/escopecz">John Linhart (escopecz)</a></li>

@@ -1,0 +1,26 @@
+includes:
+	- vendor/phpstan/phpstan/conf/bleedingEdge.neon
+
+parameters:
+	level: max
+	paths:
+		- config
+		- migrations
+		- src
+		- tests
+	excludePaths:
+		- config/reference.php (?)
+	checkMissingOverrideMethodAttribute: false
+	symfony:
+		# from APP_ENV=test bin/console cache:warmup
+		containerXmlPath: var/cache/test/App_KernelTestDebugContainer.xml
+
+services:
+	-
+		class: App\Tests\PHPStan\PatchlevelUsageProvider
+		tags:
+			- shipmonk.deadCode.memberUsageProvider
+	-
+		class: App\Tests\PHPStan\ResponseUsageProvider
+		tags:
+			- shipmonk.deadCode.memberUsageProvider

@@ -1,0 +1,55 @@
+parameters:
+    # another website in development
+    env(WEBSITE_URL): 'https://phpstan.org'
+    app.manage_url: '%env(WEBSITE_URL)%/sponsor/manage'
+    app.vat_id: 'CZ22514732'
+    app.vies_url: 'https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Infrastructure/Dsql/'
+            - '../src/Kernel.php'
+
+    Stripe\StripeClient:
+        arguments:
+            - api_key: '%env(STRIPE_SECRET_KEY)%'
+              # Stripe refuses a request while another one changes the same object
+              max_network_retries: 3
+
+    Patchlevel\EventSourcing\Store\StreamStore: '@Patchlevel\EventSourcing\Store\Store'
+
+when@prod:
+    services:
+        App\Infrastructure\Dsql\DsqlMiddleware: &dsql
+            tags: [doctrine.middleware]
+
+        # The handler of the worker's Lambda function. It gets one message at a time and lets SQS repeat a failed one:
+        # Messenger would send a new message instead, which others of its group could overtake.
+        Bref\Symfony\Messenger\Service\Sqs\SqsConsumer:
+            public: true
+            arguments:
+                $busDriver: '@Bref\Symfony\Messenger\Service\SimpleBusDriver'
+                $bus: '@messenger.routable_message_bus'
+                $serializer: '@messenger.default_serializer'
+                $transportName: 'async'
+                $logger: '@logger'
+
+when@test:
+    services:
+        logger:
+            class: Psr\Log\NullLogger
+        test.repository_manager: &repository_manager
+            alias: Patchlevel\EventSourcing\Repository\RepositoryManager
+            public: true
+
+# The integration tests on a real Aurora DSQL cluster; the test environment uses PostgreSQL
+when@dsql:
+    services:
+        App\Infrastructure\Dsql\DsqlMiddleware: *dsql
+        test.repository_manager: *repository_manager

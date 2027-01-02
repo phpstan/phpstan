@@ -1,0 +1,10 @@
+#!/usr/bin/env php
+<?php declare(strict_types = 1);
+
+use App\Kernel;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+
+require_once dirname(__DIR__) . '/vendor/autoload_runtime.php';
+
+/** @param array{APP_ENV: string, APP_DEBUG: string} $context */
+return static fn (array $context): Application => new Application(new Kernel($context['APP_ENV'], (bool) $context['APP_DEBUG']));

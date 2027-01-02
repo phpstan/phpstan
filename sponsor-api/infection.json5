@@ -1,0 +1,20 @@
+{
+    "$schema": "vendor/infection/infection/resources/schema.json",
+    // The same business logic that phpunit.xml requires 100 % coverage of
+    "source": {
+        "directories": ["src"],
+        "excludes": ["Infrastructure", "{.*(Authenticator|Client|Command|Controller|Handler|Middleware|Payload|Projector|Repository|Response)\\.php}", "Kernel.php"]
+    },
+    "testFrameworkOptions": "--testsuite=Unit",
+    // A mutant that PHPStan reports is killed too
+    "staticAnalysisTool": "phpstan",
+    "minMsi": 100,
+    "minCoveredMsi": 100,
+    "logs": {
+        "text": "build/infection.log",
+        "github": true
+    },
+    "mutators": {
+        "@default": true
+    }
+}

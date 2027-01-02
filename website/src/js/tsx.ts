@@ -73,5 +73,13 @@ export function bindElement(id: string, bindings: KoNodeBindings): void {
  */
 export function when(condition: () => boolean, template: () => JSX.Element): ko.PureComputed<JSX.Element | null> {
 	const holds = ko.pureComputed(condition);
-	return ko.pureComputed(() => holds() ? template() : null);
+	return ko.pureComputed(() => holds() ? removable(template()) : null);
+}
+
+/**
+ * TKO 4.2 does not remove a form: it loops over what it removes when it can,
+ * and a form is iterable. The empty form would stay in the page.
+ */
+function removable(element: JSX.Element): JSX.Element {
+	return element.elementName === 'form' ? ko.jsx.createElement('div', null, element) : element;
 }
