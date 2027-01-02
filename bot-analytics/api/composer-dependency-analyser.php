@@ -6,8 +6,8 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 return new Configuration()
     ->addPathToScan(__DIR__ . '/config/bundles.php', isDev: false)
     ->addPathToScan(__DIR__ . '/public', isDev: false)
-    // the implementation behind psr/clock; only tests name its classes
-    ->ignoreErrorsOnPackage('symfony/clock', [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
+    // reads the keys of Amp, see config/packages/security.yaml; only tests name its classes
+    ->ignoreErrorsOnPackage('symfony/http-client', [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
     ->ignoreErrorsOnPackages([
         // MapQueryString
         'symfony/property-access',
@@ -17,4 +17,5 @@ return new Configuration()
         'symfony/runtime',
         // config/*.yaml
         'symfony/yaml',
+        'web-token/jwt-library',
     ], [ErrorType::UNUSED_DEPENDENCY]);

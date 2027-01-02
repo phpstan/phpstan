@@ -21,6 +21,9 @@
         <env name="ACCESS_TABLE" value="analytics-test"/>
         <env name="ORIGIN" value="https://analytics.example.com"/>
         <env name="SETUP_CODE" value="test-setup-code"/>
+        <env name="ATHENA_WORKGROUP" value="test"/>
+        <env name="MCP_PROJECT_ID" value="test-project"/>
+        <env name="MCP_USER_ID" value="test-user"/>
     </php>
     <source ignoreIndirectDeprecations="true">
         <include>
@@ -30,6 +33,7 @@
             <!-- Made-up data for development and tests -->
             <directory>src/Sample</directory>
             <directory suffix="Controller.php">src</directory>
+            <directory suffix="Tools.php">src</directory>
             <directory suffix="Authenticator.php">src</directory>
             <directory suffix="Cookie.php">src</directory>
             <directory suffix="Storage.php">src</directory>

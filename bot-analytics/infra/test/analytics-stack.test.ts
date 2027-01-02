@@ -12,6 +12,8 @@ const template = Template.fromStack(new AnalyticsStack(new cdk.App(), 'TestAnaly
 	hostedZoneId: 'Z123',
 	hostedZoneName: 'example.com',
 	domainName: 'analytics.example.com',
+	mcpProjectId: 'project',
+	mcpUserId: 'user',
 }));
 
 describe('AnalyticsStack', () => {
@@ -27,6 +29,17 @@ describe('AnalyticsStack', () => {
 				CacheBehaviors: [Match.objectLike({ PathPattern: '/api/*', AllowedMethods: Match.arrayWith(['POST', 'DELETE']) })],
 			}),
 		});
+	});
+
+	// The MCP server passes any SQL to Athena, which checks these permissions.
+	it('cannot change the data', () => {
+		const statements = Object.values(template.findResources('AWS::IAM::Policy'))
+			.filter((policy) => JSON.stringify(policy).includes('athena:StartQueryExecution'))
+			.flatMap((policy) => policy.Properties.PolicyDocument.Statement as { Action: string | string[] }[]);
+		const actions = statements.flatMap(({ Action }) => Action).filter((action) => /^(athena|glue|s3):/.test(action));
+
+		expect(actions).toContain('s3:GetObject');
+		expect(actions.filter((action) => !/:(Get|List)/.test(action))).toEqual(['athena:StartQueryExecution']);
 	});
 
 	it('lets DynamoDB delete expired sessions', () => {
