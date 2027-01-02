@@ -5,16 +5,19 @@
 //   2. Lambda@Edge `web-phpstan-prg-rewrite-url` — appends `.html` to clean URLs
 //   3. The www.phpstan.org redirect distribution
 //
+// It also adds request headers that access logs have no field for to the log record.
+//
 // CloudFront runs this file directly and looks for a top-level `function handler`.
-// The trailing `module.exports` is gated on `typeof module` so the same source can
-// be imported into Node-based unit tests; in the CF runtime `module` is not defined,
-// so the export is silently skipped.
+// The `cloudfront` module exists only in the CF runtime, so the unit tests evaluate
+// this source with a fake one.
 //
 // Note on `/`: CloudFront applies DefaultRootObject AFTER viewer-request runs, so
 // for a root request this function sees `uri === '/'`. We leave it alone and let
 // DefaultRootObject (`index.html`) take over for the origin fetch. Any other
 // trailing-slash URI (e.g. `/blog/foo/`) is 301'd to its slash-less canonical
 // form (`/blog/foo`), which then gets `.html` appended on the follow-up request.
+
+import cf from 'cloudfront';
 
 function formatQuerystring(qs) {
 	var parts = [];
@@ -31,8 +34,31 @@ function formatQuerystring(qs) {
 	return parts.length > 0 ? '?' + parts.join('&') : '';
 }
 
+// Ends up in the `viewer-request-log-data` field of the access log. Some AI agents
+// send a browser's User-Agent and only these headers tell them apart. `uri` is the
+// path before the rewrites below. It goes last because CloudFront cuts the value
+// off at 800 bytes.
+function logRequest(request) {
+	var headers = request.headers;
+	var data = {};
+	['accept', 'sec-fetch-mode', 'signature-agent'].forEach(function (name) {
+		if (headers[name]) {
+			data[name] = headers[name].value;
+		}
+	});
+	data.uri = request.uri;
+
+	try {
+		cf.logCustomData(JSON.stringify(data));
+	} catch (e) {
+		// an exception here would turn every page into an error
+	}
+}
+
 function handler(event) {
 	var request = event.request;
+	logRequest(request);
+
 	var headers = request.headers;
 	var uri = request.uri;
 	var host = headers.host && headers.host.value;
@@ -85,8 +111,4 @@ function handler(event) {
 	}
 
 	return request;
-}
-
-if (typeof module !== 'undefined') {
-	module.exports = { handler: handler };
 }

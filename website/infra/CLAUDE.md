@@ -14,7 +14,7 @@ Both stacks deploy to `us-east-1` (required for CloudFront + ACM).
 | Stack | Defined in | Resources |
 | --- | --- | --- |
 | `PhpstanOrgGithubOidc` | `lib/github-oidc-stack.ts` | GitHub OIDC provider + `phpstan-org-infra-deploy` role (used by `website-infra.yml` to deploy this CDK app) |
-| `PhpstanOrgWebsite` | `lib/website-stack.ts` | S3 bucket (OAC, private, versioned), CloudFront distribution carrying all three aliases (apex + www + `new.phpstan.org`), CF Function 2.0, Response Headers Policy, ACM cert (DNS-validated, covers all 3 hostnames), the `new.phpstan.org` Route 53 record, and `phpstan-org-website-deploy` role (used by `website.yml` to sync content + invalidate) |
+| `PhpstanOrgWebsite` | `lib/website-stack.ts` | S3 bucket (OAC, private, versioned), CloudFront distribution carrying all three aliases (apex + www + `new.phpstan.org`), CF Function 2.0, Response Headers Policy, ACM cert (DNS-validated, covers all 3 hostnames), the `new.phpstan.org` Route 53 record, the access logs bucket and their delivery, and `phpstan-org-website-deploy` role (used by `website.yml` to sync content + invalidate) |
 
 `bin/infra.ts` is the CDK app entrypoint. It hard-codes the account/region/repo/zone constants. No runtime flags.
 
@@ -37,9 +37,12 @@ pieces of legacy infrastructure:
 It also takes over the www→apex 301, which was previously a second CloudFront
 distribution (`E3VJ14QANBNGO9`).
 
-The file uses a `typeof module !== 'undefined'` guard at the bottom to export
-`handler` for Node-based unit tests; in the CF runtime there is no `module`
-global so the export is silently skipped.
+The `cloudfront` module the file imports exists only in the CF runtime, so the
+unit tests read the source, drop that import and evaluate the rest with a fake `cf`.
+
+On every request the function also passes the `Accept`, `Sec-Fetch-Mode` and
+`Signature-Agent` headers and the path before the rewrite to `cf.logCustomData()`,
+which puts them in the access log (see below).
 
 ### Behavior to preserve when editing
 
@@ -55,6 +58,18 @@ order matters:
 
 Querystring is preserved on the 301 redirects via the `formatQuerystring` helper, which handles both single-value and multi-value params.
 
+## Access logs
+
+CloudFront standard logging (v2) writes every request to
+`s3://phpstan-org-access-logs/AWSLogs/928192134594/CloudFront/{yyyy}/{MM}/{dd}/{HH}/`
+as W3C files with tab-separated fields. They show visits by AI agents and crawlers,
+which Fathom Analytics can't see because they don't run its JavaScript. The bucket
+deletes them after 90 days because they contain IP addresses.
+
+- The fields are listed in `recordFields` in `lib/website-stack.ts`. A new field is only in logs written after the change.
+- `viewer-request-log-data` is URL-encoded JSON written by the edge function, or `-`. An `Accept` with `text/markdown` gives away agents that send a browser's User-Agent.
+- A distribution can have only one delivery source, so don't turn on logging (v2) in the console as well.
+
 ## Project layout
 
 ```
@@ -66,7 +81,7 @@ website/infra/
 ├── functions/
 │   └── phpstan-org-edge.js   # CloudFront Function 2.0 source
 ├── test/
-│   ├── phpstan-org-edge.test.ts   # Vitest: 22 cases on the edge function
+│   ├── phpstan-org-edge.test.ts   # Vitest: cases on the edge function
 │   └── website-stack.test.ts      # Vitest: CDK assertions on the synth template
 ├── cdk.json                  # CDK config + context (incl. productionAliases)
 ├── package.json
@@ -81,7 +96,7 @@ website/infra/
 - **Tabs for indentation** in TS, JSON, and JS files (matches the parent website repo).
 - **2-space indent** for YAML workflows (matches the existing `.github/workflows/` style).
 - **Pin GitHub Actions to commit SHAs** with the version in a comment — matches the existing repo style and what `step-security/harden-runner` audits.
-- **No `module.exports` / ESM imports in `functions/*.js`** — they run in the CloudFront Function runtime, not Node. The only allowed exception is the `typeof module` guard for unit-test interop.
+- **No `module.exports` / ESM imports in `functions/*.js`** — they run in the CloudFront Function runtime, not Node. The only allowed exception is the runtime's own `cloudfront` module.
 - Resource IDs in CDK use **PascalCase** (CDK convention). Resource *names* (`bucketName`, `roleName`, `functionName`, `responseHeadersPolicyName`) use **kebab-case** with the `phpstan-org-` prefix so they're easy to spot in the console alongside other workloads in this account.
 - Output exports use the `PhpstanOrg…` prefix (`PhpstanOrgWebsiteBucketName`, etc.) so other stacks (or scripts) can reference them by name.
 
@@ -90,7 +105,7 @@ website/infra/
 ```sh
 npm ci             # install (run after pulling)
 npm run check      # tsc --noEmit
-npm test           # vitest run — 32 tests (edge function + stack assertions)
+npm test           # vitest run — 36 tests (edge function + stack assertions)
 npm run synth      # cdk synth --all (no AWS creds needed)
 npm run diff       # cdk diff --all (needs AWS creds for the target account)
 npm run deploy     # cdk deploy --all
@@ -114,6 +129,7 @@ function unit test or a CDK synth error blocks the deploy.
 
 - **Changing edge logic** (URL rewrites, redirects, headers in JS) → `functions/phpstan-org-edge.js` + add a test case to `test/phpstan-org-edge.test.ts`.
 - **Changing security headers** → `lib/website-stack.ts` (the `responseHeadersPolicy` block), not the function.
+- **Changing what the access logs contain** → `recordFields` in `lib/website-stack.ts`; for another request header, `logRequest()` in `functions/phpstan-org-edge.js`.
 - **Adding cache behaviors, origins, or new functions** → `lib/website-stack.ts`. If the change is non-obvious, extend `test/website-stack.test.ts` with an assertion.
 - **Changing the trust policy** (e.g. allowing another branch to deploy) → `lib/github-oidc-stack.ts`.
 - **Toggling test/production mode** → `cdk.json` `context.productionAliases`. This is the cutover knob; see `README.md` for the full sequence.

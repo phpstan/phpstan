@@ -12,7 +12,7 @@ See `../CLAUDE.md` for the parent website project conventions.
 | Stack | Resources |
 | --- | --- |
 | `PhpstanOrgGithubOidc` | GitHub OIDC provider + `phpstan-org-infra-deploy` role (used by `website-infra.yml`) |
-| `PhpstanOrgWebsite` | S3 bucket (OAC), CloudFront distribution with all three aliases (apex + www + `new.phpstan.org`), CF Function 2.0, Response Headers Policy, ACM cert, the `new.phpstan.org` Route 53 record, and `phpstan-org-website-deploy` role (used by `website.yml`) |
+| `PhpstanOrgWebsite` | S3 bucket (OAC), CloudFront distribution with all three aliases (apex + www + `new.phpstan.org`), CF Function 2.0, Response Headers Policy, ACM cert, the `new.phpstan.org` Route 53 record, access logs in the `phpstan-org-access-logs` bucket (deleted after 90 days), and `phpstan-org-website-deploy` role (used by `website.yml`) |
 
 Region for both: `us-east-1` (required for CloudFront + ACM).
 

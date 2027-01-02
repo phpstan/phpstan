@@ -3,6 +3,7 @@ import * as acm from 'aws-cdk-lib/aws-certificatemanager';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
 import * as iam from 'aws-cdk-lib/aws-iam';
+import * as logs from 'aws-cdk-lib/aws-logs';
 import * as route53 from 'aws-cdk-lib/aws-route53';
 import * as route53Targets from 'aws-cdk-lib/aws-route53-targets';
 import * as s3 from 'aws-cdk-lib/aws-s3';
@@ -137,6 +138,8 @@ export class WebsiteStack extends cdk.Stack {
 			],
 		});
 
+		this.createAccessLogs();
+
 		const distributionTarget = route53.RecordTarget.fromAlias(
 			new route53Targets.CloudFrontTarget(this.distribution),
 		);
@@ -171,6 +174,79 @@ export class WebsiteStack extends cdk.Stack {
 			value: this.websiteDeployRole.roleArn,
 			description: 'Role ARN for the website GitHub Actions workflow',
 			exportName: 'PhpstanOrgWebsiteDeployRoleArn',
+		});
+	}
+
+	// CloudFront standard logging (v2) to S3. Visits by AI agents and crawlers show
+	// up only here, because they don't run the JavaScript of Fathom Analytics.
+	private createAccessLogs(): void {
+		const bucket = new s3.Bucket(this, 'AccessLogsBucket', {
+			bucketName: 'phpstan-org-access-logs',
+			blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
+			encryption: s3.BucketEncryption.S3_MANAGED,
+			enforceSSL: true,
+			// The logs contain IP addresses, so they must not be kept forever.
+			lifecycleRules: [{ expiration: cdk.Duration.days(90) }],
+			// Unlike RETAIN, this removes the bucket when the deploy that creates it is
+			// rolled back. A leftover bucket would block the next deploy by its name.
+			removalPolicy: cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE,
+		});
+		bucket.addToResourcePolicy(new iam.PolicyStatement({
+			sid: 'AWSLogDeliveryWrite',
+			principals: [new iam.ServicePrincipal('delivery.logs.amazonaws.com')],
+			actions: ['s3:PutObject'],
+			resources: [bucket.arnForObjects(`AWSLogs/${this.account}/*`)],
+			conditions: {
+				StringEquals: {
+					's3:x-amz-acl': 'bucket-owner-full-control',
+					'aws:SourceAccount': this.account,
+				},
+				ArnLike: {
+					'aws:SourceArn': `arn:aws:logs:${this.region}:${this.account}:delivery-source:*`,
+				},
+			},
+		}));
+
+		const source = new logs.CfnDeliverySource(this, 'AccessLogsSource', {
+			name: 'phpstan-org-access-logs',
+			logType: 'ACCESS_LOGS',
+			resourceArn: this.distribution.distributionArn,
+		});
+		const destination = new logs.CfnDeliveryDestination(this, 'AccessLogsDestination', {
+			name: 'phpstan-org-access-logs',
+			destinationResourceArn: bucket.bucketArn,
+			outputFormat: 'w3c',
+		});
+		const delivery = new logs.CfnDelivery(this, 'AccessLogsDelivery', {
+			deliverySourceName: source.ref,
+			deliveryDestinationArn: destination.attrArn,
+			fieldDelimiter: '\t',
+			// CloudFront puts AWSLogs/<account>/CloudFront/ in front of this.
+			s3SuffixPath: '{yyyy}/{MM}/{dd}/{HH}',
+			recordFields: [
+				'date',
+				'time',
+				'c-ip',
+				'c-country',
+				'asn',
+				'cs-method',
+				'x-host-header',
+				'cs-uri-stem',
+				'cs-uri-query',
+				'sc-status',
+				'sc-content-type',
+				'sc-bytes',
+				'cs(Referer)',
+				'cs(User-Agent)',
+				'viewer-request-log-data', // written by the edge function
+			],
+		});
+		delivery.node.addDependency(bucket.policy!);
+
+		new cdk.CfnOutput(this, 'AccessLogsBucketName', {
+			value: bucket.bucketName,
+			description: 'S3 bucket with the CloudFront access logs',
+			exportName: 'PhpstanOrgAccessLogsBucketName',
 		});
 	}
 
