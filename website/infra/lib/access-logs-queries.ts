@@ -39,9 +39,11 @@ function pageRequests(days: number): string {
 		"time",
 		c_ip,
 		c_country,
+		asn,
 		sc_status,
 		cs_method,
 		cs_uri_stem,
+		cs_uri_query,
 		coalesce(try(url_decode(cs_user_agent)), cs_user_agent) AS user_agent,
 		url_extract_host(try(url_decode(cs_referer))) AS referrer,
 		try(json_parse(url_decode(viewer_request_log_data))) AS headers
@@ -125,6 +127,33 @@ interface Query {
 
 /** Saved queries over the access logs, offered by the Athena console. */
 export const accessLogsQueries: Query[] = [
+	{
+		name: 'What each client sends',
+		description: 'Which parts of a request tell clients apart: referrers, headers, networks and status codes of each bot in the last 30 days. Without IP addresses.',
+		sql: `${pageRequests(30)}SELECT
+	audience,
+	coalesce(bot, '') AS bot,
+	count(*) AS requests,
+	count(DISTINCT user_agent) AS user_agents,
+	max_by(user_agent, length(user_agent)) AS longest_user_agent,
+	count(DISTINCT page) AS pages,
+	count(DISTINCT c_ip) AS ip_addresses,
+	count(DISTINCT asn) AS networks,
+	map_entries(approx_most_frequent(20, asn, 1000)) AS top_networks,
+	count_if(referrer <> '') AS with_referrer,
+	count_if(referrer IN ('phpstan.org', 'www.phpstan.org')) AS from_phpstan_org,
+	map_entries(approx_most_frequent(20, NULLIF(referrer, ''), 1000)) AS top_referrers,
+	count_if(cs_uri_query <> '-') AS with_query_string,
+	map_entries(histogram(sc_status)) AS requests_by_status,
+	map_entries(histogram(json_extract_scalar(headers, '$["sec-fetch-mode"]'))) AS requests_by_sec_fetch_mode,
+	map_entries(histogram(json_extract_scalar(headers, '$["signature-agent"]'))) AS requests_by_signature_agent,
+	map_entries(approx_most_frequent(20, json_extract_scalar(headers, '$.accept'), 1000)) AS top_accepts,
+	map_entries(histogram(c_country)) AS requests_by_country,
+	map_entries(histogram(substr("time", 1, 2))) AS requests_by_hour
+FROM page_requests
+GROUP BY audience, bot
+ORDER BY audience, requests DESC`,
+	},
 	{
 		name: 'Audiences by day',
 		description: 'People, AI agents, AI search, AI training, other bots and unknown scripts in the last 30 days.',
