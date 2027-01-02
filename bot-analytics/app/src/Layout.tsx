@@ -1,6 +1,7 @@
 import ko from '@tko/build.reference';
 import type {Access} from './Access.ts';
 import type {Analytics, RouteName} from './Analytics.ts';
+import logo from './favicon.svg';
 import {BotPage, BotsPage, OverviewPage} from './pages.tsx';
 
 const pages: Record<RouteName, (analytics: Analytics) => JSX.Element> = {
@@ -16,7 +17,10 @@ export function Layout(analytics: Analytics, access: Access): JSX.Element {
 	return (
 		<div class="mx-auto max-w-6xl px-4 py-5 sm:px-6">
 			<header class="mb-5 flex flex-wrap items-center gap-x-6 gap-y-2">
-				<span class="text-lg font-semibold tracking-tight">phpstan.org traffic</span>
+				<div class="flex items-center gap-2.5">
+					<img class="size-9" src={logo} alt="" />
+					<span class="text-lg font-semibold tracking-tight">phpstan.org traffic</span>
+				</div>
 				<nav class="flex gap-1 text-sm font-medium">
 					{NavigationLink(analytics, 'Overview', 'overview', ['overview'])}
 					{NavigationLink(analytics, 'Bots', 'bots', ['bots', 'bot'])}
